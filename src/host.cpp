@@ -30,19 +30,18 @@ int main(int argc, char** argv) {
     // 1) Prepare message
     FPGA_Friendly_Product product;
     
-    std::cout << "init set..." << std::endl;
+    std::cout << "Set ..." << std::endl;
     auto start0 = std::chrono::high_resolution_clock::now();
     init_product(product);
     auto end0 = std::chrono::high_resolution_clock::now();
-    std::cout << "init set finished." << std::endl;
+    std::cout << "Set finished." << std::endl;
     
     
-
     double exec_time_ns0 = std::chrono::duration_cast<std::chrono::nanoseconds>(end0 - start0).count();
     double exec_time0 = exec_time_ns0 * 1e-9;
     
-    std::cout << "init set Time: " << exec_time0 << "s" << std::endl;
-    
+    std::cout << "Set Time: " << exec_time0 << "s" << std::endl;
+  
     
     //num_fields
     u16 num_fields = FPGA_Friendly_Product::kNumFields;

@@ -93,21 +93,18 @@ READ_LOOP:
         fr1.present     = buf32[REC0_OFF + 0];
         fr1.ftype       = buf32[REC0_OFF + 1];
         fr1.varint_type = buf32[REC0_OFF + 2];
-        fr1.field_num   = u16(buf32[REC0_OFF + 3] | (buf32[REC0_OFF + 4] << 8));
-        fr1.d0 = u32(buf32[REC0_OFF + 5]) | (u32(buf32[REC0_OFF + 6]) << 8)  | (u32(buf32[REC0_OFF + 7]) << 16)  | (u32(buf32[REC0_OFF + 8]) << 24);
-        fr1.d1 = u32(buf32[REC0_OFF + 9]) | (u32(buf32[REC0_OFF +10]) << 8)  | (u32(buf32[REC0_OFF +11]) << 16)  | (u32(buf32[REC0_OFF +12]) << 24);
+        fr1.field_num   = u16(buf32[REC0_OFF + 4] | (buf32[REC0_OFF + 5] << 8));
+        fr1.d0 = u32(buf32[REC0_OFF + 8]) | (u32(buf32[REC0_OFF + 9]) << 8)  | (u32(buf32[REC0_OFF + 10]) << 16)  | (u32(buf32[REC0_OFF + 11]) << 24);
+        fr1.d1 = u32(buf32[REC0_OFF + 12]) | (u32(buf32[REC0_OFF +13]) << 8)  | (u32(buf32[REC0_OFF +14]) << 16)  | (u32(buf32[REC0_OFF +15]) << 24);
 
         FieldRec fr2;
         fr2.present     = buf32[REC1_OFF + 0];
         fr2.ftype       = buf32[REC1_OFF + 1];
         fr2.varint_type = buf32[REC1_OFF + 2];
-        fr2.field_num   = u16(buf32[REC1_OFF + 3] | (buf32[REC1_OFF + 4] << 8));
-        fr2.d0 = u32(buf32[REC1_OFF + 5]) | (u32(buf32[REC1_OFF + 6]) << 8)  | (u32(buf32[REC1_OFF + 7]) << 16)  | (u32(buf32[REC1_OFF + 8]) << 24);
-        fr2.d1 = u32(buf32[REC1_OFF + 9]) | (u32(buf32[REC1_OFF +10]) << 8)  | (u32(buf32[REC1_OFF +11]) << 16)  | (u32(buf32[REC1_OFF +12]) << 24);
+        fr2.field_num   = u16(buf32[REC1_OFF + 4] | (buf32[REC1_OFF + 5] << 8));
+        fr2.d0 = u32(buf32[REC1_OFF + 8]) | (u32(buf32[REC1_OFF + 9]) << 8)  | (u32(buf32[REC1_OFF + 10]) << 16)  | (u32(buf32[REC1_OFF + 11]) << 24);
+        fr2.d1 = u32(buf32[REC1_OFF + 12]) | (u32(buf32[REC1_OFF +13]) << 8)  | (u32(buf32[REC1_OFF +14]) << 16)  | (u32(buf32[REC1_OFF +15]) << 24);
 
-
-       
-                   
                    
         rec_stream_odd.write(fr1);
         bool last_pair_and_odd = ((num_fields & 1) && (i == pairs - 1));
