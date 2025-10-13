@@ -23,7 +23,11 @@ cc_binary(
     ],
     deps = [
         ":benchmark_proto",
-        "@com_google_protobuf//:protobuf",
+    "@protobuf//:protobuf",
+    ],
+     copts = [
+        "-O3",
+        "-g",
     ],
 )
 
