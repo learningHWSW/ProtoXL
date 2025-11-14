@@ -360,77 +360,27 @@ MERGE_LOOP:
         printf("  Current byte_count(before)=%d blk_count_total=%d\n", (int)byte_count, (int)blk_count_total);
 
         // === (1) Write key+val(varint or len) ===
-        for (int j = 0; j < 15; ++j) {
-        #pragma HLS UNROLL
-            if (j < ef.key_val_len && fr.present == 1) {
-                shift_reg[byte_count + j] = ef.key_val_buf[j];
-            }
-        }
-
-        byte_count += ef.key_val_len;
-
-        printf("  After key/val write: byte_count=%d\n", (int)byte_count);
-
         // === (2) If STRING, read payload from len_stream ===
         
-        //Merge shift reg style code
-        
-        int j_str = 0;
-
+         for (int j = 0; j < 47; ++j) {
+        #pragma HLS UNROLL
+          bool is_key = (j < ef.key_val_len) & (fr.present == 1);
+          bool is_str = (j >= ef.key_val_len) &
+                        ((j - ef.key_val_len) < fr.len) &
+                        ef.is_string;
       
-      for (int j = 0; j < 47; ++j) {
-      #pragma HLS UNROLL
+          byte key_b  = ef.key_val_buf[j];
+          byte str_b  = chunk[j - ef.key_val_len];
       
-          byte out_byte = 0;
-          bool write_en = false;
+          byte val = (is_key ? key_b : (byte)0) |
+                     (is_str ? str_b : (byte)0);
       
-          // ---- KEY/VARINT zone: j < ef.key_val_len ----
-          if (fr.present == 1 && j < ef.key_val_len) {
-              out_byte = ef.key_val_buf[j];
-              write_en = true;
-          }
-          // ---- STRING PAYLOAD zone: ef.key_val_len <= j < TOTAL ----
-          else if (ef.is_string && j >= ef.key_val_len && (j - ef.key_val_len) < fr.len) {
-              out_byte = chunk[j - ef.key_val_len];
-              write_en = true;
-          }
-      
-          // ---- ONE unified write ----
-          if (write_en) {
-              shift_reg[byte_count + j] = out_byte;
-          }
+          if (is_key | is_str)
+              shift_reg[byte_count + j] = val;
       }
       
-      // key/val + string advance
       byte_count += ef.key_val_len;
       if (ef.is_string) byte_count += fr.len;
-        
-        
-        
-        
-        
-        
-        
-        /*
-        byte byte_left = fr.len;
-        byte byte_remaining_count = 0;
-
-        for (int b = 0; b < 32; ++b) {
-        #pragma HLS UNROLL
-            if (ef.is_string && byte_left > 0) {
-                shift_reg[byte_count + b] = chunk[b];
-                printf(" shift_reg[%d] = chunk[%d] = %02x \n", byte_count + b, b, chunk[b] );
-                byte_left--;
-                byte_remaining_count++;
-            }
-        }
-
-        if (ef.is_string) {
-            byte_count += byte_remaining_count;
-            printf("  Added string payload: +%d bytes (total now %d)\n",
-                   (int)byte_remaining_count, (int)byte_count);
-        }
-        */
         
         
         
