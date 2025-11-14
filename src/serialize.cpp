@@ -137,7 +137,7 @@ READ_LOOP:
 
                 for (int k = 0; k < 32; k++) {
                 #pragma HLS UNROLL
-                    if (remaining > 0) {
+                    if (k < remaining) {
                         tmp_vec32[k] = buf32[local_offset + k];
                         printf("tmp_vec32[%d] = buf32[%d] = %02x\n", k, local_offset + k, buf32[local_offset + k]);
                         remaining--;
@@ -175,7 +175,7 @@ READ_LOOP:
             printf(" [STATE1] reading payload... remaining=%d count=%d\n", (int)remaining, (int)count);
             for (int k = 0; k < 32; k++) {
             #pragma HLS UNROLL
-                if (remaining > 0) {
+                if (k < remaining) {
                     tmp_vec32[k] = buf32[k];
                     remaining--;
                 } else {
@@ -373,6 +373,45 @@ MERGE_LOOP:
 
         // === (2) If STRING, read payload from len_stream ===
         
+        //Merge shift reg style code
+        
+        int j_str = 0;
+
+      
+      for (int j = 0; j < 47; ++j) {
+      #pragma HLS UNROLL
+      
+          byte out_byte = 0;
+          bool write_en = false;
+      
+          // ---- KEY/VARINT zone: j < ef.key_val_len ----
+          if (fr.present == 1 && j < ef.key_val_len) {
+              out_byte = ef.key_val_buf[j];
+              write_en = true;
+          }
+          // ---- STRING PAYLOAD zone: ef.key_val_len <= j < TOTAL ----
+          else if (ef.is_string && j >= ef.key_val_len && (j - ef.key_val_len) < fr.len) {
+              out_byte = chunk[j - ef.key_val_len];
+              write_en = true;
+          }
+      
+          // ---- ONE unified write ----
+          if (write_en) {
+              shift_reg[byte_count + j] = out_byte;
+          }
+      }
+      
+      // key/val + string advance
+      byte_count += ef.key_val_len;
+      if (ef.is_string) byte_count += fr.len;
+        
+        
+        
+        
+        
+        
+        
+        /*
         byte byte_left = fr.len;
         byte byte_remaining_count = 0;
 
@@ -391,6 +430,7 @@ MERGE_LOOP:
             printf("  Added string payload: +%d bytes (total now %d)\n",
                    (int)byte_remaining_count, (int)byte_count);
         }
+        */
         
         
         
