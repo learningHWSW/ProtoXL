@@ -452,6 +452,23 @@ switch(state) {
 
             byte_count -= 32;
             }
+            
+            if ((f == pairs - 1) && byte_count < 32) {
+            hls::vector<byte,32> out_vec_local;
+
+           
+            for (int j = 0; j < 32; j++) {
+            #pragma HLS UNROLL
+                out_vec_local[j] = shift_reg[j];
+            }
+
+            out_array[blk_count_total] = out_vec_local;
+            blk_count_total++;
+            printf(" [last] blk_count_total = %d\n", blk_count_total);
+
+            byte_count -= 32;
+           }
+           
             printf(" [state 0] byte_count = %d\n", byte_count);
                 
            if (fr.present == 0) {
@@ -516,7 +533,29 @@ switch(state) {
 
             byte_count -= 32;
             }
+            
             printf(" [state 1] byte_count = %d\n", byte_count);
+            
+            
+            
+            if ((f == pairs - 1) && byte_count < 32) {
+            hls::vector<byte,32> out_vec_local;
+
+           
+            for (int j = 0; j < 32; j++) {
+            #pragma HLS UNROLL
+                out_vec_local[j] = shift_reg[j];
+            }
+
+            out_array[blk_count_total] = out_vec_local;
+            blk_count_total++;
+            printf(" [last] blk_count_total = %d\n", blk_count_total);
+
+            byte_count -= 32;
+           }
+           
+        
+        
         
             if (count == 0) {
                 state = 0;
@@ -541,7 +580,7 @@ switch(state) {
         
         // === (3) Flush if 32B filled ===
         // === (4) Final flush ===
-        
+        /*
         if ((f == pairs - 1) && byte_count < 32) {
             hls::vector<byte,32> out_vec_local;
 
@@ -556,7 +595,8 @@ switch(state) {
             printf(" [last] blk_count_total = %d\n", blk_count_total);
 
            // byte_count -= 32;
-        }
+        }*/
+        
     
        
   } 
