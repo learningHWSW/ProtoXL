@@ -161,7 +161,7 @@ READ_LOOP:
                 state = 0;
                 printf(" [STATE0] -> STATE0 (default)\n");
             }
-            rec_stream_odd.write(fr1); 
+            //rec_stream_odd.write(fr1); 
             break;
         }
 
@@ -268,7 +268,7 @@ ENCODE_VARINT_LOOP:
     
             
             ef.key_val_buf[i] = has_next ? (byte)(byte_val | 0x80) : (byte)byte_val;
-            
+            printf("ef.key_val_buf[%d] = %02x\n", i, ef.key_val_buf[i]);
             ef.key_val_len = i + 1;
             
 
@@ -313,10 +313,10 @@ ENCODE_ODD_LOOP:
   pass_stream_odd.write(fr);
   hls::vector<byte,32> payload = len_stream_re_odd.read();
   len_stream_em_odd.write(payload);
+  printf("[ENCODE_BLOCK DONE] processed %d fields\n", fi);
   
 
     }
-     printf("ENCODE_BLOCK DONE] processed %d fields\n", (int)pairs);
 }
 
 
@@ -350,7 +350,6 @@ ENCODE_ODD_LOOP:
 	
     }
 }
-
 */
 
 
@@ -367,7 +366,7 @@ void merge_block(
     
     const int SHIFT_REG_SIZE = 64;
     byte shift_reg[SHIFT_REG_SIZE];
-    #pragma HLS ARRAY_PARTITION variable=shift_reg complete
+    //#pragma HLS ARRAY_PARTITION variable=shift_reg complete
      
 
 
