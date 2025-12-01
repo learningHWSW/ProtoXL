@@ -66,155 +66,140 @@ struct EncodedField {
 
 
 // =========================================================
-// Debug-enhanced version of read_block()
+// Stage 1: Read Block (Round-Robin Distributor with Padding)
 // =========================================================
-
 void read_block(
     hls::vector<byte,32>* field_array,
+    // Odd Output
     hls::stream<FieldRec> &rec_stream_odd,
-    hls::stream<hls::vector<byte,32>> &len_stream_re, 
-    u16 num_fields
+    hls::stream<hls::vector<byte,32>> &len_stream_re_odd, 
+    // Even Output
+    hls::stream<FieldRec> &rec_stream_even,
+    hls::stream<hls::vector<byte,32>> &len_stream_re_even,
+    u16 num_fields // Total 32B chunks to read
 ) {
-    const int HEADER_VECS = 1;
+    // Process pairs of chunks (Odd, Even)
+    //u16 pairs = (num_fields + 1) / 2;
     u16 pairs = num_fields;
-    u32 vec_idx = HEADER_VECS;
+    u32 vec_idx = 1; // Start after header
     u16 local_offset = 0;
 
     hls::vector<byte,32> tmp_vec32;
     ap_uint<13> count = 0;
     ap_uint<2> state = 0;
+    
+    bool check_odd = 0;
+    FieldRec fr1, fr2;
 
 READ_LOOP:
     for (u16 i = 0; i < pairs; ++i) {
     #pragma HLS PIPELINE II=1
 
+        // ---------------------------------------------------------
+        // 1. Process Chunk 1 (Odd Stream)
+        // ---------------------------------------------------------
         byte buf32[32];
-    #pragma HLS ARRAY_PARTITION variable=buf32 complete
+        #pragma HLS ARRAY_PARTITION variable=buf32 complete
 
-        // === Stage 1: Load 32B vector ===
         for (int j = 0; j < 32; j++) {
         #pragma HLS UNROLL
             buf32[j] = field_array[vec_idx][j];
+           
         }
 
-        FieldRec fr1;
+        
         fr1.present     = buf32[0];
         fr1.ftype       = buf32[1];
         fr1.varint_type = buf32[2];
         fr1.field_num   = u16(buf32[3] | (buf32[4] << 8));
         fr1.len         = u16(buf32[5] | (buf32[6] << 8));
-        fr1.d0 = ((u32)buf32[8])        |
-                 ((u32)buf32[9] << 8)   |
-                 ((u32)buf32[10] << 16) |
-                 ((u32)buf32[11] << 24);
-        fr1.d1 = ((u32)buf32[12])       |
-                 ((u32)buf32[13] << 8)  |
-                 ((u32)buf32[14] << 16) |
-                 ((u32)buf32[15] << 24);
+        fr1.d0 = ((u32)buf32[8]) | ((u32)buf32[9] << 8) | ((u32)buf32[10] << 16) | ((u32)buf32[11] << 24);
+        fr1.d1 = ((u32)buf32[12]) | ((u32)buf32[13] << 8) | ((u32)buf32[14] << 16) | ((u32)buf32[15] << 24);
 
-        printf("\n[READ_BLOCK] Field %d -----------------------------\n", (int)i);
-        printf(" present=%d ftype=%d varint_type=%d field_num=%d len=%d\n",
-                (int)fr1.present, (int)fr1.ftype, (int)fr1.varint_type,
-                (int)fr1.field_num, (int)fr1.len);
-        printf(" d0=%08x d1=%08x\n", (unsigned)fr1.d0, (unsigned)fr1.d1);
-        printf(" state=%d, vec_idx=%d\n", (int)state, (int)vec_idx);
-
+        // Update State for fr1
+        printf("\n[READ_BLOCK] Field %d -----------------------------\n", i);
+        printf(" present=%d ftype=%d varint_type=%d field_num=%d len=%d\n", fr1.present, fr1.ftype, fr1.varint_type, fr1.field_num, fr1.len);
+        printf(" d0=%08x d1=%08x\n", fr1.d0, fr1.d1);
+        printf(" state=%d, vec_idx=%d\n", state, vec_idx);
+        
         switch (state) {
-
-        // ---------------------- STATE 0 ----------------------
-        case 0: {
-           
-            count = 1 + ((fr1.len - 24 + 31) >> 5);
-           
-
-            printf(" [STATE0] len=%d -> count=%d\n", (int)fr1.len, (int)count);
-
-            if (fr1.ftype == 2) {
-                local_offset = 8;
-                printf(" [STATE0] ftype=2 => reading payload (local_offset=%d)\n", (int)local_offset);
-
-                for (int k = 0; k < 24; k++) {
-                #pragma HLS UNROLL
-                tmp_vec32[k] = buf32[local_offset + k];
-                printf("tmp_vec32[%d] = buf32[%d] = %02x\n", k, local_offset + k, buf32[local_offset + k]);
-                  
+            case 0: {
+            
+                printf(" [STATE0] len=%d -> count=%d\n", (int)fr1.len, (int)count);
+                count = 1 + ((fr1.len - 24 + 31) >> 5);
+                if (fr1.ftype == 2) {
+                    local_offset = 8;
+                    for (int k = 0; k < 24; k++) {
+                        #pragma HLS UNROLL
+                       
+                        tmp_vec32[k] = buf32[local_offset + k];
+                        printf("tmp_vec32[%d] = buf32[%d] = %02x\n", k, local_offset + k, buf32[local_offset + k]);
+                    }
+                    count--;
                 }
-               
+                
+                // FSM transitions
+                if (fr1.present == 0) {
+                    state = 2;
+                    printf(" [STATE0] -> STATE2 (present=0)\n");
+                }
+                else if (fr1.ftype == 0 || (fr1.ftype == 2 && fr1.len < 24)) {
+                    state = 0;
+                    printf(" [STATE0] -> STATE0 (varint or string with less 24 len)\n");
+                } 
+                else if (fr1.ftype == 2 && fr1.len > 24) {
+                    state = 1;
+                    printf(" [STATE0] -> STATE1 (string/bytes)\n");
+                } 
+                else {
+                    state = 0;
+                    printf(" [STATE0] -> STATE0 (default)\n");
+                }
+                break;
+            }
+            case 1: {
+                printf(" [STATE1] reading payload...  count=%d\n",  (int)count);
+                local_offset = 0;
+                for (int k = 0; k < 32; k++) {
+                    #pragma HLS UNROLL
+                    tmp_vec32[k] = buf32[local_offset + k];
+                    printf("tmp_vec32[%d] = buf32[%d] = %02x\n", k, local_offset + k, buf32[local_offset + k]);
+                }
                 count--;
-            }
-            
-
-            // FSM transitions
-            if (fr1.present == 0) {
-                state = 2;
-                printf(" [STATE0] -> STATE2 (present=0)\n");
-            }
-            else if (fr1.ftype == 0 || (fr1.ftype == 2 && fr1.len < 24)) {
-                state = 0;
-                printf(" [STATE0] -> STATE0 (varint or string with less 24 len)\n");
-            } 
-            else if (fr1.ftype == 2 && fr1.len > 24) {
-                state = 1;
-                printf(" [STATE0] -> STATE1 (string/bytes)\n");
-            } 
-            else {
-                state = 0;
-                printf(" [STATE0] -> STATE0 (default)\n");
-            }
-            //rec_stream_odd.write(fr1); 
-            break;
-        }
-
-        // ---------------------- STATE 1 ----------------------
-        case 1: {
-            printf(" [STATE1] reading payload...  count=%d\n",  (int)count);
-            local_offset = 0;
-            
-            for (int k = 0; k < 32; k++) {
-            #pragma HLS UNROLL
-            
-                tmp_vec32[k] = buf32[local_offset + k];
-                printf("tmp_vec32[%d] = buf32[%d] = %02x\n", k, local_offset + k, buf32[local_offset + k]);
-            }
-            count--;
-            printf(" [STATE1] payload chunk read -> count=%d\n", (int)count);
-
-            if (count == 0) {
+                if (count == 0) {
                 state = 0;
                 printf(" [STATE1] -> STATE0 (payload done)\n");
-            } else {
-                state = 1;
-                printf(" [STATE1] -> STATE1 (continue)\n");
+                } else {
+                    state = 1;
+                    printf(" [STATE1] -> STATE1 (continue)\n");
+                }
+                break;
             }
-            
-          //len_stream_re.write(tmp_vec32);
-          break;
-        }
-
-        // ---------------------- STATE 2 ---------------------
-          
-        case 2: {
+            case 2: {
               printf(" [STATE2] idle, skipping field\n");
           
               break;
             }  
-            
-        } // switch(state)
+        }
         
-        
-
         vec_idx++;
 
-        // Output to streams
-        len_stream_re.write(tmp_vec32);
-        rec_stream_odd.write(fr1);
+      
+          check_odd = (i % 2 != 0);
+        
+          if (!check_odd){
+            rec_stream_even.write(fr1);
+            len_stream_re_even.write(tmp_vec32);
+          } else {
+            rec_stream_odd.write(fr1);
+            len_stream_re_odd.write(tmp_vec32);
+          }
+        
+            
+        }
 
-        printf(" [WRITE] len_stream_re + rec_stream_odd written. vec_idx=%d\n", (int)vec_idx);
+        
     }
-
-    printf("[READ_BLOCK DONE] processed %d fields\n", (int)pairs);
-}
-
 
 
 
@@ -223,73 +208,99 @@ u64 zigzag64(ap_int<64> val) { return (val << 1) ^ (val >> 63); }
 
 
 
+static int get_varint_len(u64 val) {
+    #pragma HLS INLINE
+    if (val < (1ULL << 7)) return 1;
+    if (val < (1ULL << 14)) return 2;
+    if (val < (1ULL << 21)) return 3;
+    if (val < (1ULL << 28)) return 4;
+    if (val < (1ULL << 35)) return 5;
+    if (val < (1ULL << 42)) return 6;
+    if (val < (1ULL << 49)) return 7;
+    if (val < (1ULL << 56)) return 8;
+    if (val < (1ULL << 63)) return 9;
+    return 10;
+}
+
 EncodedField encode_field(FieldRec fr) {
-    const int MAX_KEY_BYTES = 5;
-    const int MAX_VAL_BYTES = 10;
-    const int MAX_KEY_VAL_BYTES = MAX_KEY_BYTES + MAX_VAL_BYTES;
+    #pragma HLS INLINE 
 
     EncodedField ef;
-//#pragma HLS ARRAY_PARTITION variable=ef.key_val_buf complete dim=1
+    
 
-    // 1. key : (wire_type = 0 for varint, 2 for length-delimited)
+    
+   
     u64 key = ((u64)fr.field_num << 3) | ((fr.ftype == 0) ? 0u : 2u);
 
-    u64 val_to_encode = 0;
+ 
+    u64 val_raw = 0;
     bool is_string = (fr.ftype == 2);
 
-    if (fr.ftype == 0) {
-        // Varint 
+    if (fr.ftype == 0) { // Varint
         u64 value64 = (((u64)fr.d1) << 32) | fr.d0;
-        val_to_encode = value64;
         if (fr.varint_type == 4)
-            val_to_encode = zigzag32((ap_int<32>)value64);
+            val_raw = zigzag32((ap_int<32>)value64);
         else if (fr.varint_type == 5)
-            val_to_encode = zigzag64((ap_int<64>)value64);
-    } else if (is_string) {
-        // length-delimited
-        val_to_encode = (u64)fr.len;
+            val_raw = zigzag64((ap_int<64>)value64);
+        else
+            val_raw = value64;
+    } else { // String Length
+        val_raw = (u64)fr.len;
     }
 
-    // 2. key, value(varint or len)
-    ef.key_val_len = 0;
-    u64 kv_array[2] = {key, val_to_encode};
-    int kv_idx = 0;
-    u64 current_val = kv_array[kv_idx];
-    bool encoding_done = false;
+   
 
-ENCODE_VARINT_LOOP:
-    for (int i = 0; i < MAX_KEY_VAL_BYTES; i++) {
-    #pragma HLS UNROLL
-        if (!encoding_done) {
-            byte byte_val = current_val & 0x7F;
-            current_val >>= 7;
-            bool has_next = (current_val != 0);
-            
+    int key_len = get_varint_len(key);
+    int val_len = get_varint_len(val_raw);
+    int total_len = key_len + val_len;
+
     
-            
-            ef.key_val_buf[i] = has_next ? (byte)(byte_val | 0x80) : (byte)byte_val;
-            printf("ef.key_val_buf[%d] = %02x\n", i, ef.key_val_buf[i]);
-            ef.key_val_len = i + 1;
-            
+    ap_uint<120> buffer = 0;
 
-            if (!has_next) {
-                          
-                if (kv_idx == 0) {
-                    kv_idx = 1;
-                    current_val = kv_array[kv_idx];
-                } else {
-                    encoding_done = true;
-                }
-            }
+    
+    ap_uint<80> key_encoded = 0; 
+    for (int i = 0; i < 10; i++) {
+        #pragma HLS UNROLL
+        if (i < key_len) {
+            
+            ap_uint<7> chunk = (key >> (i * 7)) & 0x7F;
+            
+            bool is_last = (i == key_len - 1);
+            key_encoded.range(i*8 + 7, i*8) = chunk | (is_last ? 0 : 0x80);
         }
     }
 
-    // 3. output
+   
+    ap_uint<80> val_encoded = 0;
+    for (int i = 0; i < 10; i++) {
+        #pragma HLS UNROLL
+        if (i < val_len) {
+            ap_uint<7> chunk = (val_raw >> (i * 7)) & 0x7F;
+            bool is_last = (i == val_len - 1);
+            val_encoded.range(i*8 + 7, i*8) = chunk | (is_last ? 0 : 0x80);
+        }
+    }
+
+    
+    buffer = key_encoded;
+    
+   
+    ap_uint<120> val_shifted = (ap_uint<120>)val_encoded;
+    val_shifted = val_shifted << (key_len * 8); 
+    buffer |= val_shifted;
+
+    
+    for (int i = 0; i < 15; i++) {
+        #pragma HLS UNROLL
+        ef.key_val_buf[i] = buffer.range(i*8 + 7, i*8);
+    }
+
+    ef.key_val_len = total_len;
     ef.is_string = is_string;
-    ef.str_len = ef.key_val_len;
+    ef.str_len = total_len; 
+
     return ef;
 }
-
 
 
 void encode_block_odd(
@@ -302,27 +313,28 @@ void encode_block_odd(
     
 ) {
      u16 pairs = num_fields;
+     bool check_odd = 0;
 
 ENCODE_ODD_LOOP:
     for (u16 fi = 0; fi < pairs; ++fi) {
     #pragma HLS PIPELINE II=1
 	
-	FieldRec fr = rec_stream_odd.read();
-	EncodedField ef = encode_field(fr);
-  encoded_stream_odd.write(ef);
-  pass_stream_odd.write(fr);
-  hls::vector<byte,32> payload = len_stream_re_odd.read();
-  len_stream_em_odd.write(payload);
-  printf("[ENCODE_BLOCK DONE] processed %d fields\n", fi);
-  
+    check_odd = (fi % 2 != 0);
+    if (check_odd){
+    	FieldRec fr = rec_stream_odd.read();
+    	EncodedField ef = encode_field(fr);
+      encoded_stream_odd.write(ef);
+      pass_stream_odd.write(fr);
+      hls::vector<byte,32> payload = len_stream_re_odd.read();
+      len_stream_em_odd.write(payload);
+      printf("[ENCODE_BLOCK_ODD DONE] processed %d fields\n", fi);
+    }
 
     }
 }
 
 
 
-
-/*
 
 void encode_block_even(
     hls::stream<FieldRec> &rec_stream_even,
@@ -334,42 +346,48 @@ void encode_block_even(
     
 ) {
      u16 pairs = num_fields;
+     bool check_odd = 0;
 
-ENCODE_ODD_LOOP:
+ENCODE_EVEN_LOOP:
     for (u16 fi = 0; fi < pairs; ++fi) {
     #pragma HLS PIPELINE II=1
-	
-	FieldRec fr = rec_stream_even.read();
-	EncodedField ef = encode_field(fr);
-  encoded_stream_even.write(ef);
-  pass_stream_even.write(fr);
-  hls::vector<byte,32> payload = len_stream_re_even.read();
-  len_stream_em_even.write(payload);
-  
+    
+	  check_odd = (fi % 2 != 0);
+    if (!check_odd){
+    	FieldRec fr = rec_stream_even.read();
+    	EncodedField ef = encode_field(fr);
+      encoded_stream_even.write(ef);
+      pass_stream_even.write(fr);
+      hls::vector<byte,32> payload = len_stream_re_even.read();
+      len_stream_em_even.write(payload);
+      printf("[ENCODE_BLOCK_EVEN DONE] processed %d fields\n", fi);
+    }
         
 	
     }
 }
-*/
+
 
 
 
 void merge_block(
+    // Odd Inputs
     hls::stream<FieldRec> &pass_stream_odd,
     hls::stream<EncodedField> &encoded_stream_odd,
-    hls::stream<hls::vector<byte,32>> &len_stream_em,
+    hls::stream<hls::vector<byte,32>> &len_stream_em_odd,
+    // Even Inputs
+    hls::stream<FieldRec> &pass_stream_even,
+    hls::stream<EncodedField> &encoded_stream_even,
+    hls::stream<hls::vector<byte,32>> &len_stream_em_even,
+    // Output
     hls::vector<byte,32>* out_array,
     int* out_size,
     u16 num_fields
-    
 ) {
     
-    const int SHIFT_REG_SIZE = 64;
-    byte shift_reg[SHIFT_REG_SIZE];
-    //#pragma HLS ARRAY_PARTITION variable=shift_reg complete
-     
-
-
+    ap_uint<512> shift_buffer = 0; 
+    
+    
     
     u16 pairs = num_fields;
     ap_uint<8> byte_count = 0;
@@ -379,208 +397,238 @@ void merge_block(
     hls::vector<byte,32> out_vec_local;
     ap_uint<13> count = 0;
     ap_uint<2> state = 0;
-   
+    ap_uint<256> current_data_bits = 0;
+    FieldRec fr;
+    EncodedField ef;
+    bool check_odd = 0;
+    
+    
 
     printf("=== [merge_block] START ===\n");
-    printf("num_fields = %d, state = %d\n", (int)num_fields, (int)state);
- 
-shift_reg_reset:
-    for (int j = 0; j < SHIFT_REG_SIZE; j++) {
-            #pragma HLS UNROLL
-                shift_reg[j] = 0;
-    }
-
 
 MERGE_LOOP:
     for (u16 f = 0; f < pairs; ++f) {
     #pragma HLS PIPELINE II=1
     
-    
-       FieldRec fr = pass_stream_odd.read();
-       EncodedField ef = encoded_stream_odd.read();
-       chunk = len_stream_em.read();
+   check_odd = (f % 2 != 0);
+    if (check_odd){ 
+        fr = pass_stream_odd.read();
+        ef = encoded_stream_odd.read();
+        chunk = len_stream_em_odd.read();
 
-        
-        
-        
-        
-        printf("\n[merge_block] Field #%d -------------------\n", f);
-        
-        printf("  Current byte_count(before)=%d blk_count_total=%d\n", (int)byte_count, (int)blk_count_total);
-        printf("  Current state=%d\n", state);
+        // 현재 루프에서 들어올 32바이트 데이터를 임시 저장할 변수 (256 bits)
+        current_data_bits = 0;
 
-        // === (1) Write key+val(varint or len) ===
-        // === (2) If STRING, read payload from len_stream ===
-        
-      
-      
-    
-     
-switch(state) {
-        
-        // ---------------------- STATE 0 ----------------------
-        case 0: {
-        
-        
-        count = 1 + ((fr.len - 24 + 31) >> 5);
-        
-         printf("  present=%d ftype=%d field_num=%d len=%d varint_type=%d\n", (int)fr.present, (int)fr.ftype, (int)fr.field_num, (int)fr.len, (int)fr.varint_type);
-         printf("  ef.key_val_len=%d is_string=%d\n", (int)ef.key_val_len, (int)ef.is_string);
-
-        
-        
-        
-        OUT_LOOP_state_0:      
-              for (int j = 0; j < 32; ++j) {  
-                #pragma HLS UNROLL 
-                bool is_key = (j < ef.key_val_len) & (fr.present == 1); 
-                bool is_str = (j >= ef.key_val_len) & ((j - ef.key_val_len) < 24) & ef.is_string; 
-                printf(" is_key = %d, is_str = %d\n",is_key, is_str);
+        switch(state) {
+            case 0: {
+                count = 1 + ((fr.len - 24 + 31) >> 5);
                 
-                byte key_b = ef.key_val_buf[j]; 
-                byte str_b = chunk[j - ef.key_val_len]; 
-                shift_reg[byte_count + j] = (is_key ? key_b : (byte)0) | (is_str ? str_b : (byte)0); 
-               
-               
-                printf("shift_reg[%d] = %02x\n", byte_count + j, shift_reg[byte_count + j]);
+                 printf("  present=%d ftype=%d field_num=%d len=%d varint_type=%d\n", (int)fr.present, (int)fr.ftype, (int)fr.field_num, (int)fr.len, (int)fr.varint_type);
+                 printf("  ef.key_val_len=%d is_string=%d\n", (int)ef.key_val_len, (int)ef.is_string);
+                
+                
+                for (int j = 0; j < 32; j++) {
+                    #pragma HLS UNROLL
+                    bool is_key = (j < ef.key_val_len) & (fr.present == 1);
+                    bool is_str = (j >= ef.key_val_len) & ((j - ef.key_val_len) < 24) & ef.is_string;
+                    printf(" is_key = %d, is_str = %d\n",is_key, is_str);
+                
+                    
+                    byte key_b = ef.key_val_buf[j];
+                    byte str_b = chunk[j - ef.key_val_len];
+                    byte out_b = (is_key ? key_b : (byte)0) | (is_str ? str_b : (byte)0);
+
+                    
+                    current_data_bits.range(j*8 + 7, j*8) = out_b;
+                    printf(" out_b = %02x\n",out_b);
                 
                 }
+
                 
-            count--;
-            u16 capped_len = (fr.len <= 24) ? fr.len : (u16)24;
-            u16 add_bytes = ef.key_val_len + (ef.is_string ? capped_len : (u16)0);
-            byte_count += add_bytes;
-           
-            printf(" [state 0] byte_count = %d\n", byte_count);
-            
-            
-            local_len = fr.len;
-            
-            // === (3) Flush if 32B filled ===
-            // === (4) Final flush ===
-            if (byte_count >= 32 || (f == pairs - 1)) {
-            
-
-         
-            for (int j = 0; j < 32; j++) {
-            #pragma HLS UNROLL
-                out_vec_local[j] = shift_reg[j];
-                printf("out_vec_local[%d] = shift_reg[%d] = %02x;\n", j, j, out_vec_local[j]);
-                shift_reg[j] = shift_reg[j + 32];
-                printf("shift_reg[%d] = %02x\n", j, shift_reg[j]);
-            }
-
-            out_array[blk_count_total] = out_vec_local;
-            blk_count_total++;
-
-            byte_count -= 32;
-            }
-            
-            
-            printf(" [state 0] byte_count = %d\n", byte_count);
+                ap_uint<512> shifted_incoming = (ap_uint<512>)current_data_bits;
+                shifted_incoming = shifted_incoming << (byte_count * 8);
                 
-           if (fr.present == 0) {
-                state = 2;
-                printf(" [STATE0] -> STATE2 (present=0)\n");
+                
+                shift_buffer |= shifted_incoming;
+
+                
+                u16 capped_len = (fr.len <= 24) ? fr.len : (u16)24;
+                u16 add_bytes = ef.key_val_len + (ef.is_string ? capped_len : (u16)0);
+                byte_count += add_bytes;
+                local_len = fr.len;
+                count--;
+               
+                
+                 printf(" state = %d\n",state);                
+                 printf(" byte_count = %d\n",byte_count);
+                 printf(" count = %d\n",count);
+                 
+                
+                if (fr.present == 0) state = 2;
+                else if (fr.ftype == 0 || (fr.ftype == 2 && fr.len < 24)) state = 0;
+                else if (fr.ftype == 2 && fr.len > 24) state = 1;
+                else state = 0;
+                
+                break;
             }
-            else if (fr.ftype == 0 || (fr.ftype == 2 && fr.len < 24)) {
-                state = 0;
-                printf(" [STATE0] -> STATE0 (varint or string with less 24 len)\n");
-            } 
-            else if (fr.ftype == 2 && fr.len > 24) {
-                state = 1;
-                printf(" [STATE0] -> STATE1 (string/bytes)\n");
-            } 
-            else {
-                state = 0;
-                printf(" [STATE0] -> STATE0 (default)\n");
+
+            case 1: { // STRING_LOOP
+                 
+                 for (int j = 0; j < 32; j++) {
+                    #pragma HLS UNROLL
+                    current_data_bits.range(j*8 + 7, j*8) = chunk[j];
+                    printf("chunk[%d] = %02x\n",j, chunk[j]);
+                 }
+
+                 
+                 ap_uint<512> shifted_incoming = (ap_uint<512>)current_data_bits;
+                 shifted_incoming = shifted_incoming << (byte_count * 8);
+                 shift_buffer |= shifted_incoming;
+
+                 count--;
+                 local_len -= 24; 
+                 u16 capped_len = (local_len <= 32) ? local_len : (u16)32;
+                 byte_count += capped_len;
+                 
+                 
+                 printf(" state = %d\n",state);
+                 printf(" byte_count = %d\n",byte_count);
+                 printf(" count = %d\n",count);
+                 
+
+                 if (count == 0) state = 0;
+                 else state = 1;
+                 
+                 break;
             }
-                  
-           break;
+            case 2: break;
+        }
+  }else {
+        
+        
+        fr = pass_stream_even.read();
+        ef = encoded_stream_even.read();
+        chunk = len_stream_em_even.read();
+
+       
+        current_data_bits = 0;
+
+        switch(state) {
+            case 0: {
+                count = 1 + ((fr.len - 24 + 31) >> 5);
+                
+                 printf("  present=%d ftype=%d field_num=%d len=%d varint_type=%d\n", (int)fr.present, (int)fr.ftype, (int)fr.field_num, (int)fr.len, (int)fr.varint_type);
+                 printf("  ef.key_val_len=%d is_string=%d\n", (int)ef.key_val_len, (int)ef.is_string);
+                
+                
+                for (int j = 0; j < 32; j++) {
+                    #pragma HLS UNROLL
+                    bool is_key = (j < ef.key_val_len) & (fr.present == 1);
+                    bool is_str = (j >= ef.key_val_len) & ((j - ef.key_val_len) < 24) & ef.is_string;
+                    printf(" is_key = %d, is_str = %d\n",is_key, is_str);
+                
+                    
+                    byte key_b = ef.key_val_buf[j];
+                    byte str_b = chunk[j - ef.key_val_len];
+                    byte out_b = (is_key ? key_b : (byte)0) | (is_str ? str_b : (byte)0);
+
+                    
+                    current_data_bits.range(j*8 + 7, j*8) = out_b;
+                    printf(" out_b = %02x\n",out_b);
+                
+                }
+
+                
+                ap_uint<512> shifted_incoming = (ap_uint<512>)current_data_bits;
+                shifted_incoming = shifted_incoming << (byte_count * 8);
+                
+                
+                shift_buffer |= shifted_incoming;
+
+                
+                u16 capped_len = (fr.len <= 24) ? fr.len : (u16)24;
+                u16 add_bytes = ef.key_val_len + (ef.is_string ? capped_len : (u16)0);
+                byte_count += add_bytes;
+                local_len = fr.len;
+                count--;
+                
+                
+
+        
+                 printf(" state = %d\n",state);                
+                 printf(" byte_count = %d\n",byte_count);
+                 printf(" count = %d\n",count);
+                 
+               
+                if (fr.present == 0) state = 2;
+                else if (fr.ftype == 0 || (fr.ftype == 2 && fr.len < 24)) state = 0;
+                else if (fr.ftype == 2 && fr.len > 24) state = 1;
+                else state = 0;
+                
+                break;
+            }
+
+            case 1: { // STRING_LOOP
+                 
+                 for (int j = 0; j < 32; j++) {
+                    #pragma HLS UNROLL
+                    current_data_bits.range(j*8 + 7, j*8) = chunk[j];
+                    printf("chunk[%d] = %02x\n",j, chunk[j]);
+                 }
+
+                 
+                 ap_uint<512> shifted_incoming = (ap_uint<512>)current_data_bits;
+                 shifted_incoming = shifted_incoming << (byte_count * 8);
+                 shift_buffer |= shifted_incoming;
+
+                 count--;
+                 local_len -= 24; 
+                 u16 capped_len = (local_len <= 32) ? local_len : (u16)32;
+                 byte_count += capped_len;
+                 
+        
+                 printf(" state = %d\n",state);
+                 printf(" byte_count = %d\n",byte_count);
+                 printf(" count = %d\n",count);
+                 
+
+                 if (count == 0) state = 0;
+                 else state = 1;
+                 
+                 break;
+            }
+            case 2: break;
         }
 
-        // ---------------------- STATE 1 ----------------------
-        case 1: {
-        
-        
        
-           printf("STRING_LOOP \n");
-           
-        STRING_LOOP_state_1:
-            for (int j = 0; j < 32; ++j) {
-            #pragma HLS UNROLL
-        
-                shift_reg[byte_count + j] = chunk[j];
-                
-                printf("shift_reg[%d] = %02x\n",  j, shift_reg[byte_count + j]);
-            }
-            
-        
-            count--;
-            local_len-=24;
-            
-            u16 capped_len = (local_len <= 32) ? local_len : (u16)32; 
-            byte_count += capped_len;
-            
-            printf(" [STATE1] payload chunk read -> count=%d\n", (int)count);
-            printf(" [state 1] byte_count = %d\n", byte_count);
-            
-            
-            // === (3) Flush if 32B filled ===
-            // === (4) Final flush ===
-            if (byte_count >= 32 || (f == pairs - 1)) {
-            
-            for (int j = 0; j < 32; j++) {
-            #pragma HLS UNROLL
-                out_vec_local[j] = shift_reg[j];
-                printf("out_vec_local[%d] = shift_reg[%d] = %02x;\n", j, j, out_vec_local[j]);
-                shift_reg[j] = shift_reg[j + 32];
-                printf("shift_reg[%d] = %02x\n", j, shift_reg[j]);
-            }
 
+        
+     }
+     
+     if (byte_count >= 32 || (f == pairs - 1)) {
+            
+           
+            ap_uint<256> out_bits = shift_buffer.range(255, 0);
+            
+            
+            for(int k=0; k<32; k++) {
+                #pragma HLS UNROLL
+                out_vec_local[k] = out_bits.range(k*8+7, k*8);
+            }
+            
             out_array[blk_count_total] = out_vec_local;
             blk_count_total++;
-            printf(" [state 1] blk_count_total = %d\n", blk_count_total);
-
+            
+            
+            shift_buffer = shift_buffer >> 256;
+            
             byte_count -= 32;
-            }
             
-            printf(" [state 1] byte_count = %d\n", byte_count);
-            
-
-        
-            if (count == 0) {
-                state = 0;
-                printf(" [STATE1] -> STATE0 (payload done)\n");
-            } else {
-                state = 1;
-                printf(" [STATE1] -> STATE1 (continue)\n");
-            }
-            break;
-          }
-        
-       // ---------------------- STATE 2 ----------------------
-       case 2: {
-            printf(" [STATE2] idle, skipping field\n");
-            break;
-       
         }
-        
-      
+     
+    }
+    *out_size = blk_count_total;
 }
-
-      
-        
-      
-       
-    
-       
-  } 
-
- *out_size = blk_count_total;
-
-}
-
 
 
 
@@ -603,24 +651,33 @@ extern "C" void serialize(
     hls::stream<EncodedField> encoded_stream_odd("encoded_stream_odd");
     hls::stream<FieldRec> pass_stream_odd("pass_stream_odd");
     hls::stream<hls::vector<byte,32>> len_stream_re_odd("len_stream_re_odd"); 
-    hls::stream<hls::vector<byte,32>> len_stream_em_odd("len_stream_em_odd"); 
+    hls::stream<hls::vector<byte,32>> len_stream_em_odd("len_stream_em_odd");
+    
+    hls::stream<FieldRec> rec_stream_even("rec_stream_even");
+    hls::stream<EncodedField> encoded_stream_even("encoded_stream_even");
+    hls::stream<FieldRec> pass_stream_even("pass_stream_even");
+    hls::stream<hls::vector<byte,32>> len_stream_re_even("len_stream_re_even"); 
+    hls::stream<hls::vector<byte,32>> len_stream_em_even("len_stream_em_even"); 
 
 
     // -------------------------
     // Stage 1: Read Fields
     // -------------------------
-    read_block(in_array, rec_stream_odd, len_stream_re_odd, num_fields);
+    //read_block(in_array, rec_stream_odd, len_stream_re_odd, num_fields);
+    read_block(in_array, rec_stream_odd, len_stream_re_odd, rec_stream_even, len_stream_re_even, num_fields);
 
      
     // -------------------------
     // Stage 2: Encode
     // -------------------------
     encode_block_odd(rec_stream_odd, encoded_stream_odd, pass_stream_odd, len_stream_re_odd, len_stream_em_odd, num_fields);
+    encode_block_even(rec_stream_even, encoded_stream_even, pass_stream_even, len_stream_re_even, len_stream_em_even, num_fields);
 
 
     // -------------------------
     // Stage 3: Merge -> direct gmem write
     // -------------------------
-    merge_block(pass_stream_odd, encoded_stream_odd, len_stream_em_odd, out_array, out_size, num_fields);
+    //merge_block(pass_stream_odd, encoded_stream_odd, len_stream_em_odd, out_array, out_size, num_fields);
+    merge_block(pass_stream_odd, encoded_stream_odd, len_stream_em_odd, pass_stream_even, encoded_stream_even, len_stream_em_even, out_array, out_size, num_fields);
    
 }
