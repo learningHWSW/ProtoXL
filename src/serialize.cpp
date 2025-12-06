@@ -369,8 +369,6 @@ ENCODE_EVEN_LOOP:
 
 
 
-
-
 void merge_block(
     // Odd Inputs
     hls::stream<FieldRec> &pass_stream_odd,
