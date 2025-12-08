@@ -1,0 +1,12 @@
+syntax = "proto2";
+package example;
+
+enum Enum {
+  A = 0;
+  B = 1;
+}
+
+message Product {
+  optional string f1 = 1;
+}
+
