@@ -12,118 +12,144 @@ enum PFType : uint8_t { PF_VARINT = 0, PF_LEN = 1 };
 #include <cstring>
 #include <cstdint>
 #include <string>
-
-class DynBuf {
-public:
-    uint8_t* data = nullptr;
-    size_t size = 0;
-    size_t capacity = 0;
-    size_t growth_factor = 1;
-    size_t memcpy_cnt = 0;
-    size_t realloc_cnt = 0;
-    size_t total_expanded_units = 0;
-
-    DynBuf(size_t initial = 256, size_t gf = 1) : growth_factor(gf) {
-        if (growth_factor < 1) growth_factor = 1;
-        size_t unit = 1024 * growth_factor;
-        capacity = ((initial + unit - 1) / unit) * unit;
-        data = new uint8_t[capacity];
-    }
-
-    ~DynBuf() { delete[] data; }
-
-    void reserve(size_t n) {
-        if (n <= capacity) return;
-
-        realloc_cnt++;
-
-        size_t unit = 1024 * growth_factor;
-        size_t new_cap = ((n + unit - 1) / unit) * unit;
-
-        if (new_cap > capacity) {
-            size_t diff = new_cap - capacity;
-            total_expanded_units += (diff / unit);
-        }
-
-        uint8_t* newbuf = new uint8_t[new_cap];
-
-        if (size > 0) {
-            memcpy_cnt++;
-            memcpy(newbuf, data, size);
-        }
-
-        delete[] data;
-        data = newbuf;
-        capacity = new_cap;
-    }
-
-    void resize(size_t n) {
-        reserve(n);
-        size = n;
-    }
-};
+#include <algorithm>
 
 class FPGA_Friendly_Product {
 public:
+    // --> Hardware Alignment Settings
+    static constexpr size_t BLOCK_SIZE      = 32;   // Data alignment unit (e.g., Flit size)
+    static constexpr size_t HEADER_OFFSET   = 8;    // Offset for header data within a block
+
+    // --> Memory Management Settings
+    static constexpr size_t INIT_CAPACITY   = 1024; // Initial buffer size in bytes
+    static constexpr size_t DEFAULT_GF      = 10;    // Default Geometric Growth Factor
+    static constexpr size_t STRING_THRESHOLD= 1024; // Optimization threshold for large strings
+
+    struct DynBuf {
+        uint8_t* data = nullptr;
+        size_t size = 0;
+        size_t capacity = 0;
+        size_t growth_factor = 2; // Controlled per instance
+
+        // Diagnostics
+        size_t memcpy_cnt = 0;
+        size_t realloc_cnt = 0;
+
+        // Constructor: Initialize with specific growth factor
+        DynBuf(size_t gf) : growth_factor(gf) {
+            if (growth_factor < 2) growth_factor = 2; // Enforce minimum growth rate
+            capacity = INIT_CAPACITY;
+            data = new uint8_t[capacity];
+        }
+
+        ~DynBuf() { delete[] data; }
+
+        // Reserve memory: Implements Geometric Expansion
+        void reserve(size_t n) {
+            if (n <= capacity) return;
+
+            realloc_cnt++;
+            size_t new_cap = capacity;
+            if (new_cap == 0) new_cap = INIT_CAPACITY;
+
+            // Expand capacity until it fits "n"
+            while (new_cap < n) {
+                size_t next_cap = new_cap * growth_factor;
+                if (next_cap < new_cap) { new_cap = n; break; } // Handle overflow
+                new_cap = next_cap;
+            }
+
+            // Reallocate and migrate data
+            uint8_t* newbuf = new uint8_t[new_cap];
+            if (size > 0) {
+                memcpy_cnt++;
+                memcpy(newbuf, data, size);
+            }
+            delete[] data;
+            data = newbuf;
+            capacity = new_cap;
+        }
+    };
+
+    // -------------------------------------------------------------
+    // Member Variables
+    // -------------------------------------------------------------
     DynBuf flat_buf;
-    size_t memcpy_cnt = 0;
+    size_t tmp_off = BLOCK_SIZE; // Current write offset (skips initial block)
+    size_t total_memcpy_cnt = 0;
 
-    static constexpr size_t HDR = 32;
-    static constexpr size_t STR_SLOT = 1024;
+    size_t blk_count_for_f1 = 0;
+    size_t blk_count_for_f2 = 0;
 
+    explicit FPGA_Friendly_Product(size_t gf = DEFAULT_GF) : flat_buf(gf) {
+        // Pre-reserve memory to minimize early reallocations
+        flat_buf.reserve(200032);
+    }
+
+    // Helper: Wrapper for memcpy to track statistics
     void tracked_memcpy(void* dest, const void* src, size_t n) {
         if (n > 0) {
-            memcpy_cnt++;
+            total_memcpy_cnt++;
             memcpy(dest, src, n);
         }
     }
 
-    size_t blk_count_for_f1 = 0;
-
-    FPGA_Friendly_Product(size_t gf = 1) : flat_buf(HDR + 1056, gf) {}
-
-    size_t tmp_off = HDR;
-
+    // Setter for String/Bytes: f1
     void set_f1(const std::string &s) {
         size_t ro = tmp_off;
         size_t len = s.size();
 
-        if (len > STR_SLOT) flat_buf.reserve(ro + 32 + len);
+        // Calculate required space with alignment
+        size_t needed_size = HEADER_OFFSET + len;
+        size_t aligned_size = ((needed_size + (BLOCK_SIZE - 1)) / BLOCK_SIZE) * BLOCK_SIZE;
 
+        // Optimize: Reserve in advance if string is large
+        if (needed_size > STRING_THRESHOLD) flat_buf.reserve(ro + aligned_size);
+
+        // Write Header (Custom Protocol)
         flat_buf.data[ro + 0] = 1;
         flat_buf.data[ro + 1] = 2;
 
-        size_t first_len = (len <= 24) ? len : 24;
-        tracked_memcpy(&flat_buf.data[ro + 8], s.data(), first_len);
-        ro += 32;
+        // Write Payload
+        tracked_memcpy(&flat_buf.data[ro + HEADER_OFFSET], s.data(), len);
 
-        size_t offset = 24;
-        size_t blocks = 1;
-        while (offset < len) {
-            size_t chunk_len = (len - offset >= 32) ? 32 : (len - offset);
-            tracked_memcpy(&flat_buf.data[ro], s.data() + offset, chunk_len);
-            offset += chunk_len;
-            ro += 32;
-            blocks++;
-        }
-        blk_count_for_f1 = blocks;
-        tmp_off = ro;
+        // Update State
+        blk_count_for_f1 = aligned_size / BLOCK_SIZE;
+        tmp_off += aligned_size;
+        if (tmp_off > flat_buf.size) flat_buf.size = tmp_off;
+    }
+
+    // Setter for String/Bytes: f2
+    void set_f2(const std::string &s) {
+        size_t ro = tmp_off;
+        size_t len = s.size();
+
+        // Calculate required space with alignment
+        size_t needed_size = HEADER_OFFSET + len;
+        size_t aligned_size = ((needed_size + (BLOCK_SIZE - 1)) / BLOCK_SIZE) * BLOCK_SIZE;
+
+        // Optimize: Reserve in advance if string is large
+        if (needed_size > STRING_THRESHOLD) flat_buf.reserve(ro + aligned_size);
+
+        // Write Header (Custom Protocol)
+        flat_buf.data[ro + 0] = 1;
+        flat_buf.data[ro + 1] = 2;
+
+        // Write Payload
+        tracked_memcpy(&flat_buf.data[ro + HEADER_OFFSET], s.data(), len);
+
+        // Update State
+        blk_count_for_f2 = aligned_size / BLOCK_SIZE;
+        tmp_off += aligned_size;
         if (tmp_off > flat_buf.size) flat_buf.size = tmp_off;
     }
 
     void print_stats() const {
-        printf("=== Memory Stats for Product ===\n");
-        printf("  [Configuration]\n");
-        printf("    - Growth Factor (GF) : %zu\n", flat_buf.growth_factor);
-        printf("    - Unit Size (1024*GF): %zu bytes\n", flat_buf.growth_factor * 1024);
-        printf("  [Expansion History]\n");
-        printf("    - Expansion Events   : %zu times (Function calls)\n", flat_buf.realloc_cnt);
-        printf("    - Total Units Added  : %zu units\n", flat_buf.total_expanded_units);
-        printf("      (Total Added Bytes : %zu bytes)\n", flat_buf.total_expanded_units * (flat_buf.growth_factor * 1024));
-        printf("  [Final Status]\n");
-        printf("    - Final Capacity     : %zu bytes\n", flat_buf.capacity);
-        printf("    - Memcpy Overhead    : %zu (Internal Realloc) + %zu (Data Copy) = %zu\n", 
-               flat_buf.memcpy_cnt, memcpy_cnt, flat_buf.memcpy_cnt + memcpy_cnt);
+        printf("=== Stats for Product ===\n");
+        printf("    [Config] Growth Factor : x%zu\n", flat_buf.growth_factor);
+        printf("    [Memory] Capacity      : %zu bytes\n", flat_buf.capacity);
+        printf("    [Memory] Used Size     : %zu bytes\n", flat_buf.size);
+        printf("    [Perf]   Reallocations : %zu\n", flat_buf.realloc_cnt);
         printf("========================================\n");
     }
 
@@ -132,6 +158,7 @@ public:
     size_t total_blocks() const {
         size_t sum = 0;
         sum += blk_count_for_f1;
+        sum += blk_count_for_f2;
         return sum;
     }
 };

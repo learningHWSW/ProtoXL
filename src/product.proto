@@ -8,5 +8,6 @@ enum Enum {
 
 message Product {
   optional string f1 = 1;
+  optional string f2 = 2;
 }
 
