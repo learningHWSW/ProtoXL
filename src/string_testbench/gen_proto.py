@@ -53,7 +53,7 @@ def generate_proto(num_messages=1, num_fields=10, package="example"):
 
 
 if __name__ == "__main__":
-    result = generate_proto(num_messages=1, num_fields=1, package="example")
+    result = generate_proto(num_messages=1, num_fields=400, package="example")
     with open("product.proto", "w") as f:
         f.write(result)
     print("Generated product.proto (includes string/bytes, skips 19000~19999)")

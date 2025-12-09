@@ -33,7 +33,7 @@ for ftype, fname, fnum in fields:
         print(f"    product.set_{fname}({value});")
 
     elif ftype == "string" or ftype == "bytes":
-        length = random.randint(1, 30000)
+        length = random.randint(1, 100000)
         s = ''.join(random.choices(string.ascii_letters, k=length))
         # C++ string literal escaping
         s_escaped = s.replace('"', '\\"')
