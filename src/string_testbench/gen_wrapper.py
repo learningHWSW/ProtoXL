@@ -72,9 +72,12 @@ def gen_wrapper(msg_name, fields):
     cls = []
     
     # Calculate est_size in Python first
+    varint_types = ["int32", "int64", "uint32", "uint64", "sint32", "sint64", "bool", "Enum"]
+    
     string_fields = [name for typ, name, _ in fields if typ in ["string", "bytes"]]
+    varint_fields = [name for typ, name, _ in fields if typ in varint_types]
     # Conservative estimate for initial size (sets initial capacity)
-    est_size = len(string_fields) * 100000 + 32
+    est_size = (len(string_fields) * 100000) + (len(varint_fields) * 32) + 32
 
     # ------------------------------------------------------------------
     # Class Definition
@@ -165,6 +168,8 @@ def gen_wrapper(msg_name, fields):
     # Field Setters
     # ------------------------------------------------------------------
     for typ, name, fnum in fields:
+        cpp_type, varint_type = TYPE_MAP[typ]  
+        
         if typ in ["string", "bytes"]:
             cls.append(f'    // Setter for String/Bytes: {name}')
             cls.append(f'    void set_{name}(const char* s_ptr, size_t s_len) {{')
@@ -185,7 +190,13 @@ def gen_wrapper(msg_name, fields):
             cls.append('        flat_buf.data[ro + 0] = 1;')
             cls.append('        flat_buf.data[ro + 1] = 2;')
             cls.append('')
-            
+            cls.append(f'        uint16_t fnum = {fnum};')  
+            cls.append('        flat_buf.data[ro + 3] = fnum & 0xFF;')  
+            cls.append('        flat_buf.data[ro + 4] = (fnum >> 8) & 0xFF;')  
+            cls.append('        uint16_t store_len = s_len;')  
+            cls.append('        flat_buf.data[ro + 5] = store_len & 0xFF;')  
+            cls.append('        flat_buf.data[ro + 6] = (store_len >> 8) & 0xFF;')  
+            cls.append('')  
             cls.append('        if (s_len > 0) {')
             cls.append('            total_memcpy_cnt++;')
             cls.append('            memcpy(&flat_buf.data[ro + HEADER_OFFSET], s_ptr, s_len);')
@@ -199,11 +210,14 @@ def gen_wrapper(msg_name, fields):
         else:
             cls.append(f'    // Setter for Integer: {name}')
             cls.append(f'    void set_{name}(int64_t v) {{')
-            cls.append('        size_t ro = tmp_off;')
-            cls.append('')
-            cls.append('        if (ro + BLOCK_SIZE > flat_buf.capacity) {')
-            cls.append('            flat_buf.reserve(ro + BLOCK_SIZE);')
-            cls.append('        }')
+            cls.append('        size_t ro = tmp_off;')  
+            cls.append('        flat_buf.reserve(ro + 32);')  
+            cls.append('        flat_buf.data[ro + 0] = 1;  // present')  
+            cls.append('        flat_buf.data[ro + 1] = 0;  // varint')  
+            cls.append(f'        flat_buf.data[ro + 2] = {varint_type};')  
+            cls.append(f'        uint16_t fnum = {fnum};')  
+            cls.append('        flat_buf.data[ro + 3] = fnum & 0xFF;')  
+            cls.append('        flat_buf.data[ro + 4] = (fnum >> 8) & 0xFF;')  
             cls.append('')
             cls.append('        uint64_t tmp = v;')
             cls.append('        for (int i=0; i<8; i++) flat_buf.data[ro + HEADER_OFFSET + i] = (tmp >> (8*i)) & 0xFF;')
@@ -238,9 +252,6 @@ def gen_wrapper(msg_name, fields):
     cls.append('};')
     
     return "\n".join(cls)
-
-
-
 
 
 
