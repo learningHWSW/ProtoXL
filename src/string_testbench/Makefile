@@ -4,20 +4,42 @@
 
 PYTHON := python3
 
-# Python scripts
-GEN_PROTO      := gen_proto.py
-GEN_WRAPPER    := gen_wrapper.py
-GEN_INIT       := gen_init_product.py
+# Python Scripts
+GEN_PROTO    := gen_proto.py
+GEN_WRAPPER  := gen_wrapper.py
+GEN_PREPARE  := gen_prepare_data.py
+GEN_SETTER   := gen_set_data.py
+
+# Generated Files
+PROTO_FILE   := product.proto
+WRAPPER_H    := fpga_wrappers.h
+DATA_H       := benchmark_data.h
+RUNNER_H     := benchmark_runner.h
 
 # Default target
 all: generate
 
-# Run all scripts in order
-generate: $(GEN_PROTO) $(GEN_WRAPPER) $(GEN_INIT)
-	@echo "Running gen_proto.py..."
+generate:
+	@echo "--- [1] Generating Proto File ---"
 	$(PYTHON) $(GEN_PROTO)
-	@echo "Running gen_wrapper.py..."
-	$(PYTHON) $(GEN_WRAPPER) product.proto > fpga_wrappers.h
-	@echo "Running gen_init_product.py..."
-	$(PYTHON) $(GEN_INIT) > init_product.cpp
-	@echo "All scripts executed successfully!"
+
+	@echo "--- [2] Generating FPGA Wrapper Header ---"
+	$(PYTHON) $(GEN_WRAPPER) $(PROTO_FILE) > $(WRAPPER_H)
+
+	@echo "--- [3] Generating Static Data Header (Prepare Data) ---"
+	$(PYTHON) $(GEN_PREPARE)
+
+	@echo "--- [4] Generating Setter Logic Header (Set Data) ---"
+	$(PYTHON) $(GEN_SETTER)
+
+	@echo "Done! You can now compile host.cpp with these headers."
+
+clean:
+	rm -f $(PROTO_FILE) $(WRAPPER_H) $(DATA_H) $(RUNNER_H)
+
+
+
+
+
+
+
