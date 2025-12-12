@@ -8,58 +8,45 @@
 
 enum PFType : uint8_t { PF_VARINT = 0, PF_LEN = 1 };
 
-#include <cstdio>
-#include <cstring>
-#include <cstdint>
-#include <string>
-#include <algorithm>
-
 class FPGA_Friendly_Product {
 public:
     // --> Hardware Alignment Settings
-    static constexpr size_t BLOCK_SIZE      = 32;   // Data alignment unit (e.g., Flit size)
-    static constexpr size_t HEADER_OFFSET   = 8;    // Offset for header data within a block
+    static constexpr size_t BLOCK_SIZE      = 32;   // Data alignment unit
+    static constexpr size_t HEADER_OFFSET   = 8;    // Offset for header data
 
     // --> Memory Management Settings
-    static constexpr size_t INIT_CAPACITY   = 1024; // Initial buffer size in bytes
-    static constexpr size_t DEFAULT_GF      = 10;    // Default Geometric Growth Factor
-    static constexpr size_t STRING_THRESHOLD= 1024; // Optimization threshold for large strings
+    static constexpr size_t INITIAL_ALLOC_SIZE = 200032;
+    static constexpr size_t DEFAULT_GF      = 10;
 
     struct DynBuf {
         uint8_t* data = nullptr;
         size_t size = 0;
         size_t capacity = 0;
-        size_t growth_factor = 2; // Controlled per instance
+        size_t growth_factor = DEFAULT_GF;
 
         // Diagnostics
         size_t memcpy_cnt = 0;
         size_t realloc_cnt = 0;
 
-        // Constructor: Initialize with specific growth factor
-        DynBuf(size_t gf) : growth_factor(gf) {
-            if (growth_factor < 2) growth_factor = 2; // Enforce minimum growth rate
-            capacity = INIT_CAPACITY;
+        DynBuf(size_t gf, size_t init_cap) : growth_factor(gf), capacity(init_cap) {
             data = new uint8_t[capacity];
         }
 
         ~DynBuf() { delete[] data; }
 
-        // Reserve memory: Implements Geometric Expansion
         void reserve(size_t n) {
             if (n <= capacity) return;
 
             realloc_cnt++;
             size_t new_cap = capacity;
-            if (new_cap == 0) new_cap = INIT_CAPACITY;
+            if (new_cap == 0) new_cap = 1024;
 
-            // Expand capacity until it fits "n"
             while (new_cap < n) {
                 size_t next_cap = new_cap * growth_factor;
-                if (next_cap < new_cap) { new_cap = n; break; } // Handle overflow
+                if (next_cap < new_cap) { new_cap = n; break; }
                 new_cap = next_cap;
             }
 
-            // Reallocate and migrate data
             uint8_t* newbuf = new uint8_t[new_cap];
             if (size > 0) {
                 memcpy_cnt++;
@@ -71,74 +58,61 @@ public:
         }
     };
 
-    // -------------------------------------------------------------
-    // Member Variables
-    // -------------------------------------------------------------
     DynBuf flat_buf;
-    size_t tmp_off = BLOCK_SIZE; // Current write offset (skips initial block)
+    size_t tmp_off = BLOCK_SIZE;
     size_t total_memcpy_cnt = 0;
 
     size_t blk_count_for_f1 = 0;
     size_t blk_count_for_f2 = 0;
 
-    explicit FPGA_Friendly_Product(size_t gf = DEFAULT_GF) : flat_buf(gf) {
-        // Pre-reserve memory to minimize early reallocations
-        flat_buf.reserve(200032);
-    }
-
-    // Helper: Wrapper for memcpy to track statistics
-    void tracked_memcpy(void* dest, const void* src, size_t n) {
-        if (n > 0) {
-            total_memcpy_cnt++;
-            memcpy(dest, src, n);
-        }
+    explicit FPGA_Friendly_Product(size_t gf = DEFAULT_GF) 
+        : flat_buf(gf, INITIAL_ALLOC_SIZE) {
+        // Buffer is already allocated to INITIAL_ALLOC_SIZE. No reserve calls needed here.
     }
 
     // Setter for String/Bytes: f1
-    void set_f1(const std::string &s) {
+    void set_f1(const char* s_ptr, size_t s_len) {
         size_t ro = tmp_off;
-        size_t len = s.size();
 
-        // Calculate required space with alignment
-        size_t needed_size = HEADER_OFFSET + len;
+        size_t needed_size = HEADER_OFFSET + s_len;
         size_t aligned_size = ((needed_size + (BLOCK_SIZE - 1)) / BLOCK_SIZE) * BLOCK_SIZE;
 
-        // Optimize: Reserve in advance if string is large
-        if (needed_size > STRING_THRESHOLD) flat_buf.reserve(ro + aligned_size);
+        if (ro + aligned_size > flat_buf.capacity) {
+            flat_buf.reserve(ro + aligned_size);
+        }
 
-        // Write Header (Custom Protocol)
         flat_buf.data[ro + 0] = 1;
         flat_buf.data[ro + 1] = 2;
 
-        // Write Payload
-        tracked_memcpy(&flat_buf.data[ro + HEADER_OFFSET], s.data(), len);
+        if (s_len > 0) {
+            total_memcpy_cnt++;
+            memcpy(&flat_buf.data[ro + HEADER_OFFSET], s_ptr, s_len);
+        }
 
-        // Update State
         blk_count_for_f1 = aligned_size / BLOCK_SIZE;
         tmp_off += aligned_size;
         if (tmp_off > flat_buf.size) flat_buf.size = tmp_off;
     }
 
     // Setter for String/Bytes: f2
-    void set_f2(const std::string &s) {
+    void set_f2(const char* s_ptr, size_t s_len) {
         size_t ro = tmp_off;
-        size_t len = s.size();
 
-        // Calculate required space with alignment
-        size_t needed_size = HEADER_OFFSET + len;
+        size_t needed_size = HEADER_OFFSET + s_len;
         size_t aligned_size = ((needed_size + (BLOCK_SIZE - 1)) / BLOCK_SIZE) * BLOCK_SIZE;
 
-        // Optimize: Reserve in advance if string is large
-        if (needed_size > STRING_THRESHOLD) flat_buf.reserve(ro + aligned_size);
+        if (ro + aligned_size > flat_buf.capacity) {
+            flat_buf.reserve(ro + aligned_size);
+        }
 
-        // Write Header (Custom Protocol)
         flat_buf.data[ro + 0] = 1;
         flat_buf.data[ro + 1] = 2;
 
-        // Write Payload
-        tracked_memcpy(&flat_buf.data[ro + HEADER_OFFSET], s.data(), len);
+        if (s_len > 0) {
+            total_memcpy_cnt++;
+            memcpy(&flat_buf.data[ro + HEADER_OFFSET], s_ptr, s_len);
+        }
 
-        // Update State
         blk_count_for_f2 = aligned_size / BLOCK_SIZE;
         tmp_off += aligned_size;
         if (tmp_off > flat_buf.size) flat_buf.size = tmp_off;
@@ -146,10 +120,10 @@ public:
 
     void print_stats() const {
         printf("=== Stats for Product ===\n");
-        printf("    [Config] Growth Factor : x%zu\n", flat_buf.growth_factor);
         printf("    [Memory] Capacity      : %zu bytes\n", flat_buf.capacity);
         printf("    [Memory] Used Size     : %zu bytes\n", flat_buf.size);
         printf("    [Perf]   Reallocations : %zu\n", flat_buf.realloc_cnt);
+        printf("    [Perf]   Memcpy Calls  : %zu\n", flat_buf.memcpy_cnt + total_memcpy_cnt);
         printf("========================================\n");
     }
 
