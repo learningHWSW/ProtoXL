@@ -229,67 +229,126 @@ EncodedField encode_field(FieldRec fr) {
     
 
     
-   
+    // =========================================================
+    // 1. Generate Wire Type and Key
+    // =========================================================
+    // ftype mapping:
+    // 0: Varint           -> Wire Type 0
+    // 1: Fixed64 (I64)    -> Wire Type 1
+    // 2: String/Bytes     -> Wire Type 2
+    // 5: Fixed32 (I32)    -> Wire Type 5
+    
+    u32 wire_type = 0;
+    if (fr.ftype == 1)      wire_type = 1; // Fixed64
+    else if (fr.ftype == 5) wire_type = 5; // Fixed32
+    else if (fr.ftype == 2) wire_type = 2; // Length Delimited
+    else                    wire_type = 0; // Varint
+    
     u64 key = ((u64)fr.field_num << 3) | ((fr.ftype == 0) ? 0u : 2u);
 
- 
+
+    // =========================================================
+    // 2. Prepare Value Data (val_raw)
+    // =========================================================
     u64 val_raw = 0;
     bool is_string = (fr.ftype == 2);
+    bool is_fixed  = (wire_type == 1 || wire_type == 5);
+    
 
-    if (fr.ftype == 0) { // Varint
+    if (wire_type == 0) { // Varint
         u64 value64 = (((u64)fr.d1) << 32) | fr.d0;
-        if (fr.varint_type == 4)
+        if (fr.varint_type == 4) 
             val_raw = zigzag32((ap_int<32>)value64);
-        else if (fr.varint_type == 5)
+        else if (fr.varint_type == 5) 
             val_raw = zigzag64((ap_int<64>)value64);
-        else
+        else 
             val_raw = value64;
-    } else { // String Length
+    } 
+    else if (wire_type == 1) { // Fixed64 (I64)
+        // Use raw 64-bit data by combining d0 and d1
+        val_raw = (((u64)fr.d1) << 32) | fr.d0;
+    } 
+    else if (wire_type == 5) { // Fixed32 (I32)
+        // Use d0 only (32-bit), d1 is ignored
+        val_raw = (u64)fr.d0;
+    } 
+    else { // String Length (Wire Type 2)
         val_raw = (u64)fr.len;
     }
 
    
 
+    // =========================================================
+    // 3. Calculate Length (Key Len + Value Len)
+    // =========================================================
     int key_len = get_varint_len(key);
-    int val_len = get_varint_len(val_raw);
+    int val_len = 0;
+
+    if (is_fixed) {
+        // Fixed types have fixed lengths (Fixed64=8, Fixed32=4)
+        val_len = (wire_type == 1) ? 8 : 4;
+    } else {
+        // Varint and String Length use variable length calculation
+        val_len = get_varint_len(val_raw);
+    }
+    
     int total_len = key_len + val_len;
 
     
-    ap_uint<120> buffer = 0;
-
     
+    
+    // =========================================================
+    // 4. Encoding (Packing)
+    // =========================================================
+
+    // [Key Encoding] - Always uses Varint
     ap_uint<80> key_encoded = 0; 
     for (int i = 0; i < 10; i++) {
         #pragma HLS UNROLL
         if (i < key_len) {
-            
             ap_uint<7> chunk = (key >> (i * 7)) & 0x7F;
-            
             bool is_last = (i == key_len - 1);
             key_encoded.range(i*8 + 7, i*8) = chunk | (is_last ? 0 : 0x80);
         }
     }
 
-   
+    // [Value Encoding]
     ap_uint<80> val_encoded = 0;
-    for (int i = 0; i < 10; i++) {
-        #pragma HLS UNROLL
-        if (i < val_len) {
-            ap_uint<7> chunk = (val_raw >> (i * 7)) & 0x7F;
-            bool is_last = (i == val_len - 1);
-            val_encoded.range(i*8 + 7, i*8) = chunk | (is_last ? 0 : 0x80);
+    
+    if (is_fixed) {
+        // Fixed Type: Raw Byte Copy (Little Endian)
+        // No 0x80 MSB flag, copy 8 bits as is
+        for (int i = 0; i < 8; i++) {
+            #pragma HLS UNROLL
+            if (i < val_len) {
+                // Shift by 8-bit units
+                val_encoded.range(i*8 + 7, i*8) = (val_raw >> (i * 8)) & 0xFF;
+            }
+        }
+    } else {
+        // Varint Type: Base-128 Encoding (including Zigzag)
+        for (int i = 0; i < 10; i++) {
+            #pragma HLS UNROLL
+            if (i < val_len) {
+                // Shift by 7-bit units
+                ap_uint<7> chunk = (val_raw >> (i * 7)) & 0x7F;
+                bool is_last = (i == val_len - 1);
+                val_encoded.range(i*8 + 7, i*8) = chunk | (is_last ? 0 : 0x80);
+            }
         }
     }
 
     
+    // =========================================================
+    // 5. Merge Buffers (Key + Value)
+    // =========================================================
+    ap_uint<120> buffer = 0;
     buffer = key_encoded;
     
-   
     ap_uint<120> val_shifted = (ap_uint<120>)val_encoded;
     val_shifted = val_shifted << (key_len * 8); 
     buffer |= val_shifted;
 
-    
     for (int i = 0; i < 15; i++) {
         #pragma HLS UNROLL
         ef.key_val_buf[i] = buffer.range(i*8 + 7, i*8);
