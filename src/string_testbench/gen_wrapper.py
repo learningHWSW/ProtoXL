@@ -13,6 +13,7 @@ from textwrap import dedent
 
 # Map proto type -> (C++ type, varint type)
 TYPE_MAP = {
+    # --- Varint Types (ftype=0) ---
     "int32":  ("int32_t", 2),
     "int64":  ("int64_t", 3),
     "uint32": ("uint32_t", 0),
@@ -21,8 +22,19 @@ TYPE_MAP = {
     "sint64": ("int64_t", 5),
     "bool":   ("bool", 6),
     "Enum":   ("int32_t", 7),
+    # --- String Types (ftype=2) ---
     "string": ("std::string", 8),
     "bytes":  ("std::string", 9),
+    
+    # --- Fixed64 Types (ftype=1) ---
+    "double":   ("double", 0),
+    "fixed64":  ("uint64_t", 0),
+    "sfixed64": ("int64_t", 0),
+
+    # --- Fixed32 Types (ftype=5) ---
+    "float":    ("float", 0),
+    "fixed32":  ("uint32_t", 0),
+    "sfixed32": ("int32_t", 0),
 }
 
 FIELD_DECL_RE = re.compile(
@@ -71,30 +83,67 @@ def gen_header_preamble():
 def gen_wrapper(msg_name, fields):
     cls = []
     
-    # Calculate est_size in Python first
-    string_fields = [name for typ, name, _ in fields if typ in ["string", "bytes"]]
-    # Conservative estimate for initial size (sets initial capacity)
-    est_size = len(string_fields) * 100000 + 32
+    # Categorize fields
+    string_types = ["string", "bytes"]
+    scalar_types = ["int32", "int64", "uint32", "uint64", "sint32", "sint64", "bool", "Enum"]
+    fixed64_types = ["double", "fixed64", "sfixed64"]
+    fixed32_types = ["float", "fixed32", "sfixed32"]
+    
+    # Calculate est_size
+    # Strings: huge estimate, Others (Varint/Fixed): 32 bytes per field
+    string_fields = [name for typ, name, _ in fields if typ in string_types]
+    scalar_fields = [name for typ, name, _ in fields if typ not in scalar_types]
+    fixed64_fields = [name for typ, name, _ in fields if typ not in fixed64_types]
+    fixed32_fields = [name for typ, name, _ in fields if typ not in fixed32_types]
+    
+    est_size = (len(string_fields) * 1024) + (len(scalar_fields) * 32) + (len(fixed64_fields) * 32) +(len(fixed32_fields) * 32) + 32
+    
+    
+    
+    # 1. Prepare Header Variables & Constructor Logic
+    member_vars = []
+    ctor_inits = []
+    
+    for typ, name, fnum in fields:
+        if typ in string_types: continue # Skip strings for optimization
+
+        # Calculate Header Logic (Same bitwise logic)
+        header_ftype = 0
+        header_varint_type = 0
+        if typ in fixed64_types:
+            header_ftype = 1
+        elif typ in fixed32_types:
+            header_ftype = 5
+        else: # Varint
+            _, vtype = TYPE_MAP.get(typ, ("", 0))
+            header_varint_type = vtype
+
+        header_val = (1) | (header_ftype << 8) | (header_varint_type << 16) | (fnum << 24)
+        
+        member_vars.append(f'    uint64_t header_for_{name};')
+        ctor_inits.append(f'        header_for_{name} = {header_val};')
+        
+        
 
     # ------------------------------------------------------------------
     # Class Definition
     # ------------------------------------------------------------------
     cls.append(f'class FPGA_Friendly_{msg_name} ' + '{')
     cls.append('public:')
-    
-    # Configuration
-    cls.append('    // --> Hardware Alignment Settings')
-    cls.append('    static constexpr size_t BLOCK_SIZE      = 32;   // Data alignment unit')
-    cls.append('    static constexpr size_t HEADER_OFFSET   = 8;    // Offset for header data')
+    cls.append('    static constexpr size_t BLOCK_SIZE      = 32;')
+    cls.append('    static constexpr size_t HEADER_OFFSET   = 8;')
     cls.append('')
-    cls.append('    // --> Memory Management Settings')
-    # Define the value calculated in Python as a C++ constant
     cls.append(f'    static constexpr size_t INITIAL_ALLOC_SIZE = {est_size};')
     cls.append('    static constexpr size_t DEFAULT_GF      = 10;')
     cls.append('')
+    
+    # [Added] Pre-calculated Headers
+    if member_vars:
+        cls.extend(member_vars)
+        cls.append('')
 
     # ------------------------------------------------------------------
-    # [Inner Class] DynBuf
+    # DynBuf
     # ------------------------------------------------------------------
     cls.append('    struct DynBuf {')
     cls.append('        uint8_t* data = nullptr;')
@@ -102,33 +151,25 @@ def gen_wrapper(msg_name, fields):
     cls.append('        size_t capacity = 0;')
     cls.append('        size_t growth_factor = DEFAULT_GF;')
     cls.append('')
-    cls.append('        // Diagnostics')
     cls.append('        size_t memcpy_cnt = 0;')
     cls.append('        size_t realloc_cnt = 0;')
     cls.append('')
-    
-    # Constructor receives initial capacity directly -> Eliminates unnecessary reallocation
-    cls.append('        DynBuf(size_t gf, size_t init_cap) : growth_factor(gf), capacity(init_cap) {')
+    cls.append('        DynBuf(size_t gf, size_t init_cap) : capacity(init_cap), growth_factor(gf) {')
     cls.append('            data = new uint8_t[capacity];')
     cls.append('        }')
     cls.append('')
     cls.append('        ~DynBuf() { delete[] data; }')
     cls.append('')
-    
-    # Reserve function logic
     cls.append('        void reserve(size_t n) {')
     cls.append('            if (n <= capacity) return;')
-    cls.append('')
     cls.append('            realloc_cnt++;')
     cls.append('            size_t new_cap = capacity;')
     cls.append('            if (new_cap == 0) new_cap = 1024;')
-    cls.append('')
     cls.append('            while (new_cap < n) {')
     cls.append('                size_t next_cap = new_cap * growth_factor;')
     cls.append('                if (next_cap < new_cap) { new_cap = n; break; }')
     cls.append('                new_cap = next_cap;')
     cls.append('            }')
-    cls.append('')
     cls.append('            uint8_t* newbuf = new uint8_t[new_cap];')
     cls.append('            if (size > 0) {')
     cls.append('                memcpy_cnt++;')
@@ -139,7 +180,6 @@ def gen_wrapper(msg_name, fields):
     cls.append('            capacity = new_cap;')
     cls.append('        }')
     cls.append('    };')
-    # End of Inner Class -----------------------------------------------
     
     cls.append('')
     cls.append('    DynBuf flat_buf;')
@@ -151,72 +191,71 @@ def gen_wrapper(msg_name, fields):
         cls.append(f'    size_t blk_count_for_{name} = 0;')
     cls.append('')
 
-    # ------------------------------------------------------------------
-    # Constructor
-    # ------------------------------------------------------------------
-    # Initialize directly with INITIAL_ALLOC_SIZE in the initializer list
+    # [Modified] Constructor with header init
     cls.append(f'    explicit FPGA_Friendly_{msg_name}(size_t gf = DEFAULT_GF) ')
     cls.append(f'        : flat_buf(gf, INITIAL_ALLOC_SIZE) {{')
-    cls.append('        // Buffer is already allocated to INITIAL_ALLOC_SIZE. No reserve calls needed here.')
+    if ctor_inits:
+        cls.extend(ctor_inits)
     cls.append('    }')
     cls.append('')
+    
+    
+    
 
     # ------------------------------------------------------------------
     # Field Setters
     # ------------------------------------------------------------------
     for typ, name, fnum in fields:
-        if typ in ["string", "bytes"]:
-            cls.append(f'    // Setter for String/Bytes: {name}')
+        if typ not in TYPE_MAP: continue
+        cpp_type, varint_type = TYPE_MAP[typ]
+        
+        # 1. String / Bytes (Kept original logic)
+        if typ in string_types:
+            cls.append(f'    // [String/Bytes] Field: {name} ({typ})')
             cls.append(f'    void set_{name}(const char* s_ptr, size_t s_len) {{')
             cls.append('        size_t ro = tmp_off;')
-            cls.append('')
             cls.append('        size_t needed_size = HEADER_OFFSET + s_len;')
             cls.append('        size_t aligned_size = ((needed_size + (BLOCK_SIZE - 1)) / BLOCK_SIZE) * BLOCK_SIZE;')
+            cls.append('        if (ro + aligned_size > flat_buf.capacity) flat_buf.reserve(ro + aligned_size);')
             cls.append('')
-            
-            # [IMPORTANT] We must still compare against flat_buf.capacity here. 
-            # If data exceeds the initial estimate, capacity will grow dynamically, 
-            # and we need to check against the current capacity.
-            cls.append('        if (ro + aligned_size > flat_buf.capacity) {')
-            cls.append('            flat_buf.reserve(ro + aligned_size);')
-            cls.append('        }')
+            cls.append('        flat_buf.data[ro + 0] = 1; // present')
+            cls.append('        flat_buf.data[ro + 1] = 2; // ftype = 2')
+            cls.append('        flat_buf.data[ro + 2] = 0; // varint_type')
+            cls.append(f'        uint16_t fnum = {fnum};')
+            cls.append('        flat_buf.data[ro + 3] = fnum & 0xFF;')
+            cls.append('        flat_buf.data[ro + 4] = (fnum >> 8) & 0xFF;')
+            cls.append('        uint16_t store_len = s_len;')
+            cls.append('        flat_buf.data[ro + 5] = store_len & 0xFF;')
+            cls.append('        flat_buf.data[ro + 6] = (store_len >> 8) & 0xFF;')
             cls.append('')
-            
-            cls.append('        flat_buf.data[ro + 0] = 1;')
-            cls.append('        flat_buf.data[ro + 1] = 2;')
-            cls.append('')
-            
             cls.append('        if (s_len > 0) {')
             cls.append('            total_memcpy_cnt++;')
             cls.append('            memcpy(&flat_buf.data[ro + HEADER_OFFSET], s_ptr, s_len);')
             cls.append('        }')
-            cls.append('')
             cls.append(f'        blk_count_for_{name} = aligned_size / BLOCK_SIZE;')
             cls.append('        tmp_off += aligned_size;')
             cls.append('        if (tmp_off > flat_buf.size) flat_buf.size = tmp_off;')
             cls.append('    }')
             cls.append('')
-        else:
-            cls.append(f'    // Setter for Integer: {name}')
-            cls.append(f'    void set_{name}(int64_t v) {{')
-            cls.append('        size_t ro = tmp_off;')
-            cls.append('')
-            cls.append('        if (ro + BLOCK_SIZE > flat_buf.capacity) {')
-            cls.append('            flat_buf.reserve(ro + BLOCK_SIZE);')
-            cls.append('        }')
-            cls.append('')
-            cls.append('        uint64_t tmp = v;')
-            cls.append('        for (int i=0; i<8; i++) flat_buf.data[ro + HEADER_OFFSET + i] = (tmp >> (8*i)) & 0xFF;')
-            cls.append('')
-            cls.append(f'        blk_count_for_{name} = 1;')
-            cls.append('        tmp_off += BLOCK_SIZE;')
-            cls.append('        flat_buf.size = tmp_off;')
-            cls.append('    }')
-            cls.append('')
+            continue
 
-    # ------------------------------------------------------------------
+        # [Optimized] Numeric Types (Fixed64, Fixed32, Varint)
+        # Unified logic for all numeric types since header is pre-calculated
+        cls.append(f'    // [{typ}] Field: {name} ({typ})')
+        cls.append(f'    void set_{name}({cpp_type} v) {{')
+        cls.append('        size_t ro = tmp_off;')
+        cls.append('        if (ro + 32 > flat_buf.capacity) flat_buf.reserve(ro + 32);')
+        cls.append('')
+        cls.append(f'        memcpy(&flat_buf.data[ro], &header_for_{name}, sizeof(uint64_t));')
+        cls.append(f'        memcpy(&flat_buf.data[ro + 8], &v, sizeof({cpp_type}));')
+        cls.append('')
+        cls.append(f'        blk_count_for_{name} = 1;')
+        cls.append('        tmp_off += BLOCK_SIZE;')
+        cls.append('        flat_buf.size = tmp_off;')
+        cls.append('    }')
+        cls.append('')
+        
     # Utilities
-    # ------------------------------------------------------------------
     cls.append('    void print_stats() const {')
     cls.append(f'        printf("=== Stats for {msg_name} ===\\n");')
     cls.append('        printf("    [Memory] Capacity      : %zu bytes\\n", flat_buf.capacity);')
@@ -226,7 +265,6 @@ def gen_wrapper(msg_name, fields):
     cls.append('        printf("========================================\\n");')
     cls.append('    }')
     cls.append('')
-    
     cls.append('    const uint8_t* data() const { return flat_buf.data; }')
     cls.append('    size_t size() const { return flat_buf.size; }')
     cls.append('    size_t total_blocks() const {')
@@ -238,9 +276,6 @@ def gen_wrapper(msg_name, fields):
     cls.append('};')
     
     return "\n".join(cls)
-
-
-
 
 
 
