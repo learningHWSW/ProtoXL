@@ -4,6 +4,7 @@
 #include <cstring>
 #include <algorithm>
 #include "xcl2.hpp"
+#include <memory>
 
 #include "benchmark_data.h" 
 #include "fpga_wrappers.h"
@@ -41,7 +42,7 @@ int main(int argc, char** argv) {
     // 2. Initialize Wrapper
     // -------------------------------------------------
     // Initialize buffer for FPGA transfer
-    FPGA_Friendly_Product product(10);
+    FPGA_Friendly_Product product(9);
     std::cout << "[Host] Wrapper Initialized." << std::endl;
     
     
@@ -68,19 +69,22 @@ int main(int argc, char** argv) {
     u16 num_fields = static_cast<u16>(product.total_blocks());
 
     // Debug: Flat Buffer hexdump
-    printf("Flat Buffer size = %zu bytes\n", product.flat_buf.size);
+    //printf("Flat Buffer size = %zu bytes\n", product.flat_buf.size);
+    printf("Flat Buffer size = %zu bytes\n", product.size());
+  
 
     printf("Flat Buffer (first 320 bytes):\n");
-    for (size_t i = 0; i < std::min<size_t>(320, product.flat_buf.size); ++i) {
+    //for (size_t i = 0; i < std::min<size_t>(320, product.flat_buf.size); ++i) {
+    for (size_t i = 0; i < std::min<size_t>(320, product.size()); ++i) {
         printf("%02x ",  product.flat_buf.data[i]);
         if ((i + 1) % 16 == 0) printf("\n");
     }
     printf("\n");
 
     // 3) Output buffer
-    size_t out_capacity = product.flat_buf.size * 2;  
-    //out_capacity = ((out_capacity + 63) & ~63ull);
-
+    //size_t out_capacity = product.flat_buf.size * 2;  
+    size_t out_capacity = product.size() * 2;
+    
     std::vector<u8, aligned_allocator<u8>> out_buf(out_capacity, 0);
     std::vector<int, aligned_allocator<int>> out_size(1, 0);
 
@@ -127,7 +131,8 @@ int main(int argc, char** argv) {
     // 5) Create buffers
     OCL_CHECK(err, cl::Buffer buf_in(context,
         CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY,
-        product.flat_buf.size,
+        //product.flat_buf.size,
+	      product.size(),
         product.flat_buf.data,
         &err));
 
