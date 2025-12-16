@@ -239,7 +239,7 @@ def gen_wrapper(msg_name, fields):
     cls.append('    const uint8_t* data() const { return flat_buf.data; }')
     cls.append('    size_t size() const { return cursor - flat_buf.data; }')
     cls.append('    size_t total_blocks() const {')
-    cls.append('        return (cursor - flat_buf.data) / BLOCK_SIZE;')
+    cls.append('        return ((cursor - flat_buf.data) / BLOCK_SIZE) - 1;')
     cls.append('    }')
     cls.append('};')
     
