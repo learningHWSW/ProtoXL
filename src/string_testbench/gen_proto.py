@@ -11,13 +11,15 @@ field_types = [
     "uint32", "uint64",
     "bool",
     "string",
-    "bytes"
+    "bytes",
+    "fixed32",
+    "fixed64",
 ]
-
 """
-field_types = [
-    "string"
 
+
+field_types = [
+  "int64"
 ]
 
 
@@ -53,7 +55,7 @@ def generate_proto(num_messages=1, num_fields=10, package="example"):
 
 
 if __name__ == "__main__":
-    result = generate_proto(num_messages=1, num_fields=400, package="example")
+    result = generate_proto(num_messages=1, num_fields=64000, package="example")
     with open("product.proto", "w") as f:
         f.write(result)
     print("Generated product.proto (includes string/bytes, skips 19000~19999)")
