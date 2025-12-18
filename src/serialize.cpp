@@ -111,8 +111,10 @@ READ_LOOP:
         fr1.present     = buf32[0];
         fr1.ftype       = buf32[1];
         fr1.varint_type = buf32[2];
-        fr1.field_num   = u16(buf32[3] | (buf32[4] << 8));
-        fr1.len         = u16(buf32[5] | (buf32[6] << 8));
+        //fr1.field_num   = u16(buf32[3] | (buf32[4] << 8));
+        fr1.field_num   = u16(buf32[3]) | (u16(buf32[4]) << 8);
+        //fr1.len         = u16(buf32[5] | (buf32[6] << 8));
+        fr1.len         = u16(buf32[5]) | (u16(buf32[6]) << 8);
         fr1.d0 = ((u32)buf32[8]) | ((u32)buf32[9] << 8) | ((u32)buf32[10] << 16) | ((u32)buf32[11] << 24);
         fr1.d1 = ((u32)buf32[12]) | ((u32)buf32[13] << 8) | ((u32)buf32[14] << 16) | ((u32)buf32[15] << 24);
 
@@ -448,12 +450,12 @@ void merge_block(
     
     
     u16 pairs = num_fields;
-    ap_uint<8> byte_count = 0;
+    u32 byte_count = 0;
     u16 blk_count_total = 0;
     hls::vector<byte,32> chunk;
     u16 local_len = 0;
     hls::vector<byte,32> out_vec_local;
-    ap_uint<13> count = 0;
+    u16 count = 0;
     ap_uint<2> state = 0;
     ap_uint<256> current_data_bits = 0;
     FieldRec fr;
