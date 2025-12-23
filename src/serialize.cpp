@@ -10,16 +10,15 @@ using u64 = ap_uint<64>;
 using u72 = ap_uint<72>;
 
 struct FieldRec {
-    byte present;      // 1B
-    byte ftype;        // 1B
-    byte varint_type;  // 1B
-    u16 field_num;     // 2B
-    u16 len;           // 2B
-    u32 d0;            // 4B
-    u32 d1;            // 4B
+    bool present;       // 1B
+    byte ftype;         // 1B
+    byte varint_type;   // 1B
+    u16 field_num;      // 2B
+    u32 len;            // 4B
+    bool is_repeated;   // 1B
+    u32 d0;             // 4B
+    u32 d1;             // 4B
 };
-
-// total 19B
 
 struct EncodedField {
     byte key_val_buf[15];
@@ -108,54 +107,68 @@ READ_LOOP:
         }
 
         
-        fr1.present     = buf32[0];
-        fr1.ftype       = buf32[1];
-        fr1.varint_type = buf32[2];
-        //fr1.field_num   = u16(buf32[3] | (buf32[4] << 8));
-        fr1.field_num   = u16(buf32[3]) | (u16(buf32[4]) << 8);
-        //fr1.len         = u16(buf32[5] | (buf32[6] << 8));
-        fr1.len         = u16(buf32[5]) | (u16(buf32[6]) << 8);
-        fr1.d0 = ((u32)buf32[8]) | ((u32)buf32[9] << 8) | ((u32)buf32[10] << 16) | ((u32)buf32[11] << 24);
-        fr1.d1 = ((u32)buf32[12]) | ((u32)buf32[13] << 8) | ((u32)buf32[14] << 16) | ((u32)buf32[15] << 24);
-
-        // Update State for fr1
         printf("\n[READ_BLOCK] Field %d -----------------------------\n", i);
-        printf(" present=%d ftype=%d varint_type=%d field_num=%d len=%d\n", fr1.present, fr1.ftype, fr1.varint_type, fr1.field_num, fr1.len);
-        printf(" d0=%08x d1=%08x\n", fr1.d0, fr1.d1);
         printf(" state=%d, vec_idx=%d\n", state, vec_idx);
+      
         
         switch (state) {
             case 0: {
-            
-                printf(" [STATE0] len=%d -> count=%d\n", (int)fr1.len, (int)count);
-                count = 1 + ((fr1.len - 24 + 31) >> 5);
-                if (fr1.ftype == 2) {
-                    local_offset = 8;
-                    for (int k = 0; k < 24; k++) {
-                        #pragma HLS UNROLL
-                       
-                        tmp_vec32[k] = buf32[local_offset + k];
-                        printf("tmp_vec32[%d] = buf32[%d] = %02x\n", k, local_offset + k, buf32[local_offset + k]);
-                    }
-                    count--;
-                }
+                // --- Header Parsing ---
+                /*
+                fr1.present     = buf32[0] & 0x01; 
+                fr1.ftype       = (buf32[0] >> 1) & 0x07; 
+                fr1.varint_type = (buf32[0] >> 4) & 0x0F;             
+                fr1.field_num   = u16(buf32[1]) | (u16(buf32[2]) << 8); 
+                fr1.is_repeated = (buf32[3] & 0x01) ? true : false;
+                fr1.len = u32(buf32[4]) | (u32(buf32[5]) << 8) | (u32(buf32[6]) << 16) | (u32(buf32[7]) << 24);
+                local_offset = 8; // Data starts after 8 bytes
+               
+
+                // Load initial data preview (d0, d1) for downstream
+                fr1.d0 = ((u32)buf32[8])  | ((u32)buf32[9] << 8)  | ((u32)buf32[10] << 16) | ((u32)buf32[11] << 24);
+                fr1.d1 = ((u32)buf32[12]) | ((u32)buf32[13] << 8) | ((u32)buf32[14] << 16) | ((u32)buf32[15] << 24);
+                */
                 
-                // FSM transitions
+                
+                fr1.present     = buf32[0].range(0, 0);
+                fr1.ftype       = buf32[0].range(3, 1);
+                fr1.varint_type = buf32[0].range(7, 4);
+                fr1.field_num   = (buf32[2], buf32[1]); 
+                fr1.is_repeated = buf32[3].range(0, 0);
+                fr1.len         = (buf32[7], buf32[6], buf32[5], buf32[4]);
+                fr1.d0          = (buf32[11], buf32[10], buf32[9], buf32[8]);
+                fr1.d1          = (buf32[15], buf32[14], buf32[13], buf32[12]);
+                local_offset    = 8;
+
+                // --- State Transition Logic ---
+                printf("\n[READ] Field %d: present=%d rep=%d len=%d\n", i, (int)fr1.present, (int)fr1.is_repeated, (int)fr1.len);
+
                 if (fr1.present == 0) {
-                    state = 2;
-                    printf(" [STATE0] -> STATE2 (present=0)\n");
+                    state = 2; // Idle/Skip
                 }
-                else if (fr1.ftype == 0 || (fr1.ftype == 2 && fr1.len < 24)) {
-                    state = 0;
-                    printf(" [STATE0] -> STATE0 (varint or string with less 24 len)\n");
-                } 
-                else if (fr1.ftype == 2 && fr1.len > 24) {
-                    state = 1;
-                    printf(" [STATE0] -> STATE1 (string/bytes)\n");
-                } 
                 else {
-                    state = 0;
-                    printf(" [STATE0] -> STATE0 (default)\n");
+                   
+                    if (fr1.len > 24) {
+                      
+                        count = (fr1.len - 24 + 31) >> 5;
+                        
+                        // Copy first chunk (partial)
+                        for (int k = 0; k < 24; k++) {
+                        #pragma HLS UNROLL
+                            tmp_vec32[k] = buf32[local_offset + k];
+                        }
+                       
+                        
+                        state = 1; // Go to payload reading state
+                    } else {
+                        // Fits in single block
+                        for (int k = 0; k < 24; k++) {
+                        #pragma HLS UNROLL
+                            if (k < fr1.len) tmp_vec32[k] = buf32[local_offset + k];
+                            else tmp_vec32[k] = 0;
+                        }
+                        state = 0; // Done
+                    }
                 }
                 break;
             }
@@ -229,7 +242,7 @@ EncodedField encode_field(FieldRec fr) {
 
     EncodedField ef;
     
-
+    u32 wire_type = 0;
     
     // =========================================================
     // 1. Generate Wire Type and Key
@@ -240,14 +253,13 @@ EncodedField encode_field(FieldRec fr) {
     // 2: String/Bytes     -> Wire Type 2
     // 5: Fixed32 (I32)    -> Wire Type 5
     
-    u32 wire_type = 0;
-    if (fr.ftype == 1)      wire_type = 1; // Fixed64
-    else if (fr.ftype == 5) wire_type = 5; // Fixed32
-    else if (fr.ftype == 2) wire_type = 2; // Length Delimited
-    else                    wire_type = 0; // Varint
-    
-    u64 key = ((u64)fr.field_num << 3) | ((fr.ftype == 0) ? 0u : 2u);
+    if (fr.is_repeated)          wire_type = 2; // Header: [Tag] [Total Payload Length]
+    else if (fr.ftype == 1)      wire_type = 1; // Fixed64
+    else if (fr.ftype == 5)      wire_type = 5; // Fixed324
+    else if (fr.ftype == 2)      wire_type = 2; // Single String
+    else                         wire_type = 0; // Single Varint
 
+    u64 key = ((u64)fr.field_num << 3) | wire_type;
 
     // =========================================================
     // 2. Prepare Value Data (val_raw)
@@ -255,9 +267,9 @@ EncodedField encode_field(FieldRec fr) {
     u64 val_raw = 0;
     bool is_string = (fr.ftype == 2);
     bool is_fixed  = (wire_type == 1 || wire_type == 5);
-    
-
-    if (wire_type == 0) { // Varint
+     
+    if (fr.is_repeated)  val_raw = (u64)fr.len;
+    else if (wire_type == 0) { // Single Varint
         u64 value64 = (((u64)fr.d1) << 32) | fr.d0;
         if (fr.varint_type == 4) 
             val_raw = zigzag32((ap_int<32>)value64);
@@ -279,7 +291,6 @@ EncodedField encode_field(FieldRec fr) {
     }
 
    
-
     // =========================================================
     // 3. Calculate Length (Key Len + Value Len)
     // =========================================================
@@ -357,7 +368,7 @@ EncodedField encode_field(FieldRec fr) {
     }
 
     ef.key_val_len = total_len;
-    ef.is_string = is_string;
+    ef.is_string = is_string ||  fr.is_repeated;
     ef.str_len = total_len; 
 
     return ef;
@@ -520,8 +531,8 @@ MERGE_LOOP:
                 shift_buffer |= shifted_incoming;
 
                 
-                u16 capped_len = (fr.len <= 24) ? fr.len : (u16)24;
-                u16 add_bytes = ef.key_val_len + (ef.is_string ? capped_len : (u16)0);
+                u32 capped_len = (fr.len <= 24) ? (u32)fr.len : (u32)24;
+                u16 add_bytes = ef.key_val_len + (ef.is_string ? (u16)capped_len : (u16)0);
                 byte_count += add_bytes;
                 local_len = fr.len;
                 count--;
@@ -555,7 +566,7 @@ MERGE_LOOP:
 
                  count--;
                  local_len -= 24; 
-                 u16 capped_len = (local_len <= 32) ? local_len : (u16)32;
+                 u32 capped_len = (local_len <= 32) ? (u32)local_len : (u32)32;
                  byte_count += capped_len;
                  
                  
