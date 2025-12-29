@@ -1,0 +1,21 @@
+syntax = "proto2";
+package example;
+
+enum Enum {
+  A = 0;
+  B = 1;
+}
+
+message Product {
+  repeated int64 f1 = 1;
+  repeated int64 f2 = 2;
+  repeated int64 f3 = 3;
+  repeated int64 f4 = 4;
+  repeated int64 f5 = 5;
+  repeated int64 f6 = 6;
+  repeated int64 f7 = 7;
+  repeated int64 f8 = 8;
+  repeated int64 f9 = 9;
+  repeated int64 f10 = 10;
+}
+
