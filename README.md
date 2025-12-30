@@ -3,7 +3,7 @@
 > A high-performance Protocol Buffers serialization engine running on FPGA.
 
 ## Introduction
-To offload CPU, achieve deterministic latency, or increase throughput with CXL Type 2, we research and developed FPGA accelerator. 
+To offload CPU, achieve deterministic latency, or increase throughput with CXL Type 2, we research and develop FPGA accelerator. 
 
 ---
 
@@ -53,6 +53,7 @@ Project Paper or Article Link
 
 ## Authors
 Jinsuklee - Main Developer - GitHub Profile
+
 ykc - Principal Investigator
 
 ## License
