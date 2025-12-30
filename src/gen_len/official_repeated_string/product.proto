@@ -7,15 +7,6 @@ enum Enum {
 }
 
 message Product {
-  repeated string f1 = 1;
-  repeated string f2 = 2;
-  repeated string f3 = 3;
-  repeated string f4 = 4;
-  repeated string f5 = 5;
-  repeated string f6 = 6;
-  repeated string f7 = 7;
-  repeated string f8 = 8;
-  repeated string f9 = 9;
-  repeated string f10 = 10;
+  repeated int64 f1 = 1;
 }
 
