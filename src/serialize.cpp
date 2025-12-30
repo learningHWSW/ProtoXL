@@ -19,16 +19,6 @@ struct FieldRec {
     u32 d1;            // 4B
 };
 
-// total 19B
-
-/*
-struct EncodedField {
-    byte key_val_buf[15];
-    ap_uint<4> key_val_len;
-    bool is_string;         
-    u16 str_len;            
-};
-*/
 struct EncodedField {
     byte key_val_buf[15];
     ap_uint<4> key_val_len;
@@ -86,7 +76,6 @@ void read_block(
     u16 num_fields // Total 32B chunks to read
 ) {
     // Process pairs of chunks (Odd, Even)
-    //u16 pairs = (num_fields + 1) / 2;
     u16 pairs = num_fields;
     u32 vec_idx = 1; // Start after header
     u16 local_offset = 0;
@@ -118,14 +107,12 @@ READ_LOOP:
         fr1.present     = buf32[0];
         fr1.ftype       = buf32[1];
         fr1.varint_type = buf32[2];
-        //fr1.field_num   = u16(buf32[3] | (buf32[4] << 8));
         fr1.field_num   = u16(buf32[3]) | (u16(buf32[4]) << 8);
-        //fr1.len         = u16(buf32[5] | (buf32[6] << 8));
         fr1.len         = u16(buf32[5]) | (u16(buf32[6]) << 8);
         fr1.d0 = ((u32)buf32[8]) | ((u32)buf32[9] << 8) | ((u32)buf32[10] << 16) | ((u32)buf32[11] << 24);
         fr1.d1 = ((u32)buf32[12]) | ((u32)buf32[13] << 8) | ((u32)buf32[14] << 16) | ((u32)buf32[15] << 24);
 
-        // Update State for fr1
+
         printf("\n[READ_BLOCK] Field %d -----------------------------\n", i);
         printf(" present=%d ftype=%d varint_type=%d field_num=%d len=%d\n", fr1.present, fr1.ftype, fr1.varint_type, fr1.field_num, fr1.len);
         printf(" d0=%08x d1=%08x\n", fr1.d0, fr1.d1);
@@ -231,146 +218,6 @@ static int get_varint_len(u64 val) {
     return 10;
 }
 
-/*
-EncodedField encode_field(FieldRec fr) {
-    #pragma HLS INLINE 
-
-    EncodedField ef;
-    
-
-    
-    // =========================================================
-    // 1. Generate Wire Type and Key
-    // =========================================================
-    // ftype mapping:
-    // 0: Varint           -> Wire Type 0
-    // 1: Fixed64 (I64)    -> Wire Type 1
-    // 2: String/Bytes     -> Wire Type 2
-    // 5: Fixed32 (I32)    -> Wire Type 5
-    
-    u32 wire_type = 0;
-    if (fr.ftype == 1)      wire_type = 1; // Fixed64
-    else if (fr.ftype == 5) wire_type = 5; // Fixed32
-    else if (fr.ftype == 2) wire_type = 2; // Length Delimited
-    else                    wire_type = 0; // Varint
-    
-    u64 key = ((u64)fr.field_num << 3) | ((fr.ftype == 0) ? 0u : 2u);
-
-
-    // =========================================================
-    // 2. Prepare Value Data (val_raw)
-    // =========================================================
-    u64 val_raw = 0;
-    bool is_string = (fr.ftype == 2);
-    bool is_fixed  = (wire_type == 1 || wire_type == 5);
-    
-
-    if (wire_type == 0) { // Varint
-        u64 value64 = (((u64)fr.d1) << 32) | fr.d0;
-        if (fr.varint_type == 4) 
-            val_raw = zigzag32((ap_int<32>)value64);
-        else if (fr.varint_type == 5) 
-            val_raw = zigzag64((ap_int<64>)value64);
-        else 
-            val_raw = value64;
-    } 
-    else if (wire_type == 1) { // Fixed64 (I64)
-        // Use raw 64-bit data by combining d0 and d1
-        val_raw = (((u64)fr.d1) << 32) | fr.d0;
-    } 
-    else if (wire_type == 5) { // Fixed32 (I32)
-        // Use d0 only (32-bit), d1 is ignored
-        val_raw = (u64)fr.d0;
-    } 
-    else { // String Length (Wire Type 2)
-        val_raw = (u64)fr.len;
-    }
-
-   
-
-    // =========================================================
-    // 3. Calculate Length (Key Len + Value Len)
-    // =========================================================
-    int key_len = get_varint_len(key);
-    int val_len = 0;
-
-    if (is_fixed) {
-        // Fixed types have fixed lengths (Fixed64=8, Fixed32=4)
-        val_len = (wire_type == 1) ? 8 : 4;
-    } else {
-        // Varint and String Length use variable length calculation
-        val_len = get_varint_len(val_raw);
-    }
-    
-    int total_len = key_len + val_len;
-
-    
-    
-    
-    // =========================================================
-    // 4. Encoding (Packing)
-    // =========================================================
-
-    // [Key Encoding] - Always uses Varint
-    ap_uint<80> key_encoded = 0; 
-    for (int i = 0; i < 10; i++) {
-        #pragma HLS UNROLL
-        if (i < key_len) {
-            ap_uint<7> chunk = (key >> (i * 7)) & 0x7F;
-            bool is_last = (i == key_len - 1);
-            key_encoded.range(i*8 + 7, i*8) = chunk | (is_last ? 0 : 0x80);
-        }
-    }
-
-    // [Value Encoding]
-    ap_uint<80> val_encoded = 0;
-    
-    if (is_fixed) {
-        // Fixed Type: Raw Byte Copy (Little Endian)
-        // No 0x80 MSB flag, copy 8 bits as is
-        for (int i = 0; i < 8; i++) {
-            #pragma HLS UNROLL
-            if (i < val_len) {
-                // Shift by 8-bit units
-                val_encoded.range(i*8 + 7, i*8) = (val_raw >> (i * 8)) & 0xFF;
-            }
-        }
-    } else {
-        // Varint Type: Base-128 Encoding (including Zigzag)
-        for (int i = 0; i < 10; i++) {
-            #pragma HLS UNROLL
-            if (i < val_len) {
-                // Shift by 7-bit units
-                ap_uint<7> chunk = (val_raw >> (i * 7)) & 0x7F;
-                bool is_last = (i == val_len - 1);
-                val_encoded.range(i*8 + 7, i*8) = chunk | (is_last ? 0 : 0x80);
-            }
-        }
-    }
-
-    
-    // =========================================================
-    // 5. Merge Buffers (Key + Value)
-    // =========================================================
-    ap_uint<120> buffer = 0;
-    buffer = key_encoded;
-    
-    ap_uint<120> val_shifted = (ap_uint<120>)val_encoded;
-    val_shifted = val_shifted << (key_len * 8); 
-    buffer |= val_shifted;
-
-    for (int i = 0; i < 15; i++) {
-        #pragma HLS UNROLL
-        ef.key_val_buf[i] = buffer.range(i*8 + 7, i*8);
-    }
-
-    ef.key_val_len = total_len;
-    ef.is_string = is_string;
-    ef.str_len = total_len; 
-
-    return ef;
-}
-*/
 
 EncodedField encode_field(FieldRec fr) {
     #pragma HLS INLINE 
@@ -601,13 +448,11 @@ MERGE_LOOP:
                 count = 1 + ((fr.len - 24 + 31) >> 5);
                 
                  printf("  present=%d ftype=%d field_num=%d len=%d varint_type=%d\n", (int)fr.present, (int)fr.ftype, (int)fr.field_num, (int)fr.len, (int)fr.varint_type);
-                 //printf("  ef.key_val_len=%d is_string=%d\n", (int)ef.key_val_len, (int)ef.is_string);
                 
                 
                 for (int j = 0; j < 32; j++) {
                     #pragma HLS UNROLL
                     bool is_key = (j < ef.key_val_len) & (fr.present == 1);
-                    //bool is_str = (j >= ef.key_val_len) & ((j - ef.key_val_len) < 24) & ef.is_string;
                     bool is_str = (j >= ef.key_val_len) & ((j - ef.key_val_len) < 24) & ef.is_len_delim;
                     printf(" is_key = %d, is_str = %d\n",is_key, is_str);
                 
@@ -631,7 +476,6 @@ MERGE_LOOP:
 
                 
                 u16 capped_len = (fr.len <= 24) ? fr.len : (u16)24;
-                //u16 add_bytes = ef.key_val_len + (ef.is_string ? capped_len : (u16)0);
                 u16 add_bytes = ef.key_val_len + (ef.is_len_delim ? capped_len : (u16)0);
                 byte_count += add_bytes;
                 local_len = fr.len;
@@ -749,7 +593,6 @@ extern "C" void serialize(
     // -------------------------
     // Stage 1: Read Fields
     // -------------------------
-    //read_block(in_array, rec_stream_odd, len_stream_re_odd, num_fields);
     read_block(in_array, rec_stream_odd, len_stream_re_odd, rec_stream_even, len_stream_re_even, num_fields);
 
      
@@ -763,7 +606,6 @@ extern "C" void serialize(
     // -------------------------
     // Stage 3: Merge -> direct gmem write
     // -------------------------
-    //merge_block(pass_stream_odd, encoded_stream_odd, len_stream_em_odd, out_array, out_size, num_fields);
     merge_block(pass_stream_odd, encoded_stream_odd, len_stream_em_odd, pass_stream_even, encoded_stream_even, len_stream_em_even, out_array, out_size, num_fields);
    
 }
