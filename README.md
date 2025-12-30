@@ -1,9 +1,9 @@
 ## FPGA Protobuf Accelerator
 
-> A high-performance Protocol Buffers serialization/deserialization engine running on FPGA.
+> A high-performance Protocol Buffers serialization engine running on FPGA.
 
 ## Introduction
-To offload CPU, achieve deterministic latency, or increase throughput with CXL-based FPGA, we research and developed FPGA accelerator. 
+To offload CPU, achieve deterministic latency, or increase throughput with CXL Type 2, we research and developed FPGA accelerator. 
 
 ---
 
