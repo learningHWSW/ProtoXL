@@ -32,14 +32,14 @@ Libraries: Protobuf v3.2, Bazelisk
 ## Usage
 1. Generating RTL (HLS Synthesis)
 Run the HLS script to generate the hardware kernel.
-
-  make build TARGET=hw
-
+```
+    make build TARGET=hw
+```
 3. Running the Accelerator
 Execute the host binary with the generated bitstream (.xclbin).
-
+```
   make run TARGET=hw
-
+```
 ---
 
 ## References
