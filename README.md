@@ -3,7 +3,7 @@
 > A high-performance Protocol Buffers serialization engine running on FPGA.
 
 ## Introduction
-To offload CPU, achieve deterministic latency, or increase throughput with CXL Type 2, we research and developed FPGA accelerator. 
+To offload CPU, achieve deterministic latency, or increase throughput with CXL Type 2, we research and develop FPGA accelerator. 
 
 ---
 
@@ -32,14 +32,14 @@ Libraries: Protobuf v3.2, Bazelisk
 ## Usage
 1. Generating RTL (HLS Synthesis)
 Run the HLS script to generate the hardware kernel.
-
-make build TARGET=hw
-
+```
+    make build TARGET=hw
+```
 3. Running the Accelerator
 Execute the host binary with the generated bitstream (.xclbin).
-
-make run TARGET=hw
-
+```
+    make run TARGET=hw
+```
 ---
 
 ## References
@@ -53,6 +53,7 @@ Project Paper or Article Link
 
 ## Authors
 Jinsuklee - Main Developer - GitHub Profile
+
 ykc - Principal Investigator
 
 ## License
