@@ -38,7 +38,7 @@ Run the HLS script to generate the hardware kernel.
 3. Running the Accelerator
 Execute the host binary with the generated bitstream (.xclbin).
 ```
-  make run TARGET=hw
+    make run TARGET=hw
 ```
 ---
 
