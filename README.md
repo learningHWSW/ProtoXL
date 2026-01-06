@@ -36,11 +36,21 @@ Run the HLS script to generate the hardware kernel.
     cd serialize
     make build TARGET=hw
 ```
-3. Running the Accelerator
+2. Running the Accelerator
 Execute the host binary with the generated bitstream (.xclbin).
 ```
     cd serialize
     make run TARGET=hw
+```
+---
+
+## Generate testbench
+1. Normally, we already have an sample testbench data (serialize/src/benchmark_data.h), so you just execute 'Running the Accelerator'
+2. if you want new testbench, then follow below command(generate benchmark_data.h, benchmark_runner.h, fpga_wrappers.h, product.proto).
+
+```
+    cd serialize/src/gen_len
+    make
 ```
 ---
 
