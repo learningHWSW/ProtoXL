@@ -51,6 +51,7 @@ Execute the host binary with the generated bitstream (.xclbin).
 ```
     cd serialize/src/gen_len
     make
+    cp benchmark_* fpga_wrappers.h product.proto ..	
 ```
 ---
 
