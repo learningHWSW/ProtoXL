@@ -90,7 +90,7 @@ struct DynBuf {
 
 class FPGA_Friendly_SubMessage {
 public:
-    static constexpr size_t BLOCK_SIZE = 32;
+    static constexpr size_t BLOCK_SIZE = 16;
     static constexpr size_t HEADER_OFFSET = 8;
     static constexpr size_t INITIAL_ALLOC_SIZE = 101056;
     static constexpr uint64_t header_for_sub_id = 16908289ULL;
@@ -121,12 +121,15 @@ public:
     }
 
     void set_sub_name(const char* s_ptr, size_t s_len) {
-        size_t needed = HEADER_OFFSET + s_len;
-        size_t aligned = ((needed + 31) / 32) * 32;
-        uint8_t* ptr = buf->alloc(aligned);
+        // Force Payload to start at next 16-byte boundary
+        size_t data_aligned = ((s_len + 15) / 16) * 16;
+        size_t total_size = 16 + data_aligned;
+        uint8_t* ptr = buf->alloc(total_size);
        memcpy(ptr, &header_for_sub_name, 8);
-        memcpy(ptr + 5, &s_len, 2);
-        memcpy(ptr + 8, s_ptr, s_len);
+        uint16_t store_len = (uint16_t)s_len;
+        memcpy(ptr + 5, &store_len, 2);
+        // Data starts at offset 16 (next line)
+        if (s_len > 0) memcpy(ptr + 16, s_ptr, s_len);
     }
 
     const uint8_t* data() const { return buf->data; }
@@ -135,7 +138,7 @@ public:
 };
 class FPGA_Friendly_Product {
 public:
-    static constexpr size_t BLOCK_SIZE = 32;
+    static constexpr size_t BLOCK_SIZE = 16;
     static constexpr size_t HEADER_OFFSET = 8;
     static constexpr size_t INITIAL_ALLOC_SIZE = 3072;
     static constexpr uint64_t header_for_f1 = 16777729ULL;

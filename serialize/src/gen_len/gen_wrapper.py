@@ -3,6 +3,7 @@
 """
 gen_wrapper3.py 
 (Hybrid: Shared Buffer Structure + Extreme Performance Optimization)
+Fixed for 16-Byte Aligned Input Architecture (FPGA)
 """
 
 import re
@@ -197,7 +198,8 @@ def gen_wrapper(msg_name, fields, known_messages):
     # Class Definition
     cls.append(f'class FPGA_Friendly_{msg_name} ' + '{')
     cls.append('public:')
-    cls.append('    static constexpr size_t BLOCK_SIZE = 32;')
+    # [CHANGE 1] BLOCK_SIZE reduced to 16 Bytes
+    cls.append('    static constexpr size_t BLOCK_SIZE = 16;')
     cls.append('    static constexpr size_t HEADER_OFFSET = 8;')
     cls.append(f'    static constexpr size_t INITIAL_ALLOC_SIZE = {est_size};')
     
@@ -233,7 +235,7 @@ def gen_wrapper(msg_name, fields, known_messages):
     cls.append('')
 
     # -------------------------------------------------------------------------
-    # Generate Setters (Note: They now use the INLINED buf->alloc)
+    # Generate Setters
     # -------------------------------------------------------------------------
     for qual, typ, name, fnum in fields:
         is_submsg = (typ in known_messages)
@@ -267,20 +269,24 @@ def gen_wrapper(msg_name, fields, known_messages):
                     cls.append(f'        for(const auto& s : vals) set_{name}_single(s.data(), s.size());')
                     cls.append('    }')
                     
+                    # [CHANGE 2] Correct Data Alignment for Repeated String/Bytes
                     cls.append(f'    void set_{name}_single(const char* s_ptr, size_t s_len) {{')
-                    cls.append('        size_t needed = HEADER_OFFSET + s_len;')
-                    cls.append('        size_t aligned = ((needed + 31) / 32) * 32;')
-                    cls.append('        uint8_t* ptr = buf->alloc(aligned);')
+                    cls.append('        // Force Payload to start at next 16-byte boundary')
+                    cls.append('        size_t data_aligned = ((s_len + 15) / 16) * 16;')
+                    cls.append('        size_t total_size = 16 + data_aligned;')
+                    cls.append('        uint8_t* ptr = buf->alloc(total_size);')
                     cls.append(f'        memcpy(ptr, &header_for_{name}, 8);')
                     cls.append('        uint16_t store_len = (uint16_t)s_len;')
                     cls.append('        memcpy(ptr + 5, &store_len, 2);')
-                    cls.append('        memcpy(ptr + 8, s_ptr, s_len);')
+                    cls.append('        // Data starts at offset 16 (next line)')
+                    cls.append('        if (s_len > 0) memcpy(ptr + 16, s_ptr, s_len);')
                     cls.append('    }')
                 else:
                     cls.append(f'    void set_{name}(const std::vector<{cpp_type}>& vals) {{')
                     cls.append(f'        for(auto v : vals) set_{name}_single(v);')
                     cls.append('    }')
                     
+                    # Primitives fit inside the 16B block (Header 8B + Data 8B)
                     cls.append(f'    void set_{name}_single({cpp_type} v) {{')
                     cls.append('         uint8_t* ptr = buf->alloc(BLOCK_SIZE);')
                     cls.append(f'        memcpy(ptr, &header_for_{name}, 8);')
@@ -289,15 +295,20 @@ def gen_wrapper(msg_name, fields, known_messages):
 
             else: # Single Basic
                 if typ in ["string", "bytes"]:
+                    # [CHANGE 3] Correct Data Alignment for Single String/Bytes
                     cls.append(f'    void set_{name}(const char* s_ptr, size_t s_len) {{')
-                    cls.append('        size_t needed = HEADER_OFFSET + s_len;')
-                    cls.append('        size_t aligned = ((needed + 31) / 32) * 32;')
-                    cls.append('        uint8_t* ptr = buf->alloc(aligned);')
+                    cls.append('        // Force Payload to start at next 16-byte boundary')
+                    cls.append('        size_t data_aligned = ((s_len + 15) / 16) * 16;')
+                    cls.append('        size_t total_size = 16 + data_aligned;')
+                    cls.append('        uint8_t* ptr = buf->alloc(total_size);')
                     cls.append(f'       memcpy(ptr, &header_for_{name}, 8);')
-                    cls.append('        memcpy(ptr + 5, &s_len, 2);')
-                    cls.append('        memcpy(ptr + 8, s_ptr, s_len);')
+                    cls.append('        uint16_t store_len = (uint16_t)s_len;')
+                    cls.append('        memcpy(ptr + 5, &store_len, 2);')
+                    cls.append('        // Data starts at offset 16 (next line)')
+                    cls.append('        if (s_len > 0) memcpy(ptr + 16, s_ptr, s_len);')
                     cls.append('    }')
                 else:
+                    # Primitives fit inside the 16B block
                     cls.append(f'    void set_{name}({cpp_type} v) {{')
                     cls.append('        uint8_t* ptr = buf->alloc(BLOCK_SIZE);')
                     cls.append(f'        memcpy(ptr, &header_for_{name}, 8);')
