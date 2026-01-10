@@ -10,7 +10,7 @@ using u64 = ap_uint<64>;
 using u72 = ap_uint<72>;
 
 // =========================================================
-// Data Structures (변경 없음)
+// Data Structures
 // =========================================================
 struct FieldRec {
     byte present;      
@@ -39,7 +39,7 @@ struct LengthUpdate {
 };
 
 // =========================================================
-// Helper Functions (변경 없음)
+// Helper Functions
 // =========================================================
 u32 zigzag32(ap_int<32> val) { return (val << 1) ^ (val >> 31); }
 u64 zigzag64(ap_int<64> val) { return (val << 1) ^ (val >> 63); }
@@ -143,7 +143,6 @@ READ_LOOP:
 // =========================================================
 EncodedField encode_field(FieldRec fr) {
     #pragma HLS INLINE 
-    // ... (이전 코드와 동일하므로 생략, 로직 변경 없음) ...
     EncodedField ef;
     u32 wire_type = 0;
 
@@ -243,7 +242,6 @@ void encode_block_wrapper(
     ENCODE_LOOP:
     for (u16 fi = 0; fi < pairs; ++fi) {
     #pragma HLS PIPELINE II=1
-        // is_odd 체크 로직 제거 및 단순화
         FieldRec fr = rec_stream.read();
         EncodedField ef = encode_field(fr);
         
@@ -297,7 +295,6 @@ void stack_process(
     for (int k = 0; k < pairs; ++k) {
         #pragma HLS PIPELINE II=1 
         
-        // 홀짝 구분 없이 순차적으로 읽음
         FieldRec in_fr = pass_stream.read();
         EncodedField in_ef = encoded_stream.read();
         hls::vector<byte,32> in_chunk = len_stream.read();
@@ -471,7 +468,6 @@ void merge_block(
     int* out_size,
     u16 num_fields 
 ) {
-    // ... (이전 코드와 동일하므로 생략) ...
     ap_uint<512> shift_buffer = 0; 
     u32 byte_count = 0;
     u16 blk_count_total = 0;
