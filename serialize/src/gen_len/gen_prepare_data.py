@@ -22,15 +22,22 @@ TYPE_MAP = {
 
 # 2. Value Range
 type_ranges = {
-    "int32":    (-1000, 1000),
-    "int64":    (-1000, 1000), 
-    "uint32":   (0, 1000),
-    "uint64":   (0, 1000), 
-    "float":    (0.0, 100.0),
-    "double":   (0.0, 100.0),
-    "bool":     (0, 1),
-    "Enum":     (0, 2) # Example Enum range
+    "int32":    (-2**31, 2**31 - 1),
+    "sint32":   (-2**31, 2**31 - 1),
+    "sfixed32": (-2**31, 2**31 - 1),
+    "uint32":   (0, 2**32 - 1),
+    "fixed32":  (0, 2**32 - 1),
+    "int64":    (-2**31, 2**31 - 1), 
+    "sint64":   (-2**31, 2**31 - 1),
+    "sfixed64": (-2**31, 2**31 - 1),
+    "uint64":   (0, 2**48), 
+    "fixed64":  (0, 2**48),
+    "float":    (0.0, 1000.0),
+    "double":   (0.0, 100000.0),
+    "bool":     (0, 1) # Example Enum range
 }
+
+
 
 def parse_proto_messages(content):
     """
