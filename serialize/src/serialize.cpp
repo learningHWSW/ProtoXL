@@ -7,7 +7,6 @@ using byte = ap_uint<8>;
 using u16 = ap_uint<16>;
 using u32 = ap_uint<32>;
 using u64 = ap_uint<64>;
-using u72 = ap_uint<72>;
 
 // =========================================================
 // Data Structures
@@ -59,68 +58,61 @@ static int get_varint_len(u64 val) {
 }
 
 // =========================================================
-// Stage 1: Read Block (Modified: Single Output Stream)
+// Stage 1: Read Block (Input: 16B)
 // =========================================================
 void read_block(
-    hls::vector<byte,32>* field_array,
-    // Output Streams (Unified)
+    hls::vector<byte,16>* field_array, 
     hls::stream<FieldRec> &rec_stream,
-    hls::stream<hls::vector<byte,32>> &len_stream_re, 
+    hls::stream<hls::vector<byte,16>> &len_stream_re, 
     u16 num_fields
 ) {
     u16 pairs = num_fields;
     u32 vec_idx = 0;
-    u16 local_offset = 0;
-    hls::vector<byte,32> tmp_vec32;
+    
+    hls::vector<byte,16> tmp_vec16;
     ap_uint<13> count = 0;
-    ap_uint<2> state = 0;
+    ap_uint<2> state = 0; 
     FieldRec fr1;
 
 READ_LOOP:
     for (u16 i = 0; i < pairs; ++i) {
     #pragma HLS PIPELINE II=1
 
-        byte buf32[32];
-        #pragma HLS ARRAY_PARTITION variable=buf32 complete
+        byte buf16[16];
+        #pragma HLS ARRAY_PARTITION variable=buf16 complete
 
-        for (int j = 0; j < 32; j++) {
+        for (int j = 0; j < 16; j++) {
         #pragma HLS UNROLL
-            buf32[j] = field_array[vec_idx][j];
+            buf16[j] = field_array[vec_idx][j];
         }
 
-        fr1.present     = buf32[0];
-        fr1.ftype       = buf32[1];
-        fr1.varint_type = buf32[2];
-        fr1.field_num   = u16(buf32[3]) | (u16(buf32[4]) << 8);
-        fr1.len         = u16(buf32[5]) | (u16(buf32[6]) << 8);
-        fr1.d0 = ((u32)buf32[8]) | ((u32)buf32[9] << 8) | ((u32)buf32[10] << 16) | ((u32)buf32[11] << 24);
-        fr1.d1 = ((u32)buf32[12]) | ((u32)buf32[13] << 8) | ((u32)buf32[14] << 16) | ((u32)buf32[15] << 24);
-        fr1.is_start = (buf32[7] & 0x01) ? true : false;
-        fr1.is_end   = (buf32[7] & 0x02) ? true : false;
+        fr1.present     = buf16[0];
+        fr1.ftype       = buf16[1];
+        fr1.varint_type = buf16[2];
+        fr1.field_num   = u16(buf16[3]) | (u16(buf16[4]) << 8);
+        fr1.len         = u16(buf16[5]) | (u16(buf16[6]) << 8);
+        fr1.d0 = ((u32)buf16[8]) | ((u32)buf16[9] << 8) | ((u32)buf16[10] << 16) | ((u32)buf16[11] << 24);
+        fr1.d1 = ((u32)buf16[12]) | ((u32)buf16[13] << 8) | ((u32)buf16[14] << 16) | ((u32)buf16[15] << 24);
+        fr1.is_start = (buf16[7] & 0x01) ? true : false;
+        fr1.is_end   = (buf16[7] & 0x02) ? true : false;
 
         switch (state) {
-            case 0: {
-                count = 1 + ((fr1.len - 24 + 31) >> 5);
-                if (fr1.ftype == 2) {
-                    local_offset = 8;
-                    for (int k = 0; k < 24; k++) {
-                        #pragma HLS UNROLL
-                        tmp_vec32[k] = buf32[local_offset + k];
-                    }
-                    count--;
+            case 0: { 
+                count = (fr1.len + 15) >> 4; 
+                for (int k = 0; k < 16; k++) {
+                    #pragma HLS UNROLL
+                    tmp_vec16[k] = 0;
                 }
-                
                 if (fr1.present == 0) state = 2;
-                else if (fr1.ftype == 0 || (fr1.ftype == 2 && fr1.len < 24)) state = 0;
-                else if (fr1.ftype == 2 && fr1.len > 24) state = 1;
-                else state = 0;
+                else if (fr1.ftype == 0) state = 0; 
+                else if (fr1.ftype == 2 && fr1.len > 0) state = 1; 
+                else state = 0; 
                 break;
             }
-            case 1: {
-                local_offset = 0;
-                for (int k = 0; k < 32; k++) {
+            case 1: { 
+                for (int k = 0; k < 16; k++) {
                     #pragma HLS UNROLL
-                    tmp_vec32[k] = buf32[local_offset + k];
+                    tmp_vec16[k] = buf16[k];
                 }
                 count--;
                 if (count == 0) state = 0;
@@ -131,15 +123,13 @@ READ_LOOP:
         }
         
         vec_idx++;
-
-        // Modified: Always write to the same stream
         rec_stream.write(fr1);
-        len_stream_re.write(tmp_vec32);
+        len_stream_re.write(tmp_vec16);
     }
 }
 
 // =========================================================
-// Stage 2: Encode Logic (Helper function - unchanged)
+// Stage 2: Encode Logic 
 // =========================================================
 EncodedField encode_field(FieldRec fr) {
     #pragma HLS INLINE 
@@ -227,14 +217,14 @@ EncodedField encode_field(FieldRec fr) {
 }
 
 // =========================================================
-// Stage 2: Encode Block Wrapper (Modified: Single Stream)
+// Stage 2: Encode Block Wrapper
 // =========================================================
 void encode_block_wrapper(
     hls::stream<FieldRec> &rec_stream,
     hls::stream<EncodedField> &encoded_stream,
     hls::stream<FieldRec> &pass_stream,
-    hls::stream<hls::vector<byte,32>> &len_stream_in, 
-    hls::stream<hls::vector<byte,32>> &len_stream_out,
+    hls::stream<hls::vector<byte,16>> &len_stream_in,  
+    hls::stream<hls::vector<byte,16>> &len_stream_out, 
     u16 num_fields
 ) {
     u16 pairs = num_fields;
@@ -248,29 +238,26 @@ void encode_block_wrapper(
         encoded_stream.write(ef);
         pass_stream.write(fr);
         
-        hls::vector<byte,32> payload = len_stream_in.read();
+        hls::vector<byte,16> payload = len_stream_in.read();
         len_stream_out.write(payload);
     }
 }
 
 // =========================================================
-// Stage 3-1: Stack Process (Modified: Single Input Stream)
+// Stage 3-1: Stack Process
 // =========================================================
 #define MAX_BUFFER_SIZE 1024 
 #define MAX_STACK_DEPTH 16
 
 void stack_process(
-    // Unified Input Streams
     hls::stream<FieldRec> &pass_stream,
     hls::stream<EncodedField> &encoded_stream,
-    hls::stream<hls::vector<byte,32>> &len_stream,
+    hls::stream<hls::vector<byte,16>> &len_stream, 
     
-    // Output Buffers
     FieldRec              buf_fr[MAX_BUFFER_SIZE],
     EncodedField          buf_ef[MAX_BUFFER_SIZE],
-    hls::vector<byte,32>  buf_chunk[MAX_BUFFER_SIZE],
+    hls::vector<byte,16>  buf_chunk[MAX_BUFFER_SIZE], 
     
-    // Output: Length Updates
     hls::stream<LengthUpdate> &len_update_stream,
     hls::stream<u16> &update_count_stream,
 
@@ -297,20 +284,17 @@ void stack_process(
         
         FieldRec in_fr = pass_stream.read();
         EncodedField in_ef = encoded_stream.read();
-        hls::vector<byte,32> in_chunk = len_stream.read();
+        hls::vector<byte,16> in_chunk = len_stream.read();
 
-        // 1. Store Data Sequentially
         buf_fr[k] = in_fr;
         buf_ef[k] = in_ef;
         buf_chunk[k] = in_chunk;
 
-        // 2. Calculate Size
         u32 current_item_size = in_ef.key_val_len;
         if (in_ef.is_len_delim && !in_ef.is_start) {
             current_item_size += in_ef.str_len;
         }
 
-        // 3. Stack Logic
         if (in_ef.is_start) {
             if (stack_ptr < MAX_STACK_DEPTH - 1) {
                 stack_ptr++;
@@ -345,17 +329,17 @@ void stack_process(
 }
 
 // =========================================================
-// Stage 3-2: Stack Flush (Unchanged logic, just context)
+// Stage 3-2: Stack Flush
 // =========================================================
 void stack_flush(
     FieldRec              buf_fr[MAX_BUFFER_SIZE],
     EncodedField          buf_ef[MAX_BUFFER_SIZE],
-    hls::vector<byte,32>  buf_chunk[MAX_BUFFER_SIZE],
+    hls::vector<byte,16>  buf_chunk[MAX_BUFFER_SIZE],
     hls::stream<LengthUpdate> &len_update_stream,
     hls::stream<u16> &update_count_stream,
     hls::stream<FieldRec> &out_fr_stream,
     hls::stream<EncodedField> &out_ef_stream,
-    hls::stream<hls::vector<byte,32>> &out_len_stream,
+    hls::stream<hls::vector<byte,16>> &out_len_stream,
     u16 num_fields
 ) {
     #pragma HLS INLINE off 
@@ -378,7 +362,7 @@ void stack_flush(
         
         FieldRec fr = buf_fr[k];
         EncodedField ef = buf_ef[k];
-        hls::vector<byte,32> chunk = buf_chunk[k];
+        hls::vector<byte,16> chunk = buf_chunk[k];
 
         if (ef.is_start) {
             u32 real_len = len_lut[k];
@@ -418,26 +402,25 @@ void stack_flush(
 }
 
 // =========================================================
-// Wrapper: Stack Block (Modified: Single Input Stream)
+// Wrapper: Stack Block
 // =========================================================
 void stack_block(
-    // Unified Input Streams
     hls::stream<FieldRec> &pass_stream,
     hls::stream<EncodedField> &encoded_stream,
-    hls::stream<hls::vector<byte,32>> &len_stream,
+    hls::stream<hls::vector<byte,16>> &len_stream,
     
     hls::stream<FieldRec> &out_fr_stream,
     hls::stream<EncodedField> &out_ef_stream,
-    hls::stream<hls::vector<byte,32>> &out_len_stream,
+    hls::stream<hls::vector<byte,16>> &out_len_stream,
     u16 num_fields
 ) {
     FieldRec              buf_fr[MAX_BUFFER_SIZE];
     EncodedField          buf_ef[MAX_BUFFER_SIZE];
-    hls::vector<byte,32>  buf_chunk[MAX_BUFFER_SIZE];
+    hls::vector<byte,16>  buf_chunk[MAX_BUFFER_SIZE];
 
     #pragma HLS BIND_STORAGE variable=buf_fr type=ram_2p impl=bram
     #pragma HLS BIND_STORAGE variable=buf_ef type=ram_2p impl=bram
-    #pragma HLS BIND_STORAGE variable=buf_chunk type=ram_2p impl=bram
+    #pragma HLS BIND_STORAGE variable=buf_chunk type=ram_2p impl=uram
     
     hls::stream<LengthUpdate> len_update_stream("len_update");
     hls::stream<u16> update_count_stream("update_cnt");
@@ -458,22 +441,27 @@ void stack_block(
 }
 
 // =========================================================
-// Stage 4: Merge Block (Unchanged)
+// Stage 4: Merge Block (Fixed: Copy only valid bytes)
 // =========================================================
 void merge_block(
     hls::stream<FieldRec> &fr_stream,
     hls::stream<EncodedField> &ef_stream,
-    hls::stream<hls::vector<byte,32>> &len_stream,
-    hls::vector<byte,32>* out_array,
+    hls::stream<hls::vector<byte,16>> &len_stream, 
+    hls::vector<byte,16>* out_array,
     int* out_size,
     u16 num_fields 
 ) {
+    // 256-bit buffer is enough
     ap_uint<512> shift_buffer = 0; 
     u32 byte_count = 0;
     u16 blk_count_total = 0;
-    hls::vector<byte,32> out_vec_local;
+    hls::vector<byte,16> out_vec_local;
     ap_uint<2> state = 0;
-    ap_uint<256> current_data_bits = 0;
+    
+    // [Fix] Add variable to track remaining valid bytes in payload
+    u32 remaining_len = 0; 
+
+    ap_uint<128> current_data_bits = 0; 
     u16 pairs = num_fields;
     
     MERGE_LOOP:
@@ -481,65 +469,87 @@ void merge_block(
     #pragma HLS PIPELINE II=1
         FieldRec fr = fr_stream.read();
         EncodedField ef = ef_stream.read();
-        hls::vector<byte,32> chunk = len_stream.read();
+        hls::vector<byte,16> chunk = len_stream.read();
         
         if (fr.is_end) continue; 
 
         current_data_bits = 0;
         switch(state) {
-            case 0: {
-                u16 payload_effective_len = 0;
-                if (fr.is_start) payload_effective_len = 0; 
-                else payload_effective_len = (fr.len <= 24) ? fr.len : (u16)24;
-                
-                SHIFT0_LOOP:
-                for (int j = 0; j < 32; j++) {
+            case 0: { // Header State
+                for (int j = 0; j < 16; j++) {
                     #pragma HLS UNROLL
-                    bool is_key = (j < ef.key_val_len) & (fr.present == 1);
-                    bool is_str = (!fr.is_start) & (j >= ef.key_val_len) & ((j - ef.key_val_len) < 24) & ef.is_len_delim;
-                    byte key_b = ef.key_val_buf[j];
-                    byte str_b = chunk[j - ef.key_val_len];
-                    byte out_b = (is_key ? key_b : (byte)0) | (is_str ? str_b : (byte)0);
-                    current_data_bits.range(j*8 + 7, j*8) = out_b;
+                    if (j < ef.key_val_len) {
+                        current_data_bits.range(j*8 + 7, j*8) = ef.key_val_buf[j];
+                    }
                 }
+                
                 ap_uint<512> shifted = (ap_uint<512>)current_data_bits;
                 shifted = shifted << (byte_count * 8);
                 shift_buffer |= shifted;
-                u16 add_bytes = ef.key_val_len + (ef.is_len_delim ? payload_effective_len : (u16)0);
-                byte_count += add_bytes;
-                if (fr.is_start) state = 0;
-                else if (fr.present == 0) state = 2;
-                else if (fr.ftype == 0 || (fr.ftype == 2 && fr.len < 24)) state = 0;
-                else if (fr.ftype == 2 && fr.len > 24) state = 1; 
-                else state = 0;
+                
+                byte_count += ef.key_val_len;
+
+                // State Transition
+                if (fr.is_start) {
+                    state = 0;
+                } else if (fr.present == 0) {
+                    state = 2;
+                } else if (fr.ftype == 0) {
+                    state = 0; 
+                } else if (fr.ftype == 2 && fr.len > 0) {
+                    state = 1; 
+                    // [Fix] Save the actual payload length
+                    remaining_len = fr.len; 
+                } else {
+                    state = 0;
+                }
                 break;
             }
-            case 1: {
-                 SHIFT1_LOOP:
-                 for (int j = 0; j < 32; j++) current_data_bits.range(j*8 + 7, j*8) = chunk[j];
+            case 1: { // Data State
+                 // [Fix] Determine how many bytes to copy from this 16B chunk
+                 u32 copy_size = (remaining_len > 16) ? u32(16) : u32(remaining_len);
+
+                 for (int j = 0; j < 16; j++) {
+                    #pragma HLS UNROLL
+                    if (j < copy_size) { // Mask out padding bytes
+                        current_data_bits.range(j*8 + 7, j*8) = chunk[j];
+                    }
+                 }
+                 
                  ap_uint<512> shifted = (ap_uint<512>)current_data_bits;
                  shifted = shifted << (byte_count * 8);
                  shift_buffer |= shifted;
-                 byte_count += 32; 
-                 state = 0; 
+                 
+                 // [Fix] Advance only valid bytes
+                 byte_count += copy_size; 
+                 remaining_len -= copy_size;
+
+                 // [Fix] State transition based on remaining length
+                 if (remaining_len == 0) state = 0;
+                 else state = 1; // Stay in data state for next chunk
+
                  break;
             }
             case 2: break;
         }
-        if (byte_count >= 32) {
-            ap_uint<256> out_bits = shift_buffer.range(255, 0);
-            for(int k=0; k<32; k++) {
+
+        // Flush 16 Bytes (128 bits) to Output Memory
+        if (byte_count >= 16) {
+            ap_uint<128> out_bits = shift_buffer.range(127, 0); 
+            for(int k=0; k<16; k++) {
                 #pragma HLS UNROLL
                 out_vec_local[k] = out_bits.range(k*8+7, k*8);
             }
             out_array[blk_count_total++] = out_vec_local;
-            shift_buffer = shift_buffer >> 256;
-            byte_count -= 32;
+            shift_buffer = shift_buffer >> 128; 
+            byte_count -= 16;
         }
     }
+    
+    // Flush remaining bytes
     if (byte_count > 0) {
-         ap_uint<256> out_bits = shift_buffer.range(255, 0);
-         for(int k=0; k<32; k++) {
+         ap_uint<128> out_bits = shift_buffer.range(127, 0);
+         for(int k=0; k<16; k++) {
              #pragma HLS UNROLL
              out_vec_local[k] = out_bits.range(k*8+7, k*8);
          }
@@ -549,11 +559,11 @@ void merge_block(
 }
 
 // -------------------------
-// Top-level serialize function (Modified: Single Pipeline)
+// Top-level serialize function
 // -------------------------
 extern "C" void serialize(
-    hls::vector<byte,32>* in_array,
-    hls::vector<byte,32>* out_array,
+    hls::vector<byte,16>* in_array,  
+    hls::vector<byte,16>* out_array, // [Change] Output 16 Bytes
     int* out_size,
     u16 num_fields
 ) {
@@ -564,31 +574,30 @@ extern "C" void serialize(
 
 #pragma HLS DATAFLOW
 
-    // Single Stream Architecture
     // 1. Read -> Encode
     hls::stream<FieldRec> rec_stream("rec_stream");
-    hls::stream<hls::vector<byte,32>> len_stream_read("len_stream_read");
+    hls::stream<hls::vector<byte,16>> len_stream_read("len_stream_read"); 
 
     // 2. Encode -> Stack
     hls::stream<FieldRec> pass_stream("pass_stream");
     hls::stream<EncodedField> enc_stream("enc_stream");
-    hls::stream<hls::vector<byte,32>> len_stream_enc("len_stream_enc");
+    hls::stream<hls::vector<byte,16>> len_stream_enc("len_stream_enc"); 
 
     // 3. Stack -> Merge
     hls::stream<FieldRec> fr_final("fr_final");
     hls::stream<EncodedField> ef_final("ef_final");
-    hls::stream<hls::vector<byte,32>> len_final("len_final");
+    hls::stream<hls::vector<byte,16>> len_final("len_final"); 
 
-    // 1. Read Block (Single Out)
+    // 1. Read Block 
     read_block(in_array, rec_stream, len_stream_read, num_fields);
 
-    // 2. Encode Block (Single Instance)
+    // 2. Encode Block 
     encode_block_wrapper(rec_stream, enc_stream, pass_stream, len_stream_read, len_stream_enc, num_fields);
 
-    // 3. Stack Block (Single In)
+    // 3. Stack Block
     stack_block(pass_stream, enc_stream, len_stream_enc, fr_final, ef_final, len_final, num_fields);
 
-    // 4. Merge Block (Single In)
+    // 4. Merge Block
     merge_block(fr_final, ef_final, len_final, out_array, out_size, num_fields);
   
 }
