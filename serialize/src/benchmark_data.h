@@ -1,38 +1,43 @@
 #pragma once
-#include <string>
 #include <vector>
+#include <string>
 #include <cstdint>
-#include <iostream>
 
-struct RawData_SubMessage;
-struct RawData_Product;
+struct RawData_M2;
+struct RawData_M1;
 
-struct RawData_SubMessage {
-    int32_t sub_id;
-    std::string sub_name;
+struct RawData_M2 {
+    uint32_t f1;
+    int32_t f2;
+    int64_t f3;
+    int64_t f4;
 };
 
-struct RawData_Product {
-    std::vector<RawData_SubMessage> f1;
+struct RawData_M1 {
+    uint64_t f1;
+    uint32_t f2;
+    RawData_M2 f3;
+    uint64_t f4;
 };
 
-RawData_SubMessage prepare_SubMessage_data();
-RawData_Product prepare_Product_data();
+RawData_M2 prepare_M2_data();
+RawData_M1 prepare_M1_data();
 
-inline RawData_SubMessage prepare_SubMessage_data() {
-    RawData_SubMessage data;
-    // Field: sub_id (int32)
-    data.sub_id = 1234;
-    // Field: sub_name (string)
-    data.sub_name = "abcd";
-    return data;
+inline RawData_M2 prepare_M2_data() {
+    RawData_M2 d;
+    d.f1 = 1234;
+    d.f2 = 1234;
+    d.f3 = 1234;
+    d.f4 = 1234;
+    return d;
 }
 
-inline RawData_Product prepare_Product_data() {
-    RawData_Product data;
-    // Field: f1 (SubMessage)
-    data.f1.push_back(prepare_SubMessage_data());
-    data.f1.push_back(prepare_SubMessage_data());
-    data.f1.push_back(prepare_SubMessage_data());
-    return data;
+inline RawData_M1 prepare_M1_data() {
+    RawData_M1 d;
+    d.f1 = 1234;
+    d.f2 = 1234;
+    d.f3 = prepare_M2_data();
+    d.f4 = 1234;
+    return d;
 }
+

@@ -3,20 +3,23 @@
 #include "benchmark_data.h"
 
 // Forward Declarations for recursive calls
-void run_setters_SubMessage(FPGA_Friendly_SubMessage& wrapper, const RawData_SubMessage& raw);
-void run_setters_Product(FPGA_Friendly_Product& wrapper, const RawData_Product& raw);
+void run_setters_M1(FPGA_Friendly_M1& wrapper, const RawData_M1& raw);
+void run_setters_M2(FPGA_Friendly_M2& wrapper, const RawData_M2& raw);
 
-inline void run_setters_SubMessage(FPGA_Friendly_SubMessage& wrapper, const RawData_SubMessage& raw) {
-    wrapper.set_sub_id(raw.sub_id);
-    wrapper.set_sub_name(raw.sub_name.data(), raw.sub_name.size());
+inline void run_setters_M1(FPGA_Friendly_M1& wrapper, const RawData_M1& raw) {
+    wrapper.set_f1(raw.f1);
+    wrapper.set_f2(raw.f2);
+    wrapper.start_f3();
+    FPGA_Friendly_M2 nested_f3(wrapper.get_buffer());
+    run_setters_M2(nested_f3, raw.f3);
+    wrapper.end_f3();
+    wrapper.set_f4(raw.f4);
 }
 
-inline void run_setters_Product(FPGA_Friendly_Product& wrapper, const RawData_Product& raw) {
-    // Repeated SubMessage: f1
-    for (const auto& item : raw.f1) {
-        wrapper.start_f1();
-        FPGA_Friendly_SubMessage nested_f1(wrapper.get_buffer());
-        run_setters_SubMessage(nested_f1, item);
-        wrapper.end_f1();
-    }
+inline void run_setters_M2(FPGA_Friendly_M2& wrapper, const RawData_M2& raw) {
+    wrapper.set_f1(raw.f1);
+    wrapper.set_f2(raw.f2);
+    wrapper.set_f3(raw.f3);
+    wrapper.set_f4(raw.f4);
 }
+
