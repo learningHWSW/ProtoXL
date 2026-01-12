@@ -40,8 +40,9 @@ struct LengthUpdate {
 // =========================================================
 // Global Constants
 // =========================================================
-#define MAX_BUFFER_SIZE 1024 
-#define MAX_STACK_DEPTH 16
+#define MAX_BUFFER_SIZE 2048 
+#define MAX_STACK_DEPTH 5
+#define LEN_STREAM_COUNT (MAX_STACK_DEPTH-1)
 
 // =========================================================
 // Helper Functions
@@ -256,151 +257,156 @@ void stack_process(
     hls::stream<EncodedField> &encoded_stream,
     hls::stream<hls::vector<byte,16>> &len_stream, 
     
-    FieldRec              buf_fr[MAX_BUFFER_SIZE],
-    EncodedField          buf_ef[MAX_BUFFER_SIZE],
-    hls::vector<byte,16>  buf_chunk[MAX_BUFFER_SIZE], 
-    
-    hls::stream<LengthUpdate> &len_update_stream,
-    hls::stream<u16> &update_count_stream,
+	hls::stream<FieldRec> & fr_stream,
+	hls::stream<EncodedField> & ef_stream,
+	hls::stream<hls::vector<byte,16>> & chunk_stream,
 
-    u16 num_fields
+	hls::stream<u32> len_streams[LEN_STREAM_COUNT],
+
+	u16 num_fields
 ) {
-    #pragma HLS INLINE off
-    
-    u16 addr_stack[MAX_STACK_DEPTH];     
-    u32 size_accum_stack[MAX_STACK_DEPTH]; 
-    u32 key_len_stack[MAX_STACK_DEPTH];    
+#pragma HLS INLINE off
 
-    #pragma HLS ARRAY_PARTITION variable=addr_stack complete
-    #pragma HLS ARRAY_PARTITION variable=size_accum_stack complete
-    #pragma HLS ARRAY_PARTITION variable=key_len_stack complete
+	u32 size_accum_stack[MAX_STACK_DEPTH]; 
+	u32 key_len_stack[MAX_STACK_DEPTH];    
+#pragma HLS ARRAY_PARTITION variable=size_accum_stack complete
+#pragma HLS ARRAY_PARTITION variable=key_len_stack complete
 
-    int stack_ptr = 0;
-    size_accum_stack[0] = 0;
-    u16 update_cnt = 0;
-    u16 pairs = num_fields;
+	int stack_ptr = 0;
+	size_accum_stack[0] = 0;
 
-    PROCESS_LOOP:
-    for (int k = 0; k < pairs; ++k) {
-        #pragma HLS PIPELINE II=1 
-        
-        FieldRec in_fr = pass_stream.read();
-        EncodedField in_ef = encoded_stream.read();
-        hls::vector<byte,16> in_chunk = len_stream.read();
+PROCESS_LOOP:
+	for (int k = 0; k < num_fields; ++k) {
+#pragma HLS PIPELINE II=1 
 
-        buf_fr[k] = in_fr;
-        buf_ef[k] = in_ef;
-        buf_chunk[k] = in_chunk;
+		FieldRec in_fr = pass_stream.read();
+		EncodedField in_ef = encoded_stream.read();
+		hls::vector<byte,16> in_chunk = len_stream.read();
 
-        u32 current_item_size = in_ef.key_val_len;
-        if (in_ef.is_len_delim && !in_ef.is_start) {
-            current_item_size += in_ef.str_len;
-        }
+		// Pass data sequentially
+		fr_stream.write(in_fr);
+		ef_stream.write(in_ef);
+		chunk_stream.write(in_chunk);
 
-        if (in_ef.is_start) {
-            if (stack_ptr < MAX_STACK_DEPTH - 1) {
-                stack_ptr++;
-                addr_stack[stack_ptr] = k;
-                size_accum_stack[stack_ptr] = 0;
-                key_len_stack[stack_ptr] = in_ef.key_val_len;
-            }
-        } 
-        else if (in_ef.is_end) {
-            if (stack_ptr > 0) {
-                u16 start_idx = addr_stack[stack_ptr];
-                u32 nested_payload_size = size_accum_stack[stack_ptr];
-                u32 my_key_len = key_len_stack[stack_ptr];
-                stack_ptr--;
+		// Calculate size of current item
+		u32 current_item_size = in_ef.key_val_len;
+		if (in_ef.is_len_delim && !in_ef.is_start) {
+			current_item_size += in_ef.str_len;
+		}
 
-                LengthUpdate update;
-                update.index = start_idx;
-                update.len = nested_payload_size;
-                len_update_stream.write(update);
-                update_cnt++;
+		// Stack Logic
+		if (in_ef.is_start) {
+			// new submessage
+			if (stack_ptr < MAX_STACK_DEPTH - 1) {
+				stack_ptr++;
+				size_accum_stack[stack_ptr] = 0; // reset accumulator
+				key_len_stack[stack_ptr] = in_ef.key_val_len;
+			}
+		} 
+		else if (in_ef.is_end) {
+			// end of submessage
+			if (stack_ptr > 0) {
+				u32 nested_payload_size = size_accum_stack[stack_ptr];
+				u32 my_key_len = key_len_stack[stack_ptr];
 
-                int my_varint_len = get_varint_len(nested_payload_size);
-                u32 total_nested_size = my_key_len + my_varint_len + nested_payload_size;
-                size_accum_stack[stack_ptr] += total_nested_size;
-            }
-        } 
-        else {
-            size_accum_stack[stack_ptr] += current_item_size;
-        }
-    }
-    update_count_stream.write(update_cnt);
+				switch(stack_ptr) {
+					case 1: len_streams[0].write(nested_payload_size); break;
+					case 2: len_streams[1].write(nested_payload_size); break;
+					case 3: len_streams[2].write(nested_payload_size); break;
+					case 4: len_streams[3].write(nested_payload_size); break;
+					default: break; 
+				}
+
+				stack_ptr--;
+
+				int my_varint_len = get_varint_len(nested_payload_size);
+				u32 total_nested_size = my_key_len + my_varint_len + nested_payload_size;
+				size_accum_stack[stack_ptr] += total_nested_size;
+			}
+		} 
+		else {
+			size_accum_stack[stack_ptr] += current_item_size;
+		}
+	}
 }
 
 // =========================================================
 // Stage 3-2: Stack Flush
 // =========================================================
 void stack_flush(
-    FieldRec              buf_fr[MAX_BUFFER_SIZE],
-    EncodedField          buf_ef[MAX_BUFFER_SIZE],
-    hls::vector<byte,16>  buf_chunk[MAX_BUFFER_SIZE],
-    hls::stream<LengthUpdate> &len_update_stream,
-    hls::stream<u16> &update_count_stream,
+	hls::stream<FieldRec> & fr_stream,
+	hls::stream<EncodedField> & ef_stream,
+	hls::stream<hls::vector<byte,16>> & chunk_stream,
+    hls::stream<u32> len_streams[LEN_STREAM_COUNT],
     hls::stream<FieldRec> &out_fr_stream,
     hls::stream<EncodedField> &out_ef_stream,
     hls::stream<hls::vector<byte,16>> &out_len_stream,
     u16 num_fields
 ) {
-    #pragma HLS INLINE off 
+#pragma HLS INLINE off 
 
-    u32 len_lut[MAX_BUFFER_SIZE];
-    #pragma HLS BIND_STORAGE variable=len_lut type=ram_2p impl=bram
+	int stack_ptr = 0;
 
-    u16 update_cnt = update_count_stream.read();
-    
-    LOAD_LUT_LOOP:
-    for(int i=0; i<update_cnt; i++) {
-        #pragma HLS PIPELINE II=1
-        LengthUpdate up = len_update_stream.read();
-        len_lut[up.index] = up.len;
-    }
+FLUSH_LOOP:
+	for (int k = 0; k < num_fields; k++) {
+#pragma HLS PIPELINE II=1
 
-    FLUSH_LOOP:
-    for (int k = 0; k < num_fields; k++) {
-        #pragma HLS PIPELINE II=1
-        
-        FieldRec fr = buf_fr[k];
-        EncodedField ef = buf_ef[k];
-        hls::vector<byte,16> chunk = buf_chunk[k];
+		FieldRec fr = fr_stream.read();
+		EncodedField ef = ef_stream.read();
+		hls::vector<byte,16> chunk = chunk_stream.read();
 
-        if (ef.is_start) {
-            u32 real_len = len_lut[k];
-            int key_len = ef.key_val_len;
-            int new_val_len = get_varint_len(real_len);
-            
-            ap_uint<120> key_buf_raw = 0;
-            for(int b=0; b<15; b++) { 
-                #pragma HLS UNROLL
-                key_buf_raw.range(b*8+7, b*8) = ef.key_val_buf[b];
-            }
-            ap_uint<80> key_part = key_buf_raw.range(key_len*8-1, 0);
+		if (ef.is_start) {
+			if (stack_ptr < MAX_STACK_DEPTH - 1) {
+				stack_ptr++;
 
-            ap_uint<80> len_part = 0;
-            for (int v = 0; v < 10; v++) { 
-                #pragma HLS UNROLL
-                ap_uint<7> c = (real_len >> (v * 7)) & 0x7F;
-                bool is_last = (v == new_val_len - 1);
-                byte byte_val = (v < new_val_len) ? (byte)(c | (is_last ? 0 : 0x80)) : (byte)0;
-                len_part.range(v*8+7, v*8) = byte_val;
-            }
+				u32 real_len;
+				switch(stack_ptr) {
+					case 1: real_len = len_streams[0].read(); break;
+					case 2: real_len = len_streams[1].read(); break;
+					case 3: real_len = len_streams[2].read(); break;
+					case 4: real_len = len_streams[3].read(); break;
+					default: real_len = 0; break; 
+				}
 
-            ap_uint<120> new_buf = key_part | ((ap_uint<120>)len_part << (key_len * 8));
+				int key_len = ef.key_val_len;
+				int new_val_len = get_varint_len(real_len);
 
-            for(int b=0; b<15; b++) { 
-                #pragma HLS UNROLL
-                ef.key_val_buf[b] = new_buf.range(b*8+7, b*8);
-            }
-            ef.key_val_len = key_len + new_val_len;
-            ef.str_len = (u16)real_len;
-        }
+				ap_uint<120> key_buf_raw = 0;
+				for(int b=0; b<15; b++) { 
+#pragma HLS UNROLL
+					key_buf_raw.range(b*8+7, b*8) = ef.key_val_buf[b];
+				}
+				ap_uint<80> key_part = key_buf_raw.range(key_len*8-1, 0);
 
-        out_fr_stream.write(fr);
-        out_ef_stream.write(ef);
-        out_len_stream.write(chunk);
-    }
+				ap_uint<80> len_part = 0;
+				for (int v = 0; v < 10; v++) { 
+#pragma HLS UNROLL
+					ap_uint<7> c = (real_len >> (v * 7)) & 0x7F;
+					bool is_last = (v == new_val_len - 1);
+					byte byte_val = (v < new_val_len) ? (byte)(c | (is_last ? 0 : 0x80)) : (byte)0;
+					len_part.range(v*8+7, v*8) = byte_val;
+				}
+
+				ap_uint<120> new_buf = key_part | ((ap_uint<120>)len_part << (key_len * 8));
+
+				for(int b=0; b<15; b++) { 
+#pragma HLS UNROLL
+					ef.key_val_buf[b] = new_buf.range(b*8+7, b*8);
+				}
+				ef.key_val_len = key_len + new_val_len;
+				ef.str_len = (u16)real_len;
+			}
+		}
+		else if (ef.is_end) {
+			if (stack_ptr > 0) {
+				stack_ptr--;
+			}
+		}
+
+		out_fr_stream.write(fr);
+		out_ef_stream.write(ef);
+		out_len_stream.write(chunk);
+	}
 }
 
 // =========================================================
@@ -545,21 +551,16 @@ extern "C" void serialize(
     hls::stream<EncodedField> enc_stream("enc_stream");
     hls::stream<hls::vector<byte,16>> len_stream_enc("len_stream_enc"); 
 
-    // 3. Stack Process -> Stack Flush (Buffers & Internal Streams)
-    // These buffers were previously inside stack_block
-    FieldRec              buf_fr[MAX_BUFFER_SIZE];
-    EncodedField          buf_ef[MAX_BUFFER_SIZE];
-    hls::vector<byte,16>  buf_chunk[MAX_BUFFER_SIZE];
+    // 3. Stack Process -> Stack Flush
+	hls::stream<FieldRec> fr_stream;
+	hls::stream<EncodedField> ef_stream;
+	hls::stream<hls::vector<byte,16>> chunk_stream;
+	hls::stream<u32> len_streams[LEN_STREAM_COUNT];
 
-    // Explicitly define storage type for Dataflow Ping-Pong buffers
-    #pragma HLS BIND_STORAGE variable=buf_fr type=ram_2p impl=bram
-    #pragma HLS BIND_STORAGE variable=buf_ef type=ram_2p impl=bram
-    #pragma HLS BIND_STORAGE variable=buf_chunk type=ram_2p impl=uram
-
-    hls::stream<LengthUpdate> len_update_stream("len_update");
-    hls::stream<u16> update_count_stream("update_cnt");
-    #pragma HLS STREAM variable=len_update_stream depth=128
-    #pragma HLS STREAM variable=update_count_stream depth=4
+#pragma HLS STREAM variable=fr_stream depth=MAX_BUFFER_SIZE
+#pragma HLS STREAM variable=ef_stream depth=MAX_BUFFER_SIZE
+#pragma HLS STREAM variable=chunk_stream depth=MAX_BUFFER_SIZE
+#pragma HLS STREAM variable=len_streams depth=512
 
     // 4. Stack Flush -> Merge
     hls::stream<FieldRec> fr_final("fr_final");
@@ -574,15 +575,13 @@ extern "C" void serialize(
     // 2. Encode Block 
     encode_block_wrapper(rec_stream, enc_stream, pass_stream, len_stream_read, len_stream_enc, num_fields);
 
-    // 3. Stack Process (Writes to buffers)
+    // 3. Stack Process
     stack_process(pass_stream, enc_stream, len_stream_enc,
-                  buf_fr, buf_ef, buf_chunk,
-                  len_update_stream, update_count_stream,
+				  fr_stream, ef_stream, chunk_stream, len_streams,
                   num_fields);
 
-    // 4. Stack Flush (Reads from buffers)
-    stack_flush(buf_fr, buf_ef, buf_chunk,
-                len_update_stream, update_count_stream,
+    // 4. Stack Flush
+    stack_flush(fr_stream, ef_stream, chunk_stream, len_streams,
                 fr_final, ef_final, len_final,
                 num_fields);
 
