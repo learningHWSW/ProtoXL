@@ -126,6 +126,7 @@ public:
         size_t total_size = 16 + data_aligned;
         uint8_t* ptr = buf->alloc(total_size);
        memcpy(ptr, &header_for_sub_name, 8);
+        ptr[7] = 0;
         uint16_t store_len = (uint16_t)s_len;
         memcpy(ptr + 5, &store_len, 2);
         // Data starts at offset 16 (next line)
