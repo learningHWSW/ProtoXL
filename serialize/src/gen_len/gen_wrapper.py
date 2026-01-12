@@ -184,7 +184,7 @@ def gen_wrapper_class(msg_name, fields, known_messages):
                     cls.append(f'        size_t aligned = ((needed + 15) / 16) * 16;')
                     cls.append(f'        uint8_t* p = buf->alloc(aligned);')
                     cls.append(f'        memcpy(p, &header_for_{name}, 8);')
-                    cls.append(f'        uint16_t l = (uint16_t)len; memcpy(p+5, &l, 2); memcpy(p+8, s.data(), len);')
+                    cls.append(f'        ptr[7] = 0; uint16_t l = (uint16_t)len; memcpy(p+5, &l, 2); memcpy(p+8, s.data(), len);')
                     cls.append(f'    }}')
                 else:
                     cls.append(f'    void set_{name}_single({cpp_type} v) {{')
@@ -197,7 +197,7 @@ def gen_wrapper_class(msg_name, fields, known_messages):
                     cls.append(f'        size_t aligned = ((needed + 15) / 16) * 16;')
                     cls.append(f'        uint8_t* p = buf->alloc(aligned);')
                     cls.append(f'        memcpy(p, &header_for_{name}, 8);')
-                    cls.append(f'        uint16_t l = (uint16_t)len; memcpy(p+5, &l, 2); memcpy(p+8, s.data(), len);')
+                    cls.append(f'        ptr[7] = 0; uint16_t l = (uint16_t)len; memcpy(p+5, &l, 2); memcpy(p+8, s.data(), len);')
                     cls.append(f'    }}')
                 else:
                     cls.append(f'    void set_{name}({cpp_type} v) {{')

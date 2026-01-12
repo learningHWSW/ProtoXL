@@ -9,7 +9,7 @@ import sys
 PACKAGE_NAME = "microbench"
 MAX_NESTING_DEPTH = 3      # Maximum depth of nested messages
 MAX_FIELDS_PER_MSG = 5    # Max fields in a single message
-PROB_NESTED_MSG = 0.2      # Probability of creating a nested message definition
+PROB_NESTED_MSG = 0.5      # Probability of creating a nested message definition
 PROB_REPEATED = 0        # Probability of a field being 'repeated'
 PROB_ENUM = 0            # Probability of creating an Enum
 
