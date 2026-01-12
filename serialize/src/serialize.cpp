@@ -239,12 +239,11 @@ void encode_block_wrapper(
     for (u16 fi = 0; fi < pairs; ++fi) {
     #pragma HLS PIPELINE II=1
         FieldRec fr = rec_stream.read();
+        hls::vector<byte,16> payload = len_stream_in.read();
         EncodedField ef = encode_field(fr);
-        
+    
         encoded_stream.write(ef);
         pass_stream.write(fr);
-        
-        hls::vector<byte,16> payload = len_stream_in.read();
         len_stream_out.write(payload);
     }
 }
@@ -537,7 +536,9 @@ extern "C" void serialize(
 
     // 1. Read -> Encode
     hls::stream<FieldRec> rec_stream("rec_stream");
-    hls::stream<hls::vector<byte,16>> len_stream_read("len_stream_read"); 
+    hls::stream<hls::vector<byte,16>> len_stream_read("len_stream_read");
+    //#pragma HLS STREAM variable=rec_stream depth=16
+    //#pragma HLS STREAM variable=len_stream_read depth=16
 
     // 2. Encode -> Stack Process
     hls::stream<FieldRec> pass_stream("pass_stream");
