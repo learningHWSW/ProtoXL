@@ -127,13 +127,13 @@ READ_LOOP:
                 break;
             }
             case 2: break;
-             }
         }
         
         vec_idx++;
         rec_stream.write(fr1);
         len_stream_re.write(tmp_vec16);
     }
+}
 
 // =========================================================
 // Stage 2: Encode Logic 
@@ -273,7 +273,12 @@ void stack_process(
 #pragma HLS ARRAY_PARTITION variable=key_len_stack complete
 
 	int stack_ptr = 0;
-	size_accum_stack[0] = 0;
+	//size_accum_stack[0] = 0;
+   for(int i=0; i<MAX_STACK_DEPTH; i++) {
+        #pragma HLS UNROLL
+        size_accum_stack[i] = 0;
+        key_len_stack[i] = 0;
+    }
 
 PROCESS_LOOP:
 	for (int k = 0; k < num_fields; ++k) {
@@ -534,9 +539,9 @@ extern "C" void serialize(
     u16 num_fields
 ) {
 
-#pragma HLS INTERFACE m_axi port=in_array    bundle=m0 depth=2048
-#pragma HLS INTERFACE m_axi port=out_array   bundle=m1 depth=2048 
-#pragma HLS INTERFACE m_axi port=out_size    bundle=m2 depth=1
+#pragma HLS INTERFACE m_axi port=in_array    bundle=m0
+#pragma HLS INTERFACE m_axi port=out_array   bundle=m1
+#pragma HLS INTERFACE m_axi port=out_size    bundle=m2
 
 #pragma HLS DATAFLOW
 
