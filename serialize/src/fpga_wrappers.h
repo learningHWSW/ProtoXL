@@ -30,6 +30,12 @@ struct DynBuf {
     }
     ~DynBuf() { if(data) std::free(data); }
 
+    void reserve(size_t required_size) {
+        if (capacity < required_size) {
+            grow(required_size);
+        }
+    }
+
     void grow(size_t required_size) {
         size_t new_cap = capacity ? capacity : 1024;
         while (new_cap < required_size) {
@@ -53,69 +59,34 @@ struct DynBuf {
 class FPGA_Friendly_M1 {
 public:
     static constexpr size_t BLOCK_SIZE = 16;
-    static constexpr size_t HEADER_OFFSET = 8;
-    static constexpr size_t INITIAL_ALLOC_SIZE = 101056;
-    static constexpr uint64_t header_for_sub_id = 16908289ULL;
-    static constexpr uint64_t header_for_sub_name = 33554945ULL;
-
-    DynBuf* buf = nullptr;
-    bool is_owner = false;
-
-    explicit FPGA_Friendly_SubMessage(size_t gf = 2) {
-        buf = new DynBuf(gf, INITIAL_ALLOC_SIZE);
-        is_owner = true;
-        // Reserve initial block for safety/alignment
-        buf->reserve(BLOCK_SIZE);
-    }
-    explicit FPGA_Friendly_SubMessage(DynBuf* shared_buf) {
-        buf = shared_buf;
-        is_owner = false;
-    }
-    ~FPGA_Friendly_SubMessage() {
-        if (is_owner && buf) delete buf;
-    }
-    DynBuf* get_buffer() { return buf; }
-
-    void set_sub_id(int32_t v) {
-        uint8_t* ptr = buf->alloc(BLOCK_SIZE);
-        memcpy(ptr, &header_for_sub_id, 8);
-        memcpy(ptr + 8, &v, 4);
-    }
-
-    void set_sub_name(const char* s_ptr, size_t s_len) {
-        // Force Payload to start at next 16-byte boundary
-        size_t data_aligned = ((s_len + 15) / 16) * 16;
-        size_t total_size = 16 + data_aligned;
-        uint8_t* ptr = buf->alloc(total_size);
-       memcpy(ptr, &header_for_sub_name, 8);
-        ptr[7] = 0;
-        uint16_t store_len = (uint16_t)s_len;
-        memcpy(ptr + 5, &store_len, 2);
-        // Data starts at offset 16 (next line)
-        if (s_len > 0) memcpy(ptr + 16, s_ptr, s_len);
-    }
-
-    const uint8_t* data() const { return buf->data; }
-    size_t size() const { return buf->offset; }
-    size_t total_blocks() const { return buf->offset / BLOCK_SIZE; }
-};
-class FPGA_Friendly_Product {
-public:
-    static constexpr size_t BLOCK_SIZE = 16;
-    static constexpr size_t HEADER_OFFSET = 8;
-    static constexpr size_t INITIAL_ALLOC_SIZE = 3072;
+    static constexpr size_t INITIAL_ALLOC_SIZE = 200064;
     static constexpr uint64_t header_for_f1 = 16777729ULL;
-    static constexpr uint64_t header_for_f2 = 33619969ULL;
+    static constexpr uint64_t header_start_f1 = 72057594054705665ULL;
+    static constexpr uint64_t header_end_f1   = 144115188092633601ULL;
+    static constexpr uint64_t header_for_f2 = 33554945ULL;
+    static constexpr uint64_t header_start_f2 = 72057594071482881ULL;
+    static constexpr uint64_t header_end_f2   = 144115188109410817ULL;
     DynBuf* buf = nullptr; bool is_owner = false;
     explicit FPGA_Friendly_M1(size_t gf = 2) { buf = new DynBuf(gf, INITIAL_ALLOC_SIZE); is_owner = true; }
     explicit FPGA_Friendly_M1(DynBuf* shared_buf) { buf = shared_buf; is_owner = false; }
     ~FPGA_Friendly_M1() { if (is_owner && buf) delete buf; }
     DynBuf* get_buffer() { return buf; }
 
-    void start_f1() { uint8_t* p = buf->alloc(BLOCK_SIZE); memcpy(p, &header_for_f1, 8); p[7] |= 0x01; }
-    void end_f1()   { uint8_t* p = buf->alloc(BLOCK_SIZE); memcpy(p, &header_for_f1, 8); p[7] |= 0x02; }
-    void set_f2(uint64_t v) {
-        uint8_t* p = buf->alloc(BLOCK_SIZE); memcpy(p, &header_for_f2, 8); memcpy(p+8, &v, 8);
+    void start_f1() {
+        memcpy(buf->data + buf->offset, &header_start_f1, 8);
+        buf->offset += 16;
+    }
+    void end_f1()   {
+        memcpy(buf->data + buf->offset, &header_end_f1, 8);
+        buf->offset += 16;
+    }
+    void start_f2() {
+        memcpy(buf->data + buf->offset, &header_start_f2, 8);
+        buf->offset += 16;
+    }
+    void end_f2()   {
+        memcpy(buf->data + buf->offset, &header_end_f2, 8);
+        buf->offset += 16;
     }
     const uint8_t* data() const { return buf->data; }
     size_t size() const { return buf->offset; }
@@ -123,11 +94,8 @@ public:
 class FPGA_Friendly_M2 {
 public:
     static constexpr size_t BLOCK_SIZE = 16;
-    static constexpr size_t INITIAL_ALLOC_SIZE = 240;
+    static constexpr size_t INITIAL_ALLOC_SIZE = 80;
     static constexpr uint64_t header_for_f1 = 16973825ULL;
-    static constexpr uint64_t header_for_f2 = 33554945ULL;
-    static constexpr uint64_t header_for_f3 = 50528257ULL;
-    static constexpr uint64_t header_for_f4 = 67239937ULL;
     DynBuf* buf = nullptr; bool is_owner = false;
     explicit FPGA_Friendly_M2(size_t gf = 2) { buf = new DynBuf(gf, INITIAL_ALLOC_SIZE); is_owner = true; }
     explicit FPGA_Friendly_M2(DynBuf* shared_buf) { buf = shared_buf; is_owner = false; }
@@ -135,15 +103,9 @@ public:
     DynBuf* get_buffer() { return buf; }
 
     void set_f1(int64_t v) {
-        uint8_t* p = buf->alloc(BLOCK_SIZE); memcpy(p, &header_for_f1, 8); memcpy(p+8, &v, 8);
-    }
-    void start_f2() { uint8_t* p = buf->alloc(BLOCK_SIZE); memcpy(p, &header_for_f2, 8); p[7] |= 0x01; }
-    void end_f2()   { uint8_t* p = buf->alloc(BLOCK_SIZE); memcpy(p, &header_for_f2, 8); p[7] |= 0x02; }
-    void set_f3(int64_t v) {
-        uint8_t* p = buf->alloc(BLOCK_SIZE); memcpy(p, &header_for_f3, 8); memcpy(p+8, &v, 8);
-    }
-    void set_f4(int32_t v) {
-        uint8_t* p = buf->alloc(BLOCK_SIZE); memcpy(p, &header_for_f4, 8); memcpy(p+8, &v, 4);
+        memcpy(buf->data + buf->offset, &header_for_f1, 8);
+        memcpy(buf->data + buf->offset + 8, &v, 8);
+        buf->offset += 16;
     }
     const uint8_t* data() const { return buf->data; }
     size_t size() const { return buf->offset; }
@@ -151,36 +113,168 @@ public:
 class FPGA_Friendly_M3 {
 public:
     static constexpr size_t BLOCK_SIZE = 16;
-    static constexpr size_t INITIAL_ALLOC_SIZE = 192;
+    static constexpr size_t INITIAL_ALLOC_SIZE = 100064;
     static constexpr uint64_t header_for_f1 = 16777729ULL;
+    static constexpr uint64_t header_start_f1 = 72057594054705665ULL;
+    static constexpr uint64_t header_end_f1   = 144115188092633601ULL;
     DynBuf* buf = nullptr; bool is_owner = false;
     explicit FPGA_Friendly_M3(size_t gf = 2) { buf = new DynBuf(gf, INITIAL_ALLOC_SIZE); is_owner = true; }
     explicit FPGA_Friendly_M3(DynBuf* shared_buf) { buf = shared_buf; is_owner = false; }
     ~FPGA_Friendly_M3() { if (is_owner && buf) delete buf; }
     DynBuf* get_buffer() { return buf; }
 
-    void start_f1() { uint8_t* p = buf->alloc(BLOCK_SIZE); memcpy(p, &header_for_f1, 8); p[7] |= 0x01; }
-    void end_f1()   { uint8_t* p = buf->alloc(BLOCK_SIZE); memcpy(p, &header_for_f1, 8); p[7] |= 0x02; }
+    void start_f1() {
+        memcpy(buf->data + buf->offset, &header_start_f1, 8);
+        buf->offset += 16;
+    }
+    void end_f1()   {
+        memcpy(buf->data + buf->offset, &header_end_f1, 8);
+        buf->offset += 16;
+    }
     const uint8_t* data() const { return buf->data; }
     size_t size() const { return buf->offset; }
 };
 class FPGA_Friendly_M4 {
 public:
     static constexpr size_t BLOCK_SIZE = 16;
-    static constexpr size_t INITIAL_ALLOC_SIZE = 96;
-    static constexpr uint64_t header_for_f1 = 16777217ULL;
-    static constexpr uint64_t header_for_f2 = 33751041ULL;
+    static constexpr size_t INITIAL_ALLOC_SIZE = 300096;
+    static constexpr uint64_t header_for_f1 = 16842753ULL;
+    static constexpr uint64_t header_for_f2 = 33554945ULL;
+    static constexpr uint64_t header_start_f2 = 72057594071482881ULL;
+    static constexpr uint64_t header_end_f2   = 144115188109410817ULL;
+    static constexpr uint64_t header_for_f3 = 50332161ULL;
+    static constexpr uint64_t header_start_f3 = 72057594088260097ULL;
+    static constexpr uint64_t header_end_f3   = 144115188126188033ULL;
+    static constexpr uint64_t header_for_f4 = 67239937ULL;
+    static constexpr uint64_t header_for_f5 = 83886593ULL;
+    static constexpr uint64_t header_start_f5 = 72057594121814529ULL;
+    static constexpr uint64_t header_end_f5   = 144115188159742465ULL;
     DynBuf* buf = nullptr; bool is_owner = false;
     explicit FPGA_Friendly_M4(size_t gf = 2) { buf = new DynBuf(gf, INITIAL_ALLOC_SIZE); is_owner = true; }
     explicit FPGA_Friendly_M4(DynBuf* shared_buf) { buf = shared_buf; is_owner = false; }
     ~FPGA_Friendly_M4() { if (is_owner && buf) delete buf; }
     DynBuf* get_buffer() { return buf; }
 
-    void set_f1(uint32_t v) {
-        uint8_t* p = buf->alloc(BLOCK_SIZE); memcpy(p, &header_for_f1, 8); memcpy(p+8, &v, 4);
+    void set_f1(uint64_t v) {
+        memcpy(buf->data + buf->offset, &header_for_f1, 8);
+        memcpy(buf->data + buf->offset + 8, &v, 8);
+        buf->offset += 16;
+    }
+    void start_f2() {
+        memcpy(buf->data + buf->offset, &header_start_f2, 8);
+        buf->offset += 16;
+    }
+    void end_f2()   {
+        memcpy(buf->data + buf->offset, &header_end_f2, 8);
+        buf->offset += 16;
+    }
+    void start_f3() {
+        memcpy(buf->data + buf->offset, &header_start_f3, 8);
+        buf->offset += 16;
+    }
+    void end_f3()   {
+        memcpy(buf->data + buf->offset, &header_end_f3, 8);
+        buf->offset += 16;
+    }
+    void set_f4(int32_t v) {
+        memcpy(buf->data + buf->offset, &header_for_f4, 8);
+        memcpy(buf->data + buf->offset + 8, &v, 4);
+        buf->offset += 16;
+    }
+    void start_f5() {
+        memcpy(buf->data + buf->offset, &header_start_f5, 8);
+        buf->offset += 16;
+    }
+    void end_f5()   {
+        memcpy(buf->data + buf->offset, &header_end_f5, 8);
+        buf->offset += 16;
+    }
+    const uint8_t* data() const { return buf->data; }
+    size_t size() const { return buf->offset; }
+};
+class FPGA_Friendly_M5 {
+public:
+    static constexpr size_t BLOCK_SIZE = 16;
+    static constexpr size_t INITIAL_ALLOC_SIZE = 144;
+    static constexpr uint64_t header_for_f1 = 16908289ULL;
+    static constexpr uint64_t header_for_f2 = 33554433ULL;
+    static constexpr uint64_t header_for_f3 = 50528257ULL;
+    static constexpr uint64_t header_for_f4 = 67108865ULL;
+    static constexpr uint64_t header_for_f5 = 83886081ULL;
+    DynBuf* buf = nullptr; bool is_owner = false;
+    explicit FPGA_Friendly_M5(size_t gf = 2) { buf = new DynBuf(gf, INITIAL_ALLOC_SIZE); is_owner = true; }
+    explicit FPGA_Friendly_M5(DynBuf* shared_buf) { buf = shared_buf; is_owner = false; }
+    ~FPGA_Friendly_M5() { if (is_owner && buf) delete buf; }
+    DynBuf* get_buffer() { return buf; }
+
+    void set_f1(int32_t v) {
+        memcpy(buf->data + buf->offset, &header_for_f1, 8);
+        memcpy(buf->data + buf->offset + 8, &v, 4);
+        buf->offset += 16;
+    }
+    void set_f2(uint32_t v) {
+        memcpy(buf->data + buf->offset, &header_for_f2, 8);
+        memcpy(buf->data + buf->offset + 8, &v, 4);
+        buf->offset += 16;
+    }
+    void set_f3(int64_t v) {
+        memcpy(buf->data + buf->offset, &header_for_f3, 8);
+        memcpy(buf->data + buf->offset + 8, &v, 8);
+        buf->offset += 16;
+    }
+    void set_f4(uint32_t v) {
+        memcpy(buf->data + buf->offset, &header_for_f4, 8);
+        memcpy(buf->data + buf->offset + 8, &v, 4);
+        buf->offset += 16;
+    }
+    void set_f5(uint32_t v) {
+        memcpy(buf->data + buf->offset, &header_for_f5, 8);
+        memcpy(buf->data + buf->offset + 8, &v, 4);
+        buf->offset += 16;
+    }
+    const uint8_t* data() const { return buf->data; }
+    size_t size() const { return buf->offset; }
+};
+class FPGA_Friendly_M6 {
+public:
+    static constexpr size_t BLOCK_SIZE = 16;
+    static constexpr size_t INITIAL_ALLOC_SIZE = 80;
+    static constexpr uint64_t header_for_f1 = 16973825ULL;
+    DynBuf* buf = nullptr; bool is_owner = false;
+    explicit FPGA_Friendly_M6(size_t gf = 2) { buf = new DynBuf(gf, INITIAL_ALLOC_SIZE); is_owner = true; }
+    explicit FPGA_Friendly_M6(DynBuf* shared_buf) { buf = shared_buf; is_owner = false; }
+    ~FPGA_Friendly_M6() { if (is_owner && buf) delete buf; }
+    DynBuf* get_buffer() { return buf; }
+
+    void set_f1(int64_t v) {
+        memcpy(buf->data + buf->offset, &header_for_f1, 8);
+        memcpy(buf->data + buf->offset + 8, &v, 8);
+        buf->offset += 16;
+    }
+    const uint8_t* data() const { return buf->data; }
+    size_t size() const { return buf->offset; }
+};
+class FPGA_Friendly_M7 {
+public:
+    static constexpr size_t BLOCK_SIZE = 16;
+    static constexpr size_t INITIAL_ALLOC_SIZE = 96;
+    static constexpr uint64_t header_for_f1 = 16842753ULL;
+    static constexpr uint64_t header_for_f2 = 33751041ULL;
+    DynBuf* buf = nullptr; bool is_owner = false;
+    explicit FPGA_Friendly_M7(size_t gf = 2) { buf = new DynBuf(gf, INITIAL_ALLOC_SIZE); is_owner = true; }
+    explicit FPGA_Friendly_M7(DynBuf* shared_buf) { buf = shared_buf; is_owner = false; }
+    ~FPGA_Friendly_M7() { if (is_owner && buf) delete buf; }
+    DynBuf* get_buffer() { return buf; }
+
+    void set_f1(uint64_t v) {
+        memcpy(buf->data + buf->offset, &header_for_f1, 8);
+        memcpy(buf->data + buf->offset + 8, &v, 8);
+        buf->offset += 16;
     }
     void set_f2(int64_t v) {
-        uint8_t* p = buf->alloc(BLOCK_SIZE); memcpy(p, &header_for_f2, 8); memcpy(p+8, &v, 8);
+        memcpy(buf->data + buf->offset, &header_for_f2, 8);
+        memcpy(buf->data + buf->offset + 8, &v, 8);
+        buf->offset += 16;
     }
     const uint8_t* data() const { return buf->data; }
     size_t size() const { return buf->offset; }
