@@ -95,6 +95,12 @@ def gen_header_preamble():
         }
         ~DynBuf() { if(data) std::free(data); }
 
+        void reserve(size_t required_size) {
+            if (capacity < required_size) {
+                grow(required_size);
+            }
+        }
+
         void grow(size_t required_size) {
             size_t new_cap = capacity ? capacity : 1024;
             while (new_cap < required_size) {
@@ -136,7 +142,7 @@ def gen_wrapper_class(msg_name, fields, known_messages):
 
     est_size = 64 
     for _, _, _, _, is_submsg, cpp_type, _ in processed_fields:
-        if is_submsg: est_size += 128
+        if is_submsg: est_size += 100000
         elif cpp_type == "std::string": est_size += 100000
         else: est_size += 16 
         
@@ -145,22 +151,31 @@ def gen_wrapper_class(msg_name, fields, known_messages):
     cls.append(f'    static constexpr size_t BLOCK_SIZE = 16;')
     cls.append(f'    static constexpr size_t INITIAL_ALLOC_SIZE = {est_size};')
     
-    # [FIX] Correctly determine header_ftype based on PROTO type, not C++ type
     for _, typ, name, fnum, is_submsg, cpp_type, v_type in processed_fields:
-        header_ftype = 0 # Default: 0 = Varint
-        
+        header_ftype = 0
         if is_submsg or typ in ["string", "bytes"]: 
-            header_ftype = 2 # Length Delimited
+            header_ftype = 2 
         elif typ in ["fixed64", "sfixed64", "double"]:
-            header_ftype = 1 # 64-bit Fixed
+            header_ftype = 1 
         elif typ in ["fixed32", "sfixed32", "float"]:
-            header_ftype = 5 # 32-bit Fixed
+            header_ftype = 5 
         else:
-            header_ftype = 0 # int32, int64, uint32, etc. -> Varint
+            header_ftype = 0 
         
-        header_val = (1) | (header_ftype << 8) | (v_type << 16) | \
+        # Base Header
+        header_raw = (1) | (header_ftype << 8) | (v_type << 16) | \
                      ((fnum & 0xFF) << 24) | (((fnum >> 8) & 0xFF) << 32)
-        cls.append(f'    static constexpr uint64_t header_for_{name} = {header_val}ULL;')
+        
+        cls.append(f'    static constexpr uint64_t header_for_{name} = {header_raw}ULL;')
+        
+        # [Optimization] Pre-calculate Start/End headers for Sub-messages (remove runtime bitwise operations)
+        if is_submsg:
+            # Start: 7th byte |= 0x01 (bit 56)
+            start_val = header_raw | (1 << 56)
+            # End: 7th byte |= 0x02 (bit 57, 1<<57 is 2<<56 logic) -> 0x02 value at byte 7
+            end_val   = header_raw | (2 << 56)
+            cls.append(f'    static constexpr uint64_t header_start_{name} = {start_val}ULL;')
+            cls.append(f'    static constexpr uint64_t header_end_{name}   = {end_val}ULL;')
 
     cls.append('    DynBuf* buf = nullptr; bool is_owner = false;')
     cls.append(f'    explicit FPGA_Friendly_{msg_name}(size_t gf = 2) {{ buf = new DynBuf(gf, INITIAL_ALLOC_SIZE); is_owner = true; }}')
@@ -173,65 +188,50 @@ def gen_wrapper_class(msg_name, fields, known_messages):
         is_repeated = (qual == "repeated")
         
         if is_submsg:
-            cls.append(f'    void start_{name}() {{ uint8_t* p = buf->alloc(BLOCK_SIZE); memcpy(p, &header_for_{name}, 8); p[7] |= 0x01; }}')
-            cls.append(f'    void end_{name}()   {{ uint8_t* p = buf->alloc(BLOCK_SIZE); memcpy(p, &header_for_{name}, 8); p[7] |= 0x02; }}')
+            # [Direct Write] Copy pre-calculated header without pointer variable
+            cls.append(f'    void start_{name}() {{')
+            cls.append(f'        memcpy(buf->data + buf->offset, &header_start_{name}, 8);')
+            cls.append(f'        buf->offset += 16;')
+            cls.append(f'    }}')
+            cls.append(f'    void end_{name}()   {{')
+            cls.append(f'        memcpy(buf->data + buf->offset, &header_end_{name}, 8);')
+            cls.append(f'        buf->offset += 16;')
+            cls.append(f'    }}')
         else:
             if is_repeated:
-<<<<<<< HEAD
-                if typ in ["string", "bytes"]:
-                    cls.append(f'    void set_{name}(const std::vector<std::string>& vals) {{')
-                    cls.append(f'        for(const auto& s : vals) set_{name}_single(s.data(), s.size());')
-                    cls.append('    }')
-                    
-                    # [CHANGE 2] Correct Data Alignment for Repeated String/Bytes
-                    cls.append(f'    void set_{name}_single(const char* s_ptr, size_t s_len) {{')
-                    cls.append('        // Force Payload to start at next 16-byte boundary')
-                    cls.append('        size_t data_aligned = ((s_len + 15) / 16) * 16;')
-                    cls.append('        size_t total_size = 16 + data_aligned;')
-                    cls.append('        uint8_t* ptr = buf->alloc(total_size);')
-                    cls.append(f'        memcpy(ptr, &header_for_{name}, 8);')
-                    cls.append('        ptr[7] = 0;')
-                    cls.append('        uint16_t store_len = (uint16_t)s_len;')
-                    cls.append('        memcpy(ptr + 5, &store_len, 2);')
-                    cls.append('        // Data starts at offset 16 (next line)')
-                    cls.append('        if (s_len > 0) memcpy(ptr + 16, s_ptr, s_len);')
-                    cls.append('    }')
-=======
-                cls.append(f'    void set_{name}(const std::vector<{cpp_type}>& vals) {{ for(auto v : vals) set_{name}_single(v); }}')
                 if cpp_type == "std::string":
+                    # Strings are variable length, so we iterate calling set_single
+                    cls.append(f'    void set_{name}(const std::vector<{cpp_type}>& vals) {{ for(const auto& v : vals) set_{name}_single(v); }}')
+                    
                     cls.append(f'    void set_{name}_single(const std::string& s) {{')
                     cls.append(f'        size_t len = s.size(); size_t needed = 8 + len;')
                     cls.append(f'        size_t aligned = ((needed + 15) / 16) * 16;')
                     cls.append(f'        uint8_t* p = buf->alloc(aligned);')
                     cls.append(f'        memcpy(p, &header_for_{name}, 8);')
-                    cls.append(f'        ptr[7] = 0; uint16_t l = (uint16_t)len; memcpy(p+5, &l, 2); memcpy(p+8, s.data(), len);')
+                    cls.append(f'        p[7] = 0; uint16_t l = (uint16_t)len; memcpy(p+5, &l, 2); memcpy(p+8, s.data(), len);')
                     cls.append(f'    }}')
->>>>>>> nested_test
                 else:
+                    # [Batch Processing Optimization]
+                    # 1. Fetch pointer once.
+                    # 2. Loop with local increment.
+                    # 3. Update global offset once at the end.
+                    cls.append(f'    void set_{name}(const std::vector<{cpp_type}>& vals) {{')
+                    cls.append(f'        size_t count = vals.size();')
+                    cls.append(f'        if (count == 0) return;')
+                    cls.append(f'        uint8_t* p = buf->data + buf->offset;')
+                    cls.append(f'        for(size_t i = 0; i < count; ++i) {{')
+                    cls.append(f'            memcpy(p, &header_for_{name}, 8);')
+                    cls.append(f'            memcpy(p + 8, &vals[i], {get_type_size(cpp_type)});')
+                    cls.append(f'            p += 16;')
+                    cls.append(f'        }}')
+                    cls.append(f'        buf->offset += (count * 16);')
+                    cls.append(f'    }}')
+                    
+                    # Single setter (Unsafe/Direct)
                     cls.append(f'    void set_{name}_single({cpp_type} v) {{')
-<<<<<<< HEAD
-                    cls.append('         uint8_t* ptr = buf->alloc(BLOCK_SIZE);')
-                    cls.append(f'        memcpy(ptr, &header_for_{name}, 8);')
-                    cls.append(f'        memcpy(ptr + 8, &v, {get_type_size(cpp_type)});')
-                    cls.append('    }')
-
-            else: # Single Basic
-                if typ in ["string", "bytes"]:
-                    # [CHANGE 3] Correct Data Alignment for Single String/Bytes
-                    cls.append(f'    void set_{name}(const char* s_ptr, size_t s_len) {{')
-                    cls.append('        // Force Payload to start at next 16-byte boundary')
-                    cls.append('        size_t data_aligned = ((s_len + 15) / 16) * 16;')
-                    cls.append('        size_t total_size = 16 + data_aligned;')
-                    cls.append('        uint8_t* ptr = buf->alloc(total_size);')
-                    cls.append(f'       memcpy(ptr, &header_for_{name}, 8);')
-                    cls.append('        ptr[7] = 0;')
-                    cls.append('        uint16_t store_len = (uint16_t)s_len;')
-                    cls.append('        memcpy(ptr + 5, &store_len, 2);')
-                    cls.append('        // Data starts at offset 16 (next line)')
-                    cls.append('        if (s_len > 0) memcpy(ptr + 16, s_ptr, s_len);')
-                    cls.append('    }')
-=======
-                    cls.append(f'        uint8_t* p = buf->alloc(BLOCK_SIZE); memcpy(p, &header_for_{name}, 8); memcpy(p+8, &v, {get_type_size(cpp_type)});')
+                    cls.append(f'        memcpy(buf->data + buf->offset, &header_for_{name}, 8);')
+                    cls.append(f'        memcpy(buf->data + buf->offset + 8, &v, {get_type_size(cpp_type)});')
+                    cls.append(f'        buf->offset += 16;')
                     cls.append(f'    }}')
             else: 
                 if cpp_type == "std::string":
@@ -240,12 +240,14 @@ def gen_wrapper_class(msg_name, fields, known_messages):
                     cls.append(f'        size_t aligned = ((needed + 15) / 16) * 16;')
                     cls.append(f'        uint8_t* p = buf->alloc(aligned);')
                     cls.append(f'        memcpy(p, &header_for_{name}, 8);')
-                    cls.append(f'        ptr[7] = 0; uint16_t l = (uint16_t)len; memcpy(p+5, &l, 2); memcpy(p+8, s.data(), len);')
+                    cls.append(f'        p[7] = 0; uint16_t l = (uint16_t)len; memcpy(p+5, &l, 2); memcpy(p+8, s.data(), len);')
                     cls.append(f'    }}')
->>>>>>> nested_test
                 else:
+                    # [Direct Write] Remove pointer variable, direct memcpy
                     cls.append(f'    void set_{name}({cpp_type} v) {{')
-                    cls.append(f'        uint8_t* p = buf->alloc(BLOCK_SIZE); memcpy(p, &header_for_{name}, 8); memcpy(p+8, &v, {get_type_size(cpp_type)});')
+                    cls.append(f'        memcpy(buf->data + buf->offset, &header_for_{name}, 8);')
+                    cls.append(f'        memcpy(buf->data + buf->offset + 8, &v, {get_type_size(cpp_type)});')
+                    cls.append(f'        buf->offset += 16;')
                     cls.append(f'    }}')
     
     cls.append('    const uint8_t* data() const { return buf->data; }')
@@ -263,15 +265,7 @@ def generate(proto_file):
     return '\n'.join(out)
 
 if __name__ == '__main__':
-<<<<<<< HEAD
-    if len(sys.argv) != 2:
-        print('Usage: python gen_wrapper.py your_message.proto')
-        sys.exit(1)
-    proto = sys.argv[1]
-    sys.stdout.write(generate(proto))
-=======
     if len(sys.argv) < 2:
         print("Usage: python gen_wrapper.py benchmark.proto")
     else:
         print(generate(sys.argv[1]))
->>>>>>> nested_test
