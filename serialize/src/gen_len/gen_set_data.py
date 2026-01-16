@@ -1,35 +1,55 @@
 import re
+import sys
 
-proto_file = "product.proto"
-output_header = "benchmark_runner.h"
+# Type definitions
+BASIC_TYPES = ["int32", "int64", "uint32", "uint64", "sint32", "sint64", 
+               "bool", "string", "bytes", "float", "double", 
+               "fixed32", "fixed64", "sfixed32", "sfixed64"]
 
 def parse_proto_messages(content):
     msgs = {}
-    current_msg = None
+    msg_stack = []
     lines = content.split('\n')
     for line in lines:
-        line = line.strip()
-        if not line or line.startswith('//'):
-            continue
+        line = line.split('//')[0].strip()
+        if not line: continue
+        
+        # 1. Message Start
         m_start = re.match(r"message\s+(\w+)\s*\{", line)
         if m_start:
-            current_msg = m_start.group(1)
-            msgs[current_msg] = []
+            msg_name = m_start.group(1)
+            msgs[msg_name] = []
+            msg_stack.append(msg_name)
             continue
-        if line == "}" and current_msg:
-            current_msg = None
+            
+        # 2. Enum Start (Fix: Enum blocks)
+        m_enum = re.match(r"enum\s+(\w+)\s*\{", line)
+        if m_enum:
+            msg_stack.append("ENUM_BLOCK")
             continue
-        m_field = re.match(r"(optional|required|repeated)\s+(\w+)\s+(\w+)\s*=\s*(\d+);", line)
-        if m_field and current_msg:
-            msgs[current_msg].append(m_field.groups())
+
+        # 3. Block End
+        if line == "}":
+            if msg_stack: msg_stack.pop()
+            continue
+            
+        # 4. Field Parsing
+        if msg_stack and msg_stack[-1] != "ENUM_BLOCK":
+            m_field = re.match(r"(optional|required|repeated)\s+([\w\.]+)\s+(\w+)\s*=\s*(\d+);", line)
+            if m_field:
+                qual, typ, name, num = m_field.groups()
+                typ = typ.split('.')[-1]
+                msgs[msg_stack[-1]].append((qual, typ, name, num))
     return msgs
 
 def generate():
+    proto_file = "benchmark.proto" 
+    if len(sys.argv) > 1: proto_file = sys.argv[1]
+
     try:
-        with open(proto_file, "r") as f:
-            content = f.read()
-    except FileNotFoundError:
-        print(f"Error: {proto_file} not found.")
+        with open(proto_file, "r") as f: content = f.read()
+    except:
+        print(f"Error: {proto_file} not found")
         return
 
     msgs = parse_proto_messages(content)
@@ -38,58 +58,44 @@ def generate():
     lines = []
     lines.append("#pragma once")
     lines.append('#include "fpga_wrappers.h"')
-    lines.append('#include "benchmark_data.h"')
+    lines.append('#include "benchmark_data.h"') 
     lines.append("")
     
-    # 1. Forward Declarations (Declare setters for all messages recursively)
     lines.append("// Forward Declarations for recursive calls")
-    for m_name in msgs:
-        lines.append(f"void run_setters_{m_name}(FPGA_Friendly_{m_name}& wrapper, const RawData_{m_name}& raw);")
+    for m in msgs:
+        lines.append(f"void run_setters_{m}(FPGA_Friendly_{m}& wrapper, const RawData_{m}& raw);")
     lines.append("")
-    
-    # 2. Implementations (Setters for each message type)
+
     for m_name, fields in msgs.items():
         lines.append(f"inline void run_setters_{m_name}(FPGA_Friendly_{m_name}& wrapper, const RawData_{m_name}& raw) {{")
         
         for qual, ftype, fname, _ in fields:
             is_repeated = (qual == "repeated")
-            is_submsg = (ftype in known_msgs)
             
-            if is_submsg:
-                # [Nested Message Logic]
-                # 1. Start Tag -> 2. Create Shared Wrapper -> 3. Recursion -> 4. End Tag
+            if ftype in known_msgs:
+                # Use unique variable name to prevent shadowing issues
+                nested_var = f"nested_{fname}" 
+                
                 if is_repeated:
-                    lines.append(f"    // Repeated SubMessage: {fname}")
                     lines.append(f"    for (const auto& item : raw.{fname}) {{")
                     lines.append(f"        wrapper.start_{fname}();")
-                    # [Key Logic] Create child wrapper that shares the parent's buffer (using wrapper.get_buffer())
-                    lines.append(f"        FPGA_Friendly_{ftype} nested_{fname}(wrapper.get_buffer());")
-                    lines.append(f"        run_setters_{ftype}(nested_{fname}, item);")
+                    lines.append(f"        FPGA_Friendly_{ftype} {nested_var}(wrapper.get_buffer());")
+                    lines.append(f"        run_setters_{ftype}({nested_var}, item);")
                     lines.append(f"        wrapper.end_{fname}();")
                     lines.append(f"    }}")
                 else:
-                    lines.append(f"    // Single SubMessage: {fname}")
                     lines.append(f"    wrapper.start_{fname}();")
-                    lines.append(f"    FPGA_Friendly_{ftype} nested_{fname}(wrapper.get_buffer());")
-                    lines.append(f"    run_setters_{ftype}(nested_{fname}, raw.{fname});")
+                    lines.append(f"    FPGA_Friendly_{ftype} {nested_var}(wrapper.get_buffer());")
+                    lines.append(f"    run_setters_{ftype}({nested_var}, raw.{fname});")
                     lines.append(f"    wrapper.end_{fname}();")
             
             else:
-                # [Basic Type Logic]
-                if is_repeated:
-                    lines.append(f"    wrapper.set_{fname}(raw.{fname});")
-                else:
-                    if ftype in ["string", "bytes"]:
-                        lines.append(f"    wrapper.set_{fname}(raw.{fname}.data(), raw.{fname}.size());")
-                    else:
-                        lines.append(f"    wrapper.set_{fname}(raw.{fname});")
+                lines.append(f"    wrapper.set_{fname}(raw.{fname});")
         
         lines.append("}")
         lines.append("")
 
-    with open(output_header, "w") as f:
-        f.write("\n".join(lines))
-    print(f"Generated {output_header} with Shared Buffer Logic")
+    print("\n".join(lines))
 
 if __name__ == "__main__":
     generate()
