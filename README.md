@@ -55,6 +55,17 @@ Execute the host binary with the generated bitstream (.xclbin).
 ```
 ---
 
+---
+
+## Hyperprotobench
+1. Modified version(Bazel)
+
+```
+    cd HyperProtoBench/
+    make -j6
+```
+---
+
 ## References
 1. Google Protocol Buffers Documentation
 
