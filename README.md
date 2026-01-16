@@ -21,7 +21,7 @@ Interface: PCIe Gen3 x16
 
 OS: Ubuntu 22.04.4 LTS
 
-FPGA Tools: Vitis [2022.2], Vivado [2022.2], XRT (Xilinx Runtime)
+FPGA Tools: Vitis [2023.2], Vivado [2023.2], XRT (Xilinx Runtime)
 
 Compiler: GCC / G++ (C++14 or higher)
 
@@ -46,12 +46,12 @@ Execute the host binary with the generated bitstream (.xclbin).
 
 ## Generate testbench
 1. Normally, we already have an sample testbench data (serialize/src/benchmark_data.h), so you just execute 'Running the Accelerator'
-2. if you want new testbench, then follow below command(generate benchmark_data.h, benchmark_runner.h, fpga_wrappers.h, product.proto).
+2. if you want new testbench, then follow below command(generate benchmark_data.h, benchmark_runner.h, fpga_wrappers.h, benchmark.proto).
 
 ```
     cd serialize/src/gen_len
     make
-    cp benchmark_* fpga_wrappers.h product.proto ..	
+    cp benchmark_* fpga_wrappers.h ..	
 ```
 ---
 
