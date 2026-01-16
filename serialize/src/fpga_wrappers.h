@@ -53,7 +53,6 @@ struct DynBuf {
 class FPGA_Friendly_M1 {
 public:
     static constexpr size_t BLOCK_SIZE = 16;
-<<<<<<< HEAD
     static constexpr size_t HEADER_OFFSET = 8;
     static constexpr size_t INITIAL_ALLOC_SIZE = 101056;
     static constexpr uint64_t header_for_sub_id = 16908289ULL;
@@ -105,9 +104,6 @@ public:
     static constexpr size_t BLOCK_SIZE = 16;
     static constexpr size_t HEADER_OFFSET = 8;
     static constexpr size_t INITIAL_ALLOC_SIZE = 3072;
-=======
-    static constexpr size_t INITIAL_ALLOC_SIZE = 208;
->>>>>>> nested_test
     static constexpr uint64_t header_for_f1 = 16777729ULL;
     static constexpr uint64_t header_for_f2 = 33619969ULL;
     DynBuf* buf = nullptr; bool is_owner = false;

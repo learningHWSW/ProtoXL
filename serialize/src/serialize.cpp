@@ -46,12 +46,8 @@ struct OutputData {
 // =========================================================
 // Global Constants
 // =========================================================
-<<<<<<< HEAD
-const int MAX_BUFFER_SIZE = 2048; 
-=======
 //const int MAX_BUFFER_SIZE = 2048;
 const int MAX_BUFFER_SIZE = 16384;
->>>>>>> nested_test
 #define MAX_STACK_DEPTH 5
 #define LEN_STREAM_COUNT (MAX_STACK_DEPTH-1)
 const int WRITE_BUFFER_SIZE = WRITE_BURSTLEN * 2;

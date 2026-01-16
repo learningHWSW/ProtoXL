@@ -18,13 +18,9 @@ using u8  = uint8_t;
 using u16 = uint16_t;
 using u32 = uint32_t;
 
-<<<<<<< HEAD
-constexpr size_t OUT_VEC_W = 16;
-=======
 
 
 int OUT_VEC_W = 16;
->>>>>>> nested_test
 
 int main(int argc, char** argv) {
     // Check if the correct number of arguments are provided
@@ -105,16 +101,9 @@ int main(int argc, char** argv) {
     memcpy(source_input.data(), product.data(), input_size_bytes);
 
     size_t out_capacity = product.size() * 2;
-<<<<<<< HEAD
-	if( out_capacity < OUT_VEC_W * WRITE_BURSTLEN ){
-		out_capacity = OUT_VEC_W * WRITE_BURSTLEN;
-	}
-
-=======
     if( out_capacity < OUT_VEC_W * WRITE_BURSTLEN ){
 		out_capacity = OUT_VEC_W * WRITE_BURSTLEN;
 	}
->>>>>>> nested_test
     std::vector<u8, aligned_allocator<u8>> out_buf(out_capacity, 0);
     std::vector<int, aligned_allocator<int>> out_size(1, 0);
 
