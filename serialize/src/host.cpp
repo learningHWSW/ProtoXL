@@ -8,6 +8,7 @@
 #include <fstream>
 #include <chrono>
 
+#include "serialize.h"
 #include "benchmark_data.h" 
 #include "fpga_wrappers.h"
 #include "benchmark_runner.h"
@@ -18,7 +19,7 @@ using u32 = uint32_t;
 
 
 
-constexpr size_t OUT_VEC_W = 32;
+int OUT_VEC_W = 16;
 
 int main(int argc, char** argv) {
     // Check if the correct number of arguments are provided
@@ -99,6 +100,9 @@ int main(int argc, char** argv) {
     memcpy(source_input.data(), product.data(), input_size_bytes);
 
     size_t out_capacity = product.size() * 2;
+    if( out_capacity < OUT_VEC_W * WRITE_BURSTLEN ){
+		out_capacity = OUT_VEC_W * WRITE_BURSTLEN;
+	}
     std::vector<u8, aligned_allocator<u8>> out_buf(out_capacity, 0);
     std::vector<int, aligned_allocator<int>> out_size(1, 0);
 
@@ -211,7 +215,7 @@ int main(int argc, char** argv) {
     
     
     //9) Debug: FPGA raw output hexdump
-    printf("Device out_size (vectors of 32 bytes): %d\n", out_size[0]);
+    printf("Device out_size (vectors of %d bytes): %d\n", OUT_VEC_W, out_size[0]);
     int vec_count = out_size[0];
     size_t total_bytes = static_cast<size_t>(vec_count) * OUT_VEC_W;
     if (total_bytes > out_buf.size()) {
