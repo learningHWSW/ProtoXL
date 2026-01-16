@@ -2,6 +2,7 @@
 #include <hls_stream.h>
 #include <hls_vector.h>
 #include <stdint.h>
+#include "serialize.h"
 
 using byte = ap_uint<8>;
 using u16 = ap_uint<16>;
@@ -37,12 +38,19 @@ struct LengthUpdate {
     u32 len;   
 };
 
+struct OutputData {
+	bool is_end;
+	hls::vector<byte,16> output;
+};
+
 // =========================================================
 // Global Constants
 // =========================================================
-#define MAX_BUFFER_SIZE 2048 
+//const int MAX_BUFFER_SIZE = 2048;
+const int MAX_BUFFER_SIZE = 16384;
 #define MAX_STACK_DEPTH 5
 #define LEN_STREAM_COUNT (MAX_STACK_DEPTH-1)
+const int WRITE_BUFFER_SIZE = WRITE_BURSTLEN * 2;
 
 // =========================================================
 // Helper Functions
@@ -273,12 +281,7 @@ void stack_process(
 #pragma HLS ARRAY_PARTITION variable=key_len_stack complete
 
 	int stack_ptr = 0;
-	//size_accum_stack[0] = 0;
-   for(int i=0; i<MAX_STACK_DEPTH; i++) {
-        #pragma HLS UNROLL
-        size_accum_stack[i] = 0;
-        key_len_stack[i] = 0;
-    }
+	size_accum_stack[0] = 0;
 
 PROCESS_LOOP:
 	for (int k = 0; k < num_fields; ++k) {
@@ -421,8 +424,7 @@ void merge_block(
     hls::stream<FieldRec> &fr_stream,
     hls::stream<EncodedField> &ef_stream,
     hls::stream<hls::vector<byte,16>> &len_stream, 
-    hls::vector<byte,16>* out_array,
-    int* out_size,
+	hls::stream<OutputData> & output_stream,
     u16 num_fields 
 ) {
     // 256-bit buffer is enough
@@ -511,7 +513,13 @@ void merge_block(
                 #pragma HLS UNROLL
                 out_vec_local[k] = out_bits.range(k*8+7, k*8);
             }
-            out_array[blk_count_total++] = out_vec_local;
+
+			OutputData data;
+			data.is_end = false;
+			data.output = out_vec_local;
+			output_stream.write(data);
+			blk_count_total++;
+
             shift_buffer = shift_buffer >> 128; 
             byte_count -= 16;
         }
@@ -524,10 +532,52 @@ void merge_block(
              #pragma HLS UNROLL
              out_vec_local[k] = out_bits.range(k*8+7, k*8);
          }
-         out_array[blk_count_total++] = out_vec_local;
+
+		 OutputData data;
+		 data.is_end = false;
+		 data.output = out_vec_local;
+		 output_stream.write(data);
+		 blk_count_total++;
     }
-    *out_size = blk_count_total;
+	
+	for(int i = 0; i < (WRITE_BURSTLEN - (blk_count_total % WRITE_BURSTLEN)); i++ ){
+#pragma HLS PIPELINE II=1
+		OutputData data;
+		data.is_end = true;
+		for(int k=0; k<16; k++) {
+#pragma HLS UNROLL
+			data.output[k] = 0;
+		}
+		output_stream.write(data);
+	}
 }
+
+void output_write(
+	hls::stream<OutputData> & output_stream,
+    hls::vector<byte,16>* out_array,
+    int* out_size
+) {
+	bool loop_end = false;
+	int burst_num = 0;
+	int valid_num = 0;
+
+	while ( loop_end == false ){
+		for(int i = 0; i < WRITE_BURSTLEN; i++){
+#pragma HLS pipeline II = 1
+			OutputData data = output_stream.read();
+			out_array[burst_num*WRITE_BURSTLEN + i] = data.output;
+			if( data.is_end == false ){
+				valid_num++;
+			}
+			else{
+				loop_end = true;
+			}
+		}
+		burst_num++;
+	}
+	*out_size = valid_num;
+}
+
 
 // -------------------------
 // Top-level serialize function
@@ -572,6 +622,9 @@ extern "C" void serialize(
     hls::stream<EncodedField> ef_final("ef_final");
     hls::stream<hls::vector<byte,16>> len_final("len_final"); 
 
+	hls::stream<OutputData> output_stream;
+#pragma HLS STREAM variable=output_stream depth=WRITE_BUFFER_SIZE
+
     // --- Execution Pipeline ---
 
     // 1. Read Block 
@@ -591,6 +644,7 @@ extern "C" void serialize(
                 num_fields);
 
     // 5. Merge Block
-    merge_block(fr_final, ef_final, len_final, out_array, out_size, num_fields);
+    merge_block(fr_final, ef_final, len_final, output_stream, num_fields);
   
+	output_write( output_stream, out_array, out_size );
 }
