@@ -126,7 +126,13 @@ READ_LOOP:
                 else state = 0; 
                 break;
             }
-            case 1: { 
+            case 1: {
+                fr1.present = 0;
+                fr1.ftype = 0;
+                fr1.is_start = false;
+                fr1.is_end = false;
+                fr1.field_num = 0;
+                fr1.len = 0; 
                 for (int k = 0; k < 16; k++) {
                     #pragma HLS UNROLL
                     tmp_vec16[k] = buf16[k];
@@ -459,7 +465,7 @@ void merge_block(
         EncodedField ef = ef_stream.read();
         hls::vector<byte,16> chunk = len_stream.read();
         
-        if (fr.is_end) continue; 
+        if (state == 0 && fr.is_end) continue; 
 
         current_data_bits = 0;
         switch(state) {
