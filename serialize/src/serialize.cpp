@@ -635,6 +635,7 @@ extern "C" void serialize(
 
 #pragma HLS STREAM variable=fr_stream depth=MAX_SUBBUF_SIZE
 #pragma HLS STREAM variable=ef_stream depth=MAX_SUBBUF_SIZE
+#pragma HLS bind_storage variable=ef_stream type=fifo impl=uram
 #pragma HLS STREAM variable=chunk_stream depth=MAX_SUBBUF_SIZE
 #pragma HLS STREAM variable=len_streams depth=512
 
