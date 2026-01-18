@@ -1,0 +1,21 @@
+syntax = "proto2";
+package microbench;
+
+message M1 {
+  optional bytes f1 = 1;
+  optional int64 f2 = 2;
+  optional int32 f3 = 3;
+  message M2 {
+    message M3 {
+      optional int64 f1 = 1;
+      optional uint32 f2 = 2;
+    }
+    optional M3 f1 = 1;
+    message M4 {
+      optional string f1 = 1;
+    }
+    optional M4 f2 = 2;
+    optional string f3 = 3;
+  }
+  optional M2 f4 = 4;
+}
