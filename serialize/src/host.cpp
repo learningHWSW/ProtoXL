@@ -101,12 +101,10 @@ int main(int argc, char** argv) {
     memcpy(source_input.data(), product.data(), input_size_bytes);
 
     size_t out_capacity = product.size() * 2;
-    if( out_capacity < OUT_VEC_W * WRITE_BURSTLEN ){
+    if( out_capacity < (size_t) OUT_VEC_W * WRITE_BURSTLEN ){
 		out_capacity = OUT_VEC_W * WRITE_BURSTLEN;
 	}
     std::vector<u8, aligned_allocator<u8>> out_buf(out_capacity, 0);
-    std::vector<int, aligned_allocator<int>> out_size(1, 0);
-
   
     // 4) OpenCL setup
     cl_int err;
@@ -160,17 +158,10 @@ int main(int argc, char** argv) {
         out_buf.data(),
         &err));
 
-    OCL_CHECK(err, cl::Buffer buf_outsize(context,
-        CL_MEM_USE_HOST_PTR | CL_MEM_WRITE_ONLY,
-        sizeof(int),
-        out_size.data(),
-        &err));
-
     // 6) Set args
     int ai = 0;
     OCL_CHECK(err, err = krnl.setArg(ai++, buf_in));
     OCL_CHECK(err, err = krnl.setArg(ai++, buf_out));
-    OCL_CHECK(err, err = krnl.setArg(ai++, buf_outsize));
     OCL_CHECK(err, err = krnl.setArg(ai++, num_fields));
 
     // 7) Transfer / run
@@ -192,7 +183,7 @@ int main(int argc, char** argv) {
     // Copy Result from Device Global Memory to Host Local Memory.
     std::cout << "PCIE transfer (output) ..." << std::endl;
     auto start3 = std::chrono::high_resolution_clock::now();
-    OCL_CHECK(err, err = q.enqueueMigrateMemObjects({buf_out, buf_outsize}, CL_MIGRATE_MEM_OBJECT_HOST));
+    OCL_CHECK(err, err = q.enqueueMigrateMemObjects({buf_out}, CL_MIGRATE_MEM_OBJECT_HOST));
     q.finish();
     auto end3 = std::chrono::high_resolution_clock::now();
     std::cout << "PCIE transfer (output) finished." << std::endl;
@@ -216,11 +207,11 @@ int main(int argc, char** argv) {
     
     
     //9) Debug: FPGA raw output hexdump
-    printf("Device out_size (vectors of %d bytes): %d\n", OUT_VEC_W, out_size[0]);
-    int vec_count = out_size[0];
+    int vec_count = out_buf[0];
+    printf("Device out_buf size (vectors of %d bytes): %d\n", OUT_VEC_W, vec_count);
     size_t total_bytes = static_cast<size_t>(vec_count) * OUT_VEC_W;
-    if (total_bytes > out_buf.size()) {
-        total_bytes = out_buf.size();
+    if (total_bytes + OUT_VEC_W > out_buf.size()) {
+        total_bytes = out_buf.size() - OUT_VEC_W;
         std::cerr << "WARNING: Truncated output due to small buffer size\n";
     }
   
@@ -229,7 +220,7 @@ int main(int argc, char** argv) {
     printf("Serialized FPGA output (first %zu bytes of %zu):\n", print_len, total_bytes);
     
     for (size_t i = 0; i < print_len; ++i) {
-        printf("%02x ", out_buf[i]);
+        printf("%02x ", out_buf[i + OUT_VEC_W]);
         if ((i + 1) % 16 == 0) printf("\n");
     }
     printf("\n");
@@ -240,7 +231,8 @@ int main(int argc, char** argv) {
     if (!ofs) {
         std::cerr << "ERROR: Could not open output file\n";
     } else {
-        ofs.write(reinterpret_cast<const char*>(out_buf.data()), total_bytes);
+		auto out_buf_fptr = out_buf.data() + OUT_VEC_W;
+        ofs.write(reinterpret_cast<const char*>(out_buf_fptr), total_bytes);
         ofs.close();
         std::cout << "FPGA output written to fpga_output.data (" << total_bytes << " bytes)\n";
     }

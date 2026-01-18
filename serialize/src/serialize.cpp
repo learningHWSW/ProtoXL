@@ -430,16 +430,26 @@ void merge_block(
     // 256-bit buffer is enough
     ap_uint<512> shift_buffer = 0; 
     u32 byte_count = 0;
-    u16 blk_count_total = 0;
     hls::vector<byte,16> out_vec_local;
     ap_uint<2> state = 0;
-    
    
     u32 remaining_len = 0; 
 
     ap_uint<128> current_data_bits = 0; 
     u16 pairs = num_fields;
-    
+
+	//placeholder for writing output length
+	{
+		OutputData data;
+		data.is_end = false;
+		for(int k=0; k<16; k++) {
+#pragma HLS UNROLL
+			data.output[k] = 0;
+		}
+		output_stream.write(data);
+	}
+	u16 blk_count_total = 1;
+
     MERGE_LOOP:
     for (u16 i = 0; i < pairs; ++i) {
     #pragma HLS PIPELINE II=1
@@ -539,7 +549,8 @@ void merge_block(
 		 output_stream.write(data);
 		 blk_count_total++;
     }
-	
+
+ZEROPAD_LOOP:
 	for(int i = 0; i < (WRITE_BURSTLEN - (blk_count_total % WRITE_BURSTLEN)); i++ ){
 #pragma HLS PIPELINE II=1
 		OutputData data;
@@ -554,14 +565,14 @@ void merge_block(
 
 void output_write(
 	hls::stream<OutputData> & output_stream,
-    hls::vector<byte,16>* out_array,
-    int* out_size
+    hls::vector<byte,16>* out_array
 ) {
 	bool loop_end = false;
 	int burst_num = 0;
 	int valid_num = 0;
 
 	while ( loop_end == false ){
+OUTPUT_WRITE_LOOP:
 		for(int i = 0; i < WRITE_BURSTLEN; i++){
 #pragma HLS pipeline II = 1
 			OutputData data = output_stream.read();
@@ -575,7 +586,17 @@ void output_write(
 		}
 		burst_num++;
 	}
-	*out_size = valid_num;
+
+	//write total output size
+	{
+		hls::vector<byte,16> data;
+		data[0] = valid_num - 1;
+		for(int k=1; k<16; k++) {
+#pragma HLS UNROLL
+			data[k] = 0;
+		}
+		out_array[0] = data;
+	}
 }
 
 
@@ -585,13 +606,11 @@ void output_write(
 extern "C" void serialize(
     hls::vector<byte,16>* in_array,  
     hls::vector<byte,16>* out_array, 
-    int* out_size,
     u16 num_fields
 ) {
 
 #pragma HLS INTERFACE m_axi port=in_array    bundle=m0
 #pragma HLS INTERFACE m_axi port=out_array   bundle=m1
-#pragma HLS INTERFACE m_axi port=out_size    bundle=m2
 
 #pragma HLS DATAFLOW
 
@@ -646,5 +665,5 @@ extern "C" void serialize(
     // 5. Merge Block
     merge_block(fr_final, ef_final, len_final, output_stream, num_fields);
   
-	output_write( output_stream, out_array, out_size );
+	output_write( output_stream, out_array );
 }

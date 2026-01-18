@@ -79,12 +79,9 @@ VPP_FLAGS += --save-temps
 EXECUTABLE = ./serialize
 EMCONFIG_DIR = $(TEMP_DIR)
 
-
 ##custom 25_08_19
 VPP_FLAGS += --connectivity.sp serialize_1.in_array:DDR[0]
 VPP_FLAGS += --connectivity.sp serialize_1.out_array:DDR[1]
-VPP_FLAGS += --connectivity.sp serialize_1.out_size:DDR[1]
-
 
 ############################## Setting Targets ##############################
 .PHONY: all clean cleanall docs emconfig
