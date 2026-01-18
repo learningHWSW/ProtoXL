@@ -46,8 +46,10 @@ struct OutputData {
 // =========================================================
 // Global Constants
 // =========================================================
-//const int MAX_BUFFER_SIZE = 2048;
-const int MAX_BUFFER_SIZE = 16384;
+//const int MAX_SUBBUF_SIZE = 2048;
+const int MAX_SUBBUF_SIZE = 16384;
+const int SUBLEN = 16; // set to at least log(MAX_SUBBUF_SIZE) + 1
+using sublen_type = ap_uint<SUBLEN>;
 #define MAX_STACK_DEPTH 5
 #define LEN_STREAM_COUNT (MAX_STACK_DEPTH-1)
 const int WRITE_BUFFER_SIZE = WRITE_BURSTLEN * 2;
@@ -58,7 +60,7 @@ const int WRITE_BUFFER_SIZE = WRITE_BURSTLEN * 2;
 u32 zigzag32(ap_int<32> val) { return (val << 1) ^ (val >> 31); }
 u64 zigzag64(ap_int<64> val) { return (val << 1) ^ (val >> 63); }
 
-static int get_varint_len(u64 val) {
+static ap_uint<4> get_varint_len(u64 val) {
     #pragma HLS INLINE
     if (val < (1ULL << 7)) return 1;
     if (val < (1ULL << 14)) return 2;
@@ -269,18 +271,18 @@ void stack_process(
 	hls::stream<EncodedField> & ef_stream,
 	hls::stream<hls::vector<byte,16>> & chunk_stream,
 
-	hls::stream<u32> len_streams[LEN_STREAM_COUNT],
+	hls::stream<sublen_type> len_streams[LEN_STREAM_COUNT],
 
 	u16 num_fields
 ) {
 #pragma HLS INLINE off
 
-	u32 size_accum_stack[MAX_STACK_DEPTH]; 
-	u32 key_len_stack[MAX_STACK_DEPTH];    
+	sublen_type size_accum_stack[MAX_STACK_DEPTH]; 
+	ap_uint<4> key_len_stack[MAX_STACK_DEPTH];    
 #pragma HLS ARRAY_PARTITION variable=size_accum_stack complete
 #pragma HLS ARRAY_PARTITION variable=key_len_stack complete
 
-	int stack_ptr = 0;
+	sublen_type stack_ptr = 0;
 	size_accum_stack[0] = 0;
 
 PROCESS_LOOP:
@@ -297,7 +299,7 @@ PROCESS_LOOP:
 		chunk_stream.write(in_chunk);
 
 		// Calculate size of current item
-		u32 current_item_size = in_ef.key_val_len;
+		sublen_type current_item_size = in_ef.key_val_len;
 		if (in_ef.is_len_delim && !in_ef.is_start) {
 			current_item_size += in_ef.str_len;
 		}
@@ -314,8 +316,8 @@ PROCESS_LOOP:
 		else if (in_ef.is_end) {
 			// end of submessage
 			if (stack_ptr > 0) {
-				u32 nested_payload_size = size_accum_stack[stack_ptr];
-				u32 my_key_len = key_len_stack[stack_ptr];
+				sublen_type nested_payload_size = size_accum_stack[stack_ptr];
+				sublen_type my_key_len = key_len_stack[stack_ptr];
 
 				switch(stack_ptr) {
 					case 1: len_streams[0].write(nested_payload_size); break;
@@ -327,8 +329,8 @@ PROCESS_LOOP:
 
 				stack_ptr--;
 
-				int my_varint_len = get_varint_len(nested_payload_size);
-				u32 total_nested_size = my_key_len + my_varint_len + nested_payload_size;
+				sublen_type my_varint_len = get_varint_len(nested_payload_size);
+				sublen_type total_nested_size = my_key_len + my_varint_len + nested_payload_size;
 				size_accum_stack[stack_ptr] += total_nested_size;
 			}
 		} 
@@ -345,7 +347,7 @@ void stack_flush(
 	hls::stream<FieldRec> & fr_stream,
 	hls::stream<EncodedField> & ef_stream,
 	hls::stream<hls::vector<byte,16>> & chunk_stream,
-    hls::stream<u32> len_streams[LEN_STREAM_COUNT],
+    hls::stream<sublen_type> len_streams[LEN_STREAM_COUNT],
     hls::stream<FieldRec> &out_fr_stream,
     hls::stream<EncodedField> &out_ef_stream,
     hls::stream<hls::vector<byte,16>> &out_len_stream,
@@ -367,7 +369,7 @@ FLUSH_LOOP:
 			if (stack_ptr < MAX_STACK_DEPTH - 1) {
 				stack_ptr++;
 
-				u32 real_len;
+				sublen_type real_len;
 				switch(stack_ptr) {
 					case 1: real_len = len_streams[0].read(); break;
 					case 2: real_len = len_streams[1].read(); break;
@@ -629,11 +631,11 @@ extern "C" void serialize(
 	hls::stream<FieldRec> fr_stream;
 	hls::stream<EncodedField> ef_stream;
 	hls::stream<hls::vector<byte,16>> chunk_stream;
-	hls::stream<u32> len_streams[LEN_STREAM_COUNT];
+	hls::stream<sublen_type> len_streams[LEN_STREAM_COUNT];
 
-#pragma HLS STREAM variable=fr_stream depth=MAX_BUFFER_SIZE
-#pragma HLS STREAM variable=ef_stream depth=MAX_BUFFER_SIZE
-#pragma HLS STREAM variable=chunk_stream depth=MAX_BUFFER_SIZE
+#pragma HLS STREAM variable=fr_stream depth=MAX_SUBBUF_SIZE
+#pragma HLS STREAM variable=ef_stream depth=MAX_SUBBUF_SIZE
+#pragma HLS STREAM variable=chunk_stream depth=MAX_SUBBUF_SIZE
 #pragma HLS STREAM variable=len_streams depth=512
 
     // 4. Stack Flush -> Merge
