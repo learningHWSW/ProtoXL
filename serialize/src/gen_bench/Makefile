@@ -1,55 +1,72 @@
-# ------------------------------------------------------------------
-# Makefile for FPGA Benchmark Generation
-# ------------------------------------------------------------------
-
+# =========================================================
+# 1. Settings
+# =========================================================
 PYTHON := python3
 
-# Python Scripts
-GEN_PROTO    := gen_proto.py
-GEN_WRAPPER  := gen_wrapper.py
-GEN_PREPARE  := gen_prepare_data.py
-GEN_SETTER   := gen_set_data.py
+# Files
+PROTO_FILE     := benchmark.proto
+INC_FILE       := benchmark.inc
 
-# Generated Files
-PROTO_FILE   := benchmark.proto
-WRAPPER_H    := fpga_wrappers.h
-DATA_H       := benchmark_data.h
-RUNNER_H     := benchmark_runner.h
+# Scripts
+SCRIPT_WRAPPER := gen_wrapper.py
+SCRIPT_DATA    := gen_prepare_data.py
+SCRIPT_SETTERS := gen_set_data.py
+SCRIPT_SCENARIO:= gen_inc_to_raw.py
 
-# ------------------------------------------------------------------
-# Targets
-# ------------------------------------------------------------------
+# Output Headers
+# fpga_wrappers.h will contain both classes and setters
+GEN_HEADERS := benchmark_data.h fpga_wrappers.h scenario_loader.h
 
-.PHONY: all clean generate
+# =========================================================
+# 2. Rules
+# =========================================================
 
-# Default Target
-all: clean generate
+.PHONY: all clean
 
-# Main generation target that produces all headers
-generate: $(PROTO_FILE) $(WRAPPER_H) $(DATA_H) $(RUNNER_H)
-	@echo "All benchmark headers generated successfully."
+all: clean $(GEN_HEADERS)
+	@echo "============================================================"
+	@echo " [Success] All headers generated successfully!"
+	@echo " Check files: $(GEN_HEADERS)"
+	@echo "============================================================"
 
-# 1. Generate Proto File
-$(PROTO_FILE): $(GEN_PROTO)
-	@echo "--- [1] Generating Proto File ($(PROTO_FILE)) ---"
-	$(PYTHON) $(GEN_PROTO) $(PROTO_FILE)
+# ---------------------------------------------------------
+# Rule 1: benchmark_data.h (Raw Data Structs)
+# ---------------------------------------------------------
+benchmark_data.h: $(PROTO_FILE) $(SCRIPT_DATA)
+	@echo "--- Generating benchmark_data.h ---"
+	$(PYTHON) $(SCRIPT_DATA) > benchmark_data.h
 
-# 2. Generate FPGA Wrappers
-$(WRAPPER_H): $(GEN_WRAPPER) $(PROTO_FILE)
-	@echo "--- [2] Generating FPGA Wrapper Header ($(WRAPPER_H)) ---"
-	$(PYTHON) $(GEN_WRAPPER) $(PROTO_FILE) > $(WRAPPER_H)
+# ---------------------------------------------------------
+# Rule 2: fpga_wrappers.h (Classes + Setters combined)
+# ---------------------------------------------------------
+fpga_wrappers.h: $(PROTO_FILE) $(SCRIPT_WRAPPER) $(SCRIPT_SETTERS)
+	@echo "--- Generating fpga_wrappers.h ---"
+	
+	# [Step 1] Generate Wrapper Classes (Overwrite file)
+	# IMPORTANT: Must pass $(PROTO_FILE) as argument!
+	$(PYTHON) $(SCRIPT_WRAPPER) $(PROTO_FILE) > fpga_wrappers.h
+	
+	@echo "" >> fpga_wrappers.h
+	@echo "// --------------------------------------------------------" >> fpga_wrappers.h
+	@echo "// Auto-generated Setters (Appended)" >> fpga_wrappers.h
+	@echo "// --------------------------------------------------------" >> fpga_wrappers.h
+	
+	# [Step 2] Generate Setters and Append (>>)
+	# We use grep to remove '#pragma once' and self-include to avoid errors
+	$(PYTHON) $(SCRIPT_SETTERS) $(PROTO_FILE) | grep -v "#pragma once" | grep -v '#include "fpga_wrappers.h"' >> fpga_wrappers.h
 
-# 3. Generate Data Preparation Header
-$(DATA_H): $(GEN_PREPARE) $(PROTO_FILE)
-	@echo "--- [3] Generating Benchmark Data Header ($(DATA_H)) ---"
-	$(PYTHON) $(GEN_PREPARE) $(PROTO_FILE) > $(DATA_H)
+# ---------------------------------------------------------
+# Rule 3: scenario_loader.h (Scenario Parsing)
+# ---------------------------------------------------------
+scenario_loader.h: $(INC_FILE) $(SCRIPT_SCENARIO)
+	@echo "--- Generating scenario_loader.h ---"
+	
+	# IMPORTANT: Do NOT use '>' redirection here.
+	# The script writes the file internally.
+	$(PYTHON) $(SCRIPT_SCENARIO)
 
-# 4. Generate Runner/Setter Header
-$(RUNNER_H): $(GEN_SETTER) $(PROTO_FILE)
-	@echo "--- [4] Generating Benchmark Runner Header ($(RUNNER_H)) ---"
-	$(PYTHON) $(GEN_SETTER) $(PROTO_FILE) > $(RUNNER_H)
-
-# Clean up generated files
+# ---------------------------------------------------------
+# Clean
+# ---------------------------------------------------------
 clean:
-	@echo "--- Cleaning Generated Files ---"
-	rm -f $(PROTO_FILE) $(WRAPPER_H) $(DATA_H) $(RUNNER_H)
+	rm -f $(GEN_HEADERS)

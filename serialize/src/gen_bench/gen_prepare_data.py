@@ -17,7 +17,14 @@ TYPE_CPP_MAP = {
 
 def parse_proto_messages(content):
     msgs = {}
+    enums = defaultdict(list) # { 'MessageName': [('EnumName', [(Key, Val), ...])] }
+    
     msg_stack = []
+    
+    # Enum Parsing State
+    current_enum = None
+    current_enum_vals = []
+    
     lines = content.split('\n')
     for line in lines:
         line = line.split('//')[0].strip()
@@ -31,19 +38,37 @@ def parse_proto_messages(content):
             msg_stack.append(msg_name)
             continue
             
-        # 2. Enum Start (Fix: Enum blocks should not confuse the message stack)
+        # 2. Enum Start
         m_enum = re.match(r"enum\s+(\w+)\s*\{", line)
         if m_enum:
-            msg_stack.append("ENUM_BLOCK")
+            enum_name = m_enum.group(1)
+            current_enum = enum_name
+            current_enum_vals = []
+            msg_stack.append("ENUM_BLOCK") # Marker
             continue
+
+        # Enum Entry
+        if current_enum and "ENUM_BLOCK" in msg_stack:
+            m_entry = re.match(r"\s*(\w+)\s*=\s*(-?\d+);", line)
+            if m_entry:
+                k, v = m_entry.groups()
+                current_enum_vals.append((k, v))
+            # Continue to next line inside enum block
+            if line != "}": continue
 
         # 3. Block End
         if line == "}":
-            if msg_stack: msg_stack.pop()
+            if msg_stack and msg_stack[-1] == "ENUM_BLOCK":
+                # Finish Enum
+                msg_stack.pop() # Remove ENUM_BLOCK
+                parent = msg_stack[-1] if msg_stack else "GLOBAL"
+                enums[parent].append((current_enum, current_enum_vals))
+                current_enum = None
+            elif msg_stack: 
+                msg_stack.pop() # Finish Message
             continue
             
         # 4. Field Parsing
-        # Only parse fields if we are inside a message (not an enum)
         if msg_stack and msg_stack[-1] != "ENUM_BLOCK":
             m_field = re.match(r"(optional|required|repeated)\s+([\w\.]+)\s+(\w+)\s*=\s*(\d+);", line)
             if m_field:
@@ -51,7 +76,7 @@ def parse_proto_messages(content):
                 typ = typ.split('.')[-1]
                 msgs[msg_stack[-1]].append((qual, typ, name, num))
                 
-    return msgs
+    return msgs, enums
 
 def topological_sort(msgs):
     adj = defaultdict(set)
@@ -92,12 +117,19 @@ def generate():
         print("Error: File not found")
         return
 
-    msgs = parse_proto_messages(content)
+    msgs, enums = parse_proto_messages(content)
     if not msgs:
         print("Error: No messages parsed.")
         return
 
     known_msgs = set(msgs.keys())
+    
+    # Collect all known enums to map field types correctly
+    known_enums = set()
+    for m, enum_list in enums.items():
+        for ename, _ in enum_list:
+            known_enums.add(ename)
+
     sorted_msg_names = topological_sort(msgs)
     
     lines = ["#pragma once", "#include <vector>", "#include <string>", "#include <cstdint>", ""]
@@ -109,11 +141,22 @@ def generate():
     for m_name in sorted_msg_names:
         fields = msgs[m_name]
         lines.append(f"struct RawData_{m_name} {{")
+        
+        # Define Nested Enums
+        if m_name in enums:
+            for ename, evals in enums[m_name]:
+                lines.append(f"    enum {ename} {{")
+                for k, v in evals:
+                    lines.append(f"        {k} = {v},")
+                lines.append(f"    }};")
+        
         for qual, ftype, fname, _ in fields:
-            cpp_type = "int32_t" # Default for Enum/Unknown
+            cpp_type = "int32_t" 
             
             if ftype in known_msgs:
                 cpp_type = f"RawData_{ftype}"
+            elif ftype in known_enums:
+                cpp_type = ftype # Use enum type directly
             elif ftype in TYPE_CPP_MAP:
                 cpp_type = TYPE_CPP_MAP[ftype]
             
@@ -124,7 +167,7 @@ def generate():
         lines.append("};")
         lines.append("")
 
-    # Prepare Functions
+    # Prepare Functions (Dummy Data)
     for m in sorted_msg_names: lines.append(f"RawData_{m} prepare_{m}_data();")
     lines.append("")
 
@@ -134,15 +177,22 @@ def generate():
         lines.append(f"    RawData_{m_name} d;")
         for qual, ftype, fname, _ in fields:
             is_rep = (qual == "repeated")
-            # [Core Logic] 
-            # If repeated: generate 2~4 items.
-            # If optional/required: ALWAYS generate 1 item (never skip).
             count = random.randint(2,4) if is_rep else 1
             
             for _ in range(count):
                 val = ""
                 if ftype in known_msgs:
                     val = f"prepare_{ftype}_data()"
+                elif ftype in known_enums:
+                     # Use first value or default
+                     if m_name in enums:
+                         found = False
+                         for ename, evals in enums[m_name]:
+                             if ename == ftype and evals:
+                                 val = f"RawData_{m_name}::{evals[0][0]}"
+                                 found = True; break
+                         if not found: val = f"({ftype})0"
+                     else: val = f"({ftype})0"
                 elif ftype in ["string", "bytes"]:
                     val = '"test_str"'
                 elif ftype == "bool":
@@ -151,8 +201,8 @@ def generate():
                     val = "3.14"
                 elif "int" in ftype or "fixed" in ftype: 
                     val = str(random.randint(1, 100))
-                else: # Enum or unknown -> default to 1
-                    val = "1" 
+                else: 
+                    val = "1"
                 
                 if is_rep: lines.append(f"    d.{fname}.push_back({val});")
                 else:      lines.append(f"    d.{fname} = {val};")
