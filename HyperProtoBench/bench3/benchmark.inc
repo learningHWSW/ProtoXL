@@ -573,7 +573,7 @@ inline int BenchmarkIteration(uint32_t working_set_size, google::protobuf::Arena
   // PRE_SER_HOOK;
   for (const auto& i : indices) {
     M1_Serialize_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]);
-    std::string filename = "M1_" + std::to_string(i) + ".bin";
+    std::string filename = "bench3_M1_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
         outfile.write(m1_strings[i].data(), m1_strings[i].size());
@@ -582,82 +582,82 @@ inline int BenchmarkIteration(uint32_t working_set_size, google::protobuf::Arena
   };
   for (const auto& i : indices) {
     M3_Serialize_F1(m3_messages[i], m3_other_messages[i], &m3_strings[i]);
-    std::string filename = "M3_" + std::to_string(i) + ".bin";
+    std::string filename = "bench3_M3_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
-        outfile.write(m1_strings[i].data(), m1_strings[i].size());
+        outfile.write(m3_strings[i].data(), m3_strings[i].size());
         outfile.close();
     }
   };
   for (const auto& i : indices) {
     M7_Serialize_F1(m7_messages[i], m7_other_messages[i], &m7_strings[i]);
-    std::string filename = "M7_" + std::to_string(i) + ".bin";
+    std::string filename = "bench3_M7_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
-        outfile.write(m1_strings[i].data(), m1_strings[i].size());
+        outfile.write(m7_strings[i].data(), m7_strings[i].size());
         outfile.close();
     }
   };
   for (const auto& i : indices) {
     M9_Serialize_F1(m9_messages[i], m9_other_messages[i], &m9_strings[i]);
-    std::string filename = "M9_" + std::to_string(i) + ".bin";
+    std::string filename = "bench3_M9_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
-        outfile.write(m1_strings[i].data(), m1_strings[i].size());
+        outfile.write(m9_strings[i].data(), m9_strings[i].size());
         outfile.close();
     }
   };
   for (const auto& i : indices) {
     M11_Serialize_F1(m11_messages[i], m11_other_messages[i], &m11_strings[i]);
-    std::string filename = "M11_" + std::to_string(i) + ".bin";
+    std::string filename = "bench3_M11_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
-        outfile.write(m1_strings[i].data(), m1_strings[i].size());
+        outfile.write(m11_strings[i].data(), m11_strings[i].size());
         outfile.close();
     }
   };
   for (const auto& i : indices) {
     M14_Serialize_F1(m14_messages[i], m14_other_messages[i], &m14_strings[i]);
-    std::string filename = "M14_" + std::to_string(i) + ".bin";
+    std::string filename = "bench3_M14_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
-        outfile.write(m1_strings[i].data(), m1_strings[i].size());
+        outfile.write(m14_strings[i].data(), m14_strings[i].size());
         outfile.close();
     }
   };
   for (const auto& i : indices) {
     M17_Serialize_F1(m17_messages[i], m17_other_messages[i], &m17_strings[i]);
-    std::string filename = "M17_" + std::to_string(i) + ".bin";
+    std::string filename = "bench3_M17_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
-        outfile.write(m1_strings[i].data(), m1_strings[i].size());
+        outfile.write(m17_strings[i].data(), m17_strings[i].size());
         outfile.close();
     }
   };
   for (const auto& i : indices) {
     M19_Serialize_F1(m19_messages[i], m19_other_messages[i], &m19_strings[i]);
-    std::string filename = "M19_" + std::to_string(i) + ".bin";
+    std::string filename = "bench3_M19_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
-        outfile.write(m1_strings[i].data(), m1_strings[i].size());
+        outfile.write(m19_strings[i].data(), m19_strings[i].size());
         outfile.close();
     }
   };
   for (const auto& i : indices) {
     M22_Serialize_F1(m22_messages[i], m22_other_messages[i], &m22_strings[i]);
-    std::string filename = "M22_" + std::to_string(i) + ".bin";
+    std::string filename = "bench3_M22_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
-        outfile.write(m1_strings[i].data(), m1_strings[i].size());
+        outfile.write(m22_strings[i].data(), m22_strings[i].size());
         outfile.close();
     }
   };
   for (const auto& i : indices) {
     M26_Serialize_F1(m26_messages[i], m26_other_messages[i], &m26_strings[i]);
-    std::string filename = "M26_" + std::to_string(i) + ".bin";
+    std::string filename = "bench3_M26_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
-        outfile.write(m1_strings[i].data(), m1_strings[i].size());
+        outfile.write(m26_strings[i].data(), m26_strings[i].size());
         outfile.close();
     }
   };
