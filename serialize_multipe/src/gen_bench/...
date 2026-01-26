@@ -1,0 +1,71 @@
+
+#pragma once
+#include <cstdint>
+#include <vector>
+#include <cstring>
+#include <string>
+#include <iostream>
+
+enum PFType : uint8_t { PF_VARINT = 0, PF_LEN = 1 };
+
+class FPGA_Friendly_Product {
+public:
+ std::vector<uint8_t> flat_buf;
+
+ static constexpr size_t HDR = 32;
+
+ static constexpr size_t kNumFields = 2;
+ FPGA_Friendly_Product() {
+  size_t total_size = HDR;
+  total_size += 1000; // header for f1, payload length dynamic, aligned in set_
+  total_size += 1000; // header for f2, payload length dynamic, aligned in set_
+  flat_buf.resize(total_size); // initialization skipped; set_ will handle padding
+ }
+
+size_t tmp_off = HDR;
+    void set_f1(const std::string &s) {
+        size_t ro = tmp_off;
+        flat_buf[ro + 0] = 1; // present
+        flat_buf[ro + 1] = 2; // length-delimited
+        flat_buf[ro + 2] = 0; // varint_type unused
+        uint16_t field_num = 1;
+        memcpy(&flat_buf[ro + 3], &field_num, sizeof(field_num));
+        uint16_t len = static_cast<uint16_t>(s.size());
+        memcpy(&flat_buf[ro + 5], &len, sizeof(len));
+
+        size_t payload_ptr = 0;
+        while(payload_ptr < len) {
+            size_t chunk_len = min(size_t(32 - 8), len - payload_ptr);
+            memcpy(&flat_buf[ro + 8], s.data() + payload_ptr, chunk_len);
+            if(chunk_len < 24) memset(&flat_buf[ro + 8 + chunk_len], 0, 24 - chunk_len);
+            payload_ptr += chunk_len;
+            ro += 32; // move to next 32B aligned chunk
+            field_idx++;
+        }
+        tmp_off = ro;
+    }
+
+    void set_f2(const std::string &s) {
+        size_t ro = tmp_off;
+        flat_buf[ro + 0] = 1; // present
+        flat_buf[ro + 1] = 2; // length-delimited
+        flat_buf[ro + 2] = 0; // varint_type unused
+        uint16_t field_num = 2;
+        memcpy(&flat_buf[ro + 3], &field_num, sizeof(field_num));
+        uint16_t len = static_cast<uint16_t>(s.size());
+        memcpy(&flat_buf[ro + 5], &len, sizeof(len));
+
+        size_t payload_ptr = 0;
+        while(payload_ptr < len) {
+            size_t chunk_len = min(size_t(32 - 8), len - payload_ptr);
+            memcpy(&flat_buf[ro + 8], s.data() + payload_ptr, chunk_len);
+            if(chunk_len < 24) memset(&flat_buf[ro + 8 + chunk_len], 0, 24 - chunk_len);
+            payload_ptr += chunk_len;
+            ro += 32; // move to next 32B aligned chunk
+            field_idx++;
+        }
+        tmp_off = ro;
+    }
+
+ const std::vector<uint8_t>& buffer() const { return flat_buf; }
+};
