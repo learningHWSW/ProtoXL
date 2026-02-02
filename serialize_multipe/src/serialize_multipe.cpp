@@ -13,47 +13,65 @@ using u64 = ap_uint<64>;
 // Global Constants
 // =========================================================
 
-//const int MAX_SUBBUF_SIZE = 65536; 
-const int MAX_SUBBUF_SIZE = 20000; 
-const int SUBLEN = 32; 
+// Reduced buffer size for optimization
+const int MAX_SUBBUF_SIZE = 240000;
+const int SUBLEN = 32;
 using sublen_type = ap_uint<SUBLEN>;
 
-#define MAX_STACK_DEPTH 15
+#define MAX_STACK_DEPTH 32
 #define LEN_STREAM_COUNT (MAX_STACK_DEPTH-1)
 const int WRITE_BUFFER_SIZE = WRITE_BURSTLEN * 2;
 
 // =========================================================
 // Data Structures
 // =========================================================
+
 struct FieldRec {
-    byte present;      
-    byte ftype;        
-    byte varint_type;  
-    u16 field_num;     
-    u32 len;           
-    u32 d0;            
-    u32 d1;            
-    bool is_start;     
-    bool is_end;       
+    byte present;
+    byte ftype;
+    byte varint_type;
+    u16 field_num;
+    u32 len;
+    u32 d0;
+    u32 d1;
+    bool is_start;
+    bool is_end;
 };
 
 struct EncodedField {
     byte key_val_buf[15];
     ap_uint<4> key_val_len;
-    bool is_len_delim;         
-    u32 str_len;       
+    bool is_len_delim;
+    u32 str_len;
     bool is_start;
     bool is_end;
 };
 
-struct LengthUpdate {
-    u16 index; 
-    u32 len;   
+// [Optimized Structure for Internal Stream]
+// Reduces bit-width by removing fields consumed during the Encode stage.
+// Total Width: 291 bits
+struct CompactMergedData {
+    // Flags (Reduced to 1-3 bits)
+    ap_uint<1> present;
+    ap_uint<3> ftype; 
+    ap_uint<1> is_start;
+    ap_uint<1> is_end;
+    ap_uint<1> is_len_delim;
+    
+    // Metadata (Original length needed for merge logic)
+    u32 len;                 
+    
+    // Encoded Info
+    ap_uint<4> key_val_len;   // Length of the encoded key buffer
+    ap_uint<120> key_val_buf; // Flattened 15-byte buffer (120 bits)
+    
+    // Data Chunk
+    hls::vector<byte,16> chunk; // 128 bits
 };
 
 struct OutputData {
-	bool is_end;
-	hls::vector<byte,16> output;
+    bool is_end;
+    hls::vector<byte,16> output;
 };
 
 // =========================================================
@@ -80,21 +98,21 @@ static ap_uint<4> get_varint_len(u64 val) {
 // Stage 1: Read Block
 // =========================================================
 void read_block(
-    hls::vector<byte,16>* field_array, 
+    hls::vector<byte,16>* field_array,
     hls::stream<FieldRec> &rec_stream,
-    hls::stream<hls::vector<byte,16>> &len_stream_re, 
+    hls::stream<hls::vector<byte,16>> &len_stream_re,
     u32 num_fields
 ) {
     u32 pairs = num_fields;
     u32 vec_idx = 0;
     
     hls::vector<byte,16> tmp_vec16;
-    ap_uint<13> count = 0;
-    ap_uint<2> state = 0; 
+    u32 count = 0;
+    ap_uint<2> state = 0;
     FieldRec fr1;
 
 READ_LOOP:
-    for (u16 i = 0; i < pairs; ++i) {
+    for (u32 i = 0; i < pairs; ++i) {
     #pragma HLS PIPELINE II=1
 
         byte buf16[16];
@@ -105,8 +123,7 @@ READ_LOOP:
             buf16[j] = field_array[vec_idx][j];
         }
 
-              
-        // 1. Header (Bytes 0-3)
+        // 1. Parse Header (Bytes 0-3)
         // Layout: [Bit 0: Present] [Bit 1-3: Ftype] [Bit 4-7: VarintType] 
         //         [Bit 8-23: FieldNum] [Bit 24: Start] [Bit 25: End]
         u32 header = (u32)buf16[0] | ((u32)buf16[1] << 8) | ((u32)buf16[2] << 16) | ((u32)buf16[3] << 24);
@@ -118,7 +135,6 @@ READ_LOOP:
         fr1.is_start    = (bool)((header >> 24) & 0x01);
         fr1.is_end      = (bool)((header >> 25) & 0x01);
 
-  
         fr1.len = ((u32)buf16[4])       | 
                   ((u32)buf16[5] << 8)  | 
                   ((u32)buf16[6] << 16) | 
@@ -127,10 +143,10 @@ READ_LOOP:
         fr1.d0 = ((u32)buf16[8])  | ((u32)buf16[9] << 8)  | ((u32)buf16[10] << 16) | ((u32)buf16[11] << 24);
         fr1.d1 = ((u32)buf16[12]) | ((u32)buf16[13] << 8) | ((u32)buf16[14] << 16) | ((u32)buf16[15] << 24);
 
-       
+        // State Machine for Data Skipping
         switch (state) {
             case 0: { 
-                // count uses 32-bit len
+                // Calculate required chunks for data
                 count = (fr1.len + 15) >> 4; 
                 for (int k = 0; k < 16; k++) {
                     #pragma HLS UNROLL
@@ -142,7 +158,7 @@ READ_LOOP:
                 else state = 0; 
                 break;
             }
-            case 1: {
+            case 1: { // Consuming data chunks
                 fr1.present = 0;
                 fr1.ftype = 0;
                 fr1.is_start = false;
@@ -158,7 +174,7 @@ READ_LOOP:
                 else state = 1;
                 break;
             }
-            case 2: break;
+            case 2: break; // Idle/Skip
         }
         
         vec_idx++;
@@ -175,6 +191,7 @@ EncodedField encode_field(FieldRec fr) {
     EncodedField ef;
     u32 wire_type = 0;
 
+    // Determine Protobuf Wire Type
     if (fr.is_start)         wire_type = 2;
     else if (fr.ftype == 2)  wire_type = 2;
     else if (fr.ftype == 1)  wire_type = 1;
@@ -185,16 +202,16 @@ EncodedField encode_field(FieldRec fr) {
     u64 val_raw = 0;
     bool is_len_delim = (wire_type == 2);
     bool is_fixed     = (wire_type == 1 || wire_type == 5);
-     
+      
     if (fr.is_start) val_raw = 0; 
     else if (is_len_delim) val_raw = (u64)fr.len;
     else if (wire_type == 0) { 
         u64 value64 = (((u64)fr.d1) << 32) | fr.d0;
 
-        if (fr.varint_type == 2) { // int32
+        if (fr.varint_type == 2) { // int32 (sign extension)
              ap_int<32> val32 = (ap_int<32>)fr.d0;
              if (val32 < 0) {
-                 val_raw = (u64)((ap_int<64>)val32); // Sign extension to 64-bit
+                 val_raw = (u64)((ap_int<64>)val32); 
              } else {
                  val_raw = (u64)val32;
              }
@@ -215,6 +232,7 @@ EncodedField encode_field(FieldRec fr) {
     
     int total_len = key_len + val_len;
 
+    // Encode Key
     ap_uint<80> key_encoded = 0; 
     for (int i = 0; i < 10; i++) {
         #pragma HLS UNROLL
@@ -225,6 +243,7 @@ EncodedField encode_field(FieldRec fr) {
         }
     }
 
+    // Encode Value (or Length)
     ap_uint<80> val_encoded = 0;
     if (!fr.is_start) { 
         if (is_fixed) {
@@ -232,7 +251,7 @@ EncodedField encode_field(FieldRec fr) {
                 #pragma HLS UNROLL
                 if (i < val_len) val_encoded.range(i*8 + 7, i*8) = (val_raw >> (i * 8)) & 0xFF;
             }
-        } else {
+        } else { // Varint
             for (int i = 0; i < 10; i++) {
                 #pragma HLS UNROLL
                 if (i < val_len) {
@@ -244,6 +263,7 @@ EncodedField encode_field(FieldRec fr) {
         }
     }
 
+    // Combine Key and Value into Buffer
     ap_uint<120> buffer = 0;
     buffer = key_encoded;
     ap_uint<120> val_shifted = (ap_uint<120>)val_encoded;
@@ -257,9 +277,7 @@ EncodedField encode_field(FieldRec fr) {
 
     ef.key_val_len  = total_len;
     ef.is_len_delim = is_len_delim; 
- 
     ef.str_len      = (fr.is_start) ? (u32)0 : (u32)fr.len; 
-    
     ef.is_start     = fr.is_start;
     ef.is_end       = fr.is_end;
 
@@ -278,15 +296,14 @@ void encode_block_wrapper(
     u32 num_fields
 ) {
     u32 pairs = num_fields;
-     
+      
     ENCODE_LOOP:
-    for (u16 fi = 0; fi < pairs; ++fi) {
+    for (u32 fi = 0; fi < pairs; ++fi) {
     #pragma HLS PIPELINE II=1
         FieldRec fr = rec_stream.read();
         hls::vector<byte,16> payload = len_stream_in.read();
         
         EncodedField ef;
-
 
         if (fr.present == 0) {
             ef.key_val_len = 0;
@@ -301,8 +318,7 @@ void encode_block_wrapper(
         } else {
             ef = encode_field(fr);
         }
-       
-    
+        
         encoded_stream.write(ef);
         pass_stream.write(fr);
         len_stream_out.write(payload);
@@ -311,113 +327,144 @@ void encode_block_wrapper(
 
 
 // =========================================================
-// Stage 3-1: Stack Process
+// Stage 3-1: Stack Process (Optimized for Timing & Area)
 // =========================================================
 void stack_process(
     hls::stream<FieldRec> &pass_stream,
     hls::stream<EncodedField> &encoded_stream,
     hls::stream<hls::vector<byte,16>> &len_stream, 
     
-    hls::stream<FieldRec> & fr_stream,
-    hls::stream<EncodedField> & ef_stream,
-    hls::stream<hls::vector<byte,16>> & chunk_stream,
+    // [Merged Stream Output]
+    hls::stream<CompactMergedData> &merged_stream,
 
     hls::stream<sublen_type> len_streams[LEN_STREAM_COUNT],
-
     u32 num_fields
 ) {
 #pragma HLS INLINE off
 
     sublen_type size_accum_stack[MAX_STACK_DEPTH]; 
-    ap_uint<4> key_len_stack[MAX_STACK_DEPTH];    
+    ap_uint<4> key_len_stack[MAX_STACK_DEPTH];     
 #pragma HLS ARRAY_PARTITION variable=size_accum_stack complete
 #pragma HLS ARRAY_PARTITION variable=key_len_stack complete
 
     sublen_type stack_ptr = 0;
     
-    // Added a register variable to store the current accumulated value.
-    // This removes the delay caused by reading/writing to memory (array) every cycle.
+    // Accumulate in a register to break read-modify-write dependency
     sublen_type running_accum = 0; 
-    
     u32 pairs = num_fields;
 
 PROCESS_LOOP:
-    for (int k = 0; k < pairs; ++k) {
+    for (u32 k = 0; k < pairs; ++k) {
 #pragma HLS PIPELINE II=1 
 
         FieldRec in_fr = pass_stream.read();
         EncodedField in_ef = encoded_stream.read();
         hls::vector<byte,16> in_chunk = len_stream.read();
 
-        // Pass data sequentially
-        fr_stream.write(in_fr);
-        ef_stream.write(in_ef);
-        chunk_stream.write(in_chunk);
+        // ---------------------------------------------------------
+        // PACKING LOGIC: Combine into CompactMergedData
+        // ---------------------------------------------------------
+        CompactMergedData cm_data;
+        cm_data.present      = (ap_uint<1>)in_fr.present;
+        cm_data.ftype        = (ap_uint<3>)in_fr.ftype;
+        cm_data.is_start     = (ap_uint<1>)in_fr.is_start;
+        cm_data.is_end       = (ap_uint<1>)in_fr.is_end;
+        cm_data.is_len_delim = (ap_uint<1>)in_ef.is_len_delim;
+        cm_data.len          = in_fr.len;
+        cm_data.key_val_len  = in_ef.key_val_len;
+        cm_data.chunk        = in_chunk;
+
+        // Flatten key_val_buf (byte array -> ap_uint<120>)
+        ap_uint<120> buf_flat = 0;
+        for(int b=0; b<15; b++) {
+            #pragma HLS UNROLL
+            buf_flat.range(b*8+7, b*8) = in_ef.key_val_buf[b];
+        }
+        cm_data.key_val_buf = buf_flat;
+
+        // Write to merged stream
+        merged_stream.write(cm_data);
    
-        if (in_fr.present == 0) {
+        // ---------------------------------------------------------
+        // STACK LOGIC
+        // ---------------------------------------------------------
+        if (in_fr.present == 0 && !in_ef.is_end) { 
             continue;
         }
 
-        // Calculate size of current item
         sublen_type current_item_size = in_ef.key_val_len;
         if (in_ef.is_len_delim && !in_ef.is_start) {
-            current_item_size += in_ef.str_len;
+            current_item_size += (u32)in_fr.len; 
         }
 
-        // Stack Logic
-        if (in_ef.is_start) {
-            // New submessage (Push)
+        bool is_start = in_ef.is_start;
+        bool is_end = in_ef.is_end;
+
+        if (is_start) {
+            // Push
             if (stack_ptr < MAX_STACK_DEPTH - 1) {
-                // Backup the parent's current accumulated size to the stack
                 size_accum_stack[stack_ptr] = running_accum;
-                
                 stack_ptr++;
                 key_len_stack[stack_ptr] = in_ef.key_val_len;
-                
-                // Reset the register for the new child message
                 running_accum = 0; 
             }
         } 
-        else if (in_ef.is_end) {
-            // End of submessage (Pop)
+        else if (is_end) {
+            // Pop
             if (stack_ptr > 0) {
-                // The current register value holds the total size of the sub-message
                 sublen_type nested_payload_size = running_accum;
                 sublen_type my_key_len = key_len_stack[stack_ptr];
 
+                // Write length to side channel streams
                 switch(stack_ptr) {
                     case 1: len_streams[0].write(nested_payload_size); break;
                     case 2: len_streams[1].write(nested_payload_size); break;
                     case 3: len_streams[2].write(nested_payload_size); break;
                     case 4: len_streams[3].write(nested_payload_size); break;
+                    case 5: len_streams[4].write(nested_payload_size); break;
+                    case 6: len_streams[5].write(nested_payload_size); break;
+                    case 7: len_streams[6].write(nested_payload_size); break;
+                    case 8: len_streams[7].write(nested_payload_size); break;
+                    case 9: len_streams[8].write(nested_payload_size); break;
+                    case 10: len_streams[9].write(nested_payload_size); break;
+                    case 11: len_streams[10].write(nested_payload_size); break;
+                    case 12: len_streams[11].write(nested_payload_size); break;
+                    case 13: len_streams[12].write(nested_payload_size); break;
+                    case 14: len_streams[13].write(nested_payload_size); break;
+                    case 15: len_streams[14].write(nested_payload_size); break;
+                    case 16: len_streams[15].write(nested_payload_size); break;
+                    case 17: len_streams[16].write(nested_payload_size); break;
+                    case 18: len_streams[17].write(nested_payload_size); break;
+                    case 19: len_streams[18].write(nested_payload_size); break;
+                    case 20: len_streams[19].write(nested_payload_size); break;
+                    case 21: len_streams[20].write(nested_payload_size); break;
+                    case 22: len_streams[21].write(nested_payload_size); break;
+                    case 23: len_streams[22].write(nested_payload_size); break;
+                    case 24: len_streams[23].write(nested_payload_size); break;
+                    case 25: len_streams[24].write(nested_payload_size); break;
                     default: break; 
                 }
 
                 stack_ptr--;
-
+                
                 sublen_type my_varint_len = get_varint_len(nested_payload_size);
                 sublen_type total_nested_size = my_key_len + my_varint_len + nested_payload_size;
-                
-                // Restore the parent's accumulated value from the stack
-                // and add the child's total size to it.
                 running_accum = size_accum_stack[stack_ptr] + total_nested_size;
             }
         } 
         else {
-            // Simply accumulate to the register without array access.
-            // This significantly improves the critical path.
             running_accum += current_item_size;
         }
     }
 }
 
 // =========================================================
-// Stage 3-2: Stack Flush
+// Stage 3-2: Stack Flush (Unpacking & Update Logic)
 // =========================================================
 void stack_flush(
-	hls::stream<FieldRec> & fr_stream,
-	hls::stream<EncodedField> & ef_stream,
-	hls::stream<hls::vector<byte,16>> & chunk_stream,
+    // [Merged Stream Input]
+    hls::stream<CompactMergedData> &merged_stream,
+    
     hls::stream<sublen_type> len_streams[LEN_STREAM_COUNT],
     hls::stream<FieldRec> &out_fr_stream,
     hls::stream<EncodedField> &out_ef_stream,
@@ -426,70 +473,121 @@ void stack_flush(
 ) {
 #pragma HLS INLINE off 
 
-	int stack_ptr = 0;
-  u32 pairs = num_fields;
+    int stack_ptr = 0;
+    u32 pairs = num_fields;
 
 FLUSH_LOOP:
-	for (int k = 0; k < pairs; k++) {
+    for (u32 k = 0; k < pairs; k++) {
 #pragma HLS PIPELINE II=1
 
-		FieldRec fr = fr_stream.read();
-		EncodedField ef = ef_stream.read();
-		hls::vector<byte,16> chunk = chunk_stream.read();
+        // ---------------------------------------------------------
+        // UNPACKING LOGIC: Restore FieldRec/EncodedField
+        // ---------------------------------------------------------
+        CompactMergedData cm_data = merged_stream.read();
+        
+        FieldRec fr;
+        EncodedField ef;
+        hls::vector<byte,16> chunk = cm_data.chunk;
 
-		if (ef.is_start) {
-			if (stack_ptr < MAX_STACK_DEPTH - 1) {
-				stack_ptr++;
+        // Restore FieldRec
+        fr.present   = (byte)cm_data.present;
+        fr.ftype     = (byte)cm_data.ftype;
+        fr.is_start  = (bool)cm_data.is_start;
+        fr.is_end    = (bool)cm_data.is_end;
+        fr.len       = cm_data.len;
+        // Zero out unused fields
+        fr.d0 = 0; fr.d1 = 0; fr.field_num = 0; fr.varint_type = 0;
 
-				sublen_type real_len;
-				switch(stack_ptr) {
-					case 1: real_len = len_streams[0].read(); break;
-					case 2: real_len = len_streams[1].read(); break;
-					case 3: real_len = len_streams[2].read(); break;
-					case 4: real_len = len_streams[3].read(); break;
-					default: real_len = 0; break; 
-				}
+        // Restore EncodedField
+        ef.is_start     = (bool)cm_data.is_start;
+        ef.is_end       = (bool)cm_data.is_end;
+        ef.is_len_delim = (bool)cm_data.is_len_delim;
+        ef.key_val_len  = cm_data.key_val_len;
+        
+        // Expand key_val_buf (ap_uint<120> -> byte array)
+        for(int b=0; b<15; b++) {
+            #pragma HLS UNROLL
+            ef.key_val_buf[b] = cm_data.key_val_buf.range(b*8+7, b*8);
+        }
 
-				int key_len = ef.key_val_len;
-				int new_val_len = get_varint_len(real_len);
+        // ---------------------------------------------------------
+        // LENGTH UPDATE LOGIC
+        // ---------------------------------------------------------
+        if (ef.is_start) {
+            if (stack_ptr < MAX_STACK_DEPTH - 1) {
+                stack_ptr++;
 
-				ap_uint<120> key_buf_raw = 0;
-				for(int b=0; b<15; b++) { 
+                sublen_type real_len;
+                // Read calculated length from side channel
+                switch(stack_ptr) {
+                    case 1: real_len = len_streams[0].read(); break;
+                    case 2: real_len = len_streams[1].read(); break;
+                    case 3: real_len = len_streams[2].read(); break;
+                    case 4: real_len = len_streams[3].read(); break;
+                    case 5: real_len = len_streams[4].read(); break;
+                    case 6: real_len = len_streams[5].read(); break;
+                    case 7: real_len = len_streams[6].read(); break;
+                    case 8: real_len = len_streams[7].read(); break;
+                    case 9: real_len = len_streams[8].read(); break;
+                    case 10: real_len = len_streams[9].read(); break;
+                    case 11: real_len = len_streams[10].read(); break;
+                    case 12: real_len = len_streams[11].read(); break;
+                    case 13: real_len = len_streams[12].read(); break;
+                    case 14: real_len = len_streams[13].read(); break;
+                    case 15: real_len = len_streams[14].read(); break;
+                    case 16: real_len = len_streams[15].read(); break;
+                    case 17: real_len = len_streams[16].read(); break;
+                    case 18: real_len = len_streams[17].read(); break;
+                    case 19: real_len = len_streams[18].read(); break;
+                    case 20: real_len = len_streams[19].read(); break;
+                    case 21: real_len = len_streams[20].read(); break;
+                    case 22: real_len = len_streams[21].read(); break;
+                    case 23: real_len = len_streams[22].read(); break;
+                    case 24: real_len = len_streams[23].read(); break;
+                    case 25: real_len = len_streams[24].read(); break;
+                    default: real_len = 0; break; 
+                }
+
+                int key_len = ef.key_val_len;
+                int new_val_len = get_varint_len(real_len);
+
+                // Re-encode header with new length
+                ap_uint<120> key_buf_raw = 0;
+                for(int b=0; b<15; b++) { 
 #pragma HLS UNROLL
-					key_buf_raw.range(b*8+7, b*8) = ef.key_val_buf[b];
-				}
-				ap_uint<80> key_part = key_buf_raw.range(key_len*8-1, 0);
+                    key_buf_raw.range(b*8+7, b*8) = ef.key_val_buf[b];
+                }
+                ap_uint<80> key_part = key_buf_raw.range(key_len*8-1, 0);
 
-				ap_uint<80> len_part = 0;
-				for (int v = 0; v < 10; v++) { 
+                ap_uint<80> len_part = 0;
+                for (int v = 0; v < 10; v++) { 
 #pragma HLS UNROLL
-					ap_uint<7> c = (real_len >> (v * 7)) & 0x7F;
-					bool is_last = (v == new_val_len - 1);
-					byte byte_val = (v < new_val_len) ? (byte)(c | (is_last ? 0 : 0x80)) : (byte)0;
-					len_part.range(v*8+7, v*8) = byte_val;
-				}
+                    ap_uint<7> c = (real_len >> (v * 7)) & 0x7F;
+                    bool is_last = (v == new_val_len - 1);
+                    byte byte_val = (v < new_val_len) ? (byte)(c | (is_last ? 0 : 0x80)) : (byte)0;
+                    len_part.range(v*8+7, v*8) = byte_val;
+                }
 
-				ap_uint<120> new_buf = key_part | ((ap_uint<120>)len_part << (key_len * 8));
+                ap_uint<120> new_buf = key_part | ((ap_uint<120>)len_part << (key_len * 8));
 
-				for(int b=0; b<15; b++) { 
+                for(int b=0; b<15; b++) { 
 #pragma HLS UNROLL
-					ef.key_val_buf[b] = new_buf.range(b*8+7, b*8);
-				}
-				ef.key_val_len = key_len + new_val_len;
-                
-				ef.str_len = (u32)real_len;
-			}
-		}
-		else if (ef.is_end) {
-			if (stack_ptr > 0) {
-				stack_ptr--;
-			}
-		}
+                    ef.key_val_buf[b] = new_buf.range(b*8+7, b*8);
+                }
+                ef.key_val_len = key_len + new_val_len;
+                ef.str_len = (u32)real_len;
+            }
+        }
+        else if (ef.is_end) {
+            if (stack_ptr > 0) {
+                stack_ptr--;
+            }
+        }
 
-		out_fr_stream.write(fr);
-		out_ef_stream.write(ef);
-		out_len_stream.write(chunk);
-	}
+        out_fr_stream.write(fr);
+        out_ef_stream.write(ef);
+        out_len_stream.write(chunk);
+    }
 }
 
 // =========================================================
@@ -527,7 +625,7 @@ void merge_block(
     u16 blk_count_total = 1;
 
     MERGE_LOOP:
-    for (u16 i = 0; i < pairs; ++i) {
+    for (u32 i = 0; i < pairs; ++i) {
     #pragma HLS PIPELINE II=1
         FieldRec fr = fr_stream.read();
         EncodedField ef = ef_stream.read();
@@ -592,7 +690,7 @@ void merge_block(
             case 2: break;
         }
 
-        // Flush 16 Bytes (128 bits) to Output Memory if buffer has enough data
+        // Flush 16 Bytes (128 bits) to Output Memory
         if (byte_count >= 16) {
             ap_uint<128> out_bits = shift_buffer.range(127, 0); 
             for(int k=0; k<16; k++) {
@@ -641,30 +739,30 @@ void merge_block(
 }
 
 void output_write(
-	hls::stream<OutputData> & output_stream,
+    hls::stream<OutputData> & output_stream,
     hls::vector<byte,16>* out_array
 ) {
-	bool loop_end = false;
-	int burst_num = 0;
-	int valid_num = 0;
+    bool loop_end = false;
+    int burst_num = 0;
+    int valid_num = 0;
 
-	while ( loop_end == false ){
+    while ( loop_end == false ){
 OUTPUT_WRITE_LOOP:
-		for(int i = 0; i < WRITE_BURSTLEN; i++){
+        for(u32 i = 0; i < WRITE_BURSTLEN; i++){
 #pragma HLS pipeline II = 1
-			OutputData data = output_stream.read();
-			out_array[burst_num*WRITE_BURSTLEN + i] = data.output;
-			if( data.is_end == false ){
-				valid_num++;
-			}
-			else{
-				loop_end = true;
-			}
-		}
-		burst_num++;
-	}
+            OutputData data = output_stream.read();
+            out_array[burst_num*WRITE_BURSTLEN + i] = data.output;
+            if( data.is_end == false ){
+                valid_num++;
+            }
+            else{
+                loop_end = true;
+            }
+        }
+        burst_num++;
+    }
 
-	//write total output size
+    // Write total output size to the beginning
    {
     hls::vector<byte,16> data;
     u32 length_val = valid_num - 1;
@@ -705,19 +803,13 @@ void serialize(
     hls::stream<hls::vector<byte,16>> len_stream_enc("len_stream_enc"); 
 
     // 3. Stack Process -> Stack Flush
-  	hls::stream<FieldRec> fr_stream;
-  	hls::stream<EncodedField> ef_stream;
-  	hls::stream<hls::vector<byte,16>> chunk_stream;
-  	hls::stream<sublen_type> len_streams[LEN_STREAM_COUNT];
+    // [Merged Stream using Optimized Struct]
+    hls::stream<CompactMergedData> merged_stream("merged_stream");
+    hls::stream<sublen_type> len_streams[LEN_STREAM_COUNT];
 
-    #pragma HLS STREAM variable=fr_stream depth=MAX_SUBBUF_SIZE
-    #pragma HLS bind_storage variable=fr_stream type=fifo impl=uram
+    #pragma HLS STREAM variable=merged_stream depth=MAX_SUBBUF_SIZE
+    #pragma HLS bind_storage variable=merged_stream type=fifo impl=uram
     
-    #pragma HLS STREAM variable=ef_stream depth=MAX_SUBBUF_SIZE
-    #pragma HLS bind_storage variable=ef_stream type=fifo impl=uram
-    
-    #pragma HLS STREAM variable=chunk_stream depth=MAX_SUBBUF_SIZE
-    #pragma HLS bind_storage variable=chunk_stream type=fifo impl=uram
     #pragma HLS STREAM variable=len_streams depth=512
 
     // 4. Stack Flush -> Merge
@@ -725,112 +817,57 @@ void serialize(
     hls::stream<EncodedField> ef_final("ef_final");
     hls::stream<hls::vector<byte,16>> len_final("len_final"); 
 
-	  hls::stream<OutputData> output_stream;
+      hls::stream<OutputData> output_stream;
     #pragma HLS STREAM variable=output_stream depth=WRITE_BUFFER_SIZE
 
     // --- Execution Pipeline ---
 
-    // 1. Read Block 
+    // 1. Read Block
     read_block(in_array, rec_stream, len_stream_read, num_fields);
 
     // 2. Encode Block 
     encode_block_wrapper(rec_stream, enc_stream, pass_stream, len_stream_read, len_stream_enc, num_fields);
-
+        
     // 3. Stack Process
-    stack_process(pass_stream, enc_stream, len_stream_enc,
-				  fr_stream, ef_stream, chunk_stream, len_streams,
-                  num_fields);
-
+    stack_process(pass_stream, enc_stream, len_stream_enc, merged_stream, len_streams, num_fields);
+   
     // 4. Stack Flush
-    stack_flush(fr_stream, ef_stream, chunk_stream, len_streams,
-                fr_final, ef_final, len_final,
-                num_fields);
-
+    stack_flush(merged_stream, len_streams, fr_final, ef_final, len_final, num_fields);
+   
     // 5. Merge Block
     merge_block(fr_final, ef_final, len_final, output_stream, num_fields);
-  
-	output_write( output_stream, out_array );
+      
+    output_write( output_stream, out_array );
 }
-
-
 
 extern "C" void serialize_multipe(
     // PE 0
     hls::vector<byte,16>* in0, hls::vector<byte,16>* out0,
     // PE 1
     hls::vector<byte,16>* in1, hls::vector<byte,16>* out1,
-    // PE 2
-    hls::vector<byte,16>* in2, hls::vector<byte,16>* out2,
-    // PE 3
-    hls::vector<byte,16>* in3, hls::vector<byte,16>* out3,
-    // PE 4
-    hls::vector<byte,16>* in4, hls::vector<byte,16>* out4,
-    // PE 5
-    hls::vector<byte,16>* in5, hls::vector<byte,16>* out5,
-    // PE 6
-    hls::vector<byte,16>* in6, hls::vector<byte,16>* out6,
-    // PE 7
-    hls::vector<byte,16>* in7, hls::vector<byte,16>* out7,
 
-    u32 n0, u32 n1, u32 n2, u32 n3,
-    u32 n4, u32 n5, u32 n6, u32 n7
+    u32 n0, u32 n1
 ) {
     // Port 0~3
     #pragma HLS INTERFACE m_axi port=in0  bundle=gmem0
     #pragma HLS INTERFACE m_axi port=out0 bundle=gmem1
     #pragma HLS INTERFACE m_axi port=in1  bundle=gmem2
     #pragma HLS INTERFACE m_axi port=out1 bundle=gmem3
-    #pragma HLS INTERFACE m_axi port=in2  bundle=gmem4
-    #pragma HLS INTERFACE m_axi port=out2 bundle=gmem5
-    #pragma HLS INTERFACE m_axi port=in3  bundle=gmem6
-    #pragma HLS INTERFACE m_axi port=out3 bundle=gmem7
-    #pragma HLS INTERFACE m_axi port=in4  bundle=gmem8
-    #pragma HLS INTERFACE m_axi port=out4 bundle=gmem9
-    #pragma HLS INTERFACE m_axi port=in5  bundle=gmem10
-    #pragma HLS INTERFACE m_axi port=out5 bundle=gmem11
-    #pragma HLS INTERFACE m_axi port=in6  bundle=gmem12
-    #pragma HLS INTERFACE m_axi port=out6 bundle=gmem13
-    #pragma HLS INTERFACE m_axi port=in7  bundle=gmem14
-    #pragma HLS INTERFACE m_axi port=out7 bundle=gmem15
 
     // Control Interfaces (Pointers)
     #pragma HLS INTERFACE s_axilite port=in0  bundle=control
     #pragma HLS INTERFACE s_axilite port=out0 bundle=control
     #pragma HLS INTERFACE s_axilite port=in1  bundle=control
     #pragma HLS INTERFACE s_axilite port=out1 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in2  bundle=control
-    #pragma HLS INTERFACE s_axilite port=out2 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in3  bundle=control
-    #pragma HLS INTERFACE s_axilite port=out3 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in4  bundle=control
-    #pragma HLS INTERFACE s_axilite port=out4 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in5  bundle=control
-    #pragma HLS INTERFACE s_axilite port=out5 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in6  bundle=control
-    #pragma HLS INTERFACE s_axilite port=out6 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in7  bundle=control
-    #pragma HLS INTERFACE s_axilite port=out7 bundle=control
 
     // Control Interfaces (Scalars)
     #pragma HLS INTERFACE s_axilite port=n0 bundle=control
     #pragma HLS INTERFACE s_axilite port=n1 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n2 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n3 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n4 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n5 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n6 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n7 bundle=control
-    
+
     #pragma HLS INTERFACE s_axilite port=return bundle=control
 
-    
+
     #pragma HLS DATAFLOW
     serialize(in0, out0, n0);
     serialize(in1, out1, n1);
-    serialize(in2, out2, n2);
-    serialize(in3, out3, n3);
-    serialize(in4, out4, n4);
-    serialize(in5, out5, n5);
-    serialize(in6, out6, n6);
-    serialize(in7, out7, n7);
 }
