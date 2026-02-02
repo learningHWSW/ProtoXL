@@ -9,7 +9,7 @@ To offload CPU, achieve deterministic latency, or increase throughput with CXL T
 
 ## Prerequisites & Installation
 Hardware Requirements
-FPGA Board: Xilinx Alveo U250
+FPGA Board: Xilinx Alveo U50
 
 Host Machine: x86_64 CPU, 32GB RAM
 
@@ -34,35 +34,34 @@ Libraries: Protobuf v3.2, Bazelisk
 Run the HLS script to generate the hardware kernel.
 ```
     cd serialize
-    make build TARGET=hw
+    make build TARGET=hw Benchmark=bench0
 ```
 2. Running the Accelerator
 Execute the host binary with the generated bitstream (.xclbin).
 ```
     cd serialize
-    make run TARGET=hw
+    make run TARGET=hw Benchmark=bench0
 ```
 ---
 
-## Generate testbench
-1. Normally, we already have an sample testbench data (serialize/src/benchmark_data.h), so you just execute 'Running the Accelerator'
-2. if you want new testbench, then follow below command(generate benchmark_data.h, benchmark_runner.h, fpga_wrappers.h, benchmark.proto).
+## Test Hyperprotobench
+1. We can test all Hyperprotobench(serialization)
 
 ```
-    cd serialize/src/gen_len
-    make
-    cp benchmark_* fpga_wrappers.h ..	
+    make run TARGET=hw Benchmark=bench0 ~ bench5
+
 ```
 ---
 
 ---
 
-## Hyperprotobench
+## Hyperprotobench (SW)
 1. Modified version(Bazel)
 
 ```
     cd HyperProtoBench/
     make -j6
+
 ```
 ---
 
