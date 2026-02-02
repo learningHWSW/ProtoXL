@@ -29,8 +29,10 @@ using u32 = uint32_t;
 // =========================================================
 // Configuration
 // =========================================================
-#define NUM_PES 4 
+#define NUM_PES 8         
 #define OUT_VEC_W 16           
+const std::string target_platform = "u55c";
+//const std::string target_platform = "u250";
 
 // =========================================================
 // Helper Functions
@@ -172,13 +174,13 @@ int main(int argc, char** argv) {
     cl::Device device;
     bool found_device = false;
 
-    std::cout << "Searching for Xilinx U250 device..." << std::endl;
+    std::cout << "Searching for Xilinx " << target_platform << " device..." << std::endl;
 
     for (size_t i = 0; i < devices.size(); i++) {
         std::string dev_name = devices[i].getInfo<CL_DEVICE_NAME>();
         std::cout << "  - Found Device[" << i << "]: " << dev_name << std::endl;
 
-        if (dev_name.find("u250") != std::string::npos || dev_name.find("U250") != std::string::npos) {
+        if (dev_name.find(target_platform) != std::string::npos) {
             device = devices[i];
             found_device = true;
             std::cout << "    => Selected Device[" << i << "] (Target Match)" << std::endl;
@@ -190,7 +192,7 @@ int main(int argc, char** argv) {
         if (!devices.empty()) {
             device = devices[0];
             found_device = true;
-            std::cout << "    => Warning: 'u250' specific name not found. Falling back to Device[0]." << std::endl;
+            std::cout << "    => Warning: Target platform not found. Trying to use Device[0]." << std::endl;
         } else {
             std::cerr << "Error: No Xilinx devices found on the system!" << std::endl;
             return EXIT_FAILURE;
