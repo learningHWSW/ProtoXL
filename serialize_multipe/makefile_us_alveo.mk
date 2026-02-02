@@ -51,8 +51,11 @@ BUILD_DIR := ./build_dir.$(TARGET).$(XSA)
 LINK_OUTPUT := $(BUILD_DIR)/serialize_multipe.link.xclbin
 PACKAGE_OUT = ./package.$(TARGET)
 
+#Hyperprotobench
+Benchmark ?= bench0
+
 VPP_PFLAGS := 
-CMD_ARGS = $(BUILD_DIR)/serialize_multipe.xclbin
+CMD_ARGS = $(BUILD_DIR)/serialize_multipe.xclbin $(Benchmark)
 #include ./config.mk
 
 CXXFLAGS += -I$(XILINX_XRT)/include -I$(XILINX_VIVADO)/include -Wall -O3 -g -std=c++1y
@@ -61,9 +64,13 @@ LDFLAGS += -L$(XILINX_XRT)/lib -pthread -lOpenCL
 ########################## Checking if PLATFORM in allowlist #######################
 PLATFORM_BLOCKLIST += nodma 
 ############################## Setting up Host Variables ##############################
+#Custom
+CXXFLAGS += -I./src/Hyperprotobench_fpga_wrapper/$(Benchmark)
+CXXFLAGS += -DENABLE_$(Benchmark)
+
 #Include Required Host Source Files
 CXXFLAGS += -I$(XF_PROJ_ROOT)/common/includes/xcl2
-HOST_SRCS += $(XF_PROJ_ROOT)/common/includes/xcl2/xcl2.cpp ./src/host.cpp 
+HOST_SRCS += $(XF_PROJ_ROOT)/common/includes/xcl2/xcl2.cpp ./src/host.cpp ./src/benchmark_registry.cpp
 
 CXXFLAGS +=-I/opt/Xilinx/Vitis_HLS/2023.2/include/
 
@@ -73,9 +80,9 @@ CXXFLAGS += -fmessage-length=0
 LDFLAGS += -lrt -lstdc++ 
 
 #test
-#VPP_LDFLAGS += --kernel_frequency 150
-#VPP_LDFLAGS += --vivado.prop run.impl_1.strategy=Performance_Explore
-VPP_LDFLAGS += --vivado.prop run.impl_1.strategy=Congestion_SpreadLogic_high
+VPP_LDFLAGS += --kernel_frequency 200
+VPP_LDFLAGS += --vivado.prop run.impl_1.strategy=Performance_Explore
+#VPP_LDFLAGS += --vivado.prop run.impl_1.strategy=Congestion_SpreadLogic_high
 ############################## Setting up Kernel Variables ##############################
 # Kernel compiler global settings
 VPP_FLAGS += --save-temps 
@@ -93,23 +100,22 @@ VPP_FLAGS += --connectivity.sp serialize_multipe_1.in1:HBM[2]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.out1:HBM[3]
 
 # HBM[1] (PE 2, PE 3)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in2:HBM[4]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.out2:HBM[5]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in3:HBM[6]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.out3:HBM[7]
+#VPP_FLAGS += --connectivity.sp serialize_multipe_1.in2:HBM[4]
+#VPP_FLAGS += --connectivity.sp serialize_multipe_1.out2:HBM[5]
+#VPP_FLAGS += --connectivity.sp serialize_multipe_1.in3:HBM[6]
+#VPP_FLAGS += --connectivity.sp serialize_multipe_1.out3:HBM[7]
 
 # HBM[2] (PE 4, PE 5)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in4:HBM[16]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.out4:HBM[17]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in5:HBM[18]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.out5:HBM[19]
+#VPP_FLAGS += --connectivity.sp serialize_multipe_1.in4:HBM[16]
+#VPP_FLAGS += --connectivity.sp serialize_multipe_1.out4:HBM[17]
+#VPP_FLAGS += --connectivity.sp serialize_multipe_1.in5:HBM[18]
+#VPP_FLAGS += --connectivity.sp serialize_multipe_1.out5:HBM[19]
 
 # HBM[3] (PE 6, PE 7)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in6:HBM[20]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.out6:HBM[21]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in7:HBM[22]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.out7:HBM[23]
-
+#VPP_FLAGS += --connectivity.sp serialize_multipe_1.in6:HBM[20]
+#VPP_FLAGS += --connectivity.sp serialize_multipe_1.out6:HBM[21]
+#VPP_FLAGS += --connectivity.sp serialize_multipe_1.in7:HBM[22]
+#VPP_FLAGS += --connectivity.sp serialize_multipe_1.out7:HBM[23]
 ############################## Setting Targets ##############################
 .PHONY: all clean cleanall docs emconfig
 all: check-platform check-device check-vitis $(EXECUTABLE) $(BUILD_DIR)/serialize_multipe.xclbin emconfig
@@ -134,12 +140,15 @@ $(BUILD_DIR)/serialize_multipe.xclbin: $(TEMP_DIR)/serialize_multipe.xo
 	v++ -p $(LINK_OUTPUT) $(VPP_FLAGS) -t $(TARGET) --platform $(PLATFORM) --package.out_dir $(PACKAGE_OUT) -o $(BUILD_DIR)/serialize_multipe.xclbin
 
 ############################## Setting Rules for Host (Building Host Executable) ##############################
+
 $(EXECUTABLE): $(HOST_SRCS) | check-xrt
 		g++ -o $@ $^ $(CXXFLAGS) $(LDFLAGS)
 
 emconfig:$(EMCONFIG_DIR)/emconfig.json
 $(EMCONFIG_DIR)/emconfig.json:
 	emconfigutil --platform $(PLATFORM) --od $(EMCONFIG_DIR)
+ 
+
 
 ############################## Setting Essential Checks and Running Rules ##############################
 run: all
