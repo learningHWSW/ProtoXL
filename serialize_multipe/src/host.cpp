@@ -11,7 +11,7 @@
 #include "workload.h"
 #include "benchmark_registry.h"
 
-#define NUM_PES 2
+#define NUM_PES 8
 const std::string target_platform = "u55c";
 //const std::string target_platform = "u250";
 

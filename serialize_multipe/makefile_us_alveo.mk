@@ -80,14 +80,14 @@ CXXFLAGS += -fmessage-length=0
 LDFLAGS += -lrt -lstdc++ 
 
 #test
-VPP_LDFLAGS += --kernel_frequency 200
-VPP_LDFLAGS += --vivado.prop run.impl_1.strategy=Performance_Explore
+#VPP_LDFLAGS += --kernel_frequency 200
+#VPP_LDFLAGS += --vivado.prop run.impl_1.strategy=Performance_Explore
 #VPP_LDFLAGS += --vivado.prop run.impl_1.strategy=Congestion_SpreadLogic_high
 ############################## Setting up Kernel Variables ##############################
 # Kernel compiler global settings
 VPP_FLAGS += --save-temps 
 
-EXECUTABLE = ./serialize_multipe
+EXECUTABLE = ./serialize_multipe_$(Benchmark)
 EMCONFIG_DIR = $(TEMP_DIR)
 
 ##DDR maaping
@@ -95,27 +95,27 @@ VPP_LDFLAGS += --connectivity.nk serialize_multipe:1:serialize_multipe_1
 
 # HBM[0] (PE 0, PE 1)
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.in0:HBM[0]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.out0:HBM[1]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.out0:HBM[0]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.in1:HBM[2]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.out1:HBM[3]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.out1:HBM[2]
 
 # HBM[1] (PE 2, PE 3)
-#VPP_FLAGS += --connectivity.sp serialize_multipe_1.in2:HBM[4]
-#VPP_FLAGS += --connectivity.sp serialize_multipe_1.out2:HBM[5]
-#VPP_FLAGS += --connectivity.sp serialize_multipe_1.in3:HBM[6]
-#VPP_FLAGS += --connectivity.sp serialize_multipe_1.out3:HBM[7]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.in2:HBM[4]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.out2:HBM[4]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.in3:HBM[6]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.out3:HBM[6]
 
 # HBM[2] (PE 4, PE 5)
-#VPP_FLAGS += --connectivity.sp serialize_multipe_1.in4:HBM[16]
-#VPP_FLAGS += --connectivity.sp serialize_multipe_1.out4:HBM[17]
-#VPP_FLAGS += --connectivity.sp serialize_multipe_1.in5:HBM[18]
-#VPP_FLAGS += --connectivity.sp serialize_multipe_1.out5:HBM[19]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.in4:HBM[16]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.out4:HBM[16]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.in5:HBM[18]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.out5:HBM[18]
 
 # HBM[3] (PE 6, PE 7)
-#VPP_FLAGS += --connectivity.sp serialize_multipe_1.in6:HBM[20]
-#VPP_FLAGS += --connectivity.sp serialize_multipe_1.out6:HBM[21]
-#VPP_FLAGS += --connectivity.sp serialize_multipe_1.in7:HBM[22]
-#VPP_FLAGS += --connectivity.sp serialize_multipe_1.out7:HBM[23]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.in6:HBM[20]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.out6:HBM[20]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.in7:HBM[22]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.out7:HBM[22]
 ############################## Setting Targets ##############################
 .PHONY: all clean cleanall docs emconfig
 all: check-platform check-device check-vitis $(EXECUTABLE) $(BUILD_DIR)/serialize_multipe.xclbin emconfig

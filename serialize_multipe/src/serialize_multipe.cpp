@@ -14,7 +14,8 @@ using u64 = ap_uint<64>;
 // =========================================================
 
 // Reduced buffer size for optimization
-const int MAX_SUBBUF_SIZE = 240000;
+//const int MAX_SUBBUF_SIZE = 240000;
+const int MAX_SUBBUF_SIZE = 21000;
 const int SUBLEN = 32;
 using sublen_type = ap_uint<SUBLEN>;
 
@@ -840,34 +841,84 @@ void serialize(
     output_write( output_stream, out_array );
 }
 
+
 extern "C" void serialize_multipe(
     // PE 0
     hls::vector<byte,16>* in0, hls::vector<byte,16>* out0,
     // PE 1
     hls::vector<byte,16>* in1, hls::vector<byte,16>* out1,
+    // PE 2
+    hls::vector<byte,16>* in2, hls::vector<byte,16>* out2,
+    // PE 3
+    hls::vector<byte,16>* in3, hls::vector<byte,16>* out3,
+    // PE 4
+    hls::vector<byte,16>* in4, hls::vector<byte,16>* out4,
+    // PE 5
+    hls::vector<byte,16>* in5, hls::vector<byte,16>* out5,
+    // PE 6
+    hls::vector<byte,16>* in6, hls::vector<byte,16>* out6,
+    // PE 7
+    hls::vector<byte,16>* in7, hls::vector<byte,16>* out7,
 
-    u32 n0, u32 n1
+    u32 n0, u32 n1, u32 n2, u32 n3,
+    u32 n4, u32 n5, u32 n6, u32 n7
 ) {
     // Port 0~3
     #pragma HLS INTERFACE m_axi port=in0  bundle=gmem0
-    #pragma HLS INTERFACE m_axi port=out0 bundle=gmem1
+    #pragma HLS INTERFACE m_axi port=out0 bundle=gmem0
     #pragma HLS INTERFACE m_axi port=in1  bundle=gmem2
-    #pragma HLS INTERFACE m_axi port=out1 bundle=gmem3
+    #pragma HLS INTERFACE m_axi port=out1 bundle=gmem2
+    #pragma HLS INTERFACE m_axi port=in2  bundle=gmem4
+    #pragma HLS INTERFACE m_axi port=out2 bundle=gmem4
+    #pragma HLS INTERFACE m_axi port=in3  bundle=gmem6
+    #pragma HLS INTERFACE m_axi port=out3 bundle=gmem6
+    #pragma HLS INTERFACE m_axi port=in4  bundle=gmem8
+    #pragma HLS INTERFACE m_axi port=out4 bundle=gmem8
+    #pragma HLS INTERFACE m_axi port=in5  bundle=gmem10
+    #pragma HLS INTERFACE m_axi port=out5 bundle=gmem10
+    #pragma HLS INTERFACE m_axi port=in6  bundle=gmem12
+    #pragma HLS INTERFACE m_axi port=out6 bundle=gmem12
+    #pragma HLS INTERFACE m_axi port=in7  bundle=gmem14
+    #pragma HLS INTERFACE m_axi port=out7 bundle=gmem14
 
     // Control Interfaces (Pointers)
     #pragma HLS INTERFACE s_axilite port=in0  bundle=control
     #pragma HLS INTERFACE s_axilite port=out0 bundle=control
     #pragma HLS INTERFACE s_axilite port=in1  bundle=control
     #pragma HLS INTERFACE s_axilite port=out1 bundle=control
+    #pragma HLS INTERFACE s_axilite port=in2  bundle=control
+    #pragma HLS INTERFACE s_axilite port=out2 bundle=control
+    #pragma HLS INTERFACE s_axilite port=in3  bundle=control
+    #pragma HLS INTERFACE s_axilite port=out3 bundle=control
+    #pragma HLS INTERFACE s_axilite port=in4  bundle=control
+    #pragma HLS INTERFACE s_axilite port=out4 bundle=control
+    #pragma HLS INTERFACE s_axilite port=in5  bundle=control
+    #pragma HLS INTERFACE s_axilite port=out5 bundle=control
+    #pragma HLS INTERFACE s_axilite port=in6  bundle=control
+    #pragma HLS INTERFACE s_axilite port=out6 bundle=control
+    #pragma HLS INTERFACE s_axilite port=in7  bundle=control
+    #pragma HLS INTERFACE s_axilite port=out7 bundle=control
 
     // Control Interfaces (Scalars)
     #pragma HLS INTERFACE s_axilite port=n0 bundle=control
     #pragma HLS INTERFACE s_axilite port=n1 bundle=control
-
+    #pragma HLS INTERFACE s_axilite port=n2 bundle=control
+    #pragma HLS INTERFACE s_axilite port=n3 bundle=control
+    #pragma HLS INTERFACE s_axilite port=n4 bundle=control
+    #pragma HLS INTERFACE s_axilite port=n5 bundle=control
+    #pragma HLS INTERFACE s_axilite port=n6 bundle=control
+    #pragma HLS INTERFACE s_axilite port=n7 bundle=control
+    
     #pragma HLS INTERFACE s_axilite port=return bundle=control
 
-
+    
     #pragma HLS DATAFLOW
     serialize(in0, out0, n0);
     serialize(in1, out1, n1);
+    serialize(in2, out2, n2);
+    serialize(in3, out3, n3);
+    serialize(in4, out4, n4);
+    serialize(in5, out5, n5);
+    serialize(in6, out6, n6);
+    serialize(in7, out7, n7);
 }
