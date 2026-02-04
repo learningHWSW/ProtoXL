@@ -845,29 +845,45 @@ extern "C" void serialize_multipe(
     hls::vector<byte,16>* in0, hls::vector<byte,16>* out0,
     // PE 1
     hls::vector<byte,16>* in1, hls::vector<byte,16>* out1,
+    // PE 2
+    hls::vector<byte,16>* in2, hls::vector<byte,16>* out2,
+    // PE 3
+    hls::vector<byte,16>* in3, hls::vector<byte,16>* out3,
 
-    u32 n0, u32 n1
+    u32 n0, u32 n1, u32 n2, u32 n3
 ) {
     // Port 0~3
-    #pragma HLS INTERFACE m_axi port=in0  bundle=gmem0
-    #pragma HLS INTERFACE m_axi port=out0 bundle=gmem1
-    #pragma HLS INTERFACE m_axi port=in1  bundle=gmem2
-    #pragma HLS INTERFACE m_axi port=out1 bundle=gmem3
+    #pragma HLS INTERFACE m_axi port=in0  bundle=gmem0 
+    #pragma HLS INTERFACE m_axi port=out0 bundle=gmem1 
+    #pragma HLS INTERFACE m_axi port=in1  bundle=gmem2 
+    #pragma HLS INTERFACE m_axi port=out1 bundle=gmem3 
+    #pragma HLS INTERFACE m_axi port=in2  bundle=gmem4 
+    #pragma HLS INTERFACE m_axi port=out2 bundle=gmem5 
+    #pragma HLS INTERFACE m_axi port=in3  bundle=gmem6 
+    #pragma HLS INTERFACE m_axi port=out3 bundle=gmem7 
 
     // Control Interfaces (Pointers)
     #pragma HLS INTERFACE s_axilite port=in0  bundle=control
     #pragma HLS INTERFACE s_axilite port=out0 bundle=control
     #pragma HLS INTERFACE s_axilite port=in1  bundle=control
     #pragma HLS INTERFACE s_axilite port=out1 bundle=control
+    #pragma HLS INTERFACE s_axilite port=in2  bundle=control
+    #pragma HLS INTERFACE s_axilite port=out2 bundle=control
+    #pragma HLS INTERFACE s_axilite port=in3  bundle=control
+    #pragma HLS INTERFACE s_axilite port=out3 bundle=control
 
     // Control Interfaces (Scalars)
     #pragma HLS INTERFACE s_axilite port=n0 bundle=control
     #pragma HLS INTERFACE s_axilite port=n1 bundle=control
-
+    #pragma HLS INTERFACE s_axilite port=n2 bundle=control
+    #pragma HLS INTERFACE s_axilite port=n3 bundle=control
+    
     #pragma HLS INTERFACE s_axilite port=return bundle=control
 
-
+    
     #pragma HLS DATAFLOW
     serialize(in0, out0, n0);
     serialize(in1, out1, n1);
+    serialize(in2, out2, n2);
+    serialize(in3, out3, n3);
 }

@@ -80,8 +80,8 @@ CXXFLAGS += -fmessage-length=0
 LDFLAGS += -lrt -lstdc++ 
 
 #test
-VPP_LDFLAGS += --kernel_frequency 200
-VPP_LDFLAGS += --vivado.prop run.impl_1.strategy=Performance_Explore
+#VPP_LDFLAGS += --kernel_frequency 200
+#VPP_LDFLAGS += --vivado.prop run.impl_1.strategy=Performance_Explore
 #VPP_LDFLAGS += --vivado.prop run.impl_1.strategy=Congestion_SpreadLogic_high
 ############################## Setting up Kernel Variables ##############################
 # Kernel compiler global settings
@@ -100,10 +100,10 @@ VPP_FLAGS += --connectivity.sp serialize_multipe_1.in1:HBM[2]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.out1:HBM[3]
 
 # HBM[1] (PE 2, PE 3)
-#VPP_FLAGS += --connectivity.sp serialize_multipe_1.in2:HBM[4]
-#VPP_FLAGS += --connectivity.sp serialize_multipe_1.out2:HBM[5]
-#VPP_FLAGS += --connectivity.sp serialize_multipe_1.in3:HBM[6]
-#VPP_FLAGS += --connectivity.sp serialize_multipe_1.out3:HBM[7]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.in2:HBM[4]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.out2:HBM[5]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.in3:HBM[6]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.out3:HBM[7]
 
 # HBM[2] (PE 4, PE 5)
 #VPP_FLAGS += --connectivity.sp serialize_multipe_1.in4:HBM[16]
