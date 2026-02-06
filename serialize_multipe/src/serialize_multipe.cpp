@@ -19,6 +19,12 @@ const int MAX_SUBBUF_SIZE = 21000;
 const int SUBLEN = 32;
 using sublen_type = ap_uint<SUBLEN>;
 
+const int EXT_FIFO_BURSTLEN = 256;
+const int LEFBL = 9; // LOG_EXT_FIFO_BURSTLEN = log(EXT_FIFO_BURSTLEN) + 1
+const int EXT_FIFO_BURSTNUM = 1024; // = EXT_FIFO_SIZE/EXT_FIFO_BURSTLEN
+const int EXT_FIFO_LEN_DEPTH = 1022; // EXT_FIFO_BURSTNUM - 2
+const int LEFBN = 10; // LOG_EXT_FIFO_BURSTNUM = log(EXT_FIFO_BURSTNUM)
+
 #define MAX_STACK_DEPTH 32
 #define LEN_STREAM_COUNT (MAX_STACK_DEPTH-1)
 const int WRITE_BUFFER_SIZE = WRITE_BURSTLEN * 2;
@@ -68,6 +74,11 @@ struct CompactMergedData {
     
     // Data Chunk
     hls::vector<byte,16> chunk; // 128 bits
+};
+
+struct CompactMergedDataExt {
+	ap_uint<1> is_valid;
+	CompactMergedData data;
 };
 
 struct OutputData {
@@ -459,6 +470,234 @@ PROCESS_LOOP:
     }
 }
 
+
+void int_wfifo(
+	hls::stream<CompactMergedData> & int_wstream,
+	hls::stream<CompactMergedData> & int_stream,
+	hls::stream<ap_uint<1>> & type_stream,
+	hls::stream<CompactMergedDataExt> & ext_wstream,
+	hls::stream<ap_uint<1>> & ext_wfifo_done,
+    u32 num_fields
+){
+	ap_uint<2> state = 0; //0: int_fifo, 1: ext_fifo, 2: ext_fifo_zero
+	bool stream_data_valid = false;
+	CompactMergedData stream_data;
+	bool int_stream_full = false;
+	ap_uint<LEFBL> ext_num = 0;
+
+	bool loop_done = false;
+	bool loop_done_1d = false;
+	bool loop_done_temp = false;
+	u32 field_cnt = 0;
+
+INT_WFIFO_LOOP:
+	while(loop_done_1d == false){
+#pragma HLS pipeline II=1
+		loop_done_1d = loop_done;
+
+		if( state == 2 || (state == 1 && stream_data_valid == true) ){
+			CompactMergedDataExt stream_data_ext;
+			stream_data_ext.data = stream_data;
+			if( state == 2 ){
+				stream_data_ext.is_valid = 0;
+			}
+			else{
+				stream_data_ext.is_valid = 1;
+				type_stream.write(1);
+				stream_data_valid = false;
+				field_cnt++;
+			}
+			ext_wstream.write(stream_data_ext);
+			ext_num++;
+
+			if( ext_num == EXT_FIFO_BURSTLEN ){
+				ext_num = 0;
+				state = 0;
+				if( state == 1 && loop_done_temp == true ){
+					loop_done = true;
+				}
+			}
+			else if( stream_data.is_end == true || loop_done_temp == true ){ // if state == 1 && stream_data_valid == true
+				state = 2;
+			}
+		}
+		else if( state == 0 ){
+			if ( field_cnt == num_fields ){
+				loop_done = true;
+			}
+			else if( int_stream_full == true ){
+				ext_wfifo_done.write(0);
+				state = 1;
+			}
+			else if ( stream_data_valid == true ){
+				if ( loop_done_temp == true ){
+					loop_done = true;
+				}
+
+				field_cnt++;
+				
+				int_stream.write(stream_data);
+				type_stream.write(0);
+				stream_data_valid = false;
+			}
+		}
+	
+		if( stream_data_valid == false ){
+			stream_data_valid = int_wstream.read_nb(stream_data);
+		}
+	
+		if( field_cnt + 1 == num_fields ){
+			loop_done_temp = true;
+		}
+
+		if( int_stream.full() ){
+			int_stream_full = true;
+		}
+		else{
+			int_stream_full = false;
+		}
+	}
+	ext_wfifo_done.write(1);
+}
+
+void int_rfifo(
+	hls::stream<CompactMergedData> & int_rstream,
+	hls::stream<CompactMergedData> & int_stream,
+	hls::stream<ap_uint<1>> & type_stream,
+	hls::stream<CompactMergedData> & ext_rstream,
+    u32 num_fields
+){
+	u32 field_cnt = 0;
+
+INT_RFIFO_LOOP:
+	while(field_cnt < num_fields){
+#pragma HLS pipeline II=1
+		if( !type_stream.empty() ){
+			ap_uint<1> type = type_stream.read();
+			CompactMergedData stream_data;
+
+			if( type == 0 ){
+				stream_data = int_stream.read();
+			}
+			else{
+				stream_data = ext_rstream.read();
+			}
+			int_rstream.write(stream_data);
+			field_cnt++;
+		}
+	}
+}
+
+void ext_wfifo(
+	ap_uint<512>* ext_write,
+	hls::stream<CompactMergedDataExt> & ext_wstream,
+	hls::stream<ap_uint<LEFBL>> & ext_len,
+	hls::stream<ap_uint<1>> & ext_wfifo_done
+){
+	ap_uint<LEFBN> wptr = 0;
+
+	bool loop_done = false;
+	while(loop_done == false){
+		ap_uint<1> loop_done_temp = false;
+		bool loop_done_valid = ext_wfifo_done.read_nb(loop_done_temp);
+		if( loop_done_valid == true ){
+			if(loop_done_temp == 1 ){
+				loop_done = true;
+			}
+			else{
+				ap_uint<LEFBL> valid_num = 0;
+EXT_WFIFO_LOOP:
+				for( int i = 0; i < EXT_FIFO_BURSTLEN; i++ ){
+#pragma HLS pipeline II=1
+					CompactMergedDataExt stream_data = ext_wstream.read();
+	
+					ap_uint<512> ext_data = (
+						ap_uint<221>(0),       // Zero-padding 
+						// 16*8 = 128 bits
+						stream_data.data.chunk[15], stream_data.data.chunk[14], stream_data.data.chunk[13], stream_data.data.chunk[12],
+						stream_data.data.chunk[11], stream_data.data.chunk[10], stream_data.data.chunk[9],  stream_data.data.chunk[8],
+						stream_data.data.chunk[7],  stream_data.data.chunk[6],  stream_data.data.chunk[5],  stream_data.data.chunk[4],
+						stream_data.data.chunk[3],  stream_data.data.chunk[2],  stream_data.data.chunk[1],  stream_data.data.chunk[0],
+						stream_data.data.key_val_buf,   // 120 bits
+						stream_data.data.key_val_len,   // 4 bits
+						stream_data.data.len,           // 32 bits
+						stream_data.data.is_len_delim,  // 1 bit
+						stream_data.data.is_end,        // 1 bit
+						stream_data.data.is_start,      // 1 bit
+						stream_data.data.ftype,         // 3 bits
+						stream_data.data.present        // 1 bit 
+					);
+					ext_write[EXT_FIFO_BURSTLEN*wptr+i] = ext_data;
+		
+					if( stream_data.is_valid == 1 ){
+						valid_num++;
+					}
+				}
+				ext_len.write(valid_num);
+				wptr++;
+			}
+		}
+	}
+	ext_len.write(0); //loop_done					  //
+}
+
+void ext_rfifo(
+	ap_uint<512>* ext_read,
+	hls::stream<CompactMergedData> & ext_rstream,
+	hls::stream<ap_uint<LEFBL>> & ext_len
+){
+	ap_uint<LEFBN> rptr = 0;
+
+	bool loop_done = false;
+	while(loop_done == false){
+		ap_uint<LEFBL> valid_num;
+		bool ext_len_valid = ext_len.read_nb(valid_num);
+		if( ext_len_valid == true ){
+			if( valid_num == 0 ){
+				loop_done = true;
+			}
+			else{
+EXT_RFIFO_LOOP:
+				for( int i = 0; i < EXT_FIFO_BURSTLEN; i++ ){
+#pragma HLS pipeline II=1
+					ap_uint<512> ext_data = ext_read[EXT_FIFO_BURSTLEN*rptr+i];
+
+					CompactMergedData stream_data;
+					stream_data.present      = ext_data(0, 0);
+					stream_data.ftype        = ext_data(3, 1);
+					stream_data.is_start     = ext_data(4, 4);
+					stream_data.is_end       = ext_data(5, 5);
+					stream_data.is_len_delim = ext_data(6, 6);
+					stream_data.len          = ext_data(38, 7);
+					stream_data.key_val_len  = ext_data(42, 39);
+					stream_data.key_val_buf  = ext_data(162, 43);
+					stream_data.chunk[0]  = ext_data(170, 163);
+					stream_data.chunk[1]  = ext_data(178, 171);
+					stream_data.chunk[2]  = ext_data(186, 179);
+					stream_data.chunk[3]  = ext_data(194, 187);
+					stream_data.chunk[4]  = ext_data(202, 195);
+					stream_data.chunk[5]  = ext_data(210, 203);
+					stream_data.chunk[6]  = ext_data(218, 211);
+					stream_data.chunk[7]  = ext_data(226, 219);
+					stream_data.chunk[8]  = ext_data(234, 227);
+					stream_data.chunk[9]  = ext_data(242, 235);
+					stream_data.chunk[10] = ext_data(250, 243);
+					stream_data.chunk[11] = ext_data(258, 251);
+					stream_data.chunk[12] = ext_data(266, 259);
+					stream_data.chunk[13] = ext_data(274, 267);
+					stream_data.chunk[14] = ext_data(282, 275);
+					stream_data.chunk[15] = ext_data(290, 283);
+
+					if( i < valid_num ){
+						ext_rstream.write(stream_data);
+					}
+				}
+				rptr++;
+			}
+		}
+	}
+}
+
 // =========================================================
 // Stage 3-2: Stack Flush (Unpacking & Update Logic)
 // =========================================================
@@ -788,6 +1027,8 @@ OUTPUT_WRITE_LOOP:
 void serialize(
     hls::vector<byte,16>* in_array,  
     hls::vector<byte,16>* out_array, 
+	ap_uint<512>* ext_read,
+	ap_uint<512>* ext_write,
     u32 num_fields
 ) {
 #pragma HLS INLINE off
@@ -805,13 +1046,30 @@ void serialize(
 
     // 3. Stack Process -> Stack Flush
     // [Merged Stream using Optimized Struct]
-    hls::stream<CompactMergedData> merged_stream("merged_stream");
-    hls::stream<sublen_type> len_streams[LEN_STREAM_COUNT];
-
-    #pragma HLS STREAM variable=merged_stream depth=MAX_SUBBUF_SIZE
-    #pragma HLS bind_storage variable=merged_stream type=fifo impl=uram
+    //hls::stream<CompactMergedData> merged_stream("merged_stream");
+    //#pragma HLS STREAM variable=merged_stream depth=MAX_SUBBUF_SIZE
+    //#pragma HLS bind_storage variable=merged_stream type=fifo impl=uram
     
-    #pragma HLS STREAM variable=len_streams depth=512
+    hls::stream<sublen_type> len_streams[LEN_STREAM_COUNT];
+#pragma HLS STREAM variable=len_streams depth=512
+
+	hls::stream<CompactMergedData> int_stream;
+#pragma HLS STREAM variable=int_stream depth=MAX_SUBBUF_SIZE
+#pragma HLS bind_storage variable=int_stream type=fifo impl=uram
+	hls::stream<ap_uint<1>> type_stream;
+#pragma HLS STREAM variable=type_stream depth=EXT_FIFO_SIZE
+	hls::stream<ap_uint<1>> ext_wfifo_done;
+#pragma HLS STREAM variable=ext_wfifo_done depth=1
+	hls::stream<CompactMergedData> int_wstream;
+#pragma HLS STREAM variable=int_wstream depth=8
+	hls::stream<CompactMergedData> int_rstream;
+#pragma HLS STREAM variable=int_rstream depth=8
+	hls::stream<CompactMergedDataExt> ext_wstream;
+#pragma HLS STREAM variable=ext_wstream depth=8
+	hls::stream<CompactMergedData> ext_rstream;
+#pragma HLS STREAM variable=ext_rstream depth=8
+	hls::stream<ap_uint<LEFBL>> ext_len;
+#pragma HLS STREAM variable=ext_len depth=EXT_FIFO_LEN_DEPTH
 
     // 4. Stack Flush -> Merge
     hls::stream<FieldRec> fr_final("fr_final");
@@ -830,10 +1088,16 @@ void serialize(
     encode_block_wrapper(rec_stream, enc_stream, pass_stream, len_stream_read, len_stream_enc, num_fields);
         
     // 3. Stack Process
-    stack_process(pass_stream, enc_stream, len_stream_enc, merged_stream, len_streams, num_fields);
-   
+	stack_process(pass_stream, enc_stream, len_stream_enc, int_wstream, len_streams, num_fields);
+
+
+	int_wfifo(int_wstream, int_stream, type_stream, ext_wstream, ext_wfifo_done, num_fields);
+	int_rfifo(int_rstream, int_stream, type_stream, ext_rstream, num_fields);
+	ext_wfifo(ext_write, ext_wstream, ext_len, ext_wfifo_done);
+	ext_rfifo(ext_read, ext_rstream, ext_len);
+
     // 4. Stack Flush
-    stack_flush(merged_stream, len_streams, fr_final, ef_final, len_final, num_fields);
+    stack_flush(int_rstream, len_streams, fr_final, ef_final, len_final, num_fields);
    
     // 5. Merge Block
     merge_block(fr_final, ef_final, len_final, output_stream, num_fields);
@@ -845,20 +1109,28 @@ void serialize(
 extern "C" void serialize_multipe(
     // PE 0
     hls::vector<byte,16>* in0, hls::vector<byte,16>* out0,
+	ap_uint<512>* ext_read0, ap_uint<512>* ext_write0,
     // PE 1
     hls::vector<byte,16>* in1, hls::vector<byte,16>* out1,
+	ap_uint<512>* ext_read1, ap_uint<512>* ext_write1,
     // PE 2
     hls::vector<byte,16>* in2, hls::vector<byte,16>* out2,
+	ap_uint<512>* ext_read2, ap_uint<512>* ext_write2,
     // PE 3
     hls::vector<byte,16>* in3, hls::vector<byte,16>* out3,
+	ap_uint<512>* ext_read3, ap_uint<512>* ext_write3,
     // PE 4
     hls::vector<byte,16>* in4, hls::vector<byte,16>* out4,
+	ap_uint<512>* ext_read4, ap_uint<512>* ext_write4,
     // PE 5
     hls::vector<byte,16>* in5, hls::vector<byte,16>* out5,
+	ap_uint<512>* ext_read5, ap_uint<512>* ext_write5,
     // PE 6
     hls::vector<byte,16>* in6, hls::vector<byte,16>* out6,
+	ap_uint<512>* ext_read6, ap_uint<512>* ext_write6,
     // PE 7
     hls::vector<byte,16>* in7, hls::vector<byte,16>* out7,
+	ap_uint<512>* ext_read7, ap_uint<512>* ext_write7,
 
     u32 n0, u32 n1, u32 n2, u32 n3,
     u32 n4, u32 n5, u32 n6, u32 n7
@@ -866,21 +1138,37 @@ extern "C" void serialize_multipe(
     // Port 0~3
     #pragma HLS INTERFACE m_axi port=in0  bundle=gmem0
     #pragma HLS INTERFACE m_axi port=out0 bundle=gmem0
+    #pragma HLS INTERFACE m_axi port=ext_read0 bundle=gmem1
+    #pragma HLS INTERFACE m_axi port=ext_write0 bundle=gmem1
     #pragma HLS INTERFACE m_axi port=in1  bundle=gmem2
     #pragma HLS INTERFACE m_axi port=out1 bundle=gmem2
+    #pragma HLS INTERFACE m_axi port=ext_read1 bundle=gmem3
+    #pragma HLS INTERFACE m_axi port=ext_write1 bundle=gmem3
     #pragma HLS INTERFACE m_axi port=in2  bundle=gmem4
     #pragma HLS INTERFACE m_axi port=out2 bundle=gmem4
+    #pragma HLS INTERFACE m_axi port=ext_read2 bundle=gmem5
+    #pragma HLS INTERFACE m_axi port=ext_write2 bundle=gmem5
     #pragma HLS INTERFACE m_axi port=in3  bundle=gmem6
     #pragma HLS INTERFACE m_axi port=out3 bundle=gmem6
-    #pragma HLS INTERFACE m_axi port=in4  bundle=gmem8
+    #pragma HLS INTERFACE m_axi port=ext_read3 bundle=gmem7
+    #pragma HLS INTERFACE m_axi port=ext_write3 bundle=gmem7
+	#pragma HLS INTERFACE m_axi port=in4  bundle=gmem8
     #pragma HLS INTERFACE m_axi port=out4 bundle=gmem8
+	#pragma HLS INTERFACE m_axi port=ext_read4 bundle=gmem9
+    #pragma HLS INTERFACE m_axi port=ext_write4 bundle=gmem9
     #pragma HLS INTERFACE m_axi port=in5  bundle=gmem10
     #pragma HLS INTERFACE m_axi port=out5 bundle=gmem10
+	#pragma HLS INTERFACE m_axi port=ext_read5 bundle=gmem11
+    #pragma HLS INTERFACE m_axi port=ext_write5 bundle=gmem11
     #pragma HLS INTERFACE m_axi port=in6  bundle=gmem12
     #pragma HLS INTERFACE m_axi port=out6 bundle=gmem12
+	#pragma HLS INTERFACE m_axi port=ext_read6 bundle=gmem13
+    #pragma HLS INTERFACE m_axi port=ext_write6 bundle=gmem13
     #pragma HLS INTERFACE m_axi port=in7  bundle=gmem14
     #pragma HLS INTERFACE m_axi port=out7 bundle=gmem14
-
+	#pragma HLS INTERFACE m_axi port=ext_read7 bundle=gmem15
+    #pragma HLS INTERFACE m_axi port=ext_write7 bundle=gmem15
+ 
     // Control Interfaces (Pointers)
     #pragma HLS INTERFACE s_axilite port=in0  bundle=control
     #pragma HLS INTERFACE s_axilite port=out0 bundle=control
@@ -898,6 +1186,22 @@ extern "C" void serialize_multipe(
     #pragma HLS INTERFACE s_axilite port=out6 bundle=control
     #pragma HLS INTERFACE s_axilite port=in7  bundle=control
     #pragma HLS INTERFACE s_axilite port=out7 bundle=control
+	#pragma HLS INTERFACE s_axilite port=ext_read0  bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_write0 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_read1  bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_write1 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_read2  bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_write2 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_read3  bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_write3 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_read4  bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_write4 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_read5  bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_write5 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_read6  bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_write6 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_read7  bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_write7 bundle=control
 
     // Control Interfaces (Scalars)
     #pragma HLS INTERFACE s_axilite port=n0 bundle=control
@@ -913,12 +1217,12 @@ extern "C" void serialize_multipe(
 
     
     #pragma HLS DATAFLOW
-    serialize(in0, out0, n0);
-    serialize(in1, out1, n1);
-    serialize(in2, out2, n2);
-    serialize(in3, out3, n3);
-    serialize(in4, out4, n4);
-    serialize(in5, out5, n5);
-    serialize(in6, out6, n6);
-    serialize(in7, out7, n7);
+    serialize(in0, out0, ext_read0, ext_write0, n0);
+    serialize(in1, out1, ext_read1, ext_write1, n1);
+    serialize(in2, out2, ext_read2, ext_write2, n2);
+    serialize(in3, out3, ext_read3, ext_write3, n3);
+    serialize(in4, out4, ext_read4, ext_write4, n4);
+    serialize(in5, out5, ext_read5, ext_write5, n5);
+    serialize(in6, out6, ext_read6, ext_write6, n6);
+    serialize(in7, out7, ext_read7, ext_write7, n7);
 }

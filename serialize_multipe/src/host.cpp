@@ -10,6 +10,7 @@
 // Include modularized headers
 #include "workload.h"
 #include "benchmark_registry.h"
+#include "serialize.h"
 
 #define NUM_PES 8
 const std::string target_platform = "u55c";
@@ -164,6 +165,7 @@ int main(int argc, char** argv) {
     // Buffer Containers
     std::vector<cl::Buffer> buf_ins(NUM_PES);
     std::vector<cl::Buffer> buf_outs(NUM_PES);
+    std::vector<cl::Buffer> buf_ext_fifo(NUM_PES);
     
     std::vector<u8, aligned_allocator<u8>> dummy_input_buffer(4096, 0);
 
@@ -186,9 +188,11 @@ int main(int argc, char** argv) {
         std::vector<JobInfo*> batch_jobs(NUM_PES);
         std::vector<u32> pe_num_fields(NUM_PES, 0);
         std::vector<std::vector<u8, aligned_allocator<u8>>> host_out_vec(NUM_PES);
+        std::vector<std::vector<u8, aligned_allocator<u8>>> host_ext_fifo(NUM_PES);
         
         std::vector<cl::Memory> in_buf_vec;  
         std::vector<cl::Memory> out_buf_vec; 
+        std::vector<cl::Memory> ext_fifo_buf_vec; 
 
         for(size_t p=0; p<NUM_PES; p++) {
             size_t in_size;
@@ -228,13 +232,21 @@ int main(int argc, char** argv) {
                                      out_size, host_out_vec[p].data(), &err);
             out_buf_vec.push_back(buf_outs[p]);
 
+			//Buffers for ext_fifo
+            host_ext_fifo[p].resize(EXT_FIFO_SIZE*64, 0);
+            
+            buf_ext_fifo[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_WRITE, (size_t)EXT_FIFO_SIZE*64, (void*)host_ext_fifo[p].data(), &err);
+            ext_fifo_buf_vec.push_back(buf_ext_fifo[p]);
+
             // Set Kernel Arguments
-            krnl.setArg(p*2, buf_ins[p]);
-            krnl.setArg(p*2+1, buf_outs[p]);
+            krnl.setArg(p*4, buf_ins[p]);
+            krnl.setArg(p*4+1, buf_outs[p]);
+            krnl.setArg(p*4+2, buf_ext_fifo[p]);
+            krnl.setArg(p*4+3, buf_ext_fifo[p]);
         }
         
         // Set the work size for each PE
-        for(size_t p=0; p<NUM_PES; p++) krnl.setArg(NUM_PES*2 + p, pe_num_fields[p]);
+        for(size_t p=0; p<NUM_PES; p++) krnl.setArg(NUM_PES*4 + p, pe_num_fields[p]);
 
         // [B] Execution and Profiling
         cl::Event batch_in, kernel, batch_out;
