@@ -87,7 +87,7 @@ LDFLAGS += -lrt -lstdc++
 # Kernel compiler global settings
 VPP_FLAGS += --save-temps 
 
-EXECUTABLE = ./serialize_multipe_$(Benchmark)
+EXECUTABLE = ./serialize_$(Benchmark)
 EMCONFIG_DIR = $(TEMP_DIR)
 
 ##DDR maaping

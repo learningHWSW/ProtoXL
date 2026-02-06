@@ -1059,7 +1059,7 @@ void serialize(
 	hls::stream<ap_uint<1>> type_stream;
 #pragma HLS STREAM variable=type_stream depth=EXT_FIFO_SIZE
 	hls::stream<ap_uint<1>> ext_wfifo_done;
-#pragma HLS STREAM variable=ext_wfifo_done depth=1
+#pragma HLS STREAM variable=ext_wfifo_done depth=2
 	hls::stream<CompactMergedData> int_wstream;
 #pragma HLS STREAM variable=int_wstream depth=8
 	hls::stream<CompactMergedData> int_rstream;
@@ -1214,7 +1214,6 @@ extern "C" void serialize_multipe(
     #pragma HLS INTERFACE s_axilite port=n7 bundle=control
     
     #pragma HLS INTERFACE s_axilite port=return bundle=control
-
     
     #pragma HLS DATAFLOW
     serialize(in0, out0, ext_read0, ext_write0, n0);
