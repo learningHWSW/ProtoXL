@@ -1,0 +1,9 @@
+module(
+    name = "hyperproto_benchmark",
+    version = "1.0",
+)
+
+
+bazel_dep(name = "rules_cc", version = "0.2.8")
+
+bazel_dep(name = "protobuf", version = "32.0")
