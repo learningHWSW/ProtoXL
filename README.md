@@ -55,6 +55,16 @@ Execute the host binary with the generated bitstream (.xclbin).
 
 ---
 
+## Test gnutella, lobster, tinystories
+
+```
+    make run TARGET=hw Benchmark=gnutella or loster or tinystories
+
+```
+---
+
+---
+
 ## Hyperprotobench (SW)
 1. Modified version(Bazel)
 
