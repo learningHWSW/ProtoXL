@@ -135,3 +135,137 @@ void register_bench5(std::vector<Workload>& workloads) {
 #else
 void register_bench5(std::vector<Workload>& workloads) {}
 #endif
+
+// ---------------------------------------------------------
+// Gnutella Configuration
+// ---------------------------------------------------------
+#ifdef ENABLE_gnutella
+void register_gnutella(std::vector<Workload>& workloads) {
+    std::string suite = "gnutella";
+    std::cout << "[INFO] Registering " << suite << " Workloads..." << std::endl;
+    workloads.push_back(create_workload<RawData_M1, FPGA_Friendly_M1>(suite, "M1", 1, Load_M1_Set_F1, run_layout_M1, run_fill_M1));
+    workloads.push_back(create_workload<RawData_M2, FPGA_Friendly_M2>(suite, "M2", 1, Load_M2_Set_F1, run_layout_M2, run_fill_M2));
+    workloads.push_back(create_workload<RawData_M3, FPGA_Friendly_M3>(suite, "M3", 1, Load_M3_Set_F1, run_layout_M3, run_fill_M3));
+    workloads.push_back(create_workload<RawData_M4, FPGA_Friendly_M4>(suite, "M4", 1, Load_M4_Set_F1, run_layout_M4, run_fill_M4));
+    workloads.push_back(create_workload<RawData_M5, FPGA_Friendly_M5>(suite, "M5", 1, Load_M5_Set_F1, run_layout_M5, run_fill_M5));
+    workloads.push_back(create_workload<RawData_M6, FPGA_Friendly_M6>(suite, "M6", 1, Load_M6_Set_F1, run_layout_M6, run_fill_M6));
+    workloads.push_back(create_workload<RawData_M7, FPGA_Friendly_M7>(suite, "M7", 1, Load_M7_Set_F1, run_layout_M7, run_fill_M7));
+    workloads.push_back(create_workload<RawData_M8, FPGA_Friendly_M8>(suite, "M8", 1, Load_M8_Set_F1, run_layout_M8, run_fill_M8));
+    workloads.push_back(create_workload<RawData_M9, FPGA_Friendly_M9>(suite, "M9", 1, Load_M9_Set_F1, run_layout_M9, run_fill_M9));
+    workloads.push_back(create_workload<RawData_M10, FPGA_Friendly_M10>(suite, "M10", 1, Load_M10_Set_F1, run_layout_M10, run_fill_M10));
+    workloads.push_back(create_workload<RawData_M11, FPGA_Friendly_M11>(suite, "M11", 1, Load_M11_Set_F1, run_layout_M11, run_fill_M11));
+    workloads.push_back(create_workload<RawData_M12, FPGA_Friendly_M12>(suite, "M12", 1, Load_M12_Set_F1, run_layout_M12, run_fill_M12));
+    workloads.push_back(create_workload<RawData_M13, FPGA_Friendly_M13>(suite, "M13", 1, Load_M13_Set_F1, run_layout_M13, run_fill_M13));
+    workloads.push_back(create_workload<RawData_M14, FPGA_Friendly_M14>(suite, "M14", 1, Load_M14_Set_F1, run_layout_M14, run_fill_M14));
+    workloads.push_back(create_workload<RawData_M15, FPGA_Friendly_M15>(suite, "M15", 1, Load_M15_Set_F1, run_layout_M15, run_fill_M15));
+    workloads.push_back(create_workload<RawData_M16, FPGA_Friendly_M16>(suite, "M16", 1, Load_M16_Set_F1, run_layout_M16, run_fill_M16));
+    workloads.push_back(create_workload<RawData_M17, FPGA_Friendly_M17>(suite, "M17", 1, Load_M17_Set_F1, run_layout_M17, run_fill_M17));
+    workloads.push_back(create_workload<RawData_M18, FPGA_Friendly_M18>(suite, "M18", 1, Load_M18_Set_F1, run_layout_M18, run_fill_M18));
+    workloads.push_back(create_workload<RawData_M19, FPGA_Friendly_M19>(suite, "M19", 1, Load_M19_Set_F1, run_layout_M19, run_fill_M19));
+    workloads.push_back(create_workload<RawData_M20, FPGA_Friendly_M20>(suite, "M20", 1, Load_M20_Set_F1, run_layout_M20, run_fill_M20));
+    workloads.push_back(create_workload<RawData_M21, FPGA_Friendly_M21>(suite, "M21", 1, Load_M21_Set_F1, run_layout_M21, run_fill_M21));
+    workloads.push_back(create_workload<RawData_M22, FPGA_Friendly_M22>(suite, "M22", 1, Load_M22_Set_F1, run_layout_M22, run_fill_M22));
+    workloads.push_back(create_workload<RawData_M23, FPGA_Friendly_M23>(suite, "M23", 1, Load_M23_Set_F1, run_layout_M23, run_fill_M23));
+    workloads.push_back(create_workload<RawData_M24, FPGA_Friendly_M24>(suite, "M24", 1, Load_M24_Set_F1, run_layout_M24, run_fill_M24));
+    workloads.push_back(create_workload<RawData_M25, FPGA_Friendly_M25>(suite, "M25", 1, Load_M25_Set_F1, run_layout_M25, run_fill_M25));
+    workloads.push_back(create_workload<RawData_M26, FPGA_Friendly_M26>(suite, "M26", 1, Load_M26_Set_F1, run_layout_M26, run_fill_M26));
+    workloads.push_back(create_workload<RawData_M27, FPGA_Friendly_M27>(suite, "M27", 1, Load_M27_Set_F1, run_layout_M27, run_fill_M27));
+    workloads.push_back(create_workload<RawData_M28, FPGA_Friendly_M28>(suite, "M28", 1, Load_M28_Set_F1, run_layout_M28, run_fill_M28));
+    workloads.push_back(create_workload<RawData_M29, FPGA_Friendly_M29>(suite, "M29", 1, Load_M29_Set_F1, run_layout_M29, run_fill_M29));
+    workloads.push_back(create_workload<RawData_M30, FPGA_Friendly_M30>(suite, "M30", 1, Load_M30_Set_F1, run_layout_M30, run_fill_M30));
+    workloads.push_back(create_workload<RawData_M31, FPGA_Friendly_M31>(suite, "M31", 1, Load_M31_Set_F1, run_layout_M31, run_fill_M31));
+    workloads.push_back(create_workload<RawData_M32, FPGA_Friendly_M32>(suite, "M32", 1, Load_M32_Set_F1, run_layout_M32, run_fill_M32));
+}
+#else
+void register_gnutella(std::vector<Workload>& workloads) {}
+#endif
+
+
+// ---------------------------------------------------------
+// Lobster Configuration
+// ---------------------------------------------------------
+#ifdef ENABLE_lobster
+void register_lobster(std::vector<Workload>& workloads) {
+    std::string suite = "lobster";
+    std::cout << "[INFO] Registering " << suite << " Workloads..." << std::endl;
+    workloads.push_back(create_workload<RawData_M1, FPGA_Friendly_M1>(suite, "M1", 1, Load_M1_Set_F1, run_layout_M1, run_fill_M1));
+    workloads.push_back(create_workload<RawData_M2, FPGA_Friendly_M2>(suite, "M2", 1, Load_M2_Set_F1, run_layout_M2, run_fill_M2));
+    workloads.push_back(create_workload<RawData_M3, FPGA_Friendly_M3>(suite, "M3", 1, Load_M3_Set_F1, run_layout_M3, run_fill_M3));
+    workloads.push_back(create_workload<RawData_M4, FPGA_Friendly_M4>(suite, "M4", 1, Load_M4_Set_F1, run_layout_M4, run_fill_M4));
+    workloads.push_back(create_workload<RawData_M5, FPGA_Friendly_M5>(suite, "M5", 1, Load_M5_Set_F1, run_layout_M5, run_fill_M5));
+    workloads.push_back(create_workload<RawData_M6, FPGA_Friendly_M6>(suite, "M6", 1, Load_M6_Set_F1, run_layout_M6, run_fill_M6));
+    workloads.push_back(create_workload<RawData_M7, FPGA_Friendly_M7>(suite, "M7", 1, Load_M7_Set_F1, run_layout_M7, run_fill_M7));
+    workloads.push_back(create_workload<RawData_M8, FPGA_Friendly_M8>(suite, "M8", 1, Load_M8_Set_F1, run_layout_M8, run_fill_M8));
+    workloads.push_back(create_workload<RawData_M9, FPGA_Friendly_M9>(suite, "M9", 1, Load_M9_Set_F1, run_layout_M9, run_fill_M9));
+    workloads.push_back(create_workload<RawData_M10, FPGA_Friendly_M10>(suite, "M10", 1, Load_M10_Set_F1, run_layout_M10, run_fill_M10));
+    workloads.push_back(create_workload<RawData_M11, FPGA_Friendly_M11>(suite, "M11", 1, Load_M11_Set_F1, run_layout_M11, run_fill_M11));
+    workloads.push_back(create_workload<RawData_M12, FPGA_Friendly_M12>(suite, "M12", 1, Load_M12_Set_F1, run_layout_M12, run_fill_M12));
+    workloads.push_back(create_workload<RawData_M13, FPGA_Friendly_M13>(suite, "M13", 1, Load_M13_Set_F1, run_layout_M13, run_fill_M13));
+    workloads.push_back(create_workload<RawData_M14, FPGA_Friendly_M14>(suite, "M14", 1, Load_M14_Set_F1, run_layout_M14, run_fill_M14));
+    workloads.push_back(create_workload<RawData_M15, FPGA_Friendly_M15>(suite, "M15", 1, Load_M15_Set_F1, run_layout_M15, run_fill_M15));
+    workloads.push_back(create_workload<RawData_M16, FPGA_Friendly_M16>(suite, "M16", 1, Load_M16_Set_F1, run_layout_M16, run_fill_M16));
+    workloads.push_back(create_workload<RawData_M17, FPGA_Friendly_M17>(suite, "M17", 1, Load_M17_Set_F1, run_layout_M17, run_fill_M17));
+    workloads.push_back(create_workload<RawData_M18, FPGA_Friendly_M18>(suite, "M18", 1, Load_M18_Set_F1, run_layout_M18, run_fill_M18));
+    workloads.push_back(create_workload<RawData_M19, FPGA_Friendly_M19>(suite, "M19", 1, Load_M19_Set_F1, run_layout_M19, run_fill_M19));
+    workloads.push_back(create_workload<RawData_M20, FPGA_Friendly_M20>(suite, "M20", 1, Load_M20_Set_F1, run_layout_M20, run_fill_M20));
+    workloads.push_back(create_workload<RawData_M21, FPGA_Friendly_M21>(suite, "M21", 1, Load_M21_Set_F1, run_layout_M21, run_fill_M21));
+    workloads.push_back(create_workload<RawData_M22, FPGA_Friendly_M22>(suite, "M22", 1, Load_M22_Set_F1, run_layout_M22, run_fill_M22));
+    workloads.push_back(create_workload<RawData_M23, FPGA_Friendly_M23>(suite, "M23", 1, Load_M23_Set_F1, run_layout_M23, run_fill_M23));
+    workloads.push_back(create_workload<RawData_M24, FPGA_Friendly_M24>(suite, "M24", 1, Load_M24_Set_F1, run_layout_M24, run_fill_M24));
+    workloads.push_back(create_workload<RawData_M25, FPGA_Friendly_M25>(suite, "M25", 1, Load_M25_Set_F1, run_layout_M25, run_fill_M25));
+    workloads.push_back(create_workload<RawData_M26, FPGA_Friendly_M26>(suite, "M26", 1, Load_M26_Set_F1, run_layout_M26, run_fill_M26));
+    workloads.push_back(create_workload<RawData_M27, FPGA_Friendly_M27>(suite, "M27", 1, Load_M27_Set_F1, run_layout_M27, run_fill_M27));
+    workloads.push_back(create_workload<RawData_M28, FPGA_Friendly_M28>(suite, "M28", 1, Load_M28_Set_F1, run_layout_M28, run_fill_M28));
+    workloads.push_back(create_workload<RawData_M29, FPGA_Friendly_M29>(suite, "M29", 1, Load_M29_Set_F1, run_layout_M29, run_fill_M29));
+    workloads.push_back(create_workload<RawData_M30, FPGA_Friendly_M30>(suite, "M30", 1, Load_M30_Set_F1, run_layout_M30, run_fill_M30));
+    workloads.push_back(create_workload<RawData_M31, FPGA_Friendly_M31>(suite, "M31", 1, Load_M31_Set_F1, run_layout_M31, run_fill_M31));
+    workloads.push_back(create_workload<RawData_M32, FPGA_Friendly_M32>(suite, "M32", 1, Load_M32_Set_F1, run_layout_M32, run_fill_M32));
+}
+#else
+void register_lobster(std::vector<Workload>& workloads) {}
+#endif
+
+
+// ---------------------------------------------------------
+// Tinystories Configuration
+// ---------------------------------------------------------
+#ifdef ENABLE_tinystories
+void register_tinystories(std::vector<Workload>& workloads) {
+    std::string suite = "tinystories";
+    std::cout << "[INFO] Registering " << suite << " Workloads..." << std::endl;
+    workloads.push_back(create_workload<RawData_M1, FPGA_Friendly_M1>(suite, "M1", 1, Load_M1_Set_F1, run_layout_M1, run_fill_M1));
+    workloads.push_back(create_workload<RawData_M2, FPGA_Friendly_M2>(suite, "M2", 1, Load_M2_Set_F1, run_layout_M2, run_fill_M2));
+    workloads.push_back(create_workload<RawData_M3, FPGA_Friendly_M3>(suite, "M3", 1, Load_M3_Set_F1, run_layout_M3, run_fill_M3));
+    workloads.push_back(create_workload<RawData_M4, FPGA_Friendly_M4>(suite, "M4", 1, Load_M4_Set_F1, run_layout_M4, run_fill_M4));
+    workloads.push_back(create_workload<RawData_M5, FPGA_Friendly_M5>(suite, "M5", 1, Load_M5_Set_F1, run_layout_M5, run_fill_M5));
+    workloads.push_back(create_workload<RawData_M6, FPGA_Friendly_M6>(suite, "M6", 1, Load_M6_Set_F1, run_layout_M6, run_fill_M6));
+    workloads.push_back(create_workload<RawData_M7, FPGA_Friendly_M7>(suite, "M7", 1, Load_M7_Set_F1, run_layout_M7, run_fill_M7));
+    workloads.push_back(create_workload<RawData_M8, FPGA_Friendly_M8>(suite, "M8", 1, Load_M8_Set_F1, run_layout_M8, run_fill_M8));
+    workloads.push_back(create_workload<RawData_M9, FPGA_Friendly_M9>(suite, "M9", 1, Load_M9_Set_F1, run_layout_M9, run_fill_M9));
+    workloads.push_back(create_workload<RawData_M10, FPGA_Friendly_M10>(suite, "M10", 1, Load_M10_Set_F1, run_layout_M10, run_fill_M10));
+    workloads.push_back(create_workload<RawData_M11, FPGA_Friendly_M11>(suite, "M11", 1, Load_M11_Set_F1, run_layout_M11, run_fill_M11));
+    workloads.push_back(create_workload<RawData_M12, FPGA_Friendly_M12>(suite, "M12", 1, Load_M12_Set_F1, run_layout_M12, run_fill_M12));
+    workloads.push_back(create_workload<RawData_M13, FPGA_Friendly_M13>(suite, "M13", 1, Load_M13_Set_F1, run_layout_M13, run_fill_M13));
+    workloads.push_back(create_workload<RawData_M14, FPGA_Friendly_M14>(suite, "M14", 1, Load_M14_Set_F1, run_layout_M14, run_fill_M14));
+    workloads.push_back(create_workload<RawData_M15, FPGA_Friendly_M15>(suite, "M15", 1, Load_M15_Set_F1, run_layout_M15, run_fill_M15));
+    workloads.push_back(create_workload<RawData_M16, FPGA_Friendly_M16>(suite, "M16", 1, Load_M16_Set_F1, run_layout_M16, run_fill_M16));
+    workloads.push_back(create_workload<RawData_M17, FPGA_Friendly_M17>(suite, "M17", 1, Load_M17_Set_F1, run_layout_M17, run_fill_M17));
+    workloads.push_back(create_workload<RawData_M18, FPGA_Friendly_M18>(suite, "M18", 1, Load_M18_Set_F1, run_layout_M18, run_fill_M18));
+    workloads.push_back(create_workload<RawData_M19, FPGA_Friendly_M19>(suite, "M19", 1, Load_M19_Set_F1, run_layout_M19, run_fill_M19));
+    workloads.push_back(create_workload<RawData_M20, FPGA_Friendly_M20>(suite, "M20", 1, Load_M20_Set_F1, run_layout_M20, run_fill_M20));
+    workloads.push_back(create_workload<RawData_M21, FPGA_Friendly_M21>(suite, "M21", 1, Load_M21_Set_F1, run_layout_M21, run_fill_M21));
+    workloads.push_back(create_workload<RawData_M22, FPGA_Friendly_M22>(suite, "M22", 1, Load_M22_Set_F1, run_layout_M22, run_fill_M22));
+    workloads.push_back(create_workload<RawData_M23, FPGA_Friendly_M23>(suite, "M23", 1, Load_M23_Set_F1, run_layout_M23, run_fill_M23));
+    workloads.push_back(create_workload<RawData_M24, FPGA_Friendly_M24>(suite, "M24", 1, Load_M24_Set_F1, run_layout_M24, run_fill_M24));
+    workloads.push_back(create_workload<RawData_M25, FPGA_Friendly_M25>(suite, "M25", 1, Load_M25_Set_F1, run_layout_M25, run_fill_M25));
+    workloads.push_back(create_workload<RawData_M26, FPGA_Friendly_M26>(suite, "M26", 1, Load_M26_Set_F1, run_layout_M26, run_fill_M26));
+    workloads.push_back(create_workload<RawData_M27, FPGA_Friendly_M27>(suite, "M27", 1, Load_M27_Set_F1, run_layout_M27, run_fill_M27));
+    workloads.push_back(create_workload<RawData_M28, FPGA_Friendly_M28>(suite, "M28", 1, Load_M28_Set_F1, run_layout_M28, run_fill_M28));
+    workloads.push_back(create_workload<RawData_M29, FPGA_Friendly_M29>(suite, "M29", 1, Load_M29_Set_F1, run_layout_M29, run_fill_M29));
+    workloads.push_back(create_workload<RawData_M30, FPGA_Friendly_M30>(suite, "M30", 1, Load_M30_Set_F1, run_layout_M30, run_fill_M30));
+    workloads.push_back(create_workload<RawData_M31, FPGA_Friendly_M31>(suite, "M31", 1, Load_M31_Set_F1, run_layout_M31, run_fill_M31));
+    workloads.push_back(create_workload<RawData_M32, FPGA_Friendly_M32>(suite, "M32", 1, Load_M32_Set_F1, run_layout_M32, run_fill_M32));
+}
+#else
+void register_tinystories(std::vector<Workload>& workloads) {}
+#endif
