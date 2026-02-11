@@ -65,8 +65,9 @@ LDFLAGS += -L$(XILINX_XRT)/lib -pthread -lOpenCL
 PLATFORM_BLOCKLIST += nodma 
 ############################## Setting up Host Variables ##############################
 #Custom
-CXXFLAGS += -I./src/Hyperprotobench_fpga_wrapper/$(Benchmark)
+CXXFLAGS += -I./src/FPGA_wrapper/$(Benchmark)
 CXXFLAGS += -DENABLE_$(Benchmark)
+CXXFLAGS += -fopenmp
 
 #Include Required Host Source Files
 CXXFLAGS += -I$(XF_PROJ_ROOT)/common/includes/xcl2
