@@ -69,8 +69,7 @@ Execute the host binary with the generated bitstream (.xclbin).
 1. Modified version(Bazel)
 
 ```
-    cd HyperProtoBench/
-    make -j6
+    under construction
 
 ```
 ---
