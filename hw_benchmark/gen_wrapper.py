@@ -60,6 +60,7 @@ def gen_header_preamble():
     #include <iostream>
     #include <cstdlib>
     #include <algorithm>
+    #include "../../workload.h"
 
     #if defined(__GNUC__) || defined(__clang__)
         #define LIKELY(x)   __builtin_expect(!!(x), 1)
@@ -71,47 +72,6 @@ def gen_header_preamble():
         #define FORCE_INLINE inline
     #endif
 
-    struct DynBuf {
-        uint8_t* data;
-        size_t capacity;
-        size_t offset;       // Allocation Cursor (used in Layout)
-        size_t fill_offset;  // Write Cursor (used in Fill)
-        size_t growth_factor;
-
-        DynBuf(size_t gf, size_t init_cap) : capacity(init_cap), offset(0), fill_offset(0), growth_factor(gf) {
-            data = (uint8_t*)std::malloc(capacity);
-            if (!data) exit(1);
-        }
-        ~DynBuf() { if(data) std::free(data); }
-
-        void grow(size_t required_size) {
-            size_t new_cap = capacity ? capacity : 1024;
-            while (new_cap < required_size) {
-                new_cap *= growth_factor;
-                if (new_cap < capacity) { new_cap = required_size; break; }
-            }
-            uint8_t* new_data = (uint8_t*)std::realloc(data, new_cap);
-            if (!new_data) exit(1);
-            data = new_data;
-            capacity = new_cap;
-        }
-
-        // --- Layout Phase: Allocate and Advance ---
-        FORCE_INLINE uint8_t* alloc_layout(size_t size) {
-            if (UNLIKELY(offset + size > capacity)) grow(offset + size);
-            uint8_t* ptr = data + offset;
-            offset += size;
-            return ptr;
-        }
-        
-        // --- Fill Phase: Just Advance ---
-        FORCE_INLINE uint8_t* get_fill_ptr(size_t size) {
-            // No bounds check needed if Layout was correct
-            uint8_t* ptr = data + fill_offset;
-            fill_offset += size;
-            return ptr;
-        }
-    };
     ''')
 
 def gen_wrapper_class(msg_name, fields, known_messages):
@@ -119,18 +79,18 @@ def gen_wrapper_class(msg_name, fields, known_messages):
     processed_fields = []
     
     # Estimate Size
-    est_size = 1024
+    #est_size = 1024
     for qual, typ, name, fnum in fields:
         is_submsg = (typ in known_messages)
         cpp_type, varint_type = ("int32_t", 0)
         if not is_submsg and typ in TYPE_MAP: cpp_type, varint_type = TYPE_MAP[typ]
         processed_fields.append((qual, typ, name, fnum, is_submsg, cpp_type, varint_type))
-        if qual == "repeated" or is_submsg or cpp_type == "std::string": est_size += 100000 
-        else: est_size += 16
+        #if qual == "repeated" or is_submsg or cpp_type == "std::string": est_size += 100000 
+        #else: est_size += 16
 
     cls.append(f'class FPGA_Friendly_{msg_name} {{')
     cls.append('public:')
-    cls.append(f'    static constexpr size_t INITIAL_ALLOC_SIZE = {est_size};')
+    #cls.append(f'    static constexpr size_t INITIAL_ALLOC_SIZE = {est_size};')
     
     # Define Header Constants
     for _, typ, name, fnum, is_submsg, _, v_type in processed_fields:
@@ -145,116 +105,102 @@ def gen_wrapper_class(msg_name, fields, known_messages):
             cls.append(f'    static constexpr uint32_t header_start_{name} = {header_raw | (1 << 24)}U;')
             cls.append(f'    static constexpr uint32_t header_end_{name}   = {header_raw | (1 << 25)}U;')
 
-    cls.append('    DynBuf* buf = nullptr; bool is_owner = false;')
-    cls.append(f'    explicit FPGA_Friendly_{msg_name}(size_t gf = 2) {{ buf = new DynBuf(gf, INITIAL_ALLOC_SIZE); is_owner = true; }}')
-    cls.append(f'    explicit FPGA_Friendly_{msg_name}(DynBuf* shared_buf, int dummy = 0) {{ buf = shared_buf; is_owner = false; (void)dummy; }}')
-    cls.append(f'    ~FPGA_Friendly_{msg_name}() {{ if (is_owner && buf) delete buf; }}')
-    cls.append('    DynBuf* get_curr_ptr() { return buf; }') 
+    cls.append('')
+    # Shadow structure
+    for qual, typ, name, _, is_submsg, cpp_type, _ in processed_fields:
+        is_rep = (qual == "repeated")
+        if is_submsg:
+            if is_rep: cls.append(f'    std::vector<FPGA_Friendly_{typ}> shadow_{name};')
+            else:      cls.append(f'    FPGA_Friendly_{typ} shadow_{name};')
+        else:
+            if is_rep: cls.append(f'    std::vector<uint64_t> header_{name};')
+            else:      cls.append(f'    uint64_t header_{name} = 0;')
+
+    cls.append('')
+    # Constructor automatically reserves singular (static) fields
+    cls.append(f'    FPGA_Friendly_{msg_name}() {{ reserve_static_fields(); }}')
     
-    # [FIX] Reset Cursor for Fill Pass
-    cls.append('    void reset_cursor() { if(buf) buf->fill_offset = 0; }')
-    
-    cls.append('    const uint8_t* data() const { return buf->data; }')
-    cls.append('    size_t size() const { return buf->offset; }')
+    cls.append(f'    void reserve_static_fields() {{')
+    for qual, typ, name, _, is_submsg, cpp_type, _ in processed_fields:
+        if qual != "repeated":
+            cls.append(f'        reserve_{name}();')
+    cls.append(f'    }}')
     cls.append('')
 
     for qual, typ, name, _, is_submsg, cpp_type, _ in processed_fields:
         is_rep = (qual == "repeated")
         
+        # Nested Message
         if is_submsg:
-            # -----------------------------------------------------------------
-            # Nested Message
-            # -----------------------------------------------------------------
-            # Layout: Alloc 16B -> Write Header Start/End
-            cls.append(f'    void layout_start_{name}() {{')
-            cls.append(f'        uint8_t* p = buf->alloc_layout(16);')
-            cls.append(f'        memset(p, 0, 16); memcpy(p, &header_start_{name}, 4);')
+            if is_rep:
+                # resize() automatically calls child constructors, reserving their primitives
+                cls.append(f'    void reserve_{name}(size_t count) {{ shadow_{name}.resize(count); }}')
+            else:
+                cls.append(f'    void reserve_{name}() {{ /* Handled automatically */ }}')
+            
+            cls.append(f'    inline void fill_start_{name}(Cursor& c) {{')
+            cls.append(f'        std::memset(c.ptr, 0, 16);')
+            cls.append(f'        std::memcpy(c.ptr, &header_start_{name}, 4);')
+            cls.append(f'        c.ptr += 16;')
             cls.append(f'    }}')
-            cls.append(f'    void layout_end_{name}() {{')
-            cls.append(f'        uint8_t* p = buf->alloc_layout(16);')
-            cls.append(f'        memset(p, 0, 16); memcpy(p, &header_end_{name}, 4);')
+            cls.append(f'    inline void fill_end_{name}(Cursor& c) {{')
+            cls.append(f'        std::memset(c.ptr, 0, 16);')
+            cls.append(f'        std::memcpy(c.ptr, &header_end_{name}, 4);')
+            cls.append(f'        c.ptr += 16;')
             cls.append(f'    }}')
-            # Fill: Skip 16B (Header already written)
-            cls.append(f'    void fill_start_{name}() {{ buf->get_fill_ptr(16); }}')
-            cls.append(f'    void fill_end_{name}()   {{ buf->get_fill_ptr(16); }}')
         
         else:
+            # String / Bytes
             if cpp_type == "std::string":
-                # -----------------------------------------------------------------
-                # String / Bytes
-                # -----------------------------------------------------------------
-                # Layout: Alloc aligned size -> Write Header + Length
                 if is_rep:
-                    cls.append(f'    void layout_{name}(const std::vector<std::string>& vals) {{ for(const auto& s : vals) layout_{name}(s); }}')
-                
-                cls.append(f'    void layout_{name}(const std::string& s) {{')
-                cls.append(f'        size_t len = s.size();')
-                cls.append(f'        size_t align = (len==0)?0:((len+15)/16)*16;')
-                cls.append(f'        uint8_t* p = buf->alloc_layout(16 + align);')
-                cls.append(f'        memset(p, 0, 16);')
-                cls.append(f'        memcpy(p, &header_for_{name}, 4);')       # Header Constant
-                cls.append(f'        uint32_t l32=(uint32_t)len; memcpy(p+4, &l32, 4);') # Length
+                    cls.append(f'    void reserve_{name}(size_t count) {{')
+                    cls.append(f'        uint64_t h = 0; uint32_t id = header_for_{name}; std::memcpy(&h, &id, 4);')
+                    cls.append(f'        header_{name}.assign(count, h);')
+                    cls.append(f'    }}')
+                    cls.append(f'    inline void fill_{name}(Cursor& c, const std::string& s, int idx) {{')
+                    cls.append(f'        uint64_t h = header_{name}[idx];')
+                else:
+                    cls.append(f'    void reserve_{name}() {{')
+                    cls.append(f'        uint64_t h = 0; uint32_t id = header_for_{name}; std::memcpy(&h, &id, 4);') # Pre-generated header
+                    cls.append(f'        header_{name} = h;')
+                    cls.append(f'    }}')
+                    cls.append(f'    inline void fill_{name}(Cursor& c, const std::string& s) {{')
+                    cls.append(f'        uint64_t h = header_{name};')
+
+                cls.append(f'        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;')
+                cls.append(f'        //std::memset(c.ptr, 0, 16);')
+                cls.append(f'        std::memcpy(c.ptr, &h, 8);')
+                cls.append(f'        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);') # Length
+                cls.append(f'        c.ptr += 16;')
+                cls.append(f'        if (len > 0) {{ std::memcpy(c.ptr, s.data(), len); c.ptr += align; }}') # String data copy
                 cls.append(f'    }}')
-
-                # Fill: Get ptr -> Write Data Only (Header/Len already there)
-                if is_rep:
-                    cls.append(f'    void fill_{name}(const std::vector<std::string>& vals) {{ for(const auto& s : vals) fill_{name}(s); }}')
-
-                cls.append(f'    void fill_{name}(const std::string& s) {{')
-                cls.append(f'        size_t len = s.size();')
-                cls.append(f'        size_t align = (len==0)?0:((len+15)/16)*16;')
-                cls.append(f'        uint8_t* p = buf->get_fill_ptr(16 + align);')
-                cls.append(f'        if (len > 0) memcpy(p+16, s.data(), len);') # Data Copy
-                cls.append(f'    }}')
-
+            
+            # Primitives (Fixed 16 Bytes)
             else:
-                # -----------------------------------------------------------------
-                # Primitive (Fixed 16 Bytes)
-                # -----------------------------------------------------------------
                 type_size = get_type_size(cpp_type)
-                
-                # Layout: Alloc -> Write Header
                 if is_rep:
-                    cls.append(f'    void layout_{name}(size_t count) {{')
-                    cls.append(f'         if(count == 0) return;')
-                    cls.append(f'         uint8_t* p = buf->alloc_layout(count * 16);')
-                    cls.append(f'         for(size_t i=0; i<count; ++i) {{')
-                    cls.append(f'             memset(p + (i*16), 0, 16);')
-                    cls.append(f'             memcpy(p + (i*16), &header_for_{name}, 4);') # Header Constant
-                    cls.append(f'         }}')
+                    cls.append(f'    void reserve_{name}(size_t count) {{')
+                    cls.append(f'        uint64_t h = 0; uint32_t id = header_for_{name}; std::memcpy(&h, &id, 4);') # Pre-generated header
+                    cls.append(f'        header_{name}.assign(count, h);')
                     cls.append(f'    }}')
+                    cls.append(f'    inline void fill_{name}(Cursor& c, {cpp_type} v, int idx) {{')
+                    cls.append(f'        uint64_t h = header_{name}[idx];')
                 else:
-                    cls.append(f'    void layout_{name}() {{')
-                    cls.append(f'         uint8_t* p = buf->alloc_layout(16);')
-                    cls.append(f'         memset(p, 0, 16); memcpy(p, &header_for_{name}, 4);') # Header Constant
+                    cls.append(f'    void reserve_{name}() {{')
+                    cls.append(f'        uint64_t h = 0; uint32_t id = header_for_{name}; std::memcpy(&h, &id, 4);') # Pre-generated header
+                    cls.append(f'        header_{name} = h;')
                     cls.append(f'    }}')
+                    cls.append(f'    inline void fill_{name}(Cursor& c, {cpp_type} v) {{')
+                    cls.append(f'        uint64_t h = header_{name};')
 
-                # Fill: Get ptr -> Write Value Only
-                if is_rep:
-                    #Use template for int32_t to accept std::vector<Enum> types
-                    if cpp_type == "int32_t":
-                         cls.append(f'    template <typename T>')
-                         cls.append(f'    void fill_{name}(const std::vector<T>& vals) {{')
-                    else:
-                         cls.append(f'    void fill_{name}(const std::vector<{cpp_type}>& vals) {{')
-
-                    cls.append(f'        size_t count = vals.size(); if(count == 0) return;')
-                    cls.append(f'        uint8_t* p = buf->get_fill_ptr(count * 16);')
-                    cls.append(f'        for(size_t i=0; i<count; ++i) {{')
-                    if cpp_type == "bool":
-                        cls.append(f'            bool v = vals[i]; memcpy(p + (i*16) + 8, &v, 1);')
-                    else:
-                        cls.append(f'            memcpy(p + (i*16) + 8, &vals[i], {type_size});')
-                    cls.append(f'        }}')
-                    cls.append(f'    }}')
+                cls.append(f'        //std::memset(c.ptr, 0, 16);')
+                cls.append(f'        std::memcpy(c.ptr, &h, 8);') # Header copy 
+                if cpp_type == "bool":
+                     cls.append(f'        std::memcpy(c.ptr + 8, &v, 1);') # Data copy (for bool)     
                 else:
-                    cls.append(f'    void fill_{name}({cpp_type} v) {{')
-                    cls.append(f'        uint8_t* p = buf->get_fill_ptr(16);')
-                    if cpp_type == "bool":
-                         cls.append(f'        memcpy(p + 8, &v, 1);')
-                    else:
-                         cls.append(f'        memcpy(p + 8, &v, {type_size});')
-                    cls.append(f'    }}')
+                     cls.append(f'        std::memcpy(c.ptr + 8, &v, {type_size});') # Data copy (for other primitives)
+                cls.append(f'        c.ptr += 16;')
+                cls.append(f'    }}')
 
     cls.append('};')
     return "\n".join(cls)

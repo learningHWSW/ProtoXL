@@ -1035547,100 +1035547,100 @@ inline void Load_M32_Set_F1(RawData_M32& dst) {
 // ========================================================
 // Parallel Scenario Loader
 // ========================================================
-inline void Wrapper_Load_M1_Set_F1(void* ptr) {
+void Wrapper_Load_M1_Set_F1(void* ptr) {
     Load_M1_Set_F1(*(RawData_M1*)ptr);
 }
-inline void Wrapper_Load_M2_Set_F1(void* ptr) {
+void Wrapper_Load_M2_Set_F1(void* ptr) {
     Load_M2_Set_F1(*(RawData_M2*)ptr);
 }
-inline void Wrapper_Load_M3_Set_F1(void* ptr) {
+void Wrapper_Load_M3_Set_F1(void* ptr) {
     Load_M3_Set_F1(*(RawData_M3*)ptr);
 }
-inline void Wrapper_Load_M4_Set_F1(void* ptr) {
+void Wrapper_Load_M4_Set_F1(void* ptr) {
     Load_M4_Set_F1(*(RawData_M4*)ptr);
 }
-inline void Wrapper_Load_M5_Set_F1(void* ptr) {
+void Wrapper_Load_M5_Set_F1(void* ptr) {
     Load_M5_Set_F1(*(RawData_M5*)ptr);
 }
-inline void Wrapper_Load_M6_Set_F1(void* ptr) {
+void Wrapper_Load_M6_Set_F1(void* ptr) {
     Load_M6_Set_F1(*(RawData_M6*)ptr);
 }
-inline void Wrapper_Load_M7_Set_F1(void* ptr) {
+void Wrapper_Load_M7_Set_F1(void* ptr) {
     Load_M7_Set_F1(*(RawData_M7*)ptr);
 }
-inline void Wrapper_Load_M8_Set_F1(void* ptr) {
+void Wrapper_Load_M8_Set_F1(void* ptr) {
     Load_M8_Set_F1(*(RawData_M8*)ptr);
 }
-inline void Wrapper_Load_M9_Set_F1(void* ptr) {
+void Wrapper_Load_M9_Set_F1(void* ptr) {
     Load_M9_Set_F1(*(RawData_M9*)ptr);
 }
-inline void Wrapper_Load_M10_Set_F1(void* ptr) {
+void Wrapper_Load_M10_Set_F1(void* ptr) {
     Load_M10_Set_F1(*(RawData_M10*)ptr);
 }
-inline void Wrapper_Load_M11_Set_F1(void* ptr) {
+void Wrapper_Load_M11_Set_F1(void* ptr) {
     Load_M11_Set_F1(*(RawData_M11*)ptr);
 }
-inline void Wrapper_Load_M12_Set_F1(void* ptr) {
+void Wrapper_Load_M12_Set_F1(void* ptr) {
     Load_M12_Set_F1(*(RawData_M12*)ptr);
 }
-inline void Wrapper_Load_M13_Set_F1(void* ptr) {
+void Wrapper_Load_M13_Set_F1(void* ptr) {
     Load_M13_Set_F1(*(RawData_M13*)ptr);
 }
-inline void Wrapper_Load_M14_Set_F1(void* ptr) {
+void Wrapper_Load_M14_Set_F1(void* ptr) {
     Load_M14_Set_F1(*(RawData_M14*)ptr);
 }
-inline void Wrapper_Load_M15_Set_F1(void* ptr) {
+void Wrapper_Load_M15_Set_F1(void* ptr) {
     Load_M15_Set_F1(*(RawData_M15*)ptr);
 }
-inline void Wrapper_Load_M16_Set_F1(void* ptr) {
+void Wrapper_Load_M16_Set_F1(void* ptr) {
     Load_M16_Set_F1(*(RawData_M16*)ptr);
 }
-inline void Wrapper_Load_M17_Set_F1(void* ptr) {
+void Wrapper_Load_M17_Set_F1(void* ptr) {
     Load_M17_Set_F1(*(RawData_M17*)ptr);
 }
-inline void Wrapper_Load_M18_Set_F1(void* ptr) {
+void Wrapper_Load_M18_Set_F1(void* ptr) {
     Load_M18_Set_F1(*(RawData_M18*)ptr);
 }
-inline void Wrapper_Load_M19_Set_F1(void* ptr) {
+void Wrapper_Load_M19_Set_F1(void* ptr) {
     Load_M19_Set_F1(*(RawData_M19*)ptr);
 }
-inline void Wrapper_Load_M20_Set_F1(void* ptr) {
+void Wrapper_Load_M20_Set_F1(void* ptr) {
     Load_M20_Set_F1(*(RawData_M20*)ptr);
 }
-inline void Wrapper_Load_M21_Set_F1(void* ptr) {
+void Wrapper_Load_M21_Set_F1(void* ptr) {
     Load_M21_Set_F1(*(RawData_M21*)ptr);
 }
-inline void Wrapper_Load_M22_Set_F1(void* ptr) {
+void Wrapper_Load_M22_Set_F1(void* ptr) {
     Load_M22_Set_F1(*(RawData_M22*)ptr);
 }
-inline void Wrapper_Load_M23_Set_F1(void* ptr) {
+void Wrapper_Load_M23_Set_F1(void* ptr) {
     Load_M23_Set_F1(*(RawData_M23*)ptr);
 }
-inline void Wrapper_Load_M24_Set_F1(void* ptr) {
+void Wrapper_Load_M24_Set_F1(void* ptr) {
     Load_M24_Set_F1(*(RawData_M24*)ptr);
 }
-inline void Wrapper_Load_M25_Set_F1(void* ptr) {
+void Wrapper_Load_M25_Set_F1(void* ptr) {
     Load_M25_Set_F1(*(RawData_M25*)ptr);
 }
-inline void Wrapper_Load_M26_Set_F1(void* ptr) {
+void Wrapper_Load_M26_Set_F1(void* ptr) {
     Load_M26_Set_F1(*(RawData_M26*)ptr);
 }
-inline void Wrapper_Load_M27_Set_F1(void* ptr) {
+void Wrapper_Load_M27_Set_F1(void* ptr) {
     Load_M27_Set_F1(*(RawData_M27*)ptr);
 }
-inline void Wrapper_Load_M28_Set_F1(void* ptr) {
+void Wrapper_Load_M28_Set_F1(void* ptr) {
     Load_M28_Set_F1(*(RawData_M28*)ptr);
 }
-inline void Wrapper_Load_M29_Set_F1(void* ptr) {
+void Wrapper_Load_M29_Set_F1(void* ptr) {
     Load_M29_Set_F1(*(RawData_M29*)ptr);
 }
-inline void Wrapper_Load_M30_Set_F1(void* ptr) {
+void Wrapper_Load_M30_Set_F1(void* ptr) {
     Load_M30_Set_F1(*(RawData_M30*)ptr);
 }
-inline void Wrapper_Load_M31_Set_F1(void* ptr) {
+void Wrapper_Load_M31_Set_F1(void* ptr) {
     Load_M31_Set_F1(*(RawData_M31*)ptr);
 }
-inline void Wrapper_Load_M32_Set_F1(void* ptr) {
+void Wrapper_Load_M32_Set_F1(void* ptr) {
     Load_M32_Set_F1(*(RawData_M32*)ptr);
 }
 

@@ -13,6 +13,14 @@ using u8  = uint8_t;
 using u16 = uint16_t;
 using u32 = uint32_t;
 
+struct Cursor {
+	uint8_t* ptr;
+	inline void write_16b(const void* src) {
+		std::memcpy(ptr, src, 16);
+		ptr += 16;
+	}
+};
+
 struct Workload {
     std::string name;
     
@@ -20,17 +28,14 @@ struct Workload {
     
     // 1. Create Wrapper Object (Returns void* to abstract the type)
     std::function<void*()> create_wrapper;
-    
-    // 2. Execute Layout (Takes Wrapper and RawData pointers)
-    std::function<void(void* wrapper, void* raw_data)> exec_layout;
-    
-    // 3. Execute Fill (Takes Wrapper and RawData pointers)
-    std::function<void(void* wrapper, void* raw_data)> exec_fill;
-    
-    // 4. Extract Result Data (Serialization to flat buffer)
-    std::function<std::vector<u8, aligned_allocator<u8>>(void* wrapper)> get_output;
-    
-    // 5. Delete Wrapper (Cleanup)
+
+	// 2. Untimed reserve
+    std::function<void(void* wrapper)> exec_reserve;
+
+    // 3. Execute Fill 
+    std::function<void(void* wrapper, void* raw_data, u8*& output_ptr)> exec_fill;
+
+    // 4. Delete Wrapper (Cleanup)
     std::function<void(void* wrapper)> delete_wrapper;
 
     // Existing Verifier and Saver
@@ -44,53 +49,36 @@ Workload create_workload(
     std::string name,
     u32 msg_count, 
     void (*loader)(RawT&),
-    void (*layout_func)(WrapT&, const RawT&), 
-    void (*fill_func)(WrapT&, const RawT&)
+	std::function<void(WrapT&)> reserve_func,
+    void (*fill_func)(Cursor&, WrapT&, const RawT&)
 ) {
     Workload wd;
     wd.name = name;
 
     // 1. Lambda: Create Wrapper
     wd.create_wrapper = []() -> void* {
-        // Estimate initial size (e.g., 10 pages/blocks). Adjust if needed.
-        return new WrapT(10); 
+		return new WrapT();
     };
 
-    // 2. Lambda: Execute Layout (Type Casting)
-    wd.exec_layout = [=](void* wrapper, void* raw_data) {
+	// 2. Call the manually defined hints (execute the lambda provided in the registry)
+	wd.exec_reserve = [=](void* wrapper) {
         WrapT* w = static_cast<WrapT*>(wrapper);
-        RawT* r = static_cast<RawT*>(raw_data);
-        layout_func(*w, *r);
+        reserve_func(*w); 
     };
 
     // 3. Lambda: Execute Fill (Type Casting + Reset Cursor)
-    wd.exec_fill = [=](void* wrapper, void* raw_data) {
+	wd.exec_fill = [=](void* wrapper, void* raw_data, u8*& output_ptr) {
         WrapT* w = static_cast<WrapT*>(wrapper);
         RawT* r = static_cast<RawT*>(raw_data);
+		Cursor c { output_ptr };
         
-        // [IMPORTANT] Reset the fill cursor before writing data
-        // This assumes 'reset_cursor()' exists in the generated wrapper class.
-        w->reset_cursor(); 
-        fill_func(*w, *r);
-    };
-
-    // 4. Lambda: Extract Output
-    wd.get_output = [=](void* wrapper) -> std::vector<u8, aligned_allocator<u8>> {
-        WrapT* w = static_cast<WrapT*>(wrapper);
-        size_t msg_sz = w->size();
-        size_t total_sz = msg_sz * msg_count;
-        
-        std::vector<u8, aligned_allocator<u8>> output(total_sz);
-        const u8* src_ptr = w->data();
-        
-        // Replicate the message 'msg_count' times (preserving original logic)
-        for(u32 i=0; i<msg_count; i++) {
-            std::memcpy(output.data() + (i * msg_sz), src_ptr, msg_sz);
+		for(u32 i=0; i<msg_count; i++) {
+            fill_func(c, *w, *r);
         }
-        return output;
+		output_ptr = c.ptr; // Accumulate size by advancing pointer
     };
 
-    // 5. Lambda: Delete Wrapper
+    // 4. Lambda: Delete Wrapper
     wd.delete_wrapper = [](void* wrapper) {
         delete static_cast<WrapT*>(wrapper);
     };

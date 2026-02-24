@@ -58,7 +58,8 @@ VPP_PFLAGS :=
 CMD_ARGS = $(BUILD_DIR)/serialize_multipe.xclbin $(Benchmark)
 #include ./config.mk
 
-CXXFLAGS += -I$(XILINX_XRT)/include -I$(XILINX_VIVADO)/include -Wall -O3 -g -std=c++1y
+CXXFLAGS += -I$(XILINX_XRT)/include -I$(XILINX_VIVADO)/include -Wall -O3 -std=c++1y
+#CXXFLAGS += -g
 LDFLAGS += -L$(XILINX_XRT)/lib -pthread -lOpenCL
 
 ########################## Checking if PLATFORM in allowlist #######################
@@ -195,5 +196,6 @@ clean:
 cleanall: clean
 	-$(RMDIR) build_dir*
 	-$(RMDIR) package.*
+	-$(RMDIR) .run .ipcache *.protoinst serialize_*
 	-$(RMDIR) _x* *xclbin.run_summary qemu-memory-_* emulation _vimage pl* start_simulation.sh *.xclbin
 

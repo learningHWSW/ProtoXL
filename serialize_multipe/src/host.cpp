@@ -28,6 +28,8 @@
 // DMA Alignment
 const size_t DMA_ALIGNMENT = 4096;
 
+const size_t MAX_BUFFER_SIZE = 64 * 1024 * 1024;
+
 // ------------------------------------------------------------------------------------
 // Helper Functions & Structs
 // ------------------------------------------------------------------------------------
@@ -43,20 +45,15 @@ struct PEContext {
     // Job Scheduling
     std::vector<int> job_indices;
     std::vector<JobRecord> records;
+	std::vector<void*> wrappers;
 
     // Buffers (Raw Pointers)
     u8* in_ptr = nullptr;
     u8* out_ptr = nullptr;
+    u8* ext_fifo_ptr = nullptr;
     
-    // Buffer Stats
-    size_t in_size = 0;
-    size_t out_size = 0;
-    size_t total_load = 0;
-
-    // Timers
-    double layout_ms = 0.0;
-    double fill_ms = 0.0;
-    double pack_ms = 0.0;
+	size_t valid_size = 0; // valid size of in_ptr
+    double fill_ms = 0.0; // fill timer
 };
 
 size_t get_aligned_size(size_t size) {
@@ -133,7 +130,7 @@ int main(int argc, char** argv) {
     // -----------------------------------------------------
     // 2. Data Gen (Static Partitioning & Single-Pass)
     // -----------------------------------------------------
-    std::cout << "\n[Host] Partitioning jobs and generating data..." << std::endl;
+    std::cout << "\n[Host] Partitioning jobs..." << std::endl;
 
     static ScenarioLoader loader;
     loader.load_parallel();
@@ -141,125 +138,71 @@ int main(int argc, char** argv) {
     // Use Vector of Structs instead of separate vectors
     std::vector<PEContext> pe_ctx(NUM_PES);
 
-    // [Step 1] Scheduling (Static Round Robin)
-    auto t_sched_start = std::chrono::high_resolution_clock::now();
-    
     for(size_t i = 0; i < active_workloads.size(); ++i) {
         pe_ctx[i % NUM_PES].job_indices.push_back(i);
     }
+
+	size_t ext_fifo_bytes = EXT_FIFO_SIZE * 64;
     
-    auto t_sched_end = std::chrono::high_resolution_clock::now();
-    double sched_ms = std::chrono::duration<double, std::milli>(t_sched_end - t_sched_start).count();
+	std::cout << "\n[Host] Pre-allocating memory and generating headers..." << std::endl;
+    for(int p = 0; p < NUM_PES; p++) {
+        auto& ctx = pe_ctx[p];
 
+		if (posix_memalign((void**)&ctx.in_ptr, DMA_ALIGNMENT, MAX_BUFFER_SIZE) != 0) {
+            std::cerr << "Error: Aligned allocation failed for in_ptr on PE " << p << std::endl;
+            exit(EXIT_FAILURE);
+        }
+		if (posix_memalign((void**)&ctx.out_ptr, DMA_ALIGNMENT, MAX_BUFFER_SIZE) != 0) {
+            std::cerr << "Error: Aligned allocation failed for out_ptr on PE " << p << std::endl;
+            exit(EXIT_FAILURE);
+        }
+		if (posix_memalign((void**)&ctx.ext_fifo_ptr, DMA_ALIGNMENT, ext_fifo_bytes) != 0) {
+            std::cerr << "Error: Aligned allocation failed for ext_fifo_ptr on PE " << p << std::endl;
+            exit(EXIT_FAILURE);
+        }
 
-    // [Step 2] Parallel Generation & Packing
+        for(int idx : ctx.job_indices) {
+            void* w = active_workloads[idx].create_wrapper();
+            // Call the manually supplied hint (creates shadow tree, pre-calcs headers)
+            active_workloads[idx].exec_reserve(w);
+            ctx.wrappers.push_back(w);
+        }
+    }
+
+	std::cout << "[Host] Starting data filling..." << std::endl;
+
+    auto t_fill_start = std::chrono::high_resolution_clock::now();
+    
+	//for(int p = 0; p < NUM_PES; p++ )
     #pragma omp parallel num_threads(NUM_PES)
-    {
+	{
         int p = omp_get_thread_num();
-        auto& ctx = pe_ctx[p]; // Access current PE context
-        const auto& my_jobs = ctx.job_indices;
+        auto& ctx = pe_ctx[p]; 
         
-        // Pre-fetch raw pointers
-        std::vector<void*> my_raw_ptrs;
-        my_raw_ptrs.reserve(my_jobs.size());
-        
-        for(int idx : my_jobs) {
-            my_raw_ptrs.push_back(loader.get_data_ptr(active_workloads[idx].name));
-        }
+        u8* current_ptr = ctx.in_ptr; 
 
-        // Store Wrappers to reuse
-        std::vector<void*> my_wrappers;
-        my_wrappers.reserve(my_jobs.size());
-
-        // --- Pass 1: Layout (Calculate Total Size) ---
-        auto t_l_start = std::chrono::high_resolution_clock::now();
-        
-        size_t total_required_size = 0;
-        std::vector<size_t> job_sizes;
-        job_sizes.reserve(my_jobs.size());
-
-        for(size_t i = 0; i < my_jobs.size(); ++i) {
-            int idx = my_jobs[i];
-            void* raw_ptr = my_raw_ptrs[i];
+        for(size_t i = 0; i < ctx.job_indices.size(); ++i) {
+            int idx = ctx.job_indices[i];
+            void* raw_ptr = loader.get_data_ptr(active_workloads[idx].name);
+            void* w = ctx.wrappers[i];
             
-            void* w = active_workloads[idx].create_wrapper();
-            active_workloads[idx].exec_layout(w, raw_ptr);
+            size_t start_offset = current_ptr - ctx.in_ptr;
+
+            active_workloads[idx].exec_fill(w, raw_ptr, current_ptr); 
+
+            size_t end_offset = current_ptr - ctx.in_ptr;
+            size_t msg_size = end_offset - start_offset;
             
-            auto temp_vec = active_workloads[idx].get_output(w); 
-            size_t sz = temp_vec.size();
-            active_workloads[idx].delete_wrapper(w);
-
-            job_sizes.push_back(sz);
-            total_required_size += get_aligned_size(sz);
-        }
-        
-        auto t_l_end = std::chrono::high_resolution_clock::now();
-        ctx.layout_ms = std::chrono::duration<double, std::milli>(t_l_end - t_l_start).count();
-
-        // --- Allocation (Align to 4096 for XRT Zero-Copy) ---
-        size_t final_alloc_size = total_required_size;
-        size_t dma_alloc_size = (final_alloc_size + DMA_ALIGNMENT - 1) / DMA_ALIGNMENT * DMA_ALIGNMENT;
-        if (dma_alloc_size == 0) dma_alloc_size = DMA_ALIGNMENT;
-
-        if (posix_memalign((void**)&ctx.in_ptr, DMA_ALIGNMENT, dma_alloc_size) != 0) {
-            std::cerr << "Aligned alloc failed for PE " << p << std::endl;
-            exit(1);
-        }
-        ctx.in_size = final_alloc_size;
-        ctx.total_load = total_required_size;
-
-        // --- Output Buffer Allocation ---
-        size_t out_req_size = std::max((size_t)(2 * 1024 * 1024), total_required_size * 10);
-        out_req_size = get_aligned_size(out_req_size);
-        
-        size_t dma_out_alloc_size = (out_req_size + DMA_ALIGNMENT - 1) / DMA_ALIGNMENT * DMA_ALIGNMENT;
-        if (posix_memalign((void**)&ctx.out_ptr, DMA_ALIGNMENT, dma_out_alloc_size) != 0) {
-             std::cerr << "Aligned alloc failed for Output PE " << p << std::endl;
-             exit(1);
-        }
-        ctx.out_size = out_req_size;
-
-        // --- Pass 2: Fill & Pack ---
-        size_t current_offset = 0;
-        
-        for(size_t i = 0; i < my_jobs.size(); ++i) {
-            int idx = my_jobs[i];
-            void* raw_ptr = my_raw_ptrs[i];
-            size_t size = job_sizes[i];
-            size_t aligned_sz = get_aligned_size(size);
-
-            void* w = active_workloads[idx].create_wrapper();
-            active_workloads[idx].exec_layout(w, raw_ptr); 
-
-            auto t_f1 = std::chrono::high_resolution_clock::now();
-            active_workloads[idx].exec_fill(w, raw_ptr);
-            auto serialized_data = active_workloads[idx].get_output(w);
-            auto t_f2 = std::chrono::high_resolution_clock::now();
-            ctx.fill_ms += std::chrono::duration<double, std::milli>(t_f2 - t_f1).count();
+            size_t align_pad = get_aligned_size(msg_size) - msg_size;
+            current_ptr += align_pad; 
             
-            auto t_p1 = std::chrono::high_resolution_clock::now();
-            memcpy(ctx.in_ptr + current_offset, serialized_data.data(), size);
-            auto t_p2 = std::chrono::high_resolution_clock::now();
-            ctx.pack_ms += std::chrono::duration<double, std::milli>(t_p2 - t_p1).count();
-            
-            active_workloads[idx].delete_wrapper(w);
-            ctx.records.push_back({idx, size, current_offset});
-            current_offset += aligned_sz;
+            ctx.records.push_back({idx, msg_size, start_offset});
         }
+        ctx.valid_size = current_ptr - ctx.in_ptr; 
     }
 
-
- 
-
-    // Calculate Max stats using the struct
-    double max_layout_ms = 0.0, max_fill_ms = 0.0, max_pack_ms = 0.0;
-    for(const auto& p : pe_ctx) {
-        max_layout_ms = std::max(max_layout_ms, p.layout_ms);
-        max_fill_ms = std::max(max_fill_ms, p.fill_ms);
-        max_pack_ms = std::max(max_pack_ms, p.pack_ms);
-    }
-
-
+    auto t_fill_end = std::chrono::high_resolution_clock::now();
+    double total_fill_ms = std::chrono::duration<double, std::milli>(t_fill_end - t_fill_start).count();
 
 
     // -----------------------------------------------------
@@ -280,24 +223,25 @@ int main(int argc, char** argv) {
     std::vector<cl::Buffer> cl_out_bufs(NUM_PES);
     std::vector<cl::Buffer> cl_ext_bufs(NUM_PES);
   
-    size_t ext_fifo_bytes = EXT_FIFO_SIZE * 64;
-    int scalar_arg_offset = NUM_PES * 4; 
+	size_t total_input_load = 0;
 
     for(int p=0; p<NUM_PES; p++) {
-        
-        cl_in_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, pe_ctx[p].in_size, pe_ctx[p].in_ptr, &err);
-                                   
-        cl_out_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_WRITE_ONLY, pe_ctx[p].out_size, pe_ctx[p].out_ptr, &err);
-                                    
-        cl_ext_bufs[p] = cl::Buffer(context, CL_MEM_READ_WRITE, ext_fifo_bytes, nullptr, &err);
+		size_t dma_aligned_transfer_size = (pe_ctx[p].valid_size + DMA_ALIGNMENT - 1) / DMA_ALIGNMENT * DMA_ALIGNMENT;
+        total_input_load += pe_ctx[p].valid_size;
+        size_t out_size = std::max((size_t)(2 * 1024 * 1024), pe_ctx[p].valid_size * 10);
+
+		cl_in_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, dma_aligned_transfer_size, pe_ctx[p].in_ptr, &err);
+        cl_out_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_WRITE_ONLY, out_size, pe_ctx[p].out_ptr, &err);
+        //cl_ext_bufs[p] = cl::Buffer(context, CL_MEM_READ_WRITE, ext_fifo_bytes, nullptr, &err);
+        cl_ext_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_WRITE, ext_fifo_bytes, pe_ctx[p].ext_fifo_ptr, &err);
 
         krnl.setArg(p*4 + 0, cl_in_bufs[p]);  
         krnl.setArg(p*4 + 1, cl_out_bufs[p]); 
         krnl.setArg(p*4 + 2, cl_ext_bufs[p]); 
         krnl.setArg(p*4 + 3, cl_ext_bufs[p]); 
 
-        u32 num_fields = (u32)(pe_ctx[p].in_size / ALIGNMENT); // Logic uses 16
-        krnl.setArg(scalar_arg_offset + p, num_fields);
+		u32 num_fields = (u32)(pe_ctx[p].valid_size / ALIGNMENT);
+        krnl.setArg(NUM_PES * 4 + p, num_fields);
     }
 
     std::cout << "\n[Host] Launching Kernel..." << std::endl;
@@ -305,6 +249,10 @@ int main(int argc, char** argv) {
     cl::Event ev_in, ev_krnl, ev_out;
     std::vector<cl::Memory> in_objs(cl_in_bufs.begin(), cl_in_bufs.end());
     std::vector<cl::Memory> out_objs(cl_out_bufs.begin(), cl_out_bufs.end());
+	std::vector<cl::Memory> ext_fifo_objs(cl_ext_bufs.begin(), cl_ext_bufs.end());
+
+	q.enqueueMigrateMemObjects(ext_fifo_objs, 0, nullptr, nullptr);
+	q.finish(); // Warning: Do not measure this - only inserted for bug prevention
 
     q.enqueueMigrateMemObjects(in_objs, 0, nullptr, &ev_in);
     std::vector<cl::Event> wait_krnl = {ev_in};
@@ -325,10 +273,6 @@ int main(int argc, char** argv) {
     std::string base_path = "Golden_Reference/" + target_benchmark + "/";
     size_t total_serialized_size = 0; 
     
-    // Accumulate total load from struct
-    size_t total_input_load = 0;
-    for(const auto& p : pe_ctx) total_input_load += p.total_load;
-
     for(int p=0; p<NUM_PES; p++) {
         for(const auto& record : pe_ctx[p].records) {
             std::string name = active_workloads[record.original_idx].name;
@@ -352,6 +296,14 @@ int main(int argc, char** argv) {
                 out_file.close();
             }
         }
+
+		//Delete wrappers
+		for(size_t i = 0; i < pe_ctx[p].job_indices.size(); ++i) {
+            int idx = pe_ctx[p].job_indices[i];
+            void* w = pe_ctx[p].wrappers[i];
+            active_workloads[idx].delete_wrapper(w); 
+		}
+
         // Cleanup Raw Pointers
         free(pe_ctx[p].in_ptr);
         free(pe_ctx[p].out_ptr);
@@ -366,14 +318,8 @@ int main(int argc, char** argv) {
     std::cout << "\n======================================================\n";
     std::cout << "                 Performance Summary                      \n";
     std::cout << "======================================================\n";
-    std::cout << std::left << std::setw(30) << "Scheduling Time" << ": " << sched_ms << " ms\n";
-    std::cout << std::left << std::setw(30) << "Layout Time (Max)" << ": " << max_layout_ms << " ms\n";
-    std::cout << std::left << std::setw(30) << "Fill Time (Max)" << ": " << max_fill_ms << " ms\n";
-    std::cout << std::left << std::setw(30) << "Packing (Memcpy) Time (Max)" << ": " << max_pack_ms << " ms\n";
+    std::cout << std::left << std::setw(30) << "Fill Time " << ": " << total_fill_ms << " ms\n";
     std::cout << "------------------------------------------------------\n";
-    std::cout << std::left << std::setw(30) << "Sum (Sched+Fill+Pack)" << ": " << sched_ms + max_fill_ms + max_pack_ms << " ms\n";
-    std::cout << "------------------------------------------------------\n";
-    std::cout << std::left << std::setw(30) << "Scheduling Mode" << ": " << "Static (Round Robin)" << "\n";
     std::cout << std::left << std::setw(30) << "PCIe In (H2D)" << ": " << t_h2d_ms << " ms\n";
     std::cout << std::left << std::setw(30) << "Kernel Execution" << ": " << t_krnl_ms << " ms\n";
     std::cout << std::left << std::setw(30) << "PCIe Out (D2H)" << ": " << t_d2h_ms << " ms\n";

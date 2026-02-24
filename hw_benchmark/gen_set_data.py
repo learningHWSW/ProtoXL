@@ -51,73 +51,36 @@ def generate():
     
     # Forward Declarations
     for m in msgs:
-        lines.append(f"void run_layout_{m}(FPGA_Friendly_{m}& wrapper, const RawData_{m}& raw);")
-        lines.append(f"void run_fill_{m}(FPGA_Friendly_{m}& wrapper, const RawData_{m}& raw);")
+        lines.append(f"void run_fill_{m}(Cursor& c, FPGA_Friendly_{m}& wrapper, const RawData_{m}& raw);")
     lines.append("")
-
-    # --- 1. LAYOUT Generation (Header Setup) ---
-    for m_name, fields in msgs.items():
-        lines.append(f"inline void run_layout_{m_name}(FPGA_Friendly_{m_name}& wrapper, const RawData_{m_name}& raw) {{")
-        for qual, ftype, fname, _ in fields:
-            is_repeated = (qual == "repeated")
-            
-            if ftype in known_msgs:
-                # Nested Message
-                nested_var = f"nested_{fname}"
-                if is_repeated:
-                    lines.append(f"    for (const auto& item : raw.{fname}) {{")
-                    lines.append(f"        wrapper.layout_start_{fname}();")
-                    lines.append(f"        FPGA_Friendly_{ftype} {nested_var}(wrapper.get_curr_ptr(), 0);")
-                    lines.append(f"        run_layout_{ftype}({nested_var}, item);")
-                    lines.append(f"        wrapper.layout_end_{fname}();")
-                    lines.append(f"    }}")
-                else:
-                    lines.append(f"    wrapper.layout_start_{fname}();")
-                    lines.append(f"    FPGA_Friendly_{ftype} {nested_var}(wrapper.get_curr_ptr(), 0);")
-                    lines.append(f"    run_layout_{ftype}({nested_var}, raw.{fname});")
-                    lines.append(f"    wrapper.layout_end_{fname}();")
-            else:
-                # [FIXED LOGIC HERE]
-                if is_repeated:
-                    if ftype == "string" or ftype == "bytes":
-                         # Repeated String: Needs vector to calculate total size
-                         lines.append(f"    wrapper.layout_{fname}(raw.{fname});")
-                    else:
-                         # Repeated Primitive: Just needs count
-                         lines.append(f"    wrapper.layout_{fname}(raw.{fname}.size());")
-                else:
-                    # Singular
-                    if ftype == "string" or ftype == "bytes":
-                        # Singular String: Needs value for length
-                        lines.append(f"    wrapper.layout_{fname}(raw.{fname});")
-                    else:
-                        # Singular Primitive: NO ARGUMENTS needed (Fixed 16 bytes)
-                        lines.append(f"    wrapper.layout_{fname}();") 
-
-        lines.append("}")
-        lines.append("")
-
+    
     # --- 2. FILL Generation (Data Write Only) ---
     for m_name, fields in msgs.items():
-        lines.append(f"inline void run_fill_{m_name}(FPGA_Friendly_{m_name}& wrapper, const RawData_{m_name}& raw) {{")
+        lines.append(f"inline void run_fill_{m_name}(Cursor& c, FPGA_Friendly_{m_name}& wrapper, const RawData_{m_name}& raw) {{")
         for qual, ftype, fname, _ in fields:
             is_repeated = (qual == "repeated")
-            if ftype in known_msgs:
-                nested_var = f"nested_{fname}"
+            is_nested = (ftype in known_msgs)
+
+            if is_nested:
                 if is_repeated:
-                    lines.append(f"    for (const auto& item : raw.{fname}) {{")
-                    lines.append(f"        wrapper.fill_start_{fname}();")
-                    lines.append(f"        FPGA_Friendly_{ftype} {nested_var}(wrapper.get_curr_ptr(), 0);")
-                    lines.append(f"        run_fill_{ftype}({nested_var}, item);")
-                    lines.append(f"        wrapper.fill_end_{fname}();")
+                    lines.append(f"    for (size_t i = 0; i < raw.{fname}.size(); ++i) {{")
+                    lines.append(f"        wrapper.fill_start_{fname}(c);")
+                    lines.append(f"        run_fill_{ftype}(c, wrapper.shadow_{fname}[i], raw.{fname}[i]);")
+                    lines.append(f"        wrapper.fill_end_{fname}(c);")
                     lines.append(f"    }}")
                 else:
-                    lines.append(f"    wrapper.fill_start_{fname}();")
-                    lines.append(f"    FPGA_Friendly_{ftype} {nested_var}(wrapper.get_curr_ptr(), 0);")
-                    lines.append(f"    run_fill_{ftype}({nested_var}, raw.{fname});")
-                    lines.append(f"    wrapper.fill_end_{fname}();")
+                    lines.append(f"    wrapper.fill_start_{fname}(c);")
+                    lines.append(f"    run_fill_{ftype}(c, wrapper.shadow_{fname}, raw.{fname});")
+                    lines.append(f"    wrapper.fill_end_{fname}(c);")
             else:
-                lines.append(f"    wrapper.fill_{fname}(raw.{fname});")
+                if is_repeated:
+                    if ftype in ["string", "bytes"]:
+                        lines.append(f"    for(size_t i=0; i<raw.{fname}.size(); ++i) wrapper.fill_{fname}(c, raw.{fname}[i]);")
+                    else:
+                        lines.append(f"    for(size_t i=0; i<raw.{fname}.size(); ++i) wrapper.fill_{fname}(c, raw.{fname}[i], i);")
+                else:
+                    lines.append(f"    wrapper.fill_{fname}(c, raw.{fname});")
+
         lines.append("}")
         lines.append("")
 

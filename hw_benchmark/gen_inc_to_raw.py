@@ -161,7 +161,7 @@ def parse_benchmark_inc_fast(inc_file, output_file):
     # 1. Static Wrappers
     for task in found_tasks:
         wrapper_name = f"Wrapper_{task['func_name']}"
-        out_lines.append(f"inline void {wrapper_name}(void* ptr) {{")
+        out_lines.append(f"void {wrapper_name}(void* ptr) {{")
         out_lines.append(f"    {task['func_name']}(*({task['arg_type']}*)ptr);")
         out_lines.append(f"}}")
     out_lines.append("")
