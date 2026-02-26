@@ -78,21 +78,15 @@ def gen_wrapper_class(msg_name, fields, known_messages):
     cls = []
     processed_fields = []
     
-    # Estimate Size
-    #est_size = 1024
     for qual, typ, name, fnum in fields:
         is_submsg = (typ in known_messages)
         cpp_type, varint_type = ("int32_t", 0)
         if not is_submsg and typ in TYPE_MAP: cpp_type, varint_type = TYPE_MAP[typ]
         processed_fields.append((qual, typ, name, fnum, is_submsg, cpp_type, varint_type))
-        #if qual == "repeated" or is_submsg or cpp_type == "std::string": est_size += 100000 
-        #else: est_size += 16
 
     cls.append(f'class FPGA_Friendly_{msg_name} {{')
     cls.append('public:')
-    #cls.append(f'    static constexpr size_t INITIAL_ALLOC_SIZE = {est_size};')
     
-    # Define Header Constants
     for _, typ, name, fnum, is_submsg, _, v_type in processed_fields:
         header_ftype = 0
         if is_submsg or typ in ["string", "bytes"]: header_ftype = 2
@@ -117,7 +111,6 @@ def gen_wrapper_class(msg_name, fields, known_messages):
             else:      cls.append(f'    uint64_t header_{name} = 0;')
 
     cls.append('')
-    # Constructor automatically reserves singular (static) fields
     cls.append(f'    FPGA_Friendly_{msg_name}() {{ reserve_static_fields(); }}')
     
     cls.append(f'    void reserve_static_fields() {{')
@@ -130,10 +123,8 @@ def gen_wrapper_class(msg_name, fields, known_messages):
     for qual, typ, name, _, is_submsg, cpp_type, _ in processed_fields:
         is_rep = (qual == "repeated")
         
-        # Nested Message
         if is_submsg:
             if is_rep:
-                # resize() automatically calls child constructors, reserving their primitives
                 cls.append(f'    void reserve_{name}(size_t count) {{ shadow_{name}.resize(count); }}')
             else:
                 cls.append(f'    void reserve_{name}() {{ /* Handled automatically */ }}')
@@ -150,7 +141,6 @@ def gen_wrapper_class(msg_name, fields, known_messages):
             cls.append(f'    }}')
         
         else:
-            # String / Bytes
             if cpp_type == "std::string":
                 if is_rep:
                     cls.append(f'    void reserve_{name}(size_t count) {{')
@@ -161,7 +151,7 @@ def gen_wrapper_class(msg_name, fields, known_messages):
                     cls.append(f'        uint64_t h = header_{name}[idx];')
                 else:
                     cls.append(f'    void reserve_{name}() {{')
-                    cls.append(f'        uint64_t h = 0; uint32_t id = header_for_{name}; std::memcpy(&h, &id, 4);') # Pre-generated header
+                    cls.append(f'        uint64_t h = 0; uint32_t id = header_for_{name}; std::memcpy(&h, &id, 4);')
                     cls.append(f'        header_{name} = h;')
                     cls.append(f'    }}')
                     cls.append(f'    inline void fill_{name}(Cursor& c, const std::string& s) {{')
@@ -170,35 +160,34 @@ def gen_wrapper_class(msg_name, fields, known_messages):
                 cls.append(f'        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;')
                 cls.append(f'        //std::memset(c.ptr, 0, 16);')
                 cls.append(f'        std::memcpy(c.ptr, &h, 8);')
-                cls.append(f'        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);') # Length
+                cls.append(f'        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);')
                 cls.append(f'        c.ptr += 16;')
-                cls.append(f'        if (len > 0) {{ std::memcpy(c.ptr, s.data(), len); c.ptr += align; }}') # String data copy
+                cls.append(f'        if (len > 0) {{ std::memcpy(c.ptr, s.data(), len); c.ptr += align; }}')
                 cls.append(f'    }}')
             
-            # Primitives (Fixed 16 Bytes)
             else:
                 type_size = get_type_size(cpp_type)
                 if is_rep:
                     cls.append(f'    void reserve_{name}(size_t count) {{')
-                    cls.append(f'        uint64_t h = 0; uint32_t id = header_for_{name}; std::memcpy(&h, &id, 4);') # Pre-generated header
+                    cls.append(f'        uint64_t h = 0; uint32_t id = header_for_{name}; std::memcpy(&h, &id, 4);')
                     cls.append(f'        header_{name}.assign(count, h);')
                     cls.append(f'    }}')
                     cls.append(f'    inline void fill_{name}(Cursor& c, {cpp_type} v, int idx) {{')
                     cls.append(f'        uint64_t h = header_{name}[idx];')
                 else:
                     cls.append(f'    void reserve_{name}() {{')
-                    cls.append(f'        uint64_t h = 0; uint32_t id = header_for_{name}; std::memcpy(&h, &id, 4);') # Pre-generated header
+                    cls.append(f'        uint64_t h = 0; uint32_t id = header_for_{name}; std::memcpy(&h, &id, 4);')
                     cls.append(f'        header_{name} = h;')
                     cls.append(f'    }}')
                     cls.append(f'    inline void fill_{name}(Cursor& c, {cpp_type} v) {{')
                     cls.append(f'        uint64_t h = header_{name};')
 
                 cls.append(f'        //std::memset(c.ptr, 0, 16);')
-                cls.append(f'        std::memcpy(c.ptr, &h, 8);') # Header copy 
+                cls.append(f'        std::memcpy(c.ptr, &h, 8);')
                 if cpp_type == "bool":
-                     cls.append(f'        std::memcpy(c.ptr + 8, &v, 1);') # Data copy (for bool)     
+                     cls.append(f'        std::memcpy(c.ptr + 8, &v, 1);')
                 else:
-                     cls.append(f'        std::memcpy(c.ptr + 8, &v, {type_size});') # Data copy (for other primitives)
+                     cls.append(f'        std::memcpy(c.ptr + 8, &v, {type_size});')
                 cls.append(f'        c.ptr += 16;')
                 cls.append(f'    }}')
 
@@ -208,8 +197,38 @@ def gen_wrapper_class(msg_name, fields, known_messages):
 def generate(proto_file):
     msgs = parse_proto(proto_file)
     known = set(msgs.keys())
+    
+    # -------------------------------------------------------------------------
+    # [FIX] Topological Sort: Resolve C++ Class Dependencies
+    # -------------------------------------------------------------------------
+    dependency_graph = {m: set() for m in known}
+    for m_name, fields in msgs.items():
+        for _, ftype, _, _ in fields:
+            if ftype in known:
+                dependency_graph[m_name].add(ftype)
+
+    sorted_msg_names = []
+    visited = set()
+    visiting = set()
+
+    def visit(n):
+        if n in visited: return
+        if n in visiting:
+            raise ValueError(f"Cycle detected involving {n}.")
+        visiting.add(n)
+        for dep in dependency_graph[n]:
+            visit(dep)
+        visiting.remove(n)
+        visited.add(n)
+        sorted_msg_names.append(n)
+
+    for m in known:
+        visit(m)
+    # -------------------------------------------------------------------------
+
     out = [gen_header_preamble()]
-    for name, fields in msgs.items(): out.append(gen_wrapper_class(name, fields, known))
+    for name in sorted_msg_names:
+        out.append(gen_wrapper_class(name, msgs[name], known))
     return '\n'.join(out)
 
 if __name__ == '__main__':
