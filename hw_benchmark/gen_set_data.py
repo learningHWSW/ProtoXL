@@ -44,8 +44,6 @@ def generate():
     known_msgs = set(msgs.keys())
 
     lines = []
-    lines.append("#pragma once")
-    lines.append('#include "fpga_wrappers.h"')
     lines.append('#include "benchmark_data.h"') 
     lines.append("")
     
@@ -74,10 +72,7 @@ def generate():
                     lines.append(f"    wrapper.fill_end_{fname}(c);")
             else:
                 if is_repeated:
-                    if ftype in ["string", "bytes"]:
-                        lines.append(f"    for(size_t i=0; i<raw.{fname}.size(); ++i) wrapper.fill_{fname}(c, raw.{fname}[i]);")
-                    else:
-                        lines.append(f"    for(size_t i=0; i<raw.{fname}.size(); ++i) wrapper.fill_{fname}(c, raw.{fname}[i], i);")
+                    lines.append(f"    for(size_t i=0; i<raw.{fname}.size(); ++i) wrapper.fill_{fname}(c, raw.{fname}[i], i);")
                 else:
                     lines.append(f"    wrapper.fill_{fname}(c, raw.{fname});")
 
