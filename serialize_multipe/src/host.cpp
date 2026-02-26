@@ -20,7 +20,8 @@
 #include "scenario_loader.h"
 
 // Hardware Settings
-#define NUM_PES 8             
+//#define NUM_PES 8
+#define NUM_PES 16             
 
 // User required alignment
 #define ALIGNMENT 16      
@@ -226,11 +227,12 @@ int main(int argc, char** argv) {
 	size_t total_input_load = 0;
 
     for(int p=0; p<NUM_PES; p++) {
-		size_t dma_aligned_transfer_size = (pe_ctx[p].valid_size + DMA_ALIGNMENT - 1) / DMA_ALIGNMENT * DMA_ALIGNMENT;
+        size_t calc_size = (pe_ctx[p].valid_size + DMA_ALIGNMENT - 1) / DMA_ALIGNMENT * DMA_ALIGNMENT;
+        size_t dma_aligned_transfer_size = std::max((size_t)DMA_ALIGNMENT, calc_size); 
         total_input_load += pe_ctx[p].valid_size;
-        size_t out_size = std::max((size_t)(2 * 1024 * 1024), pe_ctx[p].valid_size * 10);
-
-		cl_in_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, dma_aligned_transfer_size, pe_ctx[p].in_ptr, &err);
+        size_t out_size = std::max((size_t)(2 * 1024 * 1024), pe_ctx[p].valid_size * 10); 
+        
+        cl_in_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, dma_aligned_transfer_size, pe_ctx[p].in_ptr, &err);
         cl_out_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_WRITE_ONLY, out_size, pe_ctx[p].out_ptr, &err);
         //cl_ext_bufs[p] = cl::Buffer(context, CL_MEM_READ_WRITE, ext_fifo_bytes, nullptr, &err);
         cl_ext_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_WRITE, ext_fifo_bytes, pe_ctx[p].ext_fifo_ptr, &err);

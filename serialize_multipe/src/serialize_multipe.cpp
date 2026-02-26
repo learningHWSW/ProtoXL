@@ -1107,69 +1107,106 @@ void serialize(
 
 
 extern "C" void serialize_multipe(
-    // PE 0
-    hls::vector<byte,16>* in0, hls::vector<byte,16>* out0,
-	ap_uint<512>* ext_read0, ap_uint<512>* ext_write0,
-    // PE 1
-    hls::vector<byte,16>* in1, hls::vector<byte,16>* out1,
-	ap_uint<512>* ext_read1, ap_uint<512>* ext_write1,
-    // PE 2
-    hls::vector<byte,16>* in2, hls::vector<byte,16>* out2,
-	ap_uint<512>* ext_read2, ap_uint<512>* ext_write2,
-    // PE 3
-    hls::vector<byte,16>* in3, hls::vector<byte,16>* out3,
-	ap_uint<512>* ext_read3, ap_uint<512>* ext_write3,
-    // PE 4
-    hls::vector<byte,16>* in4, hls::vector<byte,16>* out4,
-	ap_uint<512>* ext_read4, ap_uint<512>* ext_write4,
-    // PE 5
-    hls::vector<byte,16>* in5, hls::vector<byte,16>* out5,
-	ap_uint<512>* ext_read5, ap_uint<512>* ext_write5,
-    // PE 6
-    hls::vector<byte,16>* in6, hls::vector<byte,16>* out6,
-	ap_uint<512>* ext_read6, ap_uint<512>* ext_write6,
-    // PE 7
-    hls::vector<byte,16>* in7, hls::vector<byte,16>* out7,
-	ap_uint<512>* ext_read7, ap_uint<512>* ext_write7,
+    hls::vector<byte,16>* in0, hls::vector<byte,16>* out0, ap_uint<512>* ext_read0, ap_uint<512>* ext_write0,
+    hls::vector<byte,16>* in1, hls::vector<byte,16>* out1, ap_uint<512>* ext_read1, ap_uint<512>* ext_write1,
+    hls::vector<byte,16>* in2, hls::vector<byte,16>* out2, ap_uint<512>* ext_read2, ap_uint<512>* ext_write2,
+    hls::vector<byte,16>* in3, hls::vector<byte,16>* out3, ap_uint<512>* ext_read3, ap_uint<512>* ext_write3,
+    hls::vector<byte,16>* in4, hls::vector<byte,16>* out4, ap_uint<512>* ext_read4, ap_uint<512>* ext_write4,
+    hls::vector<byte,16>* in5, hls::vector<byte,16>* out5, ap_uint<512>* ext_read5, ap_uint<512>* ext_write5,
+    hls::vector<byte,16>* in6, hls::vector<byte,16>* out6, ap_uint<512>* ext_read6, ap_uint<512>* ext_write6,
+    hls::vector<byte,16>* in7, hls::vector<byte,16>* out7, ap_uint<512>* ext_read7, ap_uint<512>* ext_write7,
+    hls::vector<byte,16>* in8,  hls::vector<byte,16>* out8,  ap_uint<512>* ext_read8,  ap_uint<512>* ext_write8,
+    hls::vector<byte,16>* in9,  hls::vector<byte,16>* out9,  ap_uint<512>* ext_read9,  ap_uint<512>* ext_write9,
+    hls::vector<byte,16>* in10, hls::vector<byte,16>* out10, ap_uint<512>* ext_read10, ap_uint<512>* ext_write10,
+    hls::vector<byte,16>* in11, hls::vector<byte,16>* out11, ap_uint<512>* ext_read11, ap_uint<512>* ext_write11,
+    hls::vector<byte,16>* in12, hls::vector<byte,16>* out12, ap_uint<512>* ext_read12, ap_uint<512>* ext_write12,
+    hls::vector<byte,16>* in13, hls::vector<byte,16>* out13, ap_uint<512>* ext_read13, ap_uint<512>* ext_write13,
+    hls::vector<byte,16>* in14, hls::vector<byte,16>* out14, ap_uint<512>* ext_read14, ap_uint<512>* ext_write14,
+    hls::vector<byte,16>* in15, hls::vector<byte,16>* out15, ap_uint<512>* ext_read15, ap_uint<512>* ext_write15,
 
-    u32 n0, u32 n1, u32 n2, u32 n3,
-    u32 n4, u32 n5, u32 n6, u32 n7
+    u32 n0, u32 n1, u32 n2, u32 n3, u32 n4, u32 n5, u32 n6, u32 n7,
+    u32 n8, u32 n9, u32 n10, u32 n11, u32 n12, u32 n13, u32 n14, u32 n15
 ) {
-    // Port 0~3
     #pragma HLS INTERFACE m_axi port=in0  bundle=gmem0
     #pragma HLS INTERFACE m_axi port=out0 bundle=gmem0
-    #pragma HLS INTERFACE m_axi port=ext_read0 bundle=gmem1
+    #pragma HLS INTERFACE m_axi port=ext_read0  bundle=gmem1
     #pragma HLS INTERFACE m_axi port=ext_write0 bundle=gmem1
+    
     #pragma HLS INTERFACE m_axi port=in1  bundle=gmem2
     #pragma HLS INTERFACE m_axi port=out1 bundle=gmem2
-    #pragma HLS INTERFACE m_axi port=ext_read1 bundle=gmem3
+    #pragma HLS INTERFACE m_axi port=ext_read1  bundle=gmem3
     #pragma HLS INTERFACE m_axi port=ext_write1 bundle=gmem3
+    
     #pragma HLS INTERFACE m_axi port=in2  bundle=gmem4
     #pragma HLS INTERFACE m_axi port=out2 bundle=gmem4
-    #pragma HLS INTERFACE m_axi port=ext_read2 bundle=gmem5
+    #pragma HLS INTERFACE m_axi port=ext_read2  bundle=gmem5
     #pragma HLS INTERFACE m_axi port=ext_write2 bundle=gmem5
+    
     #pragma HLS INTERFACE m_axi port=in3  bundle=gmem6
     #pragma HLS INTERFACE m_axi port=out3 bundle=gmem6
-    #pragma HLS INTERFACE m_axi port=ext_read3 bundle=gmem7
+    #pragma HLS INTERFACE m_axi port=ext_read3  bundle=gmem7
     #pragma HLS INTERFACE m_axi port=ext_write3 bundle=gmem7
-	#pragma HLS INTERFACE m_axi port=in4  bundle=gmem8
+    
+    #pragma HLS INTERFACE m_axi port=in4  bundle=gmem8
     #pragma HLS INTERFACE m_axi port=out4 bundle=gmem8
-	#pragma HLS INTERFACE m_axi port=ext_read4 bundle=gmem9
+    #pragma HLS INTERFACE m_axi port=ext_read4  bundle=gmem9
     #pragma HLS INTERFACE m_axi port=ext_write4 bundle=gmem9
+    
     #pragma HLS INTERFACE m_axi port=in5  bundle=gmem10
     #pragma HLS INTERFACE m_axi port=out5 bundle=gmem10
-	#pragma HLS INTERFACE m_axi port=ext_read5 bundle=gmem11
+    #pragma HLS INTERFACE m_axi port=ext_read5  bundle=gmem11
     #pragma HLS INTERFACE m_axi port=ext_write5 bundle=gmem11
+    
     #pragma HLS INTERFACE m_axi port=in6  bundle=gmem12
     #pragma HLS INTERFACE m_axi port=out6 bundle=gmem12
-	#pragma HLS INTERFACE m_axi port=ext_read6 bundle=gmem13
+    #pragma HLS INTERFACE m_axi port=ext_read6  bundle=gmem13
     #pragma HLS INTERFACE m_axi port=ext_write6 bundle=gmem13
+    
     #pragma HLS INTERFACE m_axi port=in7  bundle=gmem14
     #pragma HLS INTERFACE m_axi port=out7 bundle=gmem14
-	#pragma HLS INTERFACE m_axi port=ext_read7 bundle=gmem15
+    #pragma HLS INTERFACE m_axi port=ext_read7  bundle=gmem15
     #pragma HLS INTERFACE m_axi port=ext_write7 bundle=gmem15
- 
-    // Control Interfaces (Pointers)
+
+    #pragma HLS INTERFACE m_axi port=in8  bundle=gmem16
+    #pragma HLS INTERFACE m_axi port=out8 bundle=gmem16
+    #pragma HLS INTERFACE m_axi port=ext_read8  bundle=gmem17
+    #pragma HLS INTERFACE m_axi port=ext_write8 bundle=gmem17
+
+    #pragma HLS INTERFACE m_axi port=in9  bundle=gmem18
+    #pragma HLS INTERFACE m_axi port=out9 bundle=gmem18
+    #pragma HLS INTERFACE m_axi port=ext_read9  bundle=gmem19
+    #pragma HLS INTERFACE m_axi port=ext_write9 bundle=gmem19
+
+    #pragma HLS INTERFACE m_axi port=in10  bundle=gmem20
+    #pragma HLS INTERFACE m_axi port=out10 bundle=gmem20
+    #pragma HLS INTERFACE m_axi port=ext_read10  bundle=gmem21
+    #pragma HLS INTERFACE m_axi port=ext_write10 bundle=gmem21
+
+    #pragma HLS INTERFACE m_axi port=in11  bundle=gmem22
+    #pragma HLS INTERFACE m_axi port=out11 bundle=gmem22
+    #pragma HLS INTERFACE m_axi port=ext_read11  bundle=gmem23
+    #pragma HLS INTERFACE m_axi port=ext_write11 bundle=gmem23
+
+    #pragma HLS INTERFACE m_axi port=in12  bundle=gmem24
+    #pragma HLS INTERFACE m_axi port=out12 bundle=gmem24
+    #pragma HLS INTERFACE m_axi port=ext_read12  bundle=gmem25
+    #pragma HLS INTERFACE m_axi port=ext_write12 bundle=gmem25
+
+    #pragma HLS INTERFACE m_axi port=in13  bundle=gmem26
+    #pragma HLS INTERFACE m_axi port=out13 bundle=gmem26
+    #pragma HLS INTERFACE m_axi port=ext_read13  bundle=gmem27
+    #pragma HLS INTERFACE m_axi port=ext_write13 bundle=gmem27
+
+    #pragma HLS INTERFACE m_axi port=in14  bundle=gmem28
+    #pragma HLS INTERFACE m_axi port=out14 bundle=gmem28
+    #pragma HLS INTERFACE m_axi port=ext_read14  bundle=gmem29
+    #pragma HLS INTERFACE m_axi port=ext_write14 bundle=gmem29
+
+    #pragma HLS INTERFACE m_axi port=in15  bundle=gmem30
+    #pragma HLS INTERFACE m_axi port=out15 bundle=gmem30
+    #pragma HLS INTERFACE m_axi port=ext_read15  bundle=gmem31
+    #pragma HLS INTERFACE m_axi port=ext_write15 bundle=gmem31
+
     #pragma HLS INTERFACE s_axilite port=in0  bundle=control
     #pragma HLS INTERFACE s_axilite port=out0 bundle=control
     #pragma HLS INTERFACE s_axilite port=in1  bundle=control
@@ -1186,7 +1223,7 @@ extern "C" void serialize_multipe(
     #pragma HLS INTERFACE s_axilite port=out6 bundle=control
     #pragma HLS INTERFACE s_axilite port=in7  bundle=control
     #pragma HLS INTERFACE s_axilite port=out7 bundle=control
-	#pragma HLS INTERFACE s_axilite port=ext_read0  bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_read0  bundle=control
     #pragma HLS INTERFACE s_axilite port=ext_write0 bundle=control
     #pragma HLS INTERFACE s_axilite port=ext_read1  bundle=control
     #pragma HLS INTERFACE s_axilite port=ext_write1 bundle=control
@@ -1202,8 +1239,40 @@ extern "C" void serialize_multipe(
     #pragma HLS INTERFACE s_axilite port=ext_write6 bundle=control
     #pragma HLS INTERFACE s_axilite port=ext_read7  bundle=control
     #pragma HLS INTERFACE s_axilite port=ext_write7 bundle=control
+    #pragma HLS INTERFACE s_axilite port=in8  bundle=control
+    #pragma HLS INTERFACE s_axilite port=out8 bundle=control
+    #pragma HLS INTERFACE s_axilite port=in9  bundle=control
+    #pragma HLS INTERFACE s_axilite port=out9 bundle=control
+    #pragma HLS INTERFACE s_axilite port=in10 bundle=control
+    #pragma HLS INTERFACE s_axilite port=out10 bundle=control
+    #pragma HLS INTERFACE s_axilite port=in11 bundle=control
+    #pragma HLS INTERFACE s_axilite port=out11 bundle=control
+    #pragma HLS INTERFACE s_axilite port=in12 bundle=control
+    #pragma HLS INTERFACE s_axilite port=out12 bundle=control
+    #pragma HLS INTERFACE s_axilite port=in13 bundle=control
+    #pragma HLS INTERFACE s_axilite port=out13 bundle=control
+    #pragma HLS INTERFACE s_axilite port=in14 bundle=control
+    #pragma HLS INTERFACE s_axilite port=out14 bundle=control
+    #pragma HLS INTERFACE s_axilite port=in15 bundle=control
+    #pragma HLS INTERFACE s_axilite port=out15 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_read8  bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_write8 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_read9  bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_write9 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_read10 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_write10 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_read11 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_write11 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_read12 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_write12 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_read13 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_write13 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_read14 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_write14 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_read15 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_write15 bundle=control
 
-    // Control Interfaces (Scalars)
+    
     #pragma HLS INTERFACE s_axilite port=n0 bundle=control
     #pragma HLS INTERFACE s_axilite port=n1 bundle=control
     #pragma HLS INTERFACE s_axilite port=n2 bundle=control
@@ -1213,7 +1282,17 @@ extern "C" void serialize_multipe(
     #pragma HLS INTERFACE s_axilite port=n6 bundle=control
     #pragma HLS INTERFACE s_axilite port=n7 bundle=control
     
+    #pragma HLS INTERFACE s_axilite port=n8 bundle=control
+    #pragma HLS INTERFACE s_axilite port=n9 bundle=control
+    #pragma HLS INTERFACE s_axilite port=n10 bundle=control
+    #pragma HLS INTERFACE s_axilite port=n11 bundle=control
+    #pragma HLS INTERFACE s_axilite port=n12 bundle=control
+    #pragma HLS INTERFACE s_axilite port=n13 bundle=control
+    #pragma HLS INTERFACE s_axilite port=n14 bundle=control
+    #pragma HLS INTERFACE s_axilite port=n15 bundle=control
+    
     #pragma HLS INTERFACE s_axilite port=return bundle=control
+    
     
     #pragma HLS DATAFLOW
     serialize(in0, out0, ext_read0, ext_write0, n0);
@@ -1224,4 +1303,13 @@ extern "C" void serialize_multipe(
     serialize(in5, out5, ext_read5, ext_write5, n5);
     serialize(in6, out6, ext_read6, ext_write6, n6);
     serialize(in7, out7, ext_read7, ext_write7, n7);
+    
+    serialize(in8,  out8,  ext_read8,  ext_write8,  n8);
+    serialize(in9,  out9,  ext_read9,  ext_write9,  n9);
+    serialize(in10, out10, ext_read10, ext_write10, n10);
+    serialize(in11, out11, ext_read11, ext_write11, n11);
+    serialize(in12, out12, ext_read12, ext_write12, n12);
+    serialize(in13, out13, ext_read13, ext_write13, n13);
+    serialize(in14, out14, ext_read14, ext_write14, n14);
+    serialize(in15, out15, ext_read15, ext_write15, n15);
 }
