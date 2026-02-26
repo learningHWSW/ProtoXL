@@ -228,7 +228,7 @@ def generate():
                 elif ftype in ["float", "double"]:
                     val = "3.14"
                 elif "int" in ftype or "fixed" in ftype: 
-                    val = str(random.randint(1, 100))
+                    val = "1" 
                 else: 
                     val = "1"
                 
