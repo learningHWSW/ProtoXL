@@ -43,6 +43,12 @@ endif
 ############################## Setting up Project Variables ##############################
 TARGET := hw
 VPP_LDFLAGS :=
+
+ifeq ($(TARGET), rs)
+override TARGET := hw
+RS_FLOW := 1
+endif
+
 include ./utils.mk
 
 TEMP_DIR := ./_x.$(TARGET).$(XSA)
@@ -55,7 +61,15 @@ PACKAGE_OUT = ./package.$(TARGET)
 Benchmark ?= bench0
 
 VPP_PFLAGS := 
+
+RS_XCLBIN := rapidstream/serialize_multipe_xilinx_u55c_gen3x16_xdma_3_202210_1.xclbin
+
+ifeq ($(RS_FLOW), 1)
+CMD_ARGS = rapidstream/*.xclbin $(Benchmark)
+else
 CMD_ARGS = $(BUILD_DIR)/serialize_multipe.xclbin $(Benchmark)
+endif
+
 #include ./config.mk
 
 CXXFLAGS += -I$(XILINX_XRT)/include -I$(XILINX_VIVADO)/include -Wall -O3 -std=c++1y
@@ -81,10 +95,18 @@ CXXFLAGS +=-I/opt/Xilinx/Vitis_HLS/2023.2/include/
 CXXFLAGS += -fmessage-length=0
 LDFLAGS += -lrt -lstdc++ 
 
-#test
-VPP_LDFLAGS += --kernel_frequency 200
+ifeq ($(TARGET), hw)
+ifndef RS_FLOW
+VPP_LDFLAGS += --kernel_frequency 220
 #VPP_LDFLAGS += --vivado.prop run.impl_1.strategy=Performance_Explore
 VPP_LDFLAGS += --vivado.prop run.impl_1.strategy=Congestion_SpreadLogic_high
+endif
+endif
+
+ifeq ($(TARGET),$(filter $(TARGET),hw_emu))
+# VPP_LDFLAGS += --kernel_frequency 200
+endif
+
 ############################## Setting up Kernel Variables ##############################
 # Kernel compiler global settings
 VPP_FLAGS += --save-temps 
@@ -195,16 +217,22 @@ VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write15:HBM[31]
 
 ############################## Setting Targets ##############################
 .PHONY: all clean cleanall docs emconfig
+ifeq ($(RS_FLOW), 1)
+all: check-platform check-device check-vitis $(EXECUTABLE) $(RS_XCLBIN)
+build: check-vitis check-device $(RS_XCLBIN)
+else
 all: check-platform check-device check-vitis $(EXECUTABLE) $(BUILD_DIR)/serialize_multipe.xclbin emconfig
+build: check-vitis check-device $(BUILD_DIR)/serialize_multipe.xclbin
+endif
 
 .PHONY: host
 host: $(EXECUTABLE)
 
-.PHONY: build
-build: check-vitis check-device $(BUILD_DIR)/serialize_multipe.xclbin
-
 .PHONY: xclbin
 xclbin: build
+
+$(RS_XCLBIN): $(TEMP_DIR)/serialize_multipe.xo
+	rapidstream rs_u55c.py
 
 ############################## Setting Rules for Binary Containers (Building Kernels) ##############################
 $(TEMP_DIR)/serialize_multipe.xo: src/serialize_multipe.cpp
@@ -256,4 +284,4 @@ cleanall: clean
 	-$(RMDIR) package.*
 	-$(RMDIR) .run .ipcache *.protoinst serialize_*
 	-$(RMDIR) _x* *xclbin.run_summary qemu-memory-_* emulation _vimage pl* start_simulation.sh *.xclbin
-
+	-$(RMDIR) rapidstream/

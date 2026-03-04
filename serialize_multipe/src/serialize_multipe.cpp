@@ -16,7 +16,9 @@ using u64 = ap_uint<64>;
 // Reduced buffer size for optimization
 //const int MAX_SUBBUF_SIZE = 240000;
 const int MAX_SUBBUF_SIZE = 21000;
-const int SUBLEN = 32;
+//const int MAX_SUBBUF_SIZE = 16384;
+//const int SUBLEN = 32;
+const int SUBLEN = 20;
 using sublen_type = ap_uint<SUBLEN>;
 
 const int EXT_FIFO_BURSTLEN = 256;
@@ -25,7 +27,7 @@ const int EXT_FIFO_BURSTNUM = 1024; // = EXT_FIFO_SIZE/EXT_FIFO_BURSTLEN
 const int EXT_FIFO_LEN_DEPTH = 1022; // EXT_FIFO_BURSTNUM - 2
 const int LEFBN = 10; // LOG_EXT_FIFO_BURSTNUM = log(EXT_FIFO_BURSTNUM)
 
-#define MAX_STACK_DEPTH 32
+#define MAX_STACK_DEPTH 15
 #define LEN_STREAM_COUNT (MAX_STACK_DEPTH-1)
 const int WRITE_BUFFER_SIZE = WRITE_BURSTLEN * 2;
 
@@ -359,7 +361,7 @@ void stack_process(
 #pragma HLS ARRAY_PARTITION variable=size_accum_stack complete
 #pragma HLS ARRAY_PARTITION variable=key_len_stack complete
 
-    sublen_type stack_ptr = 0;
+    ap_uint<4> stack_ptr = 0;
     
     // Accumulate in a register to break read-modify-write dependency
     sublen_type running_accum = 0; 
@@ -443,17 +445,6 @@ PROCESS_LOOP:
                     case 12: len_streams[11].write(nested_payload_size); break;
                     case 13: len_streams[12].write(nested_payload_size); break;
                     case 14: len_streams[13].write(nested_payload_size); break;
-                    case 15: len_streams[14].write(nested_payload_size); break;
-                    case 16: len_streams[15].write(nested_payload_size); break;
-                    case 17: len_streams[16].write(nested_payload_size); break;
-                    case 18: len_streams[17].write(nested_payload_size); break;
-                    case 19: len_streams[18].write(nested_payload_size); break;
-                    case 20: len_streams[19].write(nested_payload_size); break;
-                    case 21: len_streams[20].write(nested_payload_size); break;
-                    case 22: len_streams[21].write(nested_payload_size); break;
-                    case 23: len_streams[22].write(nested_payload_size); break;
-                    case 24: len_streams[23].write(nested_payload_size); break;
-                    case 25: len_streams[24].write(nested_payload_size); break;
                     default: break; 
                 }
 
@@ -713,7 +704,7 @@ void stack_flush(
 ) {
 #pragma HLS INLINE off 
 
-    int stack_ptr = 0;
+    ap_uint<4> stack_ptr = 0;
     u32 pairs = num_fields;
 
 FLUSH_LOOP:
@@ -774,17 +765,6 @@ FLUSH_LOOP:
                     case 12: real_len = len_streams[11].read(); break;
                     case 13: real_len = len_streams[12].read(); break;
                     case 14: real_len = len_streams[13].read(); break;
-                    case 15: real_len = len_streams[14].read(); break;
-                    case 16: real_len = len_streams[15].read(); break;
-                    case 17: real_len = len_streams[16].read(); break;
-                    case 18: real_len = len_streams[17].read(); break;
-                    case 19: real_len = len_streams[18].read(); break;
-                    case 20: real_len = len_streams[19].read(); break;
-                    case 21: real_len = len_streams[20].read(); break;
-                    case 22: real_len = len_streams[21].read(); break;
-                    case 23: real_len = len_streams[22].read(); break;
-                    case 24: real_len = len_streams[23].read(); break;
-                    case 25: real_len = len_streams[24].read(); break;
                     default: real_len = 0; break; 
                 }
 
@@ -849,7 +829,6 @@ void merge_block(
    
     u32 remaining_len = 0; 
 
-    ap_uint<128> current_data_bits = 0; 
     u32 pairs = num_fields;
 
     // Placeholder for writing output length (first 16 bytes)
@@ -866,27 +845,26 @@ void merge_block(
 
     MERGE_LOOP:
     for (u32 i = 0; i < pairs; ++i) {
-    #pragma HLS PIPELINE II=1
+    #pragma HLS PIPELINE II=1 style=stp
         FieldRec fr = fr_stream.read();
         EncodedField ef = ef_stream.read();
         hls::vector<byte,16> chunk = len_stream.read();
         
         if (state == 0 && fr.is_end) continue; 
 
-        current_data_bits = 0;
+		ap_uint<256> shift_buffer_temp = shift_buffer; 
         switch(state) {
             case 0: { // Header State
-                for (int j = 0; j < 16; j++) {
-                    #pragma HLS UNROLL
-                    if (j < ef.key_val_len) {
-                        current_data_bits.range(j*8 + 7, j*8) = ef.key_val_buf[j];
-                    }
-                }
-                
-                ap_uint<256> shifted = (ap_uint<256>)current_data_bits;
-                shifted = shifted << (byte_count * 8);
-                shift_buffer |= shifted;
-                
+				
+				for(int j = 0; j < 32; j++){
+					if( byte_count <= j && j < byte_count + 16 ){
+						shift_buffer_temp.range(j*8 + 7, j*8) = ef.key_val_buf[j - byte_count];
+					}
+					else{
+						shift_buffer_temp.range(j*8 + 7, j*8) = shift_buffer.range(j*8 + 7, j*8);
+					}
+				}
+
                 byte_count += ef.key_val_len;
 
                 // State Transition Logic
@@ -905,34 +883,43 @@ void merge_block(
                 break;
             }
             case 1: { // Data State
-                 u32 copy_size = (remaining_len > 16) ? u32(16) : u32(remaining_len);
+			
+				for(int j = 0; j < 32; j++){
+					if( byte_count <= j && j < byte_count + 16 ){
+						shift_buffer_temp.range(j*8 + 7, j*8) = chunk[j - byte_count];
+					}
+					else{
+						shift_buffer_temp.range(j*8 + 7, j*8) = shift_buffer.range(j*8 + 7, j*8);
+					}
+				}
 
-                 for (int j = 0; j < 16; j++) {
-                    #pragma HLS UNROLL
-                    if (j < copy_size) { // Mask out padding bytes
-                        current_data_bits.range(j*8 + 7, j*8) = chunk[j];
-                    }
-                 }
-                 
-                 // [Optimization] Cast to 256 bits
-                 ap_uint<256> shifted = (ap_uint<256>)current_data_bits;
-                 shifted = shifted << (byte_count * 8);
-                 shift_buffer |= shifted;
-                 
-                 byte_count += copy_size; 
-                 remaining_len -= copy_size;
+				if( remaining_len > 16 ){
+					byte_count += 16;
+					remaining_len -= 16;
+					state = 1;
+				}
+				else{
+					byte_count += remaining_len;
+					remaining_len = 0;
+					state = 0;
+				}
 
-                 if (remaining_len == 0) state = 0;
-                 else state = 1; // Stay in data state for next chunk
-
-                 break;
+                break;
             }
             case 2: break;
         }
 
+		if( byte_count >= 16) {
+			shift_buffer.range(255,128) = 0;
+			shift_buffer.range(127,0) = shift_buffer_temp.range(255,128);
+		}
+		else{
+			shift_buffer = shift_buffer_temp;
+		}
+
         // Flush 16 Bytes (128 bits) to Output Memory
         if (byte_count >= 16) {
-            ap_uint<128> out_bits = shift_buffer.range(127, 0); 
+            ap_uint<128> out_bits = shift_buffer_temp.range(127, 0); 
             for(int k=0; k<16; k++) {
                 #pragma HLS UNROLL
                 out_vec_local[k] = out_bits.range(k*8+7, k*8);
@@ -944,7 +931,6 @@ void merge_block(
             output_stream.write(data);
             blk_count_total++;
 
-            shift_buffer = shift_buffer >> 128; 
             byte_count -= 16;
         }
     }
