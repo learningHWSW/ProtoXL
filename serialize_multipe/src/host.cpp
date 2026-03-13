@@ -209,6 +209,12 @@ int main(int argc, char** argv) {
     // -----------------------------------------------------
     // 3. OpenCL Setup & Execution
     // -----------------------------------------------------
+    
+    for(int p=0; p<NUM_PES; p++) {
+    std::cout << "PE[" << p << "] Assigned Size: " << pe_ctx[p].valid_size << " bytes\n";
+    }
+
+
     cl_int err;
     auto devices = xcl::get_xil_devices();
     if(devices.empty()) return 1;
@@ -224,7 +230,9 @@ int main(int argc, char** argv) {
     std::vector<cl::Buffer> cl_out_bufs(NUM_PES);
     std::vector<cl::Buffer> cl_ext_bufs(NUM_PES);
   
-	size_t total_input_load = 0;
+	  size_t total_input_load = 0;
+ 
+    u32 num_iterations = 100;
 
     for(int p=0; p<NUM_PES; p++) {
         size_t calc_size = (pe_ctx[p].valid_size + DMA_ALIGNMENT - 1) / DMA_ALIGNMENT * DMA_ALIGNMENT;
@@ -245,6 +253,7 @@ int main(int argc, char** argv) {
 		u32 num_fields = (u32)(pe_ctx[p].valid_size / ALIGNMENT);
         krnl.setArg(NUM_PES * 4 + p, num_fields);
     }
+    krnl.setArg(NUM_PES * 5, num_iterations);
 
     std::cout << "\n[Host] Launching Kernel..." << std::endl;
 
@@ -266,6 +275,7 @@ int main(int argc, char** argv) {
     double t_h2d_ms = get_event_duration_ms(ev_in);
     double t_krnl_ms = get_event_duration_ms(ev_krnl);
     double t_d2h_ms = get_event_duration_ms(ev_out);
+    double avg_krnl_ms = t_krnl_ms / num_iterations;
 
     // -----------------------------------------------------
     // 4. Verification
@@ -324,6 +334,7 @@ int main(int argc, char** argv) {
     std::cout << "------------------------------------------------------\n";
     std::cout << std::left << std::setw(30) << "PCIe In (H2D)" << ": " << t_h2d_ms << " ms\n";
     std::cout << std::left << std::setw(30) << "Kernel Execution" << ": " << t_krnl_ms << " ms\n";
+    std::cout << std::left << std::setw(30) << "Avg Kernel Execution/Msg" << ": " << avg_krnl_ms << " ms\n";
     std::cout << std::left << std::setw(30) << "PCIe Out (D2H)" << ": " << t_d2h_ms << " ms\n";
     std::cout << "------------------------------------------------------\n";
     std::cout << std::left << std::setw(30) << "Total Input Load" << ": " << total_input_load << " bytes\n";
