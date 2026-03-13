@@ -1007,10 +1007,7 @@ OUTPUT_WRITE_LOOP:
 }
 
 
-// -------------------------
-// Top-level serialize function
-// -------------------------
-void serialize(
+void serialize_single_iter(
     hls::vector<byte,16>* in_array,  
     hls::vector<byte,16>* out_array, 
 	ap_uint<512>* ext_read,
@@ -1092,6 +1089,20 @@ void serialize(
 }
 
 
+void serialize(
+    hls::vector<byte,16>* in_array,  
+    hls::vector<byte,16>* out_array, 
+	  ap_uint<512>* ext_read,
+	  ap_uint<512>* ext_write,
+    u32 num_fields,
+    u32 num_iterations
+) {
+    
+    for (u32 iter = 0; iter < num_iterations; iter++) {
+        serialize_single_iter(in_array, out_array, ext_read, ext_write, num_fields);
+    }
+}
+
 extern "C" void serialize_multipe(
     hls::vector<byte,16>* in0, hls::vector<byte,16>* out0, ap_uint<512>* ext_read0, ap_uint<512>* ext_write0,
     hls::vector<byte,16>* in1, hls::vector<byte,16>* out1, ap_uint<512>* ext_read1, ap_uint<512>* ext_write1,
@@ -1111,7 +1122,8 @@ extern "C" void serialize_multipe(
     hls::vector<byte,16>* in15, hls::vector<byte,16>* out15, ap_uint<512>* ext_read15, ap_uint<512>* ext_write15,
 
     u32 n0, u32 n1, u32 n2, u32 n3, u32 n4, u32 n5, u32 n6, u32 n7,
-    u32 n8, u32 n9, u32 n10, u32 n11, u32 n12, u32 n13, u32 n14, u32 n15
+    u32 n8, u32 n9, u32 n10, u32 n11, u32 n12, u32 n13, u32 n14, u32 n15,
+    u32 num_iterations
 ) {
     #pragma HLS INTERFACE m_axi port=in0  bundle=gmem0
     #pragma HLS INTERFACE m_axi port=out0 bundle=gmem0
@@ -1277,25 +1289,29 @@ extern "C" void serialize_multipe(
     #pragma HLS INTERFACE s_axilite port=n14 bundle=control
     #pragma HLS INTERFACE s_axilite port=n15 bundle=control
     
+    #pragma HLS INTERFACE s_axilite port=num_iterations bundle=control
+    
     #pragma HLS INTERFACE s_axilite port=return bundle=control
     
     
-    #pragma HLS DATAFLOW
-    serialize(in0, out0, ext_read0, ext_write0, n0);
-    serialize(in1, out1, ext_read1, ext_write1, n1);
-    serialize(in2, out2, ext_read2, ext_write2, n2);
-    serialize(in3, out3, ext_read3, ext_write3, n3);
-    serialize(in4, out4, ext_read4, ext_write4, n4);
-    serialize(in5, out5, ext_read5, ext_write5, n5);
-    serialize(in6, out6, ext_read6, ext_write6, n6);
-    serialize(in7, out7, ext_read7, ext_write7, n7);
     
-    serialize(in8,  out8,  ext_read8,  ext_write8,  n8);
-    serialize(in9,  out9,  ext_read9,  ext_write9,  n9);
-    serialize(in10, out10, ext_read10, ext_write10, n10);
-    serialize(in11, out11, ext_read11, ext_write11, n11);
-    serialize(in12, out12, ext_read12, ext_write12, n12);
-    serialize(in13, out13, ext_read13, ext_write13, n13);
-    serialize(in14, out14, ext_read14, ext_write14, n14);
-    serialize(in15, out15, ext_read15, ext_write15, n15);
+    
+    #pragma HLS DATAFLOW
+    serialize(in0, out0, ext_read0, ext_write0, n0, num_iterations);
+    serialize(in1, out1, ext_read1, ext_write1, n1, num_iterations);
+    serialize(in2, out2, ext_read2, ext_write2, n2, num_iterations);
+    serialize(in3, out3, ext_read3, ext_write3, n3, num_iterations);
+    serialize(in4, out4, ext_read4, ext_write4, n4, num_iterations);
+    serialize(in5, out5, ext_read5, ext_write5, n5, num_iterations);
+    serialize(in6, out6, ext_read6, ext_write6, n6, num_iterations);
+    serialize(in7, out7, ext_read7, ext_write7, n7, num_iterations);
+    
+    serialize(in8,  out8,  ext_read8,  ext_write8,  n8, num_iterations);
+    serialize(in9,  out9,  ext_read9,  ext_write9,  n9, num_iterations);
+    serialize(in10, out10, ext_read10, ext_write10, n10, num_iterations);
+    serialize(in11, out11, ext_read11, ext_write11, n11, num_iterations);
+    serialize(in12, out12, ext_read12, ext_write12, n12, num_iterations);
+    serialize(in13, out13, ext_read13, ext_write13, n13, num_iterations);
+    serialize(in14, out14, ext_read14, ext_write14, n14, num_iterations);
+    serialize(in15, out15, ext_read15, ext_write15, n15, num_iterations);
 }
