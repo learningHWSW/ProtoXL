@@ -9,6 +9,7 @@ using u16 = ap_uint<16>;
 using u32 = ap_uint<32>;
 using u64 = ap_uint<64>;
 
+
 // =========================================================
 // Global Constants
 // =========================================================
@@ -48,17 +49,15 @@ struct FieldRec {
 };
 
 struct EncodedField {
-    byte key_val_buf[15];
-    ap_uint<4> key_val_len;
+    byte key_val_buf[20];
+    ap_uint<5> key_val_len;
     bool is_len_delim;
     u32 str_len;
     bool is_start;
     bool is_end;
 };
 
-// [Optimized Structure for Internal Stream]
-// Reduces bit-width by removing fields consumed during the Encode stage.
-// Total Width: 291 bits
+
 struct CompactMergedData {
     // Flags (Reduced to 1-3 bits)
     ap_uint<1> present;
@@ -67,15 +66,15 @@ struct CompactMergedData {
     ap_uint<1> is_end;
     ap_uint<1> is_len_delim;
     
-    // Metadata (Original length needed for merge logic)
+    // Metadata
     u32 len;                 
     
     // Encoded Info
-    ap_uint<4> key_val_len;   // Length of the encoded key buffer
-    ap_uint<120> key_val_buf; // Flattened 15-byte buffer (120 bits)
+    ap_uint<5> key_val_len;   
+    ap_uint<160> key_val_buf; 
     
     // Data Chunk
-    hls::vector<byte,16> chunk; // 128 bits
+    hls::vector<byte,16> chunk;
 };
 
 struct CompactMergedDataExt {
@@ -94,7 +93,7 @@ struct OutputData {
 u32 zigzag32(ap_int<32> val) { return (val << 1) ^ (val >> 31); }
 u64 zigzag64(ap_int<64> val) { return (val << 1) ^ (val >> 63); }
 
-static ap_uint<4> get_varint_len(u64 val) {
+static ap_uint<5> get_varint_len(u64 val) {
     #pragma HLS INLINE
     if (val < (1ULL << 7)) return 1;
     if (val < (1ULL << 14)) return 2;
@@ -160,17 +159,27 @@ READ_LOOP:
         // State Machine for Data Skipping
         switch (state) {
             case 0: { 
-                // Calculate required chunks for data
-                count = (fr1.len + 15) >> 4; 
                 for (int k = 0; k < 16; k++) {
                     #pragma HLS UNROLL
                     tmp_vec16[k] = 0;
                 }
-                if (fr1.present == 0) state = 2;
-                else if (fr1.ftype == 0) state = 0; 
-                else if (fr1.ftype == 2 && fr1.len > 0) state = 1; 
-                else state = 0; 
+                
+                if (fr1.present == 0) {
+                    state = 0;
+                } 
+                else if (fr1.ftype == 2 && fr1.len > 0) {
+                    state = 1; 
+                    count = (fr1.len + 15) >> 4; // string
+                } 
+                else if (fr1.ftype == 7 && fr1.len > 0) {
+                    state = 1;
+                    count = (fr1.len + 1) >> 1;  // Packed Array: 8B+8B
+                } 
+                else {
+                    state = 0; 
+                }
                 break;
+            
             }
             case 1: { // Consuming data chunks
                 fr1.present = 0;
@@ -195,6 +204,7 @@ READ_LOOP:
         rec_stream.write(fr1);
         len_stream_re.write(tmp_vec16);
     }
+
 }
 
 // =========================================================
@@ -204,68 +214,103 @@ EncodedField encode_field(FieldRec fr) {
     #pragma HLS INLINE 
     EncodedField ef;
     u32 wire_type = 0;
-
-    // Determine Protobuf Wire Type
-    if (fr.is_start)         wire_type = 2;
-    else if (fr.ftype == 2)  wire_type = 2;
-    else if (fr.ftype == 1)  wire_type = 1;
-    else if (fr.ftype == 5)  wire_type = 5;
-    else                     wire_type = 0;
-
-    u64 key = ((u64)fr.field_num << 3) | wire_type;
+    u64 key = 0;
     u64 val_raw = 0;
-    bool is_len_delim = (wire_type == 2);
-    bool is_fixed     = (wire_type == 1 || wire_type == 5);
-      
-    if (fr.is_start) val_raw = 0; 
-    else if (is_len_delim) val_raw = (u64)fr.len;
-    else if (wire_type == 0) { 
-        u64 value64 = (((u64)fr.d1) << 32) | fr.d0;
+    bool is_len_delim = false;
+    bool is_fixed = false;
 
-        if (fr.varint_type == 2) { // int32 (sign extension)
-             ap_int<32> val32 = (ap_int<32>)fr.d0;
-             if (val32 < 0) {
-                 val_raw = (u64)((ap_int<64>)val32); 
-             } else {
-                 val_raw = (u64)val32;
-             }
-        }
-        else if (fr.varint_type == 4) val_raw = zigzag32((ap_int<32>)value64);
-        else if (fr.varint_type == 5) val_raw = zigzag64((ap_int<64>)value64);
-        else val_raw = value64;
-    } 
-    else if (wire_type == 1) val_raw = (((u64)fr.d1) << 32) | fr.d0;
-    else if (wire_type == 5) val_raw = (u64)fr.d0;
-   
-    int key_len = get_varint_len(key);
-    int val_len = 0;
-
-    if (fr.is_start) val_len = 0; 
-    else if (is_fixed) val_len = (wire_type == 1) ? 8 : 4;
-    else val_len = get_varint_len(val_raw);
+    bool is_packed_chunk = (fr.ftype == 8); 
+    bool is_dual = (fr.len == 2);
     
-    int total_len = key_len + val_len;
+    // Fixed Type (float, double, fixed32, fixed64) È®ÀÎ
+    bool is_fixed32 = (is_packed_chunk && fr.varint_type == 7);
+    bool is_fixed64 = (is_packed_chunk && fr.varint_type == 8);
 
-    // Encode Key
+    if (is_packed_chunk) {
+        key = fr.d0;       // Data A
+        val_raw = fr.d1;   // Data B
+        is_fixed = is_fixed32 || is_fixed64;
+    } 
+    else {
+        if (fr.is_start)         wire_type = 2;
+        else if (fr.ftype == 2)  wire_type = 2;
+        else if (fr.ftype == 1)  wire_type = 1;
+        else if (fr.ftype == 5)  wire_type = 5;
+        else                     wire_type = 0;
+
+        key = ((u64)fr.field_num << 3) | wire_type;
+        is_len_delim = (wire_type == 2);
+        is_fixed     = (wire_type == 1 || wire_type == 5);
+        
+        if (fr.is_start) val_raw = 0; 
+        else if (is_len_delim) val_raw = (u64)fr.len;
+        else if (wire_type == 0) { 
+            u64 value64 = (((u64)fr.d1) << 32) | fr.d0;
+            if (fr.varint_type == 2) { 
+                 ap_int<32> val32 = (ap_int<32>)fr.d0;
+                 if (val32 < 0) val_raw = (u64)((ap_int<64>)val32); 
+                 else val_raw = (u64)val32;
+            }
+            else if (fr.varint_type == 4) val_raw = zigzag32((ap_int<32>)value64);
+            else if (fr.varint_type == 5) val_raw = zigzag64((ap_int<64>)value64);
+            else val_raw = value64;
+        } 
+        else if (wire_type == 1) val_raw = (((u64)fr.d1) << 32) | fr.d0;
+        else if (wire_type == 5) val_raw = fr.d0;
+    }
+   
+    ap_uint<5> key_len = 0;
+    ap_uint<5> val_len = 0;
+
+    if (is_packed_chunk) {
+        if (is_fixed32) {
+            key_len = 4;
+            val_len = is_dual ? 4 : 0;
+        } else if (is_fixed64) {
+            key_len = 8;
+            val_len = is_dual ? 8 : 0;
+        } else {
+            key_len = get_varint_len(key);
+            val_len = is_dual ? get_varint_len(val_raw) : ap_uint<5>(0);
+        }
+    } else {
+        key_len = get_varint_len(key);
+        if (fr.is_start) val_len = 0; 
+        else if (is_fixed) val_len = (wire_type == 1) ? 8 : 4;
+        else val_len = get_varint_len(val_raw);
+    }
+    
+    ap_uint<5> total_len = key_len + val_len;
+
+    // Encode Key (Data A)
     ap_uint<80> key_encoded = 0; 
-    for (int i = 0; i < 10; i++) {
-        #pragma HLS UNROLL
-        if (i < key_len) {
-            ap_uint<7> chunk = (key >> (i * 7)) & 0x7F;
-            bool is_last = (i == key_len - 1);
-            key_encoded.range(i*8 + 7, i*8) = chunk | (is_last ? 0 : 0x80);
+    if (is_packed_chunk && is_fixed) {
+        for (int i = 0; i < 8; i++) {
+            #pragma HLS UNROLL
+            if (i < key_len) key_encoded.range(i*8 + 7, i*8) = (key >> (i * 8)) & 0xFF;
+        }
+    } else {
+        for (int i = 0; i < 10; i++) {
+            #pragma HLS UNROLL
+            if (i < key_len) {
+                ap_uint<7> chunk = (key >> (i * 7)) & 0x7F;
+                bool is_last = (i == key_len - 1);
+                key_encoded.range(i*8 + 7, i*8) = chunk | (is_last ? 0 : 0x80);
+            }
         }
     }
 
-    // Encode Value (or Length)
+    // Encode Value (Data B)
     ap_uint<80> val_encoded = 0;
-    if (!fr.is_start) { 
+    bool do_encode_val = is_packed_chunk ? is_dual : (!fr.is_start);
+    
+    if (do_encode_val) { 
         if (is_fixed) {
             for (int i = 0; i < 8; i++) {
                 #pragma HLS UNROLL
                 if (i < val_len) val_encoded.range(i*8 + 7, i*8) = (val_raw >> (i * 8)) & 0xFF;
             }
-        } else { // Varint
+        } else {
             for (int i = 0; i < 10; i++) {
                 #pragma HLS UNROLL
                 if (i < val_len) {
@@ -277,23 +322,21 @@ EncodedField encode_field(FieldRec fr) {
         }
     }
 
-    // Combine Key and Value into Buffer
-    ap_uint<120> buffer = 0;
-    buffer = key_encoded;
-    ap_uint<120> val_shifted = (ap_uint<120>)val_encoded;
+    ap_uint<160> buffer = key_encoded;
+    ap_uint<160> val_shifted = (ap_uint<160>)val_encoded; 
     val_shifted = val_shifted << (key_len * 8); 
     buffer |= val_shifted;
 
-    for (int i = 0; i < 15; i++) {
+    for (int i = 0; i < 20; i++) {
         #pragma HLS UNROLL
         ef.key_val_buf[i] = buffer.range(i*8 + 7, i*8);
     }
 
     ef.key_val_len  = total_len;
     ef.is_len_delim = is_len_delim; 
-    ef.str_len      = (fr.is_start) ? (u32)0 : (u32)fr.len; 
-    ef.is_start     = fr.is_start;
-    ef.is_end       = fr.is_end;
+    ef.str_len      = (is_packed_chunk || fr.is_start) ? (u32)0 : (u32)fr.len; 
+    ef.is_start     = is_packed_chunk ? false : fr.is_start;
+    ef.is_end       = is_packed_chunk ? false : fr.is_end;
 
     return ef;
 }
@@ -310,26 +353,83 @@ void encode_block_wrapper(
     u32 num_fields
 ) {
     u32 pairs = num_fields;
+    u32 packed_elements_left = 0;
+    byte packed_varint_type = 0;
+    
       
     ENCODE_LOOP:
     for (u32 fi = 0; fi < pairs; ++fi) {
-    #pragma HLS PIPELINE II=1
+    #pragma HLS PIPELINE II=1 style=stp
         FieldRec fr = rec_stream.read();
         hls::vector<byte,16> payload = len_stream_in.read();
         
         EncodedField ef;
 
-        if (fr.present == 0) {
-            ef.key_val_len = 0;
-            ef.str_len = 0;
-            ef.is_len_delim = false;
-            ef.is_start = false;
-            ef.is_end = false;
-            for(int i=0; i<15; i++) {
-                #pragma HLS UNROLL
-                ef.key_val_buf[i] = 0;
+        // 1. Identify packed array Header
+        if (fr.present == 1 && fr.is_start == 1 && fr.ftype == 7) {
+            packed_elements_left = fr.len;
+            ef = encode_field(fr);
+        }
+         
+        // 2. Process packed array Data
+        else if (packed_elements_left > 0) {
+            
+            
+            bool is_dual = (packed_elements_left >= 2);
+            
+            u64 val_A = ((u64)payload[0]) | ((u64)payload[1]<<8) | ((u64)payload[2]<<16) | ((u64)payload[3]<<24) |
+                        ((u64)payload[4]<<32) | ((u64)payload[5]<<40) | ((u64)payload[6]<<48) | ((u64)payload[7]<<56);
+            
+            u64 val_B = 0;
+            if (is_dual) {
+                val_B = ((u64)payload[8]) | ((u64)payload[9]<<8) | ((u64)payload[10]<<16) | ((u64)payload[11]<<24) |
+                        ((u64)payload[12]<<32) | ((u64)payload[13]<<40) | ((u64)payload[14]<<48) | ((u64)payload[15]<<56);
             }
-        } else {
+
+            
+            if (packed_varint_type == 4) { // sint32
+                val_A = zigzag32((ap_int<32>)val_A);
+                if (is_dual) val_B = zigzag32((ap_int<32>)val_B);
+            } else if (packed_varint_type == 5) { // sint64
+                val_A = zigzag64((ap_int<64>)val_A);
+                if (is_dual) val_B = zigzag64((ap_int<64>)val_B);
+            } else if (packed_varint_type == 2) { // int32
+                ap_int<32> a32 = (ap_int<32>)val_A;
+                val_A = (a32 < 0) ? (u64)((ap_int<64>)a32) : (u64)a32;
+                if (is_dual) {
+                    ap_int<32> b32 = (ap_int<32>)val_B;
+                    val_B = (b32 < 0) ? (u64)((ap_int<64>)b32) : (u64)b32;
+                }
+            }
+
+            fr.ftype = 8; 
+            fr.varint_type = packed_varint_type;
+            fr.len = is_dual ? 2 : 1;
+            fr.d0 = val_A;
+            fr.d1 = val_B;
+
+            ef = encode_field(fr);
+
+            fr.present = 1; 
+            fr.ftype = 0;   
+            fr.is_start = false; 
+            fr.is_end = false;
+            
+            packed_elements_left -= (is_dual ? 2 : 1);
+        }
+        
+        // 3. Skip dummy tokens
+        else if (fr.present == 0) {
+            ef.key_val_len = 0; ef.str_len = 0; 
+            ef.is_len_delim = false; ef.is_start = false; ef.is_end = false;
+            for(int i=0; i<20; i++) { 
+            #pragma HLS UNROLL 
+                ef.key_val_buf[i] = 0; 
+            }
+        } 
+        
+        // 4. Normal Elements and End Markers (0x90 ~ )
+        else {
             ef = encode_field(fr);
         }
         
@@ -337,6 +437,7 @@ void encode_block_wrapper(
         pass_stream.write(fr);
         len_stream_out.write(payload);
     }
+    
 }
 
 
@@ -357,7 +458,7 @@ void stack_process(
 #pragma HLS INLINE off
 
     sublen_type size_accum_stack[MAX_STACK_DEPTH]; 
-    ap_uint<4> key_len_stack[MAX_STACK_DEPTH];     
+    ap_uint<5> key_len_stack[MAX_STACK_DEPTH];     
 #pragma HLS ARRAY_PARTITION variable=size_accum_stack complete
 #pragma HLS ARRAY_PARTITION variable=key_len_stack complete
 
@@ -366,10 +467,12 @@ void stack_process(
     // Accumulate in a register to break read-modify-write dependency
     sublen_type running_accum = 0; 
     u32 pairs = num_fields;
+    
+    
 
 PROCESS_LOOP:
     for (u32 k = 0; k < pairs; ++k) {
-#pragma HLS PIPELINE II=1 
+#pragma HLS PIPELINE II=1
 
         FieldRec in_fr = pass_stream.read();
         EncodedField in_ef = encoded_stream.read();
@@ -388,9 +491,8 @@ PROCESS_LOOP:
         cm_data.key_val_len  = in_ef.key_val_len;
         cm_data.chunk        = in_chunk;
 
-        // Flatten key_val_buf (byte array -> ap_uint<120>)
-        ap_uint<120> buf_flat = 0;
-        for(int b=0; b<15; b++) {
+        ap_uint<160> buf_flat = 0;
+        for(int b=0; b<20; b++) {
             #pragma HLS UNROLL
             buf_flat.range(b*8+7, b*8) = in_ef.key_val_buf[b];
         }
@@ -419,6 +521,7 @@ PROCESS_LOOP:
             if (stack_ptr < MAX_STACK_DEPTH - 1) {
                 size_accum_stack[stack_ptr] = running_accum;
                 stack_ptr++;
+               
                 key_len_stack[stack_ptr] = in_ef.key_val_len;
                 running_accum = 0; 
             }
@@ -426,6 +529,7 @@ PROCESS_LOOP:
         else if (is_end) {
             // Pop
             if (stack_ptr > 0) {
+                
                 sublen_type nested_payload_size = running_accum;
                 sublen_type my_key_len = key_len_stack[stack_ptr];
 
@@ -459,6 +563,7 @@ PROCESS_LOOP:
             running_accum += current_item_size;
         }
     }
+   
 }
 
 
@@ -481,9 +586,11 @@ void int_wfifo(
 	bool loop_done_temp = false;
 	u32 field_cnt = 0;
 
+
+
 INT_WFIFO_LOOP:
 	while(loop_done_1d == false){
-#pragma HLS pipeline II=1
+#pragma HLS PIPELINE II=1
 		loop_done_1d = loop_done;
 
 		if( state == 2 || (state == 1 && stream_data_valid == true) ){
@@ -549,6 +656,7 @@ INT_WFIFO_LOOP:
 		}
 	}
 	ext_wfifo_done.write(1);
+ 
 }
 
 void int_rfifo(
@@ -559,6 +667,8 @@ void int_rfifo(
     u32 num_fields
 ){
 	u32 field_cnt = 0;
+
+
 
 INT_RFIFO_LOOP:
 	while(field_cnt < num_fields){
@@ -577,6 +687,9 @@ INT_RFIFO_LOOP:
 			field_cnt++;
 		}
 	}
+ 
+
+
 }
 
 void ext_wfifo(
@@ -603,7 +716,7 @@ EXT_WFIFO_LOOP:
 					CompactMergedDataExt stream_data = ext_wstream.read();
 	
 					ap_uint<512> ext_data = (
-						ap_uint<221>(0),       // Zero-padding 
+						ap_uint<180>(0),       // Zero-padding 
 						// 16*8 = 128 bits
 						stream_data.data.chunk[15], stream_data.data.chunk[14], stream_data.data.chunk[13], stream_data.data.chunk[12],
 						stream_data.data.chunk[11], stream_data.data.chunk[10], stream_data.data.chunk[9],  stream_data.data.chunk[8],
@@ -660,8 +773,8 @@ EXT_RFIFO_LOOP:
 					stream_data.is_end       = ext_data(5, 5);
 					stream_data.is_len_delim = ext_data(6, 6);
 					stream_data.len          = ext_data(38, 7);
-					stream_data.key_val_len  = ext_data(42, 39);
-					stream_data.key_val_buf  = ext_data(162, 43);
+					stream_data.key_val_len  = ext_data(43, 39);
+					stream_data.key_val_buf  = ext_data(203, 44);
 					stream_data.chunk[0]  = ext_data(170, 163);
 					stream_data.chunk[1]  = ext_data(178, 171);
 					stream_data.chunk[2]  = ext_data(186, 179);
@@ -706,6 +819,8 @@ void stack_flush(
 
     ap_uint<4> stack_ptr = 0;
     u32 pairs = num_fields;
+    
+
 
 FLUSH_LOOP:
     for (u32 k = 0; k < pairs; k++) {
@@ -749,6 +864,9 @@ FLUSH_LOOP:
                 stack_ptr++;
 
                 sublen_type real_len;
+                
+
+                
                 // Read calculated length from side channel
                 switch(stack_ptr) {
                     case 1: real_len = len_streams[0].read(); break;
@@ -767,12 +885,14 @@ FLUSH_LOOP:
                     case 14: real_len = len_streams[13].read(); break;
                     default: real_len = 0; break; 
                 }
+                
+              
 
                 int key_len = ef.key_val_len;
                 int new_val_len = get_varint_len(real_len);
 
                 // Re-encode header with new length
-                ap_uint<120> key_buf_raw = 0;
+                ap_uint<160> key_buf_raw = 0;
                 for(int b=0; b<15; b++) { 
 #pragma HLS UNROLL
                     key_buf_raw.range(b*8+7, b*8) = ef.key_val_buf[b];
@@ -808,6 +928,7 @@ FLUSH_LOOP:
         out_ef_stream.write(ef);
         out_len_stream.write(chunk);
     }
+  
 }
 
 // =========================================================
@@ -819,9 +940,9 @@ void merge_block(
     hls::stream<EncodedField> &ef_stream,
     hls::stream<hls::vector<byte,16>> &len_stream, 
     hls::stream<OutputData> & output_stream,
-    u32 num_fields 
+    u32 num_fields
 ) {
-    ap_uint<256> shift_buffer = 0; 
+    ap_uint<384> shift_buffer = 0; 
     
     u32 byte_count = 0;
     hls::vector<byte,16> out_vec_local;
@@ -842,6 +963,8 @@ void merge_block(
         output_stream.write(data);
     }
     u16 blk_count_total = 1;
+    
+  
 
     MERGE_LOOP:
     for (u32 i = 0; i < pairs; ++i) {
@@ -852,12 +975,12 @@ void merge_block(
         
         if (state == 0 && fr.is_end) continue; 
 
-		ap_uint<256> shift_buffer_temp = shift_buffer; 
+		ap_uint<384> shift_buffer_temp = shift_buffer; 
         switch(state) {
             case 0: { // Header State
 				
-				for(int j = 0; j < 32; j++){
-					if( byte_count <= j && j < byte_count + 16 ){
+				for(int j = 0; j < 48; j++){
+					if( byte_count <= j && j < byte_count + 20 ){
 						shift_buffer_temp.range(j*8 + 7, j*8) = ef.key_val_buf[j - byte_count];
 					}
 					else{
@@ -871,7 +994,7 @@ void merge_block(
                 if (fr.is_start) {
                     state = 0;
                 } else if (fr.present == 0) {
-                    state = 2;
+                    state = 0;
                 } else if (fr.ftype == 0) {
                     state = 0; 
                 } else if (fr.ftype == 2 && fr.len > 0) {
@@ -884,7 +1007,7 @@ void merge_block(
             }
             case 1: { // Data State
 			
-				for(int j = 0; j < 32; j++){
+				for(int j = 0; j < 48; j++){
 					if( byte_count <= j && j < byte_count + 16 ){
 						shift_buffer_temp.range(j*8 + 7, j*8) = chunk[j - byte_count];
 					}
@@ -910,8 +1033,8 @@ void merge_block(
         }
 
 		if( byte_count >= 16) {
-			shift_buffer.range(255,128) = 0;
-			shift_buffer.range(127,0) = shift_buffer_temp.range(255,128);
+			shift_buffer.range(383, 256) = 0;
+      shift_buffer.range(255, 0) = shift_buffer_temp.range(383, 128);
 		}
 		else{
 			shift_buffer = shift_buffer_temp;
@@ -962,6 +1085,7 @@ void merge_block(
         }
         output_stream.write(data);
     }
+    
 }
 
 void output_write(
@@ -1064,25 +1188,16 @@ void serialize_single_iter(
 
     // --- Execution Pipeline ---
 
-    // 1. Read Block
     read_block(in_array, rec_stream, len_stream_read, num_fields);
-
-    // 2. Encode Block 
     encode_block_wrapper(rec_stream, enc_stream, pass_stream, len_stream_read, len_stream_enc, num_fields);
-        
-    // 3. Stack Process
-	stack_process(pass_stream, enc_stream, len_stream_enc, int_wstream, len_streams, num_fields);
+    stack_process(pass_stream, enc_stream, len_stream_enc, int_wstream, len_streams, num_fields);
 
+    int_wfifo(int_wstream, int_stream, type_stream, ext_wstream, ext_wfifo_done, num_fields);
+    int_rfifo(int_rstream, int_stream, type_stream, ext_rstream, num_fields);
+    ext_wfifo(ext_write, ext_wstream, ext_len, ext_wfifo_done);
+    ext_rfifo(ext_read, ext_rstream, ext_len);
 
-	int_wfifo(int_wstream, int_stream, type_stream, ext_wstream, ext_wfifo_done, num_fields);
-	int_rfifo(int_rstream, int_stream, type_stream, ext_rstream, num_fields);
-	ext_wfifo(ext_write, ext_wstream, ext_len, ext_wfifo_done);
-	ext_rfifo(ext_read, ext_rstream, ext_len);
-
-    // 4. Stack Flush
     stack_flush(int_rstream, len_streams, fr_final, ef_final, len_final, num_fields);
-   
-    // 5. Merge Block
     merge_block(fr_final, ef_final, len_final, output_stream, num_fields);
       
     output_write( output_stream, out_array );
