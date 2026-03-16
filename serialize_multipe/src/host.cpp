@@ -20,8 +20,7 @@
 #include "scenario_loader.h"
 
 // Hardware Settings
-//#define NUM_PES 8
-#define NUM_PES 16             
+#define NUM_PES 16
 
 // User required alignment
 #define ALIGNMENT 16      
@@ -118,6 +117,9 @@ int main(int argc, char** argv) {
     else if (target_benchmark == "gnutella")    register_gnutella(active_workloads);
     else if (target_benchmark == "lobster")      register_lobster(active_workloads);
     else if (target_benchmark == "tinystories") register_tinystories(active_workloads);
+    else if (target_benchmark == "stackoverflow")    register_stackoverflow(active_workloads);
+    else if (target_benchmark == "legal")      register_legal(active_workloads);
+    else if (target_benchmark == "web") register_web(active_workloads);
     else {
         std::cerr << "Error: Unknown benchmark suite '" << target_benchmark << "'" << std::endl;
         return 1;

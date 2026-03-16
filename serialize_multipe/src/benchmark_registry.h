@@ -14,3 +14,6 @@ void register_bench5(std::vector<Workload>& workloads);
 void register_gnutella(std::vector<Workload>& workloads);
 void register_lobster(std::vector<Workload>& workloads);
 void register_tinystories(std::vector<Workload>& workloads);
+void register_stackoverflow(std::vector<Workload>& workloads);
+void register_legal(std::vector<Workload>& workloads);
+void register_web(std::vector<Workload>& workloads);

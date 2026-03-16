@@ -247,14 +247,14 @@ void register_tinystories(std::vector<Workload>& workloads) {
     std::cout << "[INFO] Registering " << suite << " Workloads..." << std::endl;
 
 	auto reserve_m1_to_m9 = [](auto& w) {
-        w.reserve_sequences(19);
-        for(size_t i = 0; i < 19; ++i) {
+        w.reserve_sequences(20);
+        for(size_t i = 0; i < 20; ++i) {
             w.shadow_sequences[i].reserve_token_ids(1024);
         }
     };
     auto reserve_m10_to_m32 = [](auto& w) {
-        w.reserve_sequences(18);
-        for(size_t i = 0; i < 18; ++i) {
+        w.reserve_sequences(20);
+        for(size_t i = 0; i < 20; ++i) {
             w.shadow_sequences[i].reserve_token_ids(1024);
         }
     };
@@ -294,4 +294,136 @@ void register_tinystories(std::vector<Workload>& workloads) {
 }
 #else
 void register_tinystories(std::vector<Workload>& workloads) {}
+#endif
+
+// ---------------------------------------------------------
+// stackoverflow Configuration
+// ---------------------------------------------------------
+#ifdef ENABLE_stackoverflow
+void register_stackoverflow(std::vector<Workload>& workloads) {
+    std::string suite = "stackoverflow";
+    std::cout << "[INFO] Registering " << suite << " Workloads..." << std::endl;
+	  workloads.push_back(create_workload<RawData_M1, FPGA_Friendly_M1>(suite, "M1", 1, Load_M1_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M1));
+    workloads.push_back(create_workload<RawData_M2, FPGA_Friendly_M2>(suite, "M2", 1, Load_M2_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M2));
+    workloads.push_back(create_workload<RawData_M3, FPGA_Friendly_M3>(suite, "M3", 1, Load_M3_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M3));
+    workloads.push_back(create_workload<RawData_M4, FPGA_Friendly_M4>(suite, "M4", 1, Load_M4_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M4));
+    workloads.push_back(create_workload<RawData_M5, FPGA_Friendly_M5>(suite, "M5", 1, Load_M5_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M5));
+    workloads.push_back(create_workload<RawData_M6, FPGA_Friendly_M6>(suite, "M6", 1, Load_M6_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M6));
+    workloads.push_back(create_workload<RawData_M7, FPGA_Friendly_M7>(suite, "M7", 1, Load_M7_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M7));
+    workloads.push_back(create_workload<RawData_M8, FPGA_Friendly_M8>(suite, "M8", 1, Load_M8_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M8));
+    workloads.push_back(create_workload<RawData_M9, FPGA_Friendly_M9>(suite, "M9", 1, Load_M9_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M9));
+    workloads.push_back(create_workload<RawData_M10, FPGA_Friendly_M10>(suite, "M10", 1, Load_M10_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M10));
+    workloads.push_back(create_workload<RawData_M11, FPGA_Friendly_M11>(suite, "M11", 1, Load_M11_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M11));
+    workloads.push_back(create_workload<RawData_M12, FPGA_Friendly_M12>(suite, "M12", 1, Load_M12_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M12));
+    workloads.push_back(create_workload<RawData_M13, FPGA_Friendly_M13>(suite, "M13", 1, Load_M13_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M13));
+    workloads.push_back(create_workload<RawData_M14, FPGA_Friendly_M14>(suite, "M14", 1, Load_M14_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M14));
+    workloads.push_back(create_workload<RawData_M15, FPGA_Friendly_M15>(suite, "M15", 1, Load_M15_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M15));
+    workloads.push_back(create_workload<RawData_M16, FPGA_Friendly_M16>(suite, "M16", 1, Load_M16_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M16));
+    workloads.push_back(create_workload<RawData_M17, FPGA_Friendly_M17>(suite, "M17", 1, Load_M17_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M17));
+    workloads.push_back(create_workload<RawData_M18, FPGA_Friendly_M18>(suite, "M18", 1, Load_M18_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M18));
+    workloads.push_back(create_workload<RawData_M19, FPGA_Friendly_M19>(suite, "M19", 1, Load_M19_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M19));
+    workloads.push_back(create_workload<RawData_M20, FPGA_Friendly_M20>(suite, "M20", 1, Load_M20_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M20));
+    workloads.push_back(create_workload<RawData_M21, FPGA_Friendly_M21>(suite, "M21", 1, Load_M21_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M21));
+    workloads.push_back(create_workload<RawData_M22, FPGA_Friendly_M22>(suite, "M22", 1, Load_M22_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M22));
+    workloads.push_back(create_workload<RawData_M23, FPGA_Friendly_M23>(suite, "M23", 1, Load_M23_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M23));
+    workloads.push_back(create_workload<RawData_M24, FPGA_Friendly_M24>(suite, "M24", 1, Load_M24_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M24));
+    workloads.push_back(create_workload<RawData_M25, FPGA_Friendly_M25>(suite, "M25", 1, Load_M25_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M25));
+    workloads.push_back(create_workload<RawData_M26, FPGA_Friendly_M26>(suite, "M26", 1, Load_M26_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M26));
+    workloads.push_back(create_workload<RawData_M27, FPGA_Friendly_M27>(suite, "M27", 1, Load_M27_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M27));
+    workloads.push_back(create_workload<RawData_M28, FPGA_Friendly_M28>(suite, "M28", 1, Load_M28_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M28));
+    workloads.push_back(create_workload<RawData_M29, FPGA_Friendly_M29>(suite, "M29", 1, Load_M29_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M29));
+    workloads.push_back(create_workload<RawData_M30, FPGA_Friendly_M30>(suite, "M30", 1, Load_M30_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M30));
+    workloads.push_back(create_workload<RawData_M31, FPGA_Friendly_M31>(suite, "M31", 1, Load_M31_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M31));
+    workloads.push_back(create_workload<RawData_M32, FPGA_Friendly_M32>(suite, "M32", 1, Load_M32_Set_F1, [](auto& w){ w.reserve_rows(4603); }, run_fill_M32));
+}
+#else
+void register_stackoverflow(std::vector<Workload>& workloads) {}
+#endif
+
+// ---------------------------------------------------------
+// legal Configuration
+// ---------------------------------------------------------
+#ifdef ENABLE_legal
+void register_legal(std::vector<Workload>& workloads) {
+    std::string suite = "legal";
+    std::cout << "[INFO] Registering " << suite << " Workloads..." << std::endl;
+    workloads.push_back(create_workload<RawData_M1, FPGA_Friendly_M1>(suite, "M1", 1, Load_M1_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M1));
+    workloads.push_back(create_workload<RawData_M2, FPGA_Friendly_M2>(suite, "M2", 1, Load_M2_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M2));
+    workloads.push_back(create_workload<RawData_M3, FPGA_Friendly_M3>(suite, "M3", 1, Load_M3_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M3));
+    workloads.push_back(create_workload<RawData_M4, FPGA_Friendly_M4>(suite, "M4", 1, Load_M4_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M4));
+    workloads.push_back(create_workload<RawData_M5, FPGA_Friendly_M5>(suite, "M5", 1, Load_M5_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M5));
+    workloads.push_back(create_workload<RawData_M6, FPGA_Friendly_M6>(suite, "M6", 1, Load_M6_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M6));
+    workloads.push_back(create_workload<RawData_M7, FPGA_Friendly_M7>(suite, "M7", 1, Load_M7_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M7));
+    workloads.push_back(create_workload<RawData_M8, FPGA_Friendly_M8>(suite, "M8", 1, Load_M8_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M8));
+    workloads.push_back(create_workload<RawData_M9, FPGA_Friendly_M9>(suite, "M9", 1, Load_M9_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M9));
+    workloads.push_back(create_workload<RawData_M10, FPGA_Friendly_M10>(suite, "M10", 1, Load_M10_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M10));
+    workloads.push_back(create_workload<RawData_M11, FPGA_Friendly_M11>(suite, "M11", 1, Load_M11_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M11));
+    workloads.push_back(create_workload<RawData_M12, FPGA_Friendly_M12>(suite, "M12", 1, Load_M12_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M12));
+    workloads.push_back(create_workload<RawData_M13, FPGA_Friendly_M13>(suite, "M13", 1, Load_M13_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M13));
+    workloads.push_back(create_workload<RawData_M14, FPGA_Friendly_M14>(suite, "M14", 1, Load_M14_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M14));
+    workloads.push_back(create_workload<RawData_M15, FPGA_Friendly_M15>(suite, "M15", 1, Load_M15_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M15));
+    workloads.push_back(create_workload<RawData_M16, FPGA_Friendly_M16>(suite, "M16", 1, Load_M16_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M16));
+    workloads.push_back(create_workload<RawData_M17, FPGA_Friendly_M17>(suite, "M17", 1, Load_M17_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M17));
+    workloads.push_back(create_workload<RawData_M18, FPGA_Friendly_M18>(suite, "M18", 1, Load_M18_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M18));
+    workloads.push_back(create_workload<RawData_M19, FPGA_Friendly_M19>(suite, "M19", 1, Load_M19_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M19));
+    workloads.push_back(create_workload<RawData_M20, FPGA_Friendly_M20>(suite, "M20", 1, Load_M20_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M20));
+    workloads.push_back(create_workload<RawData_M21, FPGA_Friendly_M21>(suite, "M21", 1, Load_M21_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M21));
+    workloads.push_back(create_workload<RawData_M22, FPGA_Friendly_M22>(suite, "M22", 1, Load_M22_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M22));
+    workloads.push_back(create_workload<RawData_M23, FPGA_Friendly_M23>(suite, "M23", 1, Load_M23_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M23));
+    workloads.push_back(create_workload<RawData_M24, FPGA_Friendly_M24>(suite, "M24", 1, Load_M24_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M24));
+    workloads.push_back(create_workload<RawData_M25, FPGA_Friendly_M25>(suite, "M25", 1, Load_M25_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M25));
+    workloads.push_back(create_workload<RawData_M26, FPGA_Friendly_M26>(suite, "M26", 1, Load_M26_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M26));
+    workloads.push_back(create_workload<RawData_M27, FPGA_Friendly_M27>(suite, "M27", 1, Load_M27_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M27));
+    workloads.push_back(create_workload<RawData_M28, FPGA_Friendly_M28>(suite, "M28", 1, Load_M28_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M28));
+    workloads.push_back(create_workload<RawData_M29, FPGA_Friendly_M29>(suite, "M29", 1, Load_M29_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M29));
+    workloads.push_back(create_workload<RawData_M30, FPGA_Friendly_M30>(suite, "M30", 1, Load_M30_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M30));
+    workloads.push_back(create_workload<RawData_M31, FPGA_Friendly_M31>(suite, "M31", 1, Load_M31_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M31));
+    workloads.push_back(create_workload<RawData_M32, FPGA_Friendly_M32>(suite, "M32", 1, Load_M32_Set_F1, [](auto& w){ w.reserve_rows(4603); }, run_fill_M32));
+}
+#else
+void register_legal(std::vector<Workload>& workloads) {}
+#endif
+
+// ---------------------------------------------------------
+// web Configuration
+// ---------------------------------------------------------
+#ifdef ENABLE_web
+void register_web(std::vector<Workload>& workloads) {
+    std::string suite = "web";
+    std::cout << "[INFO] Registering " << suite << " Workloads..." << std::endl;
+    workloads.push_back(create_workload<RawData_M1, FPGA_Friendly_M1>(suite, "M1", 1, Load_M1_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M1));
+    workloads.push_back(create_workload<RawData_M2, FPGA_Friendly_M2>(suite, "M2", 1, Load_M2_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M2));
+    workloads.push_back(create_workload<RawData_M3, FPGA_Friendly_M3>(suite, "M3", 1, Load_M3_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M3));
+    workloads.push_back(create_workload<RawData_M4, FPGA_Friendly_M4>(suite, "M4", 1, Load_M4_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M4));
+    workloads.push_back(create_workload<RawData_M5, FPGA_Friendly_M5>(suite, "M5", 1, Load_M5_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M5));
+    workloads.push_back(create_workload<RawData_M6, FPGA_Friendly_M6>(suite, "M6", 1, Load_M6_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M6));
+    workloads.push_back(create_workload<RawData_M7, FPGA_Friendly_M7>(suite, "M7", 1, Load_M7_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M7));
+    workloads.push_back(create_workload<RawData_M8, FPGA_Friendly_M8>(suite, "M8", 1, Load_M8_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M8));
+    workloads.push_back(create_workload<RawData_M9, FPGA_Friendly_M9>(suite, "M9", 1, Load_M9_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M9));
+    workloads.push_back(create_workload<RawData_M10, FPGA_Friendly_M10>(suite, "M10", 1, Load_M10_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M10));
+    workloads.push_back(create_workload<RawData_M11, FPGA_Friendly_M11>(suite, "M11", 1, Load_M11_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M11));
+    workloads.push_back(create_workload<RawData_M12, FPGA_Friendly_M12>(suite, "M12", 1, Load_M12_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M12));
+    workloads.push_back(create_workload<RawData_M13, FPGA_Friendly_M13>(suite, "M13", 1, Load_M13_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M13));
+    workloads.push_back(create_workload<RawData_M14, FPGA_Friendly_M14>(suite, "M14", 1, Load_M14_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M14));
+    workloads.push_back(create_workload<RawData_M15, FPGA_Friendly_M15>(suite, "M15", 1, Load_M15_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M15));
+    workloads.push_back(create_workload<RawData_M16, FPGA_Friendly_M16>(suite, "M16", 1, Load_M16_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M16));
+    workloads.push_back(create_workload<RawData_M17, FPGA_Friendly_M17>(suite, "M17", 1, Load_M17_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M17));
+    workloads.push_back(create_workload<RawData_M18, FPGA_Friendly_M18>(suite, "M18", 1, Load_M18_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M18));
+    workloads.push_back(create_workload<RawData_M19, FPGA_Friendly_M19>(suite, "M19", 1, Load_M19_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M19));
+    workloads.push_back(create_workload<RawData_M20, FPGA_Friendly_M20>(suite, "M20", 1, Load_M20_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M20));
+    workloads.push_back(create_workload<RawData_M21, FPGA_Friendly_M21>(suite, "M21", 1, Load_M21_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M21));
+    workloads.push_back(create_workload<RawData_M22, FPGA_Friendly_M22>(suite, "M22", 1, Load_M22_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M22));
+    workloads.push_back(create_workload<RawData_M23, FPGA_Friendly_M23>(suite, "M23", 1, Load_M23_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M23));
+    workloads.push_back(create_workload<RawData_M24, FPGA_Friendly_M24>(suite, "M24", 1, Load_M24_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M24));
+    workloads.push_back(create_workload<RawData_M25, FPGA_Friendly_M25>(suite, "M25", 1, Load_M25_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M25));
+    workloads.push_back(create_workload<RawData_M26, FPGA_Friendly_M26>(suite, "M26", 1, Load_M26_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M26));
+    workloads.push_back(create_workload<RawData_M27, FPGA_Friendly_M27>(suite, "M27", 1, Load_M27_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M27));
+    workloads.push_back(create_workload<RawData_M28, FPGA_Friendly_M28>(suite, "M28", 1, Load_M28_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M28));
+    workloads.push_back(create_workload<RawData_M29, FPGA_Friendly_M29>(suite, "M29", 1, Load_M29_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M29));
+    workloads.push_back(create_workload<RawData_M30, FPGA_Friendly_M30>(suite, "M30", 1, Load_M30_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M30));
+    workloads.push_back(create_workload<RawData_M31, FPGA_Friendly_M31>(suite, "M31", 1, Load_M31_Set_F1, [](auto& w){ w.reserve_rows(4623); }, run_fill_M31));
+    workloads.push_back(create_workload<RawData_M32, FPGA_Friendly_M32>(suite, "M32", 1, Load_M32_Set_F1, [](auto& w){ w.reserve_rows(4603); }, run_fill_M32));
+}
+#else
+void register_web(std::vector<Workload>& workloads) {}
 #endif

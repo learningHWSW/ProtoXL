@@ -1,0 +1,1483 @@
+
+o
+
+10.131.0.1[30/Nov/2017:14:57:25GGET /countdown.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:14:57:30LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 ®
+o
+
+10.129.2.1[30/Nov/2017:14:57:31GGET /countdown.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+6
+
+10.128.2.1[30/Nov/2017:14:58:25GET / HTTP/1.1 ®
+?
+
+10.129.2.1[30/Nov/2017:14:58:25GET /login.php HTTP/1.1 È
+K
+
+10.129.2.1[30/Nov/2017:14:58:26#GET /css/bootstrap.min.css HTTP/1.1 È
+N
+
+10.128.2.1[30/Nov/2017:14:58:26&GET /css/font-awesome.min.css HTTP/1.1 È
+6
+
+10.130.2.1[30/Nov/2017:14:58:32GET / HTTP/1.1 ®
+t
+
+10.131.2.1[30/Nov/2017:14:58:46LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 ®
+o
+
+10.131.2.1[30/Nov/2017:14:58:46GGET /countdown.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+>
+
+10.129.2.1[30/Nov/2017:14:58:46GET /home.php HTTP/1.1 È
+6
+
+10.128.2.1[30/Nov/2017:14:58:49GET / HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:14:58:50LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 ®
+o
+
+10.131.2.1[30/Nov/2017:14:58:50GGET /countdown.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.128.2.1[30/Nov/2017:14:58:54LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 ®
+t
+
+10.131.2.1[30/Nov/2017:14:58:54LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 ®
+o
+
+10.128.2.1[30/Nov/2017:14:58:54GGET /countdown.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+o
+
+10.131.2.1[30/Nov/2017:14:58:54GGET /countdown.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:14:59:01LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 ®
+o
+
+10.130.2.1[30/Nov/2017:14:59:02GGET /countdown.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+6
+
+10.128.2.1[30/Nov/2017:14:59:02GET / HTTP/1.1 ®
+?
+
+10.128.2.1[30/Nov/2017:14:59:03GET /login.php HTTP/1.1 È
+K
+
+10.128.2.1[30/Nov/2017:14:59:03#GET /css/bootstrap.min.css HTTP/1.1 È
+N
+
+10.130.2.1[30/Nov/2017:14:59:03&GET /css/font-awesome.min.css HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:14:59:03GET /css/normalize.css HTTP/1.1 È
+B
+
+10.131.0.1[30/Nov/2017:14:59:03GET /css/main.css HTTP/1.1 È
+C
+
+10.129.2.1[30/Nov/2017:14:59:04GET /css/style.css HTTP/1.1 È
+V
+
+10.131.0.1[30/Nov/2017:14:59:04.GET /js/vendor/modernizr-2.8.3.min.js HTTP/1.1 È
+Y
+
+10.130.2.1[30/Nov/2017:14:59:041GET /bootstrap-3.3.7/js/bootstrap.min.js HTTP/1.1 È
+T
+
+10.129.2.1[30/Nov/2017:14:59:04,GET /js/vendor/jquery-1.12.0.min.js HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:14:59:07LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 ®
+o
+
+10.130.2.1[30/Nov/2017:14:59:08GGET /countdown.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.129.2.1[30/Nov/2017:14:59:09LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 ®
+o
+
+10.129.2.1[30/Nov/2017:14:59:10GGET /countdown.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:14:59:15LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 ®
+o
+
+10.131.2.1[30/Nov/2017:14:59:16GGET /countdown.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:14:59:20LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 ®
+o
+
+10.131.2.1[30/Nov/2017:14:59:21GGET /countdown.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+]
+
+10.128.2.1[30/Nov/2017:14:59:245GET /fonts/fontawesome-webfont.woff2?v=4.6.3 HTTP/1.1 È
+>
+
+10.129.2.1[30/Nov/2017:14:59:26GET /sign.php HTTP/1.1 È
+6
+
+10.131.2.1[30/Nov/2017:14:59:27GET / HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:14:59:36LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 ®
+>
+
+10.129.2.1[30/Nov/2017:14:59:36GET /home.php HTTP/1.1 È
+o
+
+10.131.2.1[30/Nov/2017:14:59:36GGET /countdown.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:14:59:42LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 ®
+o
+
+10.131.2.1[30/Nov/2017:14:59:43GGET /countdown.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:14:59:44LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 ®
+o
+
+10.130.2.1[30/Nov/2017:14:59:44GGET /countdown.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:14:59:47LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 ®
+o
+
+10.131.2.1[30/Nov/2017:14:59:47GGET /countdown.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:14:59:51LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 ®
+o
+
+10.131.2.1[30/Nov/2017:14:59:51GGET /countdown.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+6
+
+10.130.2.1[30/Nov/2017:14:59:51GET / HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:14:59:56LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 ®
+o
+
+10.130.2.1[30/Nov/2017:14:59:57GGET /countdown.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:14:59:58LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 ®
+o
+
+10.131.2.1[30/Nov/2017:14:59:58GGET /countdown.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+6
+
+10.130.2.1[30/Nov/2017:15:00:00GET / HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:00:01LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.129.2.1[30/Nov/2017:15:00:02LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:00:02LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:00:03LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+6
+
+10.131.2.1[30/Nov/2017:15:00:06GET / HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:15:00:09LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:15:00:10LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:00:12GET /details.php?id=45 HTTP/1.1 È
+G
+
+10.131.0.1[30/Nov/2017:15:00:12GET /details.php?id=41 HTTP/1.1 È
+A
+
+10.131.2.1[30/Nov/2017:15:00:12POST /action.php HTTP/1.1 ®
+?
+
+10.130.2.1[30/Nov/2017:15:00:13GET /login.php HTTP/1.1 È
+G
+
+10.131.0.1[30/Nov/2017:15:00:13GET /details.php?id=42 HTTP/1.1 È
+B
+
+10.131.0.1[30/Nov/2017:15:00:14GET /img/ruet.png HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:00:14GET /details.php?id=43 HTTP/1.1 È
+G
+
+10.131.2.1[30/Nov/2017:15:00:14GET /details.php?id=41 HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:00:15GET /details.php?id=44 HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:00:17GET /details.php?id=41 HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:00:18LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+B
+
+10.128.2.1[30/Nov/2017:15:00:18GET /img/ruet.png HTTP/1.1 È
+G
+
+10.131.2.1[30/Nov/2017:15:00:19GET /details.php?id=41 HTTP/1.1 È
+G
+
+10.129.2.1[30/Nov/2017:15:00:20GET /details.php?id=41 HTTP/1.1 È
+G
+
+10.131.0.1[30/Nov/2017:15:00:22GET /details.php?id=44 HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:00:22GET /details.php?id=42 HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:00:22LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:00:23GET /details.php?id=45 HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:00:24GET /details.php?id=46 HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:00:25GET /details.php?id=43 HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:00:29GET /details.php?id=44 HTTP/1.1 È
+B
+
+10.131.2.1[30/Nov/2017:15:00:32POST /process.php HTTP/1.1 ®
+>
+
+10.130.2.1[30/Nov/2017:15:00:33GET /home.php HTTP/1.1 È
+U
+
+10.131.2.1[30/Nov/2017:15:00:33-GET /bootstrap-3.3.7/js/bootstrap.js HTTP/1.1 È
+M
+
+10.128.2.1[30/Nov/2017:15:00:33%GET /js/vendor/moment.min.js HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:00:36GET /details.php?id=45 HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:00:40GET /details.php?id=46 HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:00:53LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:15:00:53LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:00:53LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+6
+
+10.131.0.1[30/Nov/2017:15:00:54GET / HTTP/1.1 ®
+?
+
+10.131.0.1[30/Nov/2017:15:00:54GET /login.php HTTP/1.1 È
+K
+
+10.131.0.1[30/Nov/2017:15:00:54#GET /css/bootstrap.min.css HTTP/1.1 È
+G
+
+10.131.2.1[30/Nov/2017:15:00:54GET /css/normalize.css HTTP/1.1 È
+N
+
+10.128.2.1[30/Nov/2017:15:00:54&GET /css/font-awesome.min.css HTTP/1.1 È
+B
+
+10.131.0.1[30/Nov/2017:15:00:55GET /css/main.css HTTP/1.1 È
+V
+
+10.130.2.1[30/Nov/2017:15:00:55.GET /js/vendor/modernizr-2.8.3.min.js HTTP/1.1 È
+C
+
+10.129.2.1[30/Nov/2017:15:00:55GET /css/style.css HTTP/1.1 È
+T
+
+10.131.2.1[30/Nov/2017:15:00:55,GET /js/vendor/jquery-1.12.0.min.js HTTP/1.1 È
+Y
+
+10.131.0.1[30/Nov/2017:15:00:551GET /bootstrap-3.3.7/js/bootstrap.min.js HTTP/1.1 È
+]
+
+10.131.2.1[30/Nov/2017:15:00:565GET /fonts/fontawesome-webfont.woff2?v=4.6.3 HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:00:57GET /details.php?id=42 HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:00:57GET /details.php?id=45 HTTP/1.1 È
+6
+
+10.130.2.1[30/Nov/2017:15:00:59GET / HTTP/1.1 È
+M
+
+10.130.2.1[30/Nov/2017:15:01:04%GET /contestsubmit.php?id=45 HTTP/1.1 È
+?
+
+10.131.2.1[30/Nov/2017:15:01:05GET /login.php HTTP/1.1 È
+?
+
+10.131.0.1[30/Nov/2017:15:01:07GET /login.php HTTP/1.1 È
+G
+
+10.131.0.1[30/Nov/2017:15:01:12GET /details.php?id=44 HTTP/1.1 È
+C
+
+10.130.2.1[30/Nov/2017:15:01:12POST /pcompile.php HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:01:14LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:01:14LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+L
+
+10.130.2.1[30/Nov/2017:15:01:15$GET /profile.php?user=bruce HTTP/1.1 È
+L
+
+10.130.2.1[30/Nov/2017:15:01:19$POST /contestsubmission.php HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:01:21GET /details.php?id=45 HTTP/1.1 È
+G
+
+10.129.2.1[30/Nov/2017:15:01:27GET /details.php?id=41 HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:01:29LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+A
+
+10.130.2.1[30/Nov/2017:15:01:32GET /contest.php HTTP/1.1 È
+G
+
+10.131.2.1[30/Nov/2017:15:01:40GET /details.php?id=41 HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:15:01:45LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.129.2.1[30/Nov/2017:15:01:46LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.129.2.1[30/Nov/2017:15:01:54GET /details.php?id=45 HTTP/1.1 È
+>
+
+10.131.0.1[30/Nov/2017:15:02:11GET /home.php HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:02:16LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.131.0.1[30/Nov/2017:15:02:26GET /details.php?id=44 HTTP/1.1 È
+A
+
+10.131.0.1[30/Nov/2017:15:02:37GET /contest.php HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:02:39LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+I
+
+10.131.0.1[30/Nov/2017:15:02:47!GET /standings.php?id=16 HTTP/1.1 È
+A
+
+10.131.0.1[30/Nov/2017:15:02:50GET /contest.php HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:02:53LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.128.2.1[30/Nov/2017:15:02:58LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.131.0.1[30/Nov/2017:15:03:02GET /details.php?id=41 HTTP/1.1 È
+G
+
+10.131.2.1[30/Nov/2017:15:03:11GET /details.php?id=43 HTTP/1.1 È
+t
+
+10.129.2.1[30/Nov/2017:15:03:30LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.129.2.1[30/Nov/2017:15:03:33GET /details.php?id=41 HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:15:04:17LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+I
+
+10.131.2.1[30/Nov/2017:15:04:29!GET /standings.php?id=16 HTTP/1.1 È
+\
+
+10.131.2.1[30/Nov/2017:15:04:384GET /contestsubmission.php?id=16&show=bruce HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:15:04:50LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.131.2.1[30/Nov/2017:15:04:55GET /details.php?id=46 HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:15:05:07LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:05:13GET /details.php?id=42 HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:15:05:20LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+A
+
+10.131.0.1[30/Nov/2017:15:05:24GET /contest.php HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:05:25LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+A
+
+10.131.0.1[30/Nov/2017:15:05:30GET /contest.php HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:05:32LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+Q
+
+10.131.0.1[30/Nov/2017:15:05:37)GET /contestsubmission.php?id=16 HTTP/1.1 È
+>
+
+10.131.0.1[30/Nov/2017:15:05:39GET /home.php HTTP/1.1 È
+I
+
+10.131.2.1[30/Nov/2017:15:05:40!GET /standings.php?id=16 HTTP/1.1 È
+A
+
+10.131.0.1[30/Nov/2017:15:05:46GET /contest.php HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:05:48LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:05:51LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:05:53LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.131.0.1[30/Nov/2017:15:05:53GET /details.php?id=46 HTTP/1.1 È
+G
+
+10.131.2.1[30/Nov/2017:15:05:58GET /details.php?id=45 HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:15:06:01LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+>
+
+10.131.0.1[30/Nov/2017:15:06:02GET /home.php HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:06:12LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.131.0.1[30/Nov/2017:15:06:33GET /details.php?id=43 HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:06:38LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+6
+
+10.131.2.1[30/Nov/2017:15:06:53GET / HTTP/1.1 ®
+t
+
+10.131.0.1[30/Nov/2017:15:06:54LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+?
+
+10.131.2.1[30/Nov/2017:15:06:55GET /login.php HTTP/1.1 È
+K
+
+10.131.2.1[30/Nov/2017:15:06:55#GET /css/bootstrap.min.css HTTP/1.1 È
+N
+
+10.131.0.1[30/Nov/2017:15:06:55&GET /css/font-awesome.min.css HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:06:55GET /css/normalize.css HTTP/1.1 È
+C
+
+10.129.2.1[30/Nov/2017:15:06:56GET /css/style.css HTTP/1.1 È
+B
+
+10.131.0.1[30/Nov/2017:15:06:56GET /css/main.css HTTP/1.1 È
+V
+
+10.128.2.1[30/Nov/2017:15:06:56.GET /js/vendor/modernizr-2.8.3.min.js HTTP/1.1 È
+T
+
+10.130.2.1[30/Nov/2017:15:06:56,GET /js/vendor/jquery-1.12.0.min.js HTTP/1.1 È
+Y
+
+10.131.0.1[30/Nov/2017:15:06:561GET /bootstrap-3.3.7/js/bootstrap.min.js HTTP/1.1 È
+]
+
+10.130.2.1[30/Nov/2017:15:06:585GET /fonts/fontawesome-webfont.woff2?v=4.6.3 HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:15:06:58LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+A
+
+10.131.0.1[30/Nov/2017:15:06:59GET /archive.php HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:07:08GET /details.php?id=45 HTTP/1.1 È
+6
+
+10.130.2.1[30/Nov/2017:15:07:09GET / HTTP/1.1 ®
+?
+
+10.130.2.1[30/Nov/2017:15:07:09GET /login.php HTTP/1.1 È
+K
+
+10.130.2.1[30/Nov/2017:15:07:10#GET /css/bootstrap.min.css HTTP/1.1 È
+N
+
+10.128.2.1[30/Nov/2017:15:07:10&GET /css/font-awesome.min.css HTTP/1.1 È
+G
+
+10.131.2.1[30/Nov/2017:15:07:10GET /css/normalize.css HTTP/1.1 È
+B
+
+10.128.2.1[30/Nov/2017:15:07:10GET /css/main.css HTTP/1.1 È
+C
+
+10.129.2.1[30/Nov/2017:15:07:11GET /css/style.css HTTP/1.1 È
+V
+
+10.130.2.1[30/Nov/2017:15:07:11.GET /js/vendor/modernizr-2.8.3.min.js HTTP/1.1 È
+T
+
+10.131.2.1[30/Nov/2017:15:07:11,GET /js/vendor/jquery-1.12.0.min.js HTTP/1.1 È
+Y
+
+10.128.2.1[30/Nov/2017:15:07:111GET /bootstrap-3.3.7/js/bootstrap.min.js HTTP/1.1 È
+]
+
+10.130.2.1[30/Nov/2017:15:07:145GET /fonts/fontawesome-webfont.woff2?v=4.6.3 HTTP/1.1 È
+K
+
+10.131.0.1[30/Nov/2017:15:07:17#GET /description.php?id=60 HTTP/1.1 È
+G
+
+10.131.0.1[30/Nov/2017:15:07:18GET /details.php?id=42 HTTP/1.1 È
+A
+
+10.131.0.1[30/Nov/2017:15:07:22GET /archive.php HTTP/1.1 È
+B
+
+10.131.2.1[30/Nov/2017:15:07:37POST /process.php HTTP/1.1 ®
+>
+
+10.131.2.1[30/Nov/2017:15:07:38GET /home.php HTTP/1.1 È
+U
+
+10.131.2.1[30/Nov/2017:15:07:38-GET /bootstrap-3.3.7/js/bootstrap.js HTTP/1.1 È
+M
+
+10.128.2.1[30/Nov/2017:15:07:38%GET /js/vendor/moment.min.js HTTP/1.1 È
+>
+
+10.129.2.1[30/Nov/2017:15:07:43GET /sign.php HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:15:07:44LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.128.2.1[30/Nov/2017:15:07:44LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+Y
+
+10.128.2.1[30/Nov/2017:15:07:441GET /profile.php?user=Tazbinur%20Rahaman HTTP/1.1 È
+F
+
+10.131.2.1[30/Nov/2017:15:07:45GET /js/jquery.min.js HTTP/1.1 È
+E
+
+10.128.2.1[30/Nov/2017:15:07:45GET /js/chart.min.js HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:07:49GET /details.php?id=42 HTTP/1.1 È
+B
+
+10.128.2.1[30/Nov/2017:15:07:50GET /img/ruet.png HTTP/1.1 È
+A
+
+10.128.2.1[30/Nov/2017:15:07:50GET /contest.php HTTP/1.1 È
+t
+
+10.128.2.1[30/Nov/2017:15:07:53LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+V
+
+10.128.2.1[30/Nov/2017:15:07:57.GET /edit.php?name=Tazbinur%20Rahaman HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:07:58LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+>
+
+10.128.2.1[30/Nov/2017:15:08:02GET /home.php HTTP/1.1 È
+A
+
+10.129.2.1[30/Nov/2017:15:08:13POST /action.php HTTP/1.1 ®
+?
+
+10.129.2.1[30/Nov/2017:15:08:15GET /login.php HTTP/1.1 È
+A
+
+10.128.2.1[30/Nov/2017:15:08:21POST /update.php HTTP/1.1 È
+Y
+
+10.128.2.1[30/Nov/2017:15:08:281GET /profile.php?user=Tazbinur%20Rahaman HTTP/1.1 È
+6
+
+10.130.2.1[30/Nov/2017:15:08:29GET / HTTP/1.1 È
+]
+
+10.130.2.1[30/Nov/2017:15:08:295GET /fonts/fontawesome-webfont.woff2?v=4.6.3 HTTP/1.1 È
+B
+
+10.129.2.1[30/Nov/2017:15:08:33POST /process.php HTTP/1.1 ®
+6
+
+10.128.2.1[30/Nov/2017:15:08:38GET / HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:08:40LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:08:40LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+>
+
+10.130.2.1[30/Nov/2017:15:08:41GET /home.php HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:15:08:43LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.129.2.1[30/Nov/2017:15:08:44GET /details.php?id=43 HTTP/1.1 È
+Y
+
+10.128.2.1[30/Nov/2017:15:08:451GET /profile.php?user=Tazbinur%20Rahaman HTTP/1.1 È
+U
+
+10.130.2.1[30/Nov/2017:15:08:45-GET /bootstrap-3.3.7/js/bootstrap.js HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:08:48GET /details.php?id=41 HTTP/1.1 È
+M
+
+10.131.2.1[30/Nov/2017:15:08:48%GET /js/vendor/moment.min.js HTTP/1.1 È
+B
+
+10.128.2.1[30/Nov/2017:15:08:57GET /compiler.php HTTP/1.1 È
+A
+
+10.128.2.1[30/Nov/2017:15:09:02GET /contest.php HTTP/1.1 È
+A
+
+10.131.2.1[30/Nov/2017:15:09:16GET /contest.php HTTP/1.1 È
+W
+
+10.128.2.1[30/Nov/2017:15:09:21/GET /contestproblem.php?name=ncpc_ruet HTTP/1.1 È
+F
+
+10.130.2.1[30/Nov/2017:15:09:32GET /details.php?id=9 HTTP/1.1 È
+A
+
+10.130.2.1[30/Nov/2017:15:09:38GET /contest.php HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:09:43LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+6
+
+10.130.2.1[30/Nov/2017:15:09:47GET / HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:09:47GET /details.php?id=45 HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:09:49LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:09:55GET /details.php?id=44 HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:10:13LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+I
+
+10.131.0.1[30/Nov/2017:15:10:16!GET /standings.php?id=16 HTTP/1.1 È
+\
+
+10.131.0.1[30/Nov/2017:15:10:194GET /contestsubmission.php?id=16&show=bruce HTTP/1.1 È
+I
+
+10.131.0.1[30/Nov/2017:15:10:23!GET /standings.php?id=16 HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:10:24LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:11:25LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+6
+
+10.129.2.1[30/Nov/2017:15:12:19GET / HTTP/1.1 ®
+G
+
+10.131.2.1[30/Nov/2017:15:12:19GET /details.php?id=45 HTTP/1.1 È
+?
+
+10.129.2.1[30/Nov/2017:15:12:19GET /login.php HTTP/1.1 È
+K
+
+10.129.2.1[30/Nov/2017:15:12:20#GET /css/bootstrap.min.css HTTP/1.1 È
+N
+
+10.130.2.1[30/Nov/2017:15:12:20&GET /css/font-awesome.min.css HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:12:20GET /css/normalize.css HTTP/1.1 È
+B
+
+10.131.2.1[30/Nov/2017:15:12:21GET /css/main.css HTTP/1.1 È
+C
+
+10.131.0.1[30/Nov/2017:15:12:21GET /css/style.css HTTP/1.1 È
+V
+
+10.129.2.1[30/Nov/2017:15:12:21.GET /js/vendor/modernizr-2.8.3.min.js HTTP/1.1 È
+T
+
+10.130.2.1[30/Nov/2017:15:12:21,GET /js/vendor/jquery-1.12.0.min.js HTTP/1.1 È
+Y
+
+10.128.2.1[30/Nov/2017:15:12:211GET /bootstrap-3.3.7/js/bootstrap.min.js HTTP/1.1 È
+]
+
+10.129.2.1[30/Nov/2017:15:12:225GET /fonts/fontawesome-webfont.woff2?v=4.6.3 HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:12:29GET /details.php?id=41 HTTP/1.1 È
+G
+
+10.131.2.1[30/Nov/2017:15:12:32GET /details.php?id=42 HTTP/1.1 È
+B
+
+10.130.2.1[30/Nov/2017:15:12:34POST /process.php HTTP/1.1 ®
+G
+
+10.128.2.1[30/Nov/2017:15:12:34GET /details.php?id=43 HTTP/1.1 È
+G
+
+10.129.2.1[30/Nov/2017:15:12:34GET /details.php?id=44 HTTP/1.1 È
+>
+
+10.130.2.1[30/Nov/2017:15:12:34GET /home.php HTTP/1.1 È
+M
+
+10.128.2.1[30/Nov/2017:15:12:35%GET /js/vendor/moment.min.js HTTP/1.1 È
+U
+
+10.130.2.1[30/Nov/2017:15:12:35-GET /bootstrap-3.3.7/js/bootstrap.js HTTP/1.1 È
+G
+
+10.129.2.1[30/Nov/2017:15:12:36GET /details.php?id=46 HTTP/1.1 È
+B
+
+10.128.2.1[30/Nov/2017:15:12:36GET /img/ruet.png HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:12:37LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:12:41GET /details.php?id=41 HTTP/1.1 È
+B
+
+10.130.2.1[30/Nov/2017:15:12:42GET /img/ruet.png HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:12:42GET /details.php?id=42 HTTP/1.1 È
+G
+
+10.131.0.1[30/Nov/2017:15:12:43GET /details.php?id=43 HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:12:45GET /details.php?id=44 HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:12:48GET /details.php?id=45 HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:12:50GET /details.php?id=46 HTTP/1.1 È
+Q
+
+10.129.2.1[30/Nov/2017:15:12:51)GET /contestsubmission.php?id=16 HTTP/1.1 È
+6
+
+10.131.2.1[30/Nov/2017:15:12:52GET / HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:15:12:56LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.129.2.1[30/Nov/2017:15:13:00LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+B
+
+10.129.2.1[30/Nov/2017:15:13:00GET /img/ruet.png HTTP/1.1 È
+B
+
+10.128.2.1[30/Nov/2017:15:13:00GET /img/ruet.png HTTP/1.1 È
+Q
+
+10.129.2.1[30/Nov/2017:15:13:06)GET /contestsubmission.php?id=16 HTTP/1.1 È
+G
+
+10.131.2.1[30/Nov/2017:15:13:11GET /details.php?id=45 HTTP/1.1 È
+I
+
+10.129.2.1[30/Nov/2017:15:13:14!GET /standings.php?id=16 HTTP/1.1 È
+\
+
+10.129.2.1[30/Nov/2017:15:13:204GET /contestsubmission.php?id=16&show=bruce HTTP/1.1 È
+L
+
+10.128.2.1[30/Nov/2017:15:13:24$GET /profile.php?user=bruce HTTP/1.1 È
+A
+
+10.130.2.1[30/Nov/2017:15:13:33GET /contest.php HTTP/1.1 È
+F
+
+10.130.2.1[30/Nov/2017:15:13:34GET /js/jquery.min.js HTTP/1.1 È
+E
+
+10.131.2.1[30/Nov/2017:15:13:34GET /js/chart.min.js HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:14:33LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+M
+
+10.131.2.1[30/Nov/2017:15:14:41%GET /contestsubmit.php?id=42 HTTP/1.1 È
+C
+
+10.131.2.1[30/Nov/2017:15:14:47POST /pcompile.php HTTP/1.1 È
+G
+
+10.131.0.1[30/Nov/2017:15:14:48GET /details.php?id=41 HTTP/1.1 È
+L
+
+10.131.2.1[30/Nov/2017:15:14:51$POST /contestsubmission.php HTTP/1.1 È
+^
+
+10.131.2.1[30/Nov/2017:15:15:006GET /details.php?name=Research%20Items&cod=16 HTTP/1.1 È
+M
+
+10.128.2.1[30/Nov/2017:15:15:04%GET /contestsubmit.php?id=42 HTTP/1.1 È
+C
+
+10.128.2.1[30/Nov/2017:15:15:12POST /pcompile.php HTTP/1.1 È
+L
+
+10.130.2.1[30/Nov/2017:15:15:18$POST /contestsubmission.php HTTP/1.1 È
+^
+
+10.131.2.1[30/Nov/2017:15:15:566GET /details.php?name=Research%20Items&cod=16 HTTP/1.1 È
+M
+
+10.131.2.1[30/Nov/2017:15:16:21%GET /contestsubmit.php?id=42 HTTP/1.1 È
+M
+
+10.128.2.1[30/Nov/2017:15:16:26%GET /contestsubmit.php?id=41 HTTP/1.1 È
+C
+
+10.130.2.1[30/Nov/2017:15:16:30POST /pcompile.php HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:16:33GET /details.php?id=41 HTTP/1.1 È
+L
+
+10.130.2.1[30/Nov/2017:15:16:34$POST /contestsubmission.php HTTP/1.1 È
+^
+
+10.130.2.1[30/Nov/2017:15:16:416GET /details.php?name=Research%20Items&cod=16 HTTP/1.1 È
+6
+
+10.131.2.1[30/Nov/2017:15:19:22GET / HTTP/1.1 È
+M
+
+10.131.0.1[30/Nov/2017:15:19:22%GET /contestsubmit.php?id=42 HTTP/1.1 È
+]
+
+10.131.2.1[30/Nov/2017:15:19:245GET /fonts/fontawesome-webfont.woff2?v=4.6.3 HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:19:33LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+C
+
+10.131.0.1[30/Nov/2017:15:19:32POST /pcompile.php HTTP/1.1 È
+L
+
+10.131.0.1[30/Nov/2017:15:19:35$POST /contestsubmission.php HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:19:36GET /details.php?id=42 HTTP/1.1 È
+A
+
+10.130.2.1[30/Nov/2017:15:19:38GET /contest.php HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:19:40LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+^
+
+10.131.0.1[30/Nov/2017:15:19:416GET /details.php?name=Research%20Items&cod=16 HTTP/1.1 È
+Q
+
+10.130.2.1[30/Nov/2017:15:19:45)GET /contestsubmission.php?id=16 HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:19:57LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+^
+
+10.130.2.1[30/Nov/2017:15:20:066GET /details.php?name=Research%20Items&cod=16 HTTP/1.1 È
+6
+
+10.128.2.1[30/Nov/2017:15:20:07GET / HTTP/1.1 È
+t
+
+10.128.2.1[30/Nov/2017:15:20:10LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+A
+
+10.130.2.1[30/Nov/2017:15:20:11GET /contest.php HTTP/1.1 È
+I
+
+10.128.2.1[30/Nov/2017:15:20:12!GET /standings.php?id=16 HTTP/1.1 È
+t
+
+10.128.2.1[30/Nov/2017:15:20:16LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+6
+
+10.128.2.1[30/Nov/2017:15:20:19GET / HTTP/1.1 È
+t
+
+10.128.2.1[30/Nov/2017:15:20:21LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+M
+
+10.130.2.1[30/Nov/2017:15:20:21%GET /contestsubmit.php?id=42 HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:20:26GET /details.php?id=45 HTTP/1.1 È
+Q
+
+10.128.2.1[30/Nov/2017:15:20:29)GET /contestsubmission.php?id=16 HTTP/1.1 È
+^
+
+10.128.2.1[30/Nov/2017:15:20:346GET /details.php?name=Research%20Items&cod=16 HTTP/1.1 È
+t
+
+10.128.2.1[30/Nov/2017:15:20:42LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+>
+
+10.131.0.1[30/Nov/2017:15:20:49GET /home.php HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:20:51LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+6
+
+10.131.0.1[30/Nov/2017:15:20:56GET / HTTP/1.1 È
+t
+
+10.128.2.1[30/Nov/2017:15:20:58LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:21:00LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+Q
+
+10.128.2.1[30/Nov/2017:15:21:01)GET /contestsubmission.php?id=16 HTTP/1.1 È
+A
+
+10.128.2.1[30/Nov/2017:15:21:02GET /favicon.ico HTTP/1.1 ”
+G
+
+10.131.0.1[30/Nov/2017:15:21:10GET /details.php?id=45 HTTP/1.1 È
+C
+
+10.128.2.1[30/Nov/2017:15:21:12POST /pcompile.php HTTP/1.1 È
+L
+
+10.131.0.1[30/Nov/2017:15:21:17$POST /contestsubmission.php HTTP/1.1 È
+>
+
+10.131.0.1[30/Nov/2017:15:21:34GET /home.php HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:21:39LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+I
+
+10.131.0.1[30/Nov/2017:15:21:43!GET /standings.php?id=16 HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:21:54LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+Q
+
+10.131.0.1[30/Nov/2017:15:22:00)GET /contestsubmission.php?id=16 HTTP/1.1 È
+6
+
+10.128.2.1[30/Nov/2017:15:22:14GET / HTTP/1.1 È
+t
+
+10.128.2.1[30/Nov/2017:15:22:20LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:22:26GET /details.php?id=42 HTTP/1.1 È
+B
+
+10.128.2.1[30/Nov/2017:15:22:28GET /img/ruet.png HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:22:37LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+Q
+
+10.128.2.1[30/Nov/2017:15:22:39)GET /contestsubmission.php?id=16 HTTP/1.1 È
+M
+
+10.129.2.1[30/Nov/2017:15:22:44%GET /contestsubmit.php?id=42 HTTP/1.1 È
+t
+
+10.128.2.1[30/Nov/2017:15:22:45LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+Q
+
+10.128.2.1[30/Nov/2017:15:22:49)GET /contestsubmission.php?id=16 HTTP/1.1 È
+I
+
+10.128.2.1[30/Nov/2017:15:22:50!GET /standings.php?id=16 HTTP/1.1 È
+t
+
+10.129.2.1[30/Nov/2017:15:22:59LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:23:04GET /details.php?id=42 HTTP/1.1 È
+G
+
+10.129.2.1[30/Nov/2017:15:23:04GET /details.php?id=42 HTTP/1.1 È
+M
+
+10.131.2.1[30/Nov/2017:15:23:20%GET /contestsubmit.php?id=45 HTTP/1.1 È
+C
+
+10.131.2.1[30/Nov/2017:15:23:26POST /pcompile.php HTTP/1.1 È
+L
+
+10.131.2.1[30/Nov/2017:15:23:37$POST /contestsubmission.php HTTP/1.1 È
+g
+
+10.131.2.1[30/Nov/2017:15:23:46?GET /details.php?name=Factorial%20Factorization&cod=16 HTTP/1.1 È
+A
+
+10.131.2.1[30/Nov/2017:15:24:01GET /contest.php HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:24:06LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+I
+
+10.131.0.1[30/Nov/2017:15:24:14!GET /standings.php?id=16 HTTP/1.1 È
+Q
+
+10.131.0.1[30/Nov/2017:15:24:15)GET /contestsubmission.php?id=16 HTTP/1.1 È
+6
+
+10.131.2.1[30/Nov/2017:15:24:15GET / HTTP/1.1 È
+t
+
+10.129.2.1[30/Nov/2017:15:24:23LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:24:35GET /details.php?id=42 HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:24:55GET /details.php?id=41 HTTP/1.1 È
+C
+
+10.129.2.1[30/Nov/2017:15:25:26POST /pcompile.php HTTP/1.1 È
+L
+
+10.129.2.1[30/Nov/2017:15:25:31$POST /contestsubmission.php HTTP/1.1 È
+L
+
+10.129.2.1[30/Nov/2017:15:25:41$POST /contestsubmission.php HTTP/1.1 È
+K
+
+10.129.2.1[30/Nov/2017:15:25:41#GET /css/bootstrap.min.css HTTP/1.1 °
+G
+
+10.129.2.1[30/Nov/2017:15:25:41GET /css/normalize.css HTTP/1.1 °
+N
+
+10.130.2.1[30/Nov/2017:15:25:41&GET /css/font-awesome.min.css HTTP/1.1 °
+B
+
+10.128.2.1[30/Nov/2017:15:25:41GET /css/main.css HTTP/1.1 °
+C
+
+10.131.2.1[30/Nov/2017:15:25:41GET /css/style.css HTTP/1.1 °
+V
+
+10.131.0.1[30/Nov/2017:15:25:41.GET /js/vendor/modernizr-2.8.3.min.js HTTP/1.1 °
+T
+
+10.129.2.1[30/Nov/2017:15:25:41,GET /js/vendor/jquery-1.12.0.min.js HTTP/1.1 °
+Y
+
+10.129.2.1[30/Nov/2017:15:25:421GET /bootstrap-3.3.7/js/bootstrap.min.js HTTP/1.1 °
+M
+
+10.131.0.1[30/Nov/2017:15:25:42%GET /js/vendor/moment.min.js HTTP/1.1 °
+^
+
+10.129.2.1[30/Nov/2017:15:25:516GET /details.php?name=Research%20Items&cod=16 HTTP/1.1 È
+6
+
+10.128.2.1[30/Nov/2017:15:26:41GET / HTTP/1.1 È
+t
+
+10.128.2.1[30/Nov/2017:15:26:43LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+Q
+
+10.128.2.1[30/Nov/2017:15:26:44)GET /contestsubmission.php?id=16 HTTP/1.1 È
+6
+
+10.128.2.1[30/Nov/2017:15:27:01GET / HTTP/1.1 È
+t
+
+10.128.2.1[30/Nov/2017:15:27:03LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+Q
+
+10.128.2.1[30/Nov/2017:15:27:04)GET /contestsubmission.php?id=16 HTTP/1.1 È
+t
+
+10.128.2.1[30/Nov/2017:15:27:07LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+I
+
+10.130.2.1[30/Nov/2017:15:27:09!GET /standings.php?id=16 HTTP/1.1 È
+A
+
+10.130.2.1[30/Nov/2017:15:27:17GET /contest.php HTTP/1.1 È
+t
+
+10.129.2.1[30/Nov/2017:15:27:19LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.129.2.1[30/Nov/2017:15:27:21GET /details.php?id=44 HTTP/1.1 È
+t
+
+10.129.2.1[30/Nov/2017:15:27:24LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.129.2.1[30/Nov/2017:15:27:27GET /details.php?id=41 HTTP/1.1 È
+A
+
+10.129.2.1[30/Nov/2017:15:27:38GET /contest.php HTTP/1.1 È
+t
+
+10.129.2.1[30/Nov/2017:15:27:40LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+I
+
+10.129.2.1[30/Nov/2017:15:27:42!GET /standings.php?id=16 HTTP/1.1 È
+6
+
+10.130.2.1[30/Nov/2017:15:28:26GET / HTTP/1.1 ®
+?
+
+10.130.2.1[30/Nov/2017:15:28:26GET /login.php HTTP/1.1 È
+K
+
+10.130.2.1[30/Nov/2017:15:28:27#GET /css/bootstrap.min.css HTTP/1.1 È
+N
+
+10.128.2.1[30/Nov/2017:15:28:27&GET /css/font-awesome.min.css HTTP/1.1 È
+G
+
+10.131.0.1[30/Nov/2017:15:28:27GET /css/normalize.css HTTP/1.1 È
+B
+
+10.131.2.1[30/Nov/2017:15:28:27GET /css/main.css HTTP/1.1 È
+C
+
+10.129.2.1[30/Nov/2017:15:28:27GET /css/style.css HTTP/1.1 È
+V
+
+10.128.2.1[30/Nov/2017:15:28:27.GET /js/vendor/modernizr-2.8.3.min.js HTTP/1.1 È
+T
+
+10.131.0.1[30/Nov/2017:15:28:27,GET /js/vendor/jquery-1.12.0.min.js HTTP/1.1 È
+Y
+
+10.129.2.1[30/Nov/2017:15:28:271GET /bootstrap-3.3.7/js/bootstrap.min.js HTTP/1.1 È
+]
+
+10.131.0.1[30/Nov/2017:15:28:295GET /fonts/fontawesome-webfont.woff2?v=4.6.3 HTTP/1.1 È
+>
+
+10.131.0.1[30/Nov/2017:15:28:36GET /sign.php HTTP/1.1 È
+A
+
+10.131.0.1[30/Nov/2017:15:28:56POST /action.php HTTP/1.1 ®
+?
+
+10.131.0.1[30/Nov/2017:15:28:58GET /login.php HTTP/1.1 È
+B
+
+10.131.0.1[30/Nov/2017:15:29:08POST /process.php HTTP/1.1 ®
+>
+
+10.131.0.1[30/Nov/2017:15:29:08GET /home.php HTTP/1.1 È
+U
+
+10.131.0.1[30/Nov/2017:15:29:09-GET /bootstrap-3.3.7/js/bootstrap.js HTTP/1.1 È
+M
+
+10.131.2.1[30/Nov/2017:15:29:09%GET /js/vendor/moment.min.js HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:29:31LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.131.2.1[30/Nov/2017:15:29:37GET /details.php?id=45 HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:29:37LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+6
+
+10.130.2.1[30/Nov/2017:15:29:45GET / HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:29:48LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+I
+
+10.130.2.1[30/Nov/2017:15:29:51!GET /standings.php?id=16 HTTP/1.1 È
+6
+
+10.128.2.1[30/Nov/2017:15:30:02GET / HTTP/1.1 È
+\
+
+10.130.2.1[30/Nov/2017:15:30:074GET /contestsubmission.php?id=16&show=bruce HTTP/1.1 È
+M
+
+10.129.2.1[30/Nov/2017:15:30:12%GET /contestsubmit.php?id=41 HTTP/1.1 È
+L
+
+10.130.2.1[30/Nov/2017:15:30:18$GET /profile.php?user=bruce HTTP/1.1 È
+C
+
+10.129.2.1[30/Nov/2017:15:30:18POST /pcompile.php HTTP/1.1 È
+F
+
+10.131.0.1[30/Nov/2017:15:30:18GET /js/jquery.min.js HTTP/1.1 È
+E
+
+10.129.2.1[30/Nov/2017:15:30:18GET /js/chart.min.js HTTP/1.1 È
+\
+
+10.131.0.1[30/Nov/2017:15:30:244GET /contestsubmission.php?id=16&show=bruce HTTP/1.1 È
+L
+
+10.129.2.1[30/Nov/2017:15:30:24$POST /contestsubmission.php HTTP/1.1 È
+^
+
+10.131.0.1[30/Nov/2017:15:30:296GET /details.php?name=Research%20Items&cod=16 HTTP/1.1 È
+n
+
+10.128.2.1[30/Nov/2017:15:30:34FGET /details.php?name=Matrix%20For%20My%20Valentine%20&cod=16 HTTP/1.1 È
+t
+
+10.128.2.1[30/Nov/2017:15:30:46LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:30:50GET /details.php?id=41 HTTP/1.1 È
+M
+
+10.128.2.1[30/Nov/2017:15:31:00%GET /contestsubmit.php?id=41 HTTP/1.1 È
+C
+
+10.128.2.1[30/Nov/2017:15:31:05POST /pcompile.php HTTP/1.1 È
+L
+
+10.128.2.1[30/Nov/2017:15:31:09$POST /contestsubmission.php HTTP/1.1 È
+t
+
+10.131.0.1[30/Nov/2017:15:31:11LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.130.2.1[30/Nov/2017:15:31:12LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+6
+
+10.128.2.1[30/Nov/2017:15:32:05GET / HTTP/1.1 ®
+X
+
+10.131.0.1[30/Nov/2017:15:32:090GET /contestsubmission.php?id=16&page=1 HTTP/1.1 È
+?
+
+10.131.0.1[30/Nov/2017:15:32:11GET /login.php HTTP/1.1 È
+K
+
+10.130.2.1[30/Nov/2017:15:32:11#GET /css/bootstrap.min.css HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:32:11GET /css/normalize.css HTTP/1.1 È
+N
+
+10.131.2.1[30/Nov/2017:15:32:11&GET /css/font-awesome.min.css HTTP/1.1 È
+B
+
+10.128.2.1[30/Nov/2017:15:32:11GET /css/main.css HTTP/1.1 È
+C
+
+10.131.0.1[30/Nov/2017:15:32:13GET /css/style.css HTTP/1.1 È
+X
+
+10.131.0.1[30/Nov/2017:15:32:140GET /contestsubmission.php?id=16&page=1 HTTP/1.1 È
+V
+
+10.128.2.1[30/Nov/2017:15:32:15.GET /js/vendor/modernizr-2.8.3.min.js HTTP/1.1 È
+T
+
+10.130.2.1[30/Nov/2017:15:32:17,GET /js/vendor/jquery-1.12.0.min.js HTTP/1.1 È
+Y
+
+10.129.2.1[30/Nov/2017:15:32:171GET /bootstrap-3.3.7/js/bootstrap.min.js HTTP/1.1 È
+n
+
+10.131.0.1[30/Nov/2017:15:32:22FGET /details.php?name=Matrix%20For%20My%20Valentine%20&cod=16 HTTP/1.1 È
+t
+
+10.128.2.1[30/Nov/2017:15:32:38LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.128.2.1[30/Nov/2017:15:32:51LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+I
+
+10.131.2.1[30/Nov/2017:15:32:56!GET /standings.php?id=16 HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:32:57GET /details.php?id=42 HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:32:57GET /details.php?id=46 HTTP/1.1 È
+6
+
+10.131.2.1[30/Nov/2017:15:33:00GET / HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:15:33:02LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:15:33:07LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+I
+
+10.131.2.1[30/Nov/2017:15:33:10!GET /standings.php?id=16 HTTP/1.1 È
+c
+
+10.131.2.1[30/Nov/2017:15:33:17;GET /contestsubmission.php?id=16&show=tanu_1603070 HTTP/1.1 È
+I
+
+10.130.2.1[30/Nov/2017:15:33:17!GET /standings.php?id=16 HTTP/1.1 È
+I
+
+10.131.2.1[30/Nov/2017:15:33:19!GET /standings.php?id=16 HTTP/1.1 È
+t
+
+10.131.2.1[30/Nov/2017:15:33:20LGET /contestproblem.php?name=RUET%20OJ%20Server%20Testing%20Contest HTTP/1.1 È
+\
+
+10.130.2.1[30/Nov/2017:15:33:324GET /contestsubmission.php?id=16&show=bruce HTTP/1.1 È
+\
+
+10.130.2.1[30/Nov/2017:15:33:354GET /contestsubmission.php?id=16&show=bruce HTTP/1.1 È
+M
+
+10.131.0.1[30/Nov/2017:15:33:51%GET /contestsubmit.php?id=42 HTTP/1.1 È
+C
+
+10.131.0.1[30/Nov/2017:15:34:03POST /pcompile.php HTTP/1.1 È
+L
+
+10.131.0.1[30/Nov/2017:15:34:08$POST /contestsubmission.php HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:34:14GET /details.php?id=43 HTTP/1.1 È
+I
+
+10.128.2.1[30/Nov/2017:15:34:15!GET /standings.php?id=16 HTTP/1.1 È
+G
+
+10.130.2.1[30/Nov/2017:15:34:15GET /details.php?id=44 HTTP/1.1 È
+^
+
+10.131.0.1[30/Nov/2017:15:34:206GET /details.php?name=Research%20Items&cod=16 HTTP/1.1 È
+M
+
+10.129.2.1[30/Nov/2017:15:34:34%GET /contestsubmit.php?id=41 HTTP/1.1 È
+C
+
+10.129.2.1[30/Nov/2017:15:34:41POST /pcompile.php HTTP/1.1 È
+6
+
+10.130.2.1[30/Nov/2017:15:34:44GET / HTTP/1.1 ®
+?
+
+10.130.2.1[30/Nov/2017:15:34:44GET /login.php HTTP/1.1 È
+K
+
+10.131.2.1[30/Nov/2017:15:34:44#GET /css/bootstrap.min.css HTTP/1.1 È
+N
+
+10.131.2.1[30/Nov/2017:15:34:45&GET /css/font-awesome.min.css HTTP/1.1 È
+G
+
+10.128.2.1[30/Nov/2017:15:34:45GET /css/normalize.css HTTP/1.1 È
+B
+
+10.129.2.1[30/Nov/2017:15:34:45GET /css/main.css HTTP/1.1 È
+C
+
+10.128.2.1[30/Nov/2017:15:34:45GET /css/style.css HTTP/1.1 È
+L
+
+10.129.2.1[30/Nov/2017:15:34:45$POST /contestsubmission.php HTTP/1.1 È
+V
+
+10.128.2.1[30/Nov/2017:15:34:45.GET /js/vendor/modernizr-2.8.3.min.js HTTP/1.1 È
+T
+
+10.128.2.1[30/Nov/2017:15:34:45,GET /js/vendor/jquery-1.12.0.min.js HTTP/1.1 È
+Y
+
+10.129.2.1[30/Nov/2017:15:34:451GET /bootstrap-3.3.7/js/bootstrap.min.js HTTP/1.1 È
+]
+
+10.131.2.1[30/Nov/2017:15:34:485GET /fonts/fontawesome-webfont.woff2?v=4.6.3 HTTP/1.1 È
+B
+
+10.131.2.1[30/Nov/2017:15:34:56POST /process.php HTTP/1.1 ®
+>
+
+10.131.2.1[30/Nov/2017:15:34:56GET /home.php HTTP/1.1 È
+U
+
+10.131.2.1[30/Nov/2017:15:34:56-GET /bootstrap-3.3.7/js/bootstrap.js HTTP/1.1 È
+M
+
+10.128.2.1[30/Nov/2017:15:34:56%GET /js/vendor/moment.min.js HTTP/1.1 È

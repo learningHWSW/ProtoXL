@@ -19,14 +19,14 @@
     #define FORCE_INLINE inline
 #endif
 
-
 class FPGA_Friendly_Sequence {
 public:
     static constexpr uint32_t header_for_sequence_id = 257U;
     static constexpr uint32_t header_for_token_ids = 513U;
+    static constexpr uint32_t header_packed_start_token_ids = 16777743U;
+    static constexpr uint32_t header_end_token_ids   = 33554945U;
 
     uint64_t header_sequence_id = 0;
-    std::vector<uint64_t> header_token_ids;
 
     FPGA_Friendly_Sequence() { reserve_static_fields(); }
     void reserve_static_fields() {
@@ -39,20 +39,620 @@ public:
     }
     inline void fill_sequence_id(Cursor& c, uint32_t v) {
         uint64_t h = header_sequence_id;
-        //std::memset(c.ptr, 0, 16);
         std::memcpy(c.ptr, &h, 8);
         std::memcpy(c.ptr + 8, &v, 4);
         c.ptr += 16;
     }
-    void reserve_token_ids(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_token_ids; std::memcpy(&h, &id, 4);
-        header_token_ids.assign(count, h);
-    }
-    inline void fill_token_ids(Cursor& c, uint32_t v, int idx) {
-        uint64_t h = header_token_ids[idx];
-        //std::memset(c.ptr, 0, 16);
+    void reserve_token_ids(size_t count) { (void)count; /* Packed */ }
+    template <typename T>
+    inline void fill_packed_token_ids(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // 1. Packed Header (16B)
+        uint64_t h = 0; uint32_t id = header_packed_start_token_ids; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memset(c.ptr, 0, 16);
         std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+        // 2. Data Chunks [8B + 8B]
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            uint32_t tmp_a = static_cast<uint32_t>(arr[i]);
+            uint32_t tmp_b = static_cast<uint32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(uint32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(uint32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+            c.ptr += 16;
+        }
+        if (i < arr.size()) { 
+            std::memset(c.ptr, 0, 16);
+            uint64_t val_a = 0;
+            uint32_t tmp_a = static_cast<uint32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(uint32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            c.ptr += 16;
+        }
+        // 3. End Marker (16B)
+        uint64_t end_h = 0; uint32_t end_id = header_end_token_ids; std::memcpy(&end_h, &end_id, 4);
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &end_h, 8);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M6 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M6() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M28 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M28() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M9 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M9() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M7 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M7() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M32 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M32() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M5 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M5() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M15 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M15() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M12 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M12() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M22 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M22() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M10 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M10() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M27 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M27() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M31 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M31() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M3 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M3() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M14 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M14() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M17 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M17() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M24 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M24() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M23 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M23() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M4 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M4() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M13 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M13() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M25 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M25() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M11 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M11() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M26 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M26() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M30 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M30() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M16 {
+public:
+    static constexpr uint32_t header_for_sequences = 261U;
+    static constexpr uint32_t header_start_sequences = 16777477U;
+    static constexpr uint32_t header_end_sequences   = 33554693U;
+
+    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
+
+    FPGA_Friendly_M16() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
+    inline void fill_start_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_sequences, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_sequences(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_sequences, 4);
         c.ptr += 16;
     }
 };
@@ -104,366 +704,6 @@ public:
         c.ptr += 16;
     }
 };
-class FPGA_Friendly_M3 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M3() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M4 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M4() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M5 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M5() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M6 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M6() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M7 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M7() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M8 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M8() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M9 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M9() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M10 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M10() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M11 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M11() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M12 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M12() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M13 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M13() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M14 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M14() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M15 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M15() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M16 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M16() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M17 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M17() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
 class FPGA_Friendly_M18 {
 public:
     static constexpr uint32_t header_for_sequences = 261U;
@@ -473,30 +713,6 @@ public:
     std::vector<FPGA_Friendly_Sequence> shadow_sequences;
 
     FPGA_Friendly_M18() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M19 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M19() { reserve_static_fields(); }
     void reserve_static_fields() {
     }
 
@@ -560,7 +776,7 @@ public:
         c.ptr += 16;
     }
 };
-class FPGA_Friendly_M22 {
+class FPGA_Friendly_M19 {
 public:
     static constexpr uint32_t header_for_sequences = 261U;
     static constexpr uint32_t header_start_sequences = 16777477U;
@@ -568,151 +784,7 @@ public:
 
     std::vector<FPGA_Friendly_Sequence> shadow_sequences;
 
-    FPGA_Friendly_M22() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M23 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M23() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M24 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M24() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M25 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M25() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M26 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M26() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M27 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M27() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M28 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M28() { reserve_static_fields(); }
+    FPGA_Friendly_M19() { reserve_static_fields(); }
     void reserve_static_fields() {
     }
 
@@ -752,7 +824,7 @@ public:
         c.ptr += 16;
     }
 };
-class FPGA_Friendly_M30 {
+class FPGA_Friendly_M8 {
 public:
     static constexpr uint32_t header_for_sequences = 261U;
     static constexpr uint32_t header_start_sequences = 16777477U;
@@ -760,55 +832,7 @@ public:
 
     std::vector<FPGA_Friendly_Sequence> shadow_sequences;
 
-    FPGA_Friendly_M30() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M31 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M31() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_sequences(size_t count) { shadow_sequences.resize(count); }
-    inline void fill_start_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_sequences, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_sequences(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_sequences, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M32 {
-public:
-    static constexpr uint32_t header_for_sequences = 261U;
-    static constexpr uint32_t header_start_sequences = 16777477U;
-    static constexpr uint32_t header_end_sequences   = 33554693U;
-
-    std::vector<FPGA_Friendly_Sequence> shadow_sequences;
-
-    FPGA_Friendly_M32() { reserve_static_fields(); }
+    FPGA_Friendly_M8() { reserve_static_fields(); }
     void reserve_static_fields() {
     }
 
@@ -866,7 +890,7 @@ void run_fill_M32(Cursor& c, FPGA_Friendly_M32& wrapper, const RawData_M32& raw)
 
 inline void run_fill_Sequence(Cursor& c, FPGA_Friendly_Sequence& wrapper, const RawData_Sequence& raw) {
     wrapper.fill_sequence_id(c, raw.sequence_id);
-    for(size_t i=0; i<raw.token_ids.size(); ++i) wrapper.fill_token_ids(c, raw.token_ids[i], i);
+    wrapper.fill_packed_token_ids(c, raw.token_ids);
 }
 
 inline void run_fill_M1(Cursor& c, FPGA_Friendly_M1& wrapper, const RawData_M1& raw) {
