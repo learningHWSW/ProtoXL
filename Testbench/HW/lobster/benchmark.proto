@@ -1,0 +1,157 @@
+syntax = "proto3";
+
+package GOOG_message_1_bench;
+
+enum Side {
+  SIDE_UNSPECIFIED = 0;
+  BUY  = 1;   // direction =  1
+  SELL = 2;   // direction = -1
+}
+
+enum EventType {
+  EVENT_TYPE_UNSPECIFIED = 0;
+  NEW_LIMIT_ORDER = 1;
+  PARTIAL_CANCEL = 2;
+  DELETE = 3;
+  EXECUTION_VISIBLE = 4;
+  EXECUTION_HIDDEN = 5;
+  CROSS_TRADE = 6;
+  TRADING_HALT = 7;
+}
+
+message MessageRow {
+  optional uint64 time_ns = 1;  // Converted from float: time * 1e9
+  optional EventType event_type = 2;
+  optional uint32 order_id = 3;
+  optional uint32 size = 4;
+  optional uint32 price = 5;    // Converted from float: price * 1e4 (integer scaling)
+  optional Side side = 6;
+}
+
+message M1 {
+  repeated MessageRow rows = 1;
+}
+
+message M2 {
+  repeated MessageRow rows = 1;
+}
+
+message M3 {
+  repeated MessageRow rows = 1;
+}
+
+message M4 {
+  repeated MessageRow rows = 1;
+}
+
+message M5 {
+  repeated MessageRow rows = 1;
+}
+
+message M6 {
+  repeated MessageRow rows = 1;
+}
+
+message M7 {
+  repeated MessageRow rows = 1;
+}
+
+message M8 {
+  repeated MessageRow rows = 1;
+}
+
+message M9 {
+  repeated MessageRow rows = 1;
+}
+
+message M10 {
+  repeated MessageRow rows = 1;
+}
+
+message M11 {
+  repeated MessageRow rows = 1;
+}
+
+message M12 {
+  repeated MessageRow rows = 1;
+}
+
+message M13 {
+  repeated MessageRow rows = 1;
+}
+
+message M14 {
+  repeated MessageRow rows = 1;
+}
+
+message M15 {
+  repeated MessageRow rows = 1;
+}
+
+message M16 {
+  repeated MessageRow rows = 1;
+}
+
+message M17 {
+  repeated MessageRow rows = 1;
+}
+
+message M18 {
+  repeated MessageRow rows = 1;
+}
+
+message M19 {
+  repeated MessageRow rows = 1;
+}
+
+message M20 {
+  repeated MessageRow rows = 1;
+}
+
+message M21 {
+  repeated MessageRow rows = 1;
+}
+
+message M22 {
+  repeated MessageRow rows = 1;
+}
+
+message M23 {
+  repeated MessageRow rows = 1;
+}
+
+message M24 {
+  repeated MessageRow rows = 1;
+}
+
+message M25 {
+  repeated MessageRow rows = 1;
+}
+
+message M26 {
+  repeated MessageRow rows = 1;
+}
+
+message M27 {
+  repeated MessageRow rows = 1;
+}
+
+message M28 {
+  repeated MessageRow rows = 1;
+}
+
+message M29 {
+  repeated MessageRow rows = 1;
+}
+
+message M30 {
+  repeated MessageRow rows = 1;
+}
+
+message M31 {
+  repeated MessageRow rows = 1;
+}
+
+message M32 {
+  repeated MessageRow rows = 1;
+}

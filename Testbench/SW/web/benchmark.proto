@@ -1,0 +1,140 @@
+syntax = "proto3";
+
+package GOOG_message_1_bench;
+
+
+message WebLog {
+  optional string ip = 1;
+  optional string time = 2;
+  optional string url = 3;
+  optional int32 response_status = 4;
+}
+
+
+message M1 {
+  repeated WebLog rows = 1;
+}
+
+message M2 {
+  repeated WebLog rows = 1;
+}
+
+message M3 {
+  repeated WebLog rows = 1;
+}
+
+message M4 {
+  repeated WebLog rows = 1;
+}
+
+message M5 {
+  repeated WebLog rows = 1;
+}
+
+message M6 {
+  repeated WebLog rows = 1;
+}
+
+message M7 {
+  repeated WebLog rows = 1;
+}
+
+message M8 {
+  repeated WebLog rows = 1;
+}
+
+message M9 {
+  repeated WebLog rows = 1;
+}
+
+message M10 {
+  repeated WebLog rows = 1;
+}
+
+message M11 {
+  repeated WebLog rows = 1;
+}
+
+message M12 {
+  repeated WebLog rows = 1;
+}
+
+message M13 {
+  repeated WebLog rows = 1;
+}
+
+message M14 {
+  repeated WebLog rows = 1;
+}
+
+message M15 {
+  repeated WebLog rows = 1;
+}
+
+message M16 {
+  repeated WebLog rows = 1;
+}
+
+message M17 {
+  repeated WebLog rows = 1;
+}
+
+message M18 {
+  repeated WebLog rows = 1;
+}
+
+message M19 {
+  repeated WebLog rows = 1;
+}
+
+message M20 {
+  repeated WebLog rows = 1;
+}
+
+message M21 {
+  repeated WebLog rows = 1;
+}
+
+message M22 {
+  repeated WebLog rows = 1;
+}
+
+message M23 {
+  repeated WebLog rows = 1;
+}
+
+message M24 {
+  repeated WebLog rows = 1;
+}
+
+message M25 {
+  repeated WebLog rows = 1;
+}
+
+message M26 {
+  repeated WebLog rows = 1;
+}
+
+message M27 {
+  repeated WebLog rows = 1;
+}
+
+message M28 {
+  repeated WebLog rows = 1;
+}
+
+message M29 {
+  repeated WebLog rows = 1;
+}
+
+message M30 {
+  repeated WebLog rows = 1;
+}
+
+message M31 {
+  repeated WebLog rows = 1;
+}
+
+message M32 {
+  repeated WebLog rows = 1;
+}
