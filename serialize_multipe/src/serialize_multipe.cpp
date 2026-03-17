@@ -16,8 +16,8 @@ using u64 = ap_uint<64>;
 
 // Reduced buffer size for optimization
 //const int MAX_SUBBUF_SIZE = 240000;
-const int MAX_SUBBUF_SIZE = 21000;
-//const int MAX_SUBBUF_SIZE = 16384;
+//const int MAX_SUBBUF_SIZE = 21000;
+const int MAX_SUBBUF_SIZE = 16384;
 //const int SUBLEN = 32;
 const int SUBLEN = 20;
 using sublen_type = ap_uint<SUBLEN>;

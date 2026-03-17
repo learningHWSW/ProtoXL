@@ -335,7 +335,7 @@ int main(int argc, char** argv) {
     std::cout << std::left << std::setw(30) << "Fill Time " << ": " << total_fill_ms << " ms\n";
     std::cout << "------------------------------------------------------\n";
     std::cout << std::left << std::setw(30) << "PCIe In (H2D)" << ": " << t_h2d_ms << " ms\n";
-    std::cout << std::left << std::setw(30) << "Kernel Execution" << ": " << t_krnl_ms << " ms\n";
+    std::cout << std::left << std::setw(30) << ("Kernel Execution (" + std::to_string(num_iterations) + "X)") << ": " << t_krnl_ms << " ms\n";
     std::cout << std::left << std::setw(30) << "Avg Kernel Execution/Msg" << ": " << avg_krnl_ms << " ms\n";
     std::cout << std::left << std::setw(30) << "PCIe Out (D2H)" << ": " << t_d2h_ms << " ms\n";
     std::cout << "------------------------------------------------------\n";
