@@ -1,0 +1,140 @@
+syntax = "proto3";
+
+package GOOG_message_1_bench;
+
+message LegalCase {
+  optional int64 case_id = 1;
+  optional string case_outcome = 2;
+  optional string case_title = 3;
+  optional string case_text = 4;
+}
+
+
+
+message M1 {
+  repeated LegalCase rows = 1;
+}
+
+message M2 {
+  repeated LegalCase rows = 1;
+}
+
+message M3 {
+  repeated LegalCase rows = 1;
+}
+
+message M4 {
+  repeated LegalCase rows = 1;
+}
+
+message M5 {
+  repeated LegalCase rows = 1;
+}
+
+message M6 {
+  repeated LegalCase rows = 1;
+}
+
+message M7 {
+  repeated LegalCase rows = 1;
+}
+
+message M8 {
+  repeated LegalCase rows = 1;
+}
+
+message M9 {
+  repeated LegalCase rows = 1;
+}
+
+message M10 {
+  repeated LegalCase rows = 1;
+}
+
+message M11 {
+  repeated LegalCase rows = 1;
+}
+
+message M12 {
+  repeated LegalCase rows = 1;
+}
+
+message M13 {
+  repeated LegalCase rows = 1;
+}
+
+message M14 {
+  repeated LegalCase rows = 1;
+}
+
+message M15 {
+  repeated LegalCase rows = 1;
+}
+
+message M16 {
+  repeated LegalCase rows = 1;
+}
+
+message M17 {
+  repeated LegalCase rows = 1;
+}
+
+message M18 {
+  repeated LegalCase rows = 1;
+}
+
+message M19 {
+  repeated LegalCase rows = 1;
+}
+
+message M20 {
+  repeated LegalCase rows = 1;
+}
+
+message M21 {
+  repeated LegalCase rows = 1;
+}
+
+message M22 {
+  repeated LegalCase rows = 1;
+}
+
+message M23 {
+  repeated LegalCase rows = 1;
+}
+
+message M24 {
+  repeated LegalCase rows = 1;
+}
+
+message M25 {
+  repeated LegalCase rows = 1;
+}
+
+message M26 {
+  repeated LegalCase rows = 1;
+}
+
+message M27 {
+  repeated LegalCase rows = 1;
+}
+
+message M28 {
+  repeated LegalCase rows = 1;
+}
+
+message M29 {
+  repeated LegalCase rows = 1;
+}
+
+message M30 {
+  repeated LegalCase rows = 1;
+}
+
+message M31 {
+  repeated LegalCase rows = 1;
+}
+
+message M32 {
+  repeated LegalCase rows = 1;
+}
