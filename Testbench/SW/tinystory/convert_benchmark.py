@@ -1,208 +1,201 @@
 import re
-import os
-import sys
 
-# --- Configuration ---
-INPUT_FILE = "benchmark.inc"
-OUTPUT_FILE = "benchmark_omp.inc"
-NAMESPACE = "Tinystorybench" 
-FLUSH_SIZE_MB = 128
-
-def generate_fair_comparison_benchmark():
-    if not os.path.exists(INPUT_FILE):
-        print(f"Error: {INPUT_FILE} not found. Please run generate_benchmark_inc.py first.")
-        return
-
-    with open(INPUT_FILE, "r") as f:
-        content = f.read()
-
-    matches = re.findall(r"int M(\d+)_Set_F1", content)
-    if not matches:
-        print("Error: Could not find any M_Set_F1 functions.")
-        return
+def generate_openmp_func_ptr_benchmark(input_content):
+    # 1. Detect Message Types (M1, M3...)
+    matches = re.findall(r'int (M\d+)_Create_F1', input_content)
+    message_types = sorted(list(set(matches)), key=lambda x: int(x[1:]))
     
-    indices_found = sorted(list(set([int(m) for m in matches])))
-    num_messages = indices_found[-1]
+    # 2. Extract Header
+    split_marker = "inline int BenchmarkIteration"
+    if split_marker not in input_content:
+        return "Error: Could not find BenchmarkIteration function signature."
     
-    split_keyword = "inline int BenchmarkIteration"
-    if split_keyword in content:
-        preamble = content.split(split_keyword)[0]
-    else:
-        preamble = content
+    header_part = input_content.split(split_marker)[0]
+    
+    # [Injection] Additional headers
+    additional_headers = [
+        "",
+        "// [Header] Added for OpenMP, Function Pointers, Memory, and Timing",
+        "#include <functional>",
+        "#include <vector>",
+        "#include <omp.h>",
+        "#include <chrono>",
+        "#include <iostream>",
+        "#include <fstream>",
+        "#include <string>",
+        "",
+        "using namespace Tinystorybench;", 
+        "",
+        "// [Cache Flush] 1GB Buffer to ensure LLC (Last Level Cache) is cleared",
+        "std::vector<char> g_flush_buffer(1024 * 1024 * 1024, 1);", 
+        "void FlushCache() {",
+        "  volatile char sink = 0;",
+        "  #pragma omp parallel for schedule(static)",
+        "  for (size_t i = 0; i < g_flush_buffer.size(); i += 64) {",
+        "    g_flush_buffer[i]++;",
+        "    sink += g_flush_buffer[i];",
+        "  }",
+        "  (void)sink;",
+        "}",
+        ""
+    ]
+    header_part += "\n".join(additional_headers)
 
-    with open(OUTPUT_FILE, "w") as out:
-        out.write("// Auto-generated OpenMP Benchmark Include (Fair CPU vs FPGA)\n")
-        out.write("#include <omp.h>\n")
-        out.write("#include <vector>\n")
-        out.write("#include <functional>\n")
-        out.write("#include <chrono>\n")
-        out.write("#include <iostream>\n")
-        out.write("#include <string>\n")
-        out.write("#include <cstring>\n")
-        out.write("#include <sstream>\n\n")
+    # 3. Construct BenchmarkIteration Body
+    new_body = []
+    # Ignore the global_arena parameter and use independent Arenas for each message type.
+    new_body.append("inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*global_arena*/) {")
+    new_body.append("")
+    
+    new_body.append("  // [Setup] Initialize Vectors and Independent Arenas per Message Type")
+    for m_type in message_types:
+        lower_m = m_type.lower()
+        new_body.append(f"  std::vector<{m_type}*> {lower_m}_messages(working_set_size);")
+        new_body.append(f"  std::vector<{m_type}*> {lower_m}_other_messages(working_set_size);")
+        new_body.append(f"  std::vector<std::string> {lower_m}_strings(working_set_size);")
+        # [Core] Create completely independent Arenas per message type to fundamentally block thread contention
+        new_body.append(f"  google::protobuf::Arena {lower_m}_arena;") 
+    new_body.append("")
+
+    # --- Task Grouping by Message Type ---
+    new_body.append("  // [Preparation] Group tasks by Top Message (1 Thread handles 1 Message Type entirely)")
+    new_body.append("  std::vector<std::function<void()>> create_funcs;")
+    new_body.append("  std::vector<std::function<void()>> reserve_funcs; // [NEW] Added Reserve stage")
+    new_body.append("  std::vector<std::function<void()>> set_funcs;")
+    new_body.append("  std::vector<std::function<void()>> serialize_funcs;")
+    new_body.append("  std::vector<std::function<void()>> deserialize_funcs;")
+    new_body.append("  std::vector<std::function<void()>> get_funcs;")
+    new_body.append("  std::vector<std::function<void()>> destroy_funcs;")
+    new_body.append("")
+
+    for m_type in message_types:
+        lower_m = m_type.lower()
         
-        out.write(preamble)
-        out.write(f"\nusing namespace {NAMESPACE};\n\n")
+        # Create Lambda (Group iterations of working_set_size into a single lambda chunk)
+        new_body.append("  create_funcs.emplace_back([&]() {")
+        new_body.append(f"    for (int i = 0; i < working_set_size; ++i) {{")
+        new_body.append(f"      {lower_m}_messages[i] = google::protobuf::Arena::Create<{m_type}>(&{lower_m}_arena);")
+        new_body.append(f"      {lower_m}_other_messages[i] = google::protobuf::Arena::Create<{m_type}>(&{lower_m}_arena);")
+        new_body.append(f"      {m_type}_Create_F1({lower_m}_messages[i], {lower_m}_other_messages[i], &{lower_m}_strings[i]);")
+        new_body.append("    }")
+        new_body.append("  });")
 
-        out.write(f"std::vector<char> g_flush_buffer({FLUSH_SIZE_MB} * 1024 * 1024, 1);\n\n")
-        out.write("void FlushCache() {\n")
-        out.write("  volatile char sink = 0;\n")
-        out.write("  #pragma omp parallel for schedule(static)\n")
-        out.write("  for (size_t i = 0; i < g_flush_buffer.size(); i += 64) {\n")
-        out.write("    g_flush_buffer[i]++;\n")
-        out.write("    sink += g_flush_buffer[i];\n")
-        out.write("  }\n")
-        out.write("  (void)sink;\n")
-        out.write("}\n\n")
+        # Reserve Lambda [NEW]
+        new_body.append("  reserve_funcs.emplace_back([&]() {")
+        new_body.append(f"    for (int i = 0; i < working_set_size; ++i) {{")
+        new_body.append(f"      {m_type}_Reserve_F1({lower_m}_messages[i], {lower_m}_other_messages[i], &{lower_m}_strings[i]);")
+        new_body.append("    }")
+        new_body.append("  });")
 
-        out.write("inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* arena) {\n")
-        out.write("  auto start_arena = std::chrono::high_resolution_clock::now();\n")
+        # Set Lambda
+        new_body.append("  set_funcs.emplace_back([&]() {")
+        new_body.append(f"    for (int i = 0; i < working_set_size; ++i) {{")
+        new_body.append(f"      {m_type}_Set_F1({lower_m}_messages[i], {lower_m}_other_messages[i], &{lower_m}_strings[i]);")
+        new_body.append("    }")
+        new_body.append("  });")
+
+        # Serialize Lambda
+        new_body.append("  serialize_funcs.emplace_back([&]() {")
+        new_body.append(f"    for (int i = 0; i < working_set_size; ++i) {{")
+        new_body.append(f"      {m_type}_Serialize_F1({lower_m}_messages[i], {lower_m}_other_messages[i], &{lower_m}_strings[i]);")
+        new_body.append("    }")
+        new_body.append("  });")
+
+        # Deserialize Lambda
+        new_body.append("  deserialize_funcs.emplace_back([&]() {")
+        new_body.append(f"    for (int i = 0; i < working_set_size; ++i) {{")
+        new_body.append(f"      {m_type}_Deserialize_F1({lower_m}_messages[i], {lower_m}_other_messages[i], &{lower_m}_strings[i]);")
+        new_body.append("    }")
+        new_body.append("  });")
+
+        # Get Lambda
+        new_body.append("  get_funcs.emplace_back([&]() {")
+        new_body.append(f"    for (int i = 0; i < working_set_size; ++i) {{")
+        new_body.append(f"      {m_type}_Get_F1({lower_m}_messages[i], {lower_m}_other_messages[i], &{lower_m}_strings[i]);")
+        new_body.append("    }")
+        new_body.append("  });")
+
+        # Destroy Lambda
+        new_body.append("  destroy_funcs.emplace_back([&]() {")
+        new_body.append(f"    for (int i = 0; i < working_set_size; ++i) {{")
+        new_body.append(f"      {m_type}_Destroy_F1({lower_m}_messages[i], {lower_m}_other_messages[i], &{lower_m}_strings[i]);")
+        new_body.append("    }")
+        new_body.append("  });")
+
+    new_body.append("")
+
+    # --- Execution Blocks ---
+    # Helper function to generate clean parallel execution blocks
+    def generate_exec_block(stage_name, funcs_vector_name, diff_name):
+        block = []
+        block.append(f"  // [Execute] {stage_name} (Parallelized by Message Type)")
+        block.append("  FlushCache();")
+        block.append(f"  auto start_{diff_name} = std::chrono::high_resolution_clock::now();")
+        block.append("  #pragma omp parallel for schedule(guided)")
+        block.append(f"  for(size_t m = 0; m < {funcs_vector_name}.size(); ++m) {{")
+        block.append(f"    {funcs_vector_name}[m]();")
+        block.append("  }")
+        block.append(f"  auto end_{diff_name} = std::chrono::high_resolution_clock::now();")
+        block.append(f"  std::chrono::duration<double> diff_{diff_name} = end_{diff_name} - start_{diff_name};")
+        block.append(f"  std::cout << \"{stage_name} Time: \" << diff_{diff_name}.count() << \" s\" << std::endl;")
+        block.append("")
+        return block
+
+    # Create (Parallel processing - Includes Arena allocation)
+    new_body.extend(generate_exec_block("Create", "create_funcs", "create"))
+    # Reserve [NEW]
+    new_body.extend(generate_exec_block("Reserve", "reserve_funcs", "reserve"))
+    # Set
+    new_body.extend(generate_exec_block("Set", "set_funcs", "set"))
+    # Serialize
+    new_body.extend(generate_exec_block("Serialization", "serialize_funcs", "ser"))
+    
+    # [File I/O] (Safely process file saving sequentially)
+    new_body.append("  // [File I/O] Save serialized values")
+    for m_type in message_types:
+        lower_m = m_type.lower()
+        file_name = f"tinystories_{m_type}_0.bin"
         
-        for i in range(1, num_messages + 1):
-            out.write(f"  std::vector<M{i}*> m{i}_messages(working_set_size);\n")
-            out.write(f"  std::vector<M{i}*> m{i}_other_messages(working_set_size);\n")
-            out.write(f"  std::vector<std::string> m{i}_str_buffers(working_set_size);\n")
-            out.write(f"  std::vector<std::vector<char>> m{i}_arr_buffers(working_set_size);\n")
-            out.write(f"  std::vector<std::stringstream> m{i}_streams(working_set_size);\n")
-            
-            out.write(f"  for (int j = 0; j < working_set_size; ++j) {{\n")
-            out.write(f"    m{i}_messages[j] = google::protobuf::Arena::Create<M{i}>(arena);\n")
-            out.write(f"    m{i}_other_messages[j] = google::protobuf::Arena::Create<M{i}>(arena);\n")
-            out.write(f"  }}\n\n")
+        new_body.append(f"  {{")
+        new_body.append(f"    std::ofstream out_file(\"{file_name}\", std::ios::binary);")
+        new_body.append(f"    if (out_file.is_open()) {{")
+        new_body.append(f"      for(int i = 0; i < working_set_size; ++i) {{")
+        new_body.append(f"        uint32_t len = {lower_m}_strings[i].size();")
+        new_body.append(f"        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));")
+        new_body.append(f"        out_file.write({lower_m}_strings[i].data(), len);")
+        new_body.append(f"      }}")
+        new_body.append(f"      out_file.close();")
+        new_body.append(f"    }}")
+        new_body.append(f"  }}")
+    new_body.append("")
 
-        out.write("  auto end_arena = std::chrono::high_resolution_clock::now();\n")
-        out.write("  std::cout << \"Arena Allocation Time: \" << std::chrono::duration<double, std::milli>(end_arena - start_arena).count() << \" ms\" << std::endl;\n\n")
+    # Deserialize
+    new_body.extend(generate_exec_block("Deserialization", "deserialize_funcs", "des"))
 
-        out.write("  using BenchFunc = std::function<int()>;\n")
-        out.write(f"  std::vector<BenchFunc> create_funcs;  create_funcs.reserve(working_set_size * {num_messages});\n")
-        out.write(f"  std::vector<BenchFunc> set_funcs;     set_funcs.reserve(working_set_size * {num_messages});\n")
-        out.write(f"  std::vector<BenchFunc> prepare_funcs; prepare_funcs.reserve(working_set_size * {num_messages});\n")
-        
-        out.write(f"  std::vector<BenchFunc> ser_str_funcs; ser_str_funcs.reserve(working_set_size * {num_messages});\n")
-        out.write(f"  std::vector<BenchFunc> ser_arr_funcs; ser_arr_funcs.reserve(working_set_size * {num_messages});\n")
-        out.write(f"  std::vector<BenchFunc> ser_os_funcs;  ser_os_funcs.reserve(working_set_size * {num_messages});\n")
-        
-        out.write(f"  std::vector<BenchFunc> des_funcs;     des_funcs.reserve(working_set_size * {num_messages});\n")
-        out.write(f"  std::vector<BenchFunc> destroy_funcs; destroy_funcs.reserve(working_set_size * {num_messages});\n")
+    # Cleanup (Parallel processing)
+    new_body.extend(generate_exec_block("Get", "get_funcs", "get"))
+    new_body.extend(generate_exec_block("Destroy", "destroy_funcs", "destroy"))
 
-        out.write("\n  for (int idx = 0; idx < working_set_size; ++idx) {\n")
-        for i in range(1, num_messages + 1):
-            args_str = f"m{i}_messages[idx], m{i}_other_messages[idx], &m{i}_str_buffers[idx]"
-            
-            out.write(f"    create_funcs.emplace_back([&, idx]() {{ return M{i}_Create_F1({args_str}); }});\n")
-            out.write(f"    set_funcs.emplace_back([&, idx]() {{ return M{i}_Set_F1({args_str}); }});\n")
-            out.write(f"    destroy_funcs.emplace_back([&, idx]() {{ return M{i}_Destroy_F1({args_str}); }});\n")
+    new_body.append("  return 0;")
+    new_body.append("}")
 
-            # [PREPARE] Allocate memory ONLY.
-            # We call ByteSizeLong here just to know how much to reserve.
-            # This ensures malloc is done BEFORE timing.
-            prep_code  = f"    prepare_funcs.emplace_back([&, idx]() {{\n"
-            prep_code += f"      size_t size = m{i}_messages[idx]->ByteSizeLong();\n"
-            prep_code += f"      m{i}_arr_buffers[idx].reserve(size);\n" 
-            prep_code += f"      return 0;\n"
-            prep_code += f"    }});\n"
-            out.write(prep_code)
-            
-            # 1. SerializeToString (Dynamic)
-            out.write(f"    ser_str_funcs.emplace_back([&, idx]() {{ return M{i}_Serialize_F1({args_str}); }});\n")
-
-            # 2. SerializeToArray (Calculated + Reuse)
-            # - ByteSizeLong(): INCLUDED in timing (CPU work)
-            # - SerializeToArray(): INCLUDED in timing (Copy work)
-            # - resize/malloc(): EXCLUDED (handled in prepare via reserve)
-            arr_code  = f"    ser_arr_funcs.emplace_back([&, idx]() {{\n"
-            arr_code += f"      auto* msg = m{i}_messages[idx];\n"
-            arr_code += f"      auto& buf = m{i}_arr_buffers[idx];\n"
-            arr_code += f"      size_t size = msg->ByteSizeLong();\n" # Measure this!
-            # No resize(), assume capacity is sufficient from prepare
-            arr_code += f"      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;\n" # Measure this!
-            arr_code += f"    }});\n"
-            out.write(arr_code)
-
-            # 3. SerializeToOstream (Stream)
-            os_code  = f"    ser_os_funcs.emplace_back([&, idx]() {{\n"
-            os_code += f"      auto* msg = m{i}_messages[idx];\n"
-            os_code += f"      auto& ss = m{i}_streams[idx];\n"
-            os_code += f"      ss.str(\"\"); ss.clear();\n" 
-            os_code += f"      return msg->SerializeToOstream(&ss) ? 0 : 1;\n"
-            os_code += f"    }});\n"
-            out.write(os_code)
-
-            out.write(f"    des_funcs.emplace_back([&, idx]() {{ return M{i}_Deserialize_F1({args_str}); }});\n")
-            
-        out.write("  }\n\n")
-
-        # --- Execution Logic ---
-        
-        # Set
-        out.write("  FlushCache();\n")
-        out.write("  auto start_set = std::chrono::high_resolution_clock::now();\n")
-        out.write("  #pragma omp parallel for schedule(guided)\n")
-        out.write("  for(size_t j = 0; j < set_funcs.size(); j++) { set_funcs[j](); }\n")
-        out.write("  auto end_set = std::chrono::high_resolution_clock::now();\n")
-        out.write("  std::cout << \"Set Time: \" << std::chrono::duration<double, std::milli>(end_set - start_set).count() << \" ms\" << std::endl;\n")
-
-        # Prepare (Untimed)
-        out.write("  // [Pre-warm] Allocating Buffers (reserve)\n")
-        out.write("  #pragma omp parallel for schedule(guided)\n")
-        out.write("  for(size_t j = 0; j < prepare_funcs.size(); j++) { prepare_funcs[j](); }\n\n")
-
-        # 1. SerializeToOstream (Stream)
-        #out.write("  FlushCache();\n")
-        #out.write("  auto start_os = std::chrono::high_resolution_clock::now();\n")
-        #out.write("  #pragma omp parallel for schedule(guided)\n")
-        #out.write("  for(size_t j = 0; j < ser_os_funcs.size(); j++) { ser_os_funcs[j](); }\n")
-        #out.write("  auto end_os = std::chrono::high_resolution_clock::now();\n")
-        #out.write("  std::cout << \"Serialize Time (Stream): \" << std::chrono::duration<double, std::milli>(end_os - start_os).count() << \" ms\" << std::endl;\n")
-
-        # 2. SerializeToString (Dynamic)
-        out.write("  FlushCache();\n")
-        out.write("  auto start_str = std::chrono::high_resolution_clock::now();\n")
-        out.write("  #pragma omp parallel for schedule(guided)\n")
-        out.write("  for(size_t j = 0; j < ser_str_funcs.size(); j++) { ser_str_funcs[j](); }\n")
-        out.write("  auto end_str = std::chrono::high_resolution_clock::now();\n")
-        out.write("  std::cout << \"Serialize Time (Dynamic): \" << std::chrono::duration<double, std::milli>(end_str - start_str).count() << \" ms\" << std::endl;\n")
-
-        # 3. SerializeToArray (Array + Reuse)
-        #out.write("  FlushCache();\n")
-        #out.write("  auto start_arr = std::chrono::high_resolution_clock::now();\n")
-        #out.write("  #pragma omp parallel for schedule(guided)\n")
-        #out.write("  for(size_t j = 0; j < ser_arr_funcs.size(); j++) { ser_arr_funcs[j](); }\n")
-        #out.write("  auto end_arr = std::chrono::high_resolution_clock::now();\n")
-        #out.write("  std::cout << \"Serialize Time (Array + Reuse): \" << std::chrono::duration<double, std::milli>(end_arr - start_arr).count() << \" ms\" << std::endl;\n")
-  
-  
-        # file
-        out.write("\n  // File Write (Individual Files from SerializeToString)\n")
-        out.write("  std::cout << \"Writing SerializeToString data to individual files...\" << std::endl;\n\n")
-
-        for i in range(1, num_messages + 1):
-            fname = f"tinystories_M{i}_0.bin"
-            out.write(f"  {{ \n")
-            out.write(f"      std::ofstream outfile(\"{fname}\", std::ios::out | std::ios::binary);\n")
-            out.write(f"      if (outfile.is_open()) {{\n")
-            out.write(f"          for (int idx = 0; idx < working_set_size; ++idx) {{\n")
-            out.write(f"              outfile.write(m{i}_str_buffers[idx].data(), m{i}_str_buffers[idx].size());\n")
-            out.write(f"          }}\n")
-            out.write(f"          outfile.close();\n")
-            out.write(f"      }} else {{\n")
-            out.write(f"          std::cerr << \"Failed to open {fname}\" << std::endl;\n")
-            out.write(f"      }}\n")
-            out.write(f"  }}\n")
-
-        out.write("  std::cout << \"File writing done.\" << std::endl;\n\n")
-
-        # Deserialize
-        out.write("  FlushCache();\n")
-        out.write("  auto start_des = std::chrono::high_resolution_clock::now();\n")
-        out.write("  #pragma omp parallel for schedule(guided)\n")
-        out.write("  for(size_t j = 0; j < des_funcs.size(); j++) { des_funcs[j](); }\n")
-        out.write("  auto end_des = std::chrono::high_resolution_clock::now();\n")
-        out.write("  std::cout << \"Deserialize Time: \" << std::chrono::duration<double, std::milli>(end_des - start_des).count() << \" ms\" << std::endl;\n")
-
-        out.write("\n  return 0;\n}\n")
-
-    print(f"Successfully generated {OUTPUT_FILE}")
+    return header_part + "\n".join(new_body)
 
 if __name__ == "__main__":
-    generate_fair_comparison_benchmark()
+    try:
+        input_file = 'benchmark.inc'
+        output_file = 'benchmark_omp.inc'
+        
+        with open(input_file, 'r') as f:
+            content = f.read()
+        
+        new_content = generate_openmp_func_ptr_benchmark(content)
+        
+        with open(output_file, 'w') as f:
+            f.write(new_content)
+            
+        print(f"Success! Generated '{output_file}' with 'One Thread per Top Message' architecture.")
+        print(" - Added a separate 'Reserve' stage to isolate memory allocation time from 'Set' time.")
+        
+    except FileNotFoundError:
+        print(f"Error: '{input_file}' not found.")

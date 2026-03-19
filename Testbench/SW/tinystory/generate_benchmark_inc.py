@@ -63,30 +63,38 @@ def generate_benchmark_inc():
         out.write("#include <iomanip>\n\n")
 
         for i in range(1, NUM_MESSAGES + 1):
-            # --- 1. Basic Stubs (Changed to std::string* for dynamic serialization) ---
+            # --- 1. Basic Stubs ---
             out.write(f"int M{i}_Create_F1(M{i}* message, M{i}* other_message, std::string* buffer) {{ return 0; }}\n")
             out.write(f"int M{i}_Get_F1(M{i}* message, M{i}* other_message, std::string* buffer) {{ return 0; }}\n")
             out.write(f"int M{i}_Destroy_F1(M{i}* message, M{i}* other_message, std::string* buffer) {{ return 0; }}\n\n")
 
-            # --- 2. SET Function ---
+            # --- 2. Reserve Function--
+            out.write(f"int M{i}_Reserve_F1(M{i}* message, M{i}* other_message, std::string* buffer) {{\n")
+            chunk_len = len(partitions[i])
+            if chunk_len > 0:
+                out.write(f"  message->mutable_sequences()->Reserve({chunk_len});\n")
+            out.write(f"  return 0;\n}}\n\n")
+
+            # --- 3. Set Function---
             out.write(f"int M{i}_Set_F1(M{i}* message, M{i}* other_message, std::string* buffer) {{\n")
             for seq in partitions[i]:
                 out.write("  {\n")
                 out.write(f"    auto* s = message->add_sequences();\n")
                 out.write(f"    s->set_sequence_id({seq['id']});\n")
+                out.write(f"    s->mutable_token_ids()->Reserve({len(seq['tokens'])});\n") 
                 for token in seq['tokens']:
                     out.write(f"    s->add_token_ids({token});\n")
                 out.write("  }\n")
             out.write("  return 0;\n")
             out.write("}\n\n")
 
-            # --- 3. SERIALIZE Function (SerializeToString - Dynamic) ---
+            # --- 4. SERIALIZE Function ---
             out.write(f"int M{i}_Serialize_F1(M{i}* message, M{i}* other_message, std::string* buffer) {{\n")
             out.write(f"  if (!message->SerializeToString(buffer)) return -1;\n")
             out.write(f"  return 0;\n")
             out.write("}\n\n")
             
-            # --- 4. DESERIALIZE Function (ParseFromString) ---
+            # --- 5. DESERIALIZE Function ---
             out.write(f"int M{i}_Deserialize_F1(M{i}* message, M{i}* other_message, std::string* buffer) {{\n")
             out.write(f"  if (!other_message->ParseFromString(*buffer)) return -1;\n")
             out.write(f"  return 0;\n")

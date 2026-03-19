@@ -10,7 +10,6 @@ NUM_MESSAGES = 32
 MAX_ROWS = 23900 #max 95630 
 
 def escape_cpp_string(s):
-    
     return f'R"RAW_STR({s})RAW_STR"'
 
 def generate_benchmark_inc():
@@ -24,7 +23,6 @@ def generate_benchmark_inc():
             if total_lines > 0:
                 total_lines -= 1 
         
-        
         if MAX_ROWS is not None and MAX_ROWS < total_lines:
             total_lines = MAX_ROWS
             
@@ -36,14 +34,11 @@ def generate_benchmark_inc():
             current_row_idx = 0
             
             for line in reader:
-               
                 if MAX_ROWS is not None and current_row_idx >= MAX_ROWS:
                     break
                     
-               
                 if not line or len(line) < 14: continue
                 
-               
                 try:
                     question_id_val = int(line[0].strip())
                     score_val = int(line[13].strip())
@@ -81,6 +76,9 @@ def generate_benchmark_inc():
         out.write("#include <vector>\n")
         out.write("#include <cstdint>\n")
         out.write("#include <string>\n")
+        out.write("#include <iostream>\n")
+        out.write("#include <fstream>\n")
+        out.write("#include <chrono>\n")
         out.write("using namespace GOOG_message_1_bench;\n\n")
 
         # ==========================================
@@ -89,12 +87,19 @@ def generate_benchmark_inc():
         for i in range(1, NUM_MESSAGES + 1):
             msg_num = i
             chunk = partitions[i]
+            chunk_len = len(chunk) # [CRITICAL FIX] Added missing chunk_len definition
 
             # 1. Create
             out.write(f"int M{msg_num}_Create_F1(M{msg_num}* message, M{msg_num}* other_message, std::vector<uint8_t>* buffer) {{\n")
             out.write(f"  return 0;\n}}\n\n")
 
-            # 2. Set
+            # 2. Reserve [CRITICAL FIX] Cleaned up Reserve implementation
+            out.write(f"int M{msg_num}_Reserve_F1(M{msg_num}* message, M{msg_num}* other_message, std::vector<uint8_t>* buffer) {{\n")
+            if chunk_len > 0:
+                out.write(f"  message->mutable_rows()->Reserve({chunk_len});\n")
+            out.write(f"  return 0;\n}}\n\n")
+
+            # 3. Set
             out.write(f"int M{msg_num}_Set_F1(M{msg_num}* message, M{msg_num}* other_message, std::vector<uint8_t>* buffer) {{\n")
             if not chunk:
                 out.write("  // No data for this partition\n")
@@ -112,7 +117,7 @@ def generate_benchmark_inc():
                     out.write(f"  }}\n")
             out.write(f"  return 0;\n}}\n\n")
 
-            # 3. Serialize (SerializeToArray)
+            # 4. Serialize (SerializeToArray)
             out.write(f"int M{msg_num}_Serialize_F1(M{msg_num}* message, M{msg_num}* other_message, std::vector<uint8_t>* buffer) {{\n")
             out.write(f"  size_t size = message->ByteSizeLong();\n")  
             out.write(f"  if (size > buffer->capacity()) buffer->reserve(size);\n") 
@@ -120,127 +125,25 @@ def generate_benchmark_inc():
             out.write(f"  message->SerializeToArray(buffer->data(), size);\n") 
             out.write(f"  return 0;\n}}\n\n")
 
-            # 4. Deserialize (ParseFromArray)
+            # 5. Deserialize (ParseFromArray)
             out.write(f"int M{msg_num}_Deserialize_F1(M{msg_num}* message, M{msg_num}* other_message, std::vector<uint8_t>* buffer) {{\n")
             out.write(f"  other_message->ParseFromArray(buffer->data(), buffer->size());\n")
             out.write(f"  return 0;\n}}\n\n")
 
-            # 5. Get
+            # 6. Get
             out.write(f"int M{msg_num}_Get_F1(M{msg_num}* message, M{msg_num}* other_message, std::vector<uint8_t>* buffer) {{\n")
             out.write(f"  return 0;\n}}\n\n")
 
-            # 6. Destroy
+            # 7. Destroy
             out.write(f"int M{msg_num}_Destroy_F1(M{msg_num}* message, M{msg_num}* other_message, std::vector<uint8_t>* buffer) {{\n")
             out.write(f"  return 0;\n}}\n\n")
 
         # ==========================================
         # Part 2: BenchmarkIteration Function
         # ==========================================
-        out.write("inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* arena) {\n\n")
-        
-        # Time 0: Allocation
-        out.write("  //time0\n")
-        out.write("  std::chrono::time_point<std::chrono::steady_clock> start0, end0;\n")
-        out.write("  start0 = std::chrono::steady_clock::now();\n\n")
-        
-        out.write("  std::vector<int> indices(working_set_size);\n")
-        out.write("  for (int i = 0; i < indices.size(); ++i) { indices[i] = i; };\n\n")
-
-        # Message Allocation
-        for i in range(1, NUM_MESSAGES + 1):
-            out.write(f"  std::vector<M{i}*> m{i}_messages(working_set_size);\n")
-            out.write(f"  for (int i = 0; i < working_set_size; ++i) {{ m{i}_messages[i] = google::protobuf::Arena::Create<M{i}>(arena); }};\n")
-            out.write(f"  std::vector<M{i}*> m{i}_other_messages(working_set_size);\n")
-            out.write(f"  for (int i = 0; i < working_set_size; ++i) {{ m{i}_other_messages[i] = google::protobuf::Arena::Create<M{i}>(arena); }};\n\n")
-
-        out.write("  end0 = std::chrono::steady_clock::now();\n")
-        out.write("  std::chrono::duration<double> elapsed0 = end0 - start0;\n")
-        out.write("  std::cout << std::chrono::duration_cast<std::chrono::nanoseconds>(elapsed0).count()  << \" ns <- memory arena allocation time\"  << \"\\n\";\n\n")
-
-        # Buffer Allocation
-        for i in range(1, NUM_MESSAGES + 1):
-            out.write(f"  std::vector<std::vector<uint8_t>> m{i}_buffers(working_set_size);\n")
-        out.write("\n")
-
-        # Create Loop
-        out.write("  // Create\n")
-        for i in range(1, NUM_MESSAGES + 1):
-            out.write(f"  for (const auto& i : indices) {{\n")
-            out.write(f"    M{i}_Create_F1(m{i}_messages[i], m{i}_other_messages[i], &m{i}_buffers[i]);\n")
-            out.write(f"  }};\n")
-        out.write("\n")
-
-        # Time 1: Set
-        out.write("  //time1\n")
-        out.write("  std::chrono::time_point<std::chrono::steady_clock> start1, end1;\n")
-        out.write("  start1 = std::chrono::steady_clock::now();\n")
-        
-        for i in range(1, NUM_MESSAGES + 1):
-            out.write(f"  for (const auto& i : indices) {{\n")
-            out.write(f"    M{i}_Set_F1(m{i}_messages[i], m{i}_other_messages[i], &m{i}_buffers[i]);\n")
-            out.write(f"   }};\n")
-            
-        out.write("  end1 = std::chrono::steady_clock::now();\n")
-        out.write("  std::chrono::duration<double> elapsed1 = end1 - start1;\n")
-        out.write("  std::cout << std::chrono::duration_cast<std::chrono::nanoseconds>(elapsed1).count()  << \" ns <- value setting time\"  << \"\\n\";\n\n")
-
-        # Time 2: Serialize
-        out.write("  //time2\n")
-        out.write("  std::chrono::time_point<std::chrono::steady_clock> start2, end2;\n")
-        out.write("  start2 = std::chrono::steady_clock::now();\n\n")
-
-        for i in range(1, NUM_MESSAGES + 1):
-            out.write(f"  for (const auto& i : indices) {{\n")
-            out.write(f"    M{i}_Serialize_F1(m{i}_messages[i], m{i}_other_messages[i], &m{i}_buffers[i]);\n")
-            out.write(f"  }};\n")
-
-        out.write("  end2 = std::chrono::steady_clock::now();\n")
-        out.write("  std::chrono::duration<double> elapsed2 = end2 - start2;\n")
-        out.write("  std::cout << std::chrono::duration_cast<std::chrono::nanoseconds>(elapsed2).count()  << \" ns <- serialization time\"  << \"\\n\";\n\n")
-
-        # File Write (Binary)
-        out.write("  // File Write (Individual Files)\n")
-        out.write("  std::cout << \"Writing serialized data to individual files...\" << std::endl;\n\n")
-        
-        for i in range(1, NUM_MESSAGES + 1):
-            fname = f"{BENCHMARK_NAME}_M{i}_0.bin"
-            out.write(f"  {{ \n")
-            out.write(f"      std::ofstream outfile(\"{fname}\", std::ios::out | std::ios::binary);\n")
-            out.write(f"      if (outfile.is_open()) {{\n")
-            out.write(f"          for (const auto& idx : indices) {{\n")
-            out.write(f"              outfile.write(reinterpret_cast<const char*>(m{i}_buffers[idx].data()), m{i}_buffers[idx].size());\n")
-            out.write(f"          }}\n")
-            out.write(f"          outfile.close();\n")
-            out.write(f"      }} else {{\n")
-            out.write(f"          std::cerr << \"Failed to open {fname}\" << std::endl;\n")
-            out.write(f"      }}\n")
-            out.write(f"  }}\n")
-
-        out.write("  std::cout << \"File writing done.\" << std::endl;\n\n")
-
-        # Time 3: Deserialize
-        out.write("  //time3\n")
-        out.write("  std::chrono::time_point<std::chrono::steady_clock> start3, end3;\n")
-        out.write("  start3 = std::chrono::steady_clock::now();\n\n")
-        
-        out.write("  /* \n")
-        for i in range(1, NUM_MESSAGES + 1):
-            out.write(f"  for (const auto& i : indices) {{\n")
-            out.write(f"    M{i}_Deserialize_F1(m{i}_messages[i], m{i}_other_messages[i], &m{i}_buffers[i]);\n")
-            out.write(f"  }};\n")
-        out.write("  */\n")
-
-        out.write("  end3 = std::chrono::steady_clock::now();\n")
-        out.write("  std::chrono::duration<double> elapsed3 = end3 - start3;\n")
-        out.write("  std::cout << std::chrono::duration_cast<std::chrono::nanoseconds>(elapsed3).count()  << \" ns <- deserialization time\"  << \"\\n\";\n\n")
-
-        # Get & Destroy
-        for i in range(1, NUM_MESSAGES + 1):
-            out.write(f"  for (const auto& i : indices) {{ M{i}_Get_F1(m{i}_messages[i], m{i}_other_messages[i], &m{i}_buffers[i]); }};\n")
-        for i in range(1, NUM_MESSAGES + 1):
-            out.write(f"  for (const auto& i : indices) {{ M{i}_Destroy_F1(m{i}_messages[i], m{i}_other_messages[i], &m{i}_buffers[i]); }};\n")
-
-        out.write("\n  return 0;\n}\n")
+        out.write("inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* arena) {\n")
+        out.write("  return 0;\n")
+        out.write("}\n")
 
     print(f"Done! Created '{OUTPUT_FILENAME}' successfully.")
 

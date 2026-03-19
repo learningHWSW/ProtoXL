@@ -1,13 +1,3 @@
-// Auto-generated OpenMP Benchmark Include (Fair CPU vs FPGA)
-#include <omp.h>
-#include <vector>
-#include <functional>
-#include <chrono>
-#include <iostream>
-#include <string>
-#include <cstring>
-#include <sstream>
-
 #include <omp.h>
 #include <vector>
 #include <memory>
@@ -20,10 +10,16 @@ int M1_Create_F1(M1* message, M1* other_message, std::string* buffer) { return 0
 int M1_Get_F1(M1* message, M1* other_message, std::string* buffer) { return 0; }
 int M1_Destroy_F1(M1* message, M1* other_message, std::string* buffer) { return 0; }
 
+int M1_Reserve_F1(M1* message, M1* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(19);
+  return 0;
+}
+
 int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(0);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1);
     s->add_token_ids(318);
     s->add_token_ids(1016);
@@ -1052,6 +1048,7 @@ int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(32);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(5121);
     s->add_token_ids(29889);
     s->add_token_ids(2);
@@ -2080,6 +2077,7 @@ int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(64);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1576);
     s->add_token_ids(282);
     s->add_token_ids(2231);
@@ -3108,6 +3106,7 @@ int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(96);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(4111);
     s->add_token_ids(5131);
     s->add_token_ids(263);
@@ -4136,6 +4135,7 @@ int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(128);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(6575);
     s->add_token_ids(1460);
     s->add_token_ids(2462);
@@ -5164,6 +5164,7 @@ int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(160);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(3104);
     s->add_token_ids(29889);
@@ -6192,6 +6193,7 @@ int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(192);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2924);
     s->add_token_ids(2264);
     s->add_token_ids(322);
@@ -7220,6 +7222,7 @@ int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(224);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1075);
     s->add_token_ids(29889);
     s->add_token_ids(13);
@@ -8248,6 +8251,7 @@ int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(256);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(438);
     s->add_token_ids(29893);
     s->add_token_ids(3850);
@@ -9276,6 +9280,7 @@ int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(288);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(373);
     s->add_token_ids(263);
     s->add_token_ids(12736);
@@ -10304,6 +10309,7 @@ int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(320);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(902);
     s->add_token_ids(7875);
     s->add_token_ids(7829);
@@ -11332,6 +11338,7 @@ int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(352);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2462);
     s->add_token_ids(29892);
     s->add_token_ids(540);
@@ -12360,6 +12367,7 @@ int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(384);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(471);
     s->add_token_ids(1407);
     s->add_token_ids(11315);
@@ -13388,6 +13396,7 @@ int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(416);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(744);
     s->add_token_ids(1033);
     s->add_token_ids(591);
@@ -14416,6 +14425,7 @@ int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(448);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(871);
     s->add_token_ids(5131);
     s->add_token_ids(304);
@@ -15444,6 +15454,7 @@ int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(480);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(20469);
     s->add_token_ids(569);
     s->add_token_ids(322);
@@ -16472,6 +16483,7 @@ int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(512);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(577);
     s->add_token_ids(896);
@@ -17500,6 +17512,7 @@ int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(544);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(263);
     s->add_token_ids(2319);
     s->add_token_ids(3050);
@@ -18528,6 +18541,7 @@ int M1_Set_F1(M1* message, M1* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(576);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(26616);
     s->add_token_ids(19716);
     s->add_token_ids(1754);
@@ -19570,10 +19584,16 @@ int M2_Create_F1(M2* message, M2* other_message, std::string* buffer) { return 0
 int M2_Get_F1(M2* message, M2* other_message, std::string* buffer) { return 0; }
 int M2_Destroy_F1(M2* message, M2* other_message, std::string* buffer) { return 0; }
 
+int M2_Reserve_F1(M2* message, M2* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(19);
+  return 0;
+}
+
 int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(1);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7826);
     s->add_token_ids(5318);
     s->add_token_ids(4208);
@@ -20602,6 +20622,7 @@ int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(33);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(1706);
     s->add_token_ids(327);
@@ -21630,6 +21651,7 @@ int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(65);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(9694);
     s->add_token_ids(29892);
     s->add_token_ids(366);
@@ -22658,6 +22680,7 @@ int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(97);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3118);
     s->add_token_ids(2462);
     s->add_token_ids(29892);
@@ -23686,6 +23709,7 @@ int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(129);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(263);
     s->add_token_ids(2217);
@@ -24714,6 +24738,7 @@ int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(161);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(4094);
     s->add_token_ids(29889);
     s->add_token_ids(2567);
@@ -25742,6 +25767,7 @@ int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(193);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1032);
     s->add_token_ids(29892);
     s->add_token_ids(11203);
@@ -26770,6 +26796,7 @@ int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(225);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(4335);
     s->add_token_ids(10569);
     s->add_token_ids(29889);
@@ -27798,6 +27825,7 @@ int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(257);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(670);
     s->add_token_ids(330);
     s->add_token_ids(799);
@@ -28826,6 +28854,7 @@ int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(289);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(13);
     s->add_token_ids(7976);
@@ -29854,6 +29883,7 @@ int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(321);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(21577);
     s->add_token_ids(6494);
     s->add_token_ids(9115);
@@ -30882,6 +30912,7 @@ int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(353);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(287);
     s->add_token_ids(278);
     s->add_token_ids(274);
@@ -31910,6 +31941,7 @@ int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(385);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(4257);
     s->add_token_ids(390);
     s->add_token_ids(735);
@@ -32938,6 +32970,7 @@ int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(417);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29915);
     s->add_token_ids(29879);
     s->add_token_ids(451);
@@ -33966,6 +33999,7 @@ int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(449);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(368);
     s->add_token_ids(10714);
     s->add_token_ids(29889);
@@ -34994,6 +35028,7 @@ int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(481);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(727);
     s->add_token_ids(471);
@@ -36022,6 +36057,7 @@ int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(513);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(366);
     s->add_token_ids(526);
     s->add_token_ids(1811);
@@ -37050,6 +37086,7 @@ int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(545);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2462);
     s->add_token_ids(29892);
     s->add_token_ids(1554);
@@ -38078,6 +38115,7 @@ int M2_Set_F1(M2* message, M2* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(577);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(889);
     s->add_token_ids(523);
     s->add_token_ids(7389);
@@ -39120,10 +39158,16 @@ int M3_Create_F1(M3* message, M3* other_message, std::string* buffer) { return 0
 int M3_Get_F1(M3* message, M3* other_message, std::string* buffer) { return 0; }
 int M3_Destroy_F1(M3* message, M3* other_message, std::string* buffer) { return 0; }
 
+int M3_Reserve_F1(M3* message, M3* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(19);
+  return 0;
+}
+
 int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(2);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(13);
     s->add_token_ids(29908);
     s->add_token_ids(14959);
@@ -40152,6 +40196,7 @@ int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(34);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(20699);
     s->add_token_ids(411);
     s->add_token_ids(278);
@@ -41180,6 +41225,7 @@ int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(66);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7952);
     s->add_token_ids(1244);
     s->add_token_ids(29889);
@@ -42208,6 +42254,7 @@ int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(98);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(28533);
     s->add_token_ids(393);
     s->add_token_ids(565);
@@ -43236,6 +43283,7 @@ int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(130);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7423);
     s->add_token_ids(29889);
     s->add_token_ids(2688);
@@ -44264,6 +44312,7 @@ int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(162);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(14089);
     s->add_token_ids(29889);
@@ -45292,6 +45341,7 @@ int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(194);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(931);
     s->add_token_ids(304);
     s->add_token_ids(748);
@@ -46320,6 +46370,7 @@ int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(226);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(988);
     s->add_token_ids(540);
     s->add_token_ids(750);
@@ -47348,6 +47399,7 @@ int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(258);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(14089);
     s->add_token_ids(411);
     s->add_token_ids(670);
@@ -48376,6 +48428,7 @@ int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(290);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(591);
     s->add_token_ids(817);
@@ -49404,6 +49457,7 @@ int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(322);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1073);
     s->add_token_ids(920);
     s->add_token_ids(304);
@@ -50432,6 +50486,7 @@ int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(354);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(2688);
     s->add_token_ids(925);
@@ -51460,6 +51515,7 @@ int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(386);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7423);
     s->add_token_ids(322);
     s->add_token_ids(1497);
@@ -52488,6 +52544,7 @@ int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(418);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1497);
     s->add_token_ids(7038);
     s->add_token_ids(4518);
@@ -53516,6 +53573,7 @@ int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(450);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29915);
     s->add_token_ids(276);
     s->add_token_ids(9109);
@@ -54544,6 +54602,7 @@ int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(482);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(8023);
     s->add_token_ids(2714);
     s->add_token_ids(1048);
@@ -55572,6 +55631,7 @@ int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(514);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1463);
     s->add_token_ids(1269);
     s->add_token_ids(916);
@@ -56600,6 +56660,7 @@ int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(546);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(8379);
     s->add_token_ids(964);
@@ -57628,6 +57689,7 @@ int M3_Set_F1(M3* message, M3* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(578);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(471);
     s->add_token_ids(1407);
     s->add_token_ids(9796);
@@ -58670,10 +58732,16 @@ int M4_Create_F1(M4* message, M4* other_message, std::string* buffer) { return 0
 int M4_Get_F1(M4* message, M4* other_message, std::string* buffer) { return 0; }
 int M4_Destroy_F1(M4* message, M4* other_message, std::string* buffer) { return 0; }
 
+int M4_Reserve_F1(M4* message, M4* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(19);
+  return 0;
+}
+
 int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(3);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1205);
     s->add_token_ids(29892);
     s->add_token_ids(408);
@@ -59702,6 +59770,7 @@ int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(35);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1105);
     s->add_token_ids(29892);
     s->add_token_ids(540);
@@ -60730,6 +60799,7 @@ int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(67);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(28846);
     s->add_token_ids(471);
     s->add_token_ids(8743);
@@ -61758,6 +61828,7 @@ int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(99);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29973);
     s->add_token_ids(450);
     s->add_token_ids(3050);
@@ -62786,6 +62857,7 @@ int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(131);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(670);
     s->add_token_ids(16823);
     s->add_token_ids(322);
@@ -63814,6 +63886,7 @@ int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(163);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1925);
     s->add_token_ids(278);
     s->add_token_ids(24103);
@@ -64842,6 +64915,7 @@ int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(195);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(365);
     s->add_token_ids(2354);
     s->add_token_ids(4446);
@@ -65870,6 +65944,7 @@ int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(227);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(11621);
     s->add_token_ids(29889);
     s->add_token_ids(940);
@@ -66898,6 +66973,7 @@ int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(259);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(12464);
     s->add_token_ids(322);
     s->add_token_ids(6363);
@@ -67926,6 +68002,7 @@ int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(291);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(10697);
     s->add_token_ids(29889);
     s->add_token_ids(450);
@@ -68954,6 +69031,7 @@ int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(323);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2820);
     s->add_token_ids(29889);
     s->add_token_ids(13);
@@ -69982,6 +70060,7 @@ int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(355);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(11308);
     s->add_token_ids(29889);
     s->add_token_ids(13);
@@ -71010,6 +71089,7 @@ int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(387);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(10680);
     s->add_token_ids(29889);
@@ -72038,6 +72118,7 @@ int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(419);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3192);
     s->add_token_ids(341);
     s->add_token_ids(290);
@@ -73066,6 +73147,7 @@ int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(451);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(17429);
     s->add_token_ids(471);
     s->add_token_ids(9796);
@@ -74094,6 +74176,7 @@ int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(483);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(471);
     s->add_token_ids(263);
     s->add_token_ids(4933);
@@ -75122,6 +75205,7 @@ int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(515);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1497);
     s->add_token_ids(29892);
     s->add_token_ids(376);
@@ -76150,6 +76234,7 @@ int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(547);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(437);
     s->add_token_ids(366);
     s->add_token_ids(864);
@@ -77178,6 +77263,7 @@ int M4_Set_F1(M4* message, M4* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(579);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(887);
     s->add_token_ids(505);
@@ -78220,10 +78306,16 @@ int M5_Create_F1(M5* message, M5* other_message, std::string* buffer) { return 0
 int M5_Get_F1(M5* message, M5* other_message, std::string* buffer) { return 0; }
 int M5_Destroy_F1(M5* message, M5* other_message, std::string* buffer) { return 0; }
 
+int M5_Reserve_F1(M5* message, M5* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(19);
+  return 0;
+}
+
 int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(4);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(577);
     s->add_token_ids(393);
     s->add_token_ids(372);
@@ -79252,6 +79344,7 @@ int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(36);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(4446);
     s->add_token_ids(263);
     s->add_token_ids(4802);
@@ -80280,6 +80373,7 @@ int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(68);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(450);
     s->add_token_ids(413);
@@ -81308,6 +81402,7 @@ int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(100);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3800);
     s->add_token_ids(29889);
     s->add_token_ids(739);
@@ -82336,6 +82431,7 @@ int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(132);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(263);
     s->add_token_ids(4802);
     s->add_token_ids(269);
@@ -83364,6 +83460,7 @@ int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(164);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(376);
     s->add_token_ids(14959);
     s->add_token_ids(29892);
@@ -84392,6 +84489,7 @@ int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(196);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(887);
     s->add_token_ids(881);
@@ -85420,6 +85518,7 @@ int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(228);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(450);
     s->add_token_ids(24354);
@@ -86448,6 +86547,7 @@ int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(260);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(2921);
     s->add_token_ids(3448);
@@ -87476,6 +87576,7 @@ int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(292);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3850);
     s->add_token_ids(13);
     s->add_token_ids(1576);
@@ -88504,6 +88605,7 @@ int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(324);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(761);
     s->add_token_ids(29889);
     s->add_token_ids(13);
@@ -89532,6 +89634,7 @@ int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(356);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1205);
     s->add_token_ids(278);
     s->add_token_ids(16749);
@@ -90560,6 +90663,7 @@ int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(388);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(13);
     s->add_token_ids(13555);
@@ -91588,6 +91692,7 @@ int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(420);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7091);
     s->add_token_ids(14610);
     s->add_token_ids(322);
@@ -92616,6 +92721,7 @@ int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(452);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1576);
     s->add_token_ids(6520);
     s->add_token_ids(338);
@@ -93644,6 +93750,7 @@ int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(484);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(7870);
     s->add_token_ids(29892);
@@ -94672,6 +94779,7 @@ int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(516);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(2462);
     s->add_token_ids(471);
@@ -95700,6 +95808,7 @@ int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(548);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(376);
     s->add_token_ids(29902);
@@ -96728,6 +96837,7 @@ int M5_Set_F1(M5* message, M5* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(580);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(723);
     s->add_token_ids(367);
     s->add_token_ids(670);
@@ -97770,10 +97880,16 @@ int M6_Create_F1(M6* message, M6* other_message, std::string* buffer) { return 0
 int M6_Get_F1(M6* message, M6* other_message, std::string* buffer) { return 0; }
 int M6_Destroy_F1(M6* message, M6* other_message, std::string* buffer) { return 0; }
 
+int M6_Reserve_F1(M6* message, M6* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(19);
+  return 0;
+}
+
 int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(5);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(13);
     s->add_token_ids(29908);
     s->add_token_ids(10605);
@@ -98802,6 +98918,7 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(37);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(450);
     s->add_token_ids(6635);
@@ -99830,6 +99947,7 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(69);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(263);
     s->add_token_ids(4802);
     s->add_token_ids(748);
@@ -100858,6 +100976,7 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(101);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29873);
     s->add_token_ids(11340);
     s->add_token_ids(29889);
@@ -101886,6 +102005,7 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(133);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(263);
     s->add_token_ids(1472);
     s->add_token_ids(29892);
@@ -102914,6 +103034,7 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(165);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(1334);
     s->add_token_ids(508);
@@ -103942,6 +104063,7 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(197);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(376);
     s->add_token_ids(3782);
     s->add_token_ids(29892);
@@ -104970,6 +105092,7 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(229);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1205);
     s->add_token_ids(29892);
     s->add_token_ids(1554);
@@ -105998,6 +106121,7 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(261);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(20285);
     s->add_token_ids(280);
@@ -107026,6 +107150,7 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(293);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(777);
     s->add_token_ids(23150);
     s->add_token_ids(29889);
@@ -108054,6 +108179,7 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(325);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(6515);
     s->add_token_ids(29889);
     s->add_token_ids(7870);
@@ -109082,6 +109208,7 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(357);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(297);
     s->add_token_ids(7551);
     s->add_token_ids(29892);
@@ -110110,6 +110237,7 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(389);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(263);
     s->add_token_ids(12070);
     s->add_token_ids(322);
@@ -111138,6 +111266,7 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(421);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(940);
     s->add_token_ids(4446);
     s->add_token_ids(263);
@@ -112166,6 +112295,7 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(453);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7875);
     s->add_token_ids(29889);
     s->add_token_ids(2);
@@ -113194,6 +113324,7 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(485);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(285);
     s->add_token_ids(21211);
     s->add_token_ids(322);
@@ -114222,6 +114353,7 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(517);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1422);
     s->add_token_ids(23895);
     s->add_token_ids(2017);
@@ -115250,6 +115382,7 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(549);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(9427);
     s->add_token_ids(892);
     s->add_token_ids(1407);
@@ -116278,6 +116411,7 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(581);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(756);
     s->add_token_ids(263);
     s->add_token_ids(3748);
@@ -117320,10 +117454,16 @@ int M7_Create_F1(M7* message, M7* other_message, std::string* buffer) { return 0
 int M7_Get_F1(M7* message, M7* other_message, std::string* buffer) { return 0; }
 int M7_Destroy_F1(M7* message, M7* other_message, std::string* buffer) { return 0; }
 
+int M7_Reserve_F1(M7* message, M7* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(19);
+  return 0;
+}
+
 int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(6);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(9213);
     s->add_token_ids(372);
@@ -118352,6 +118492,7 @@ int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(38);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(739);
     s->add_token_ids(3796);
     s->add_token_ids(29991);
@@ -119380,6 +119521,7 @@ int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(70);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7870);
     s->add_token_ids(322);
     s->add_token_ids(12931);
@@ -120408,6 +120550,7 @@ int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(102);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(372);
     s->add_token_ids(9115);
     s->add_token_ids(29893);
@@ -121436,6 +121579,7 @@ int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(134);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(975);
     s->add_token_ids(304);
     s->add_token_ids(1827);
@@ -122464,6 +122608,7 @@ int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(166);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1849);
     s->add_token_ids(322);
     s->add_token_ids(4687);
@@ -123492,6 +123637,7 @@ int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(198);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(6150);
     s->add_token_ids(322);
     s->add_token_ids(278);
@@ -124520,6 +124666,7 @@ int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(230);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29879);
     s->add_token_ids(19917);
     s->add_token_ids(411);
@@ -125548,6 +125695,7 @@ int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(262);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(12945);
     s->add_token_ids(338);
     s->add_token_ids(2030);
@@ -126576,6 +126724,7 @@ int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(294);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(25448);
     s->add_token_ids(6808);
     s->add_token_ids(814);
@@ -127604,6 +127753,7 @@ int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(326);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(290);
     s->add_token_ids(4433);
     s->add_token_ids(29892);
@@ -128632,6 +128782,7 @@ int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(358);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(22804);
     s->add_token_ids(29892);
     s->add_token_ids(727);
@@ -129660,6 +129811,7 @@ int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(390);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1022);
     s->add_token_ids(7091);
     s->add_token_ids(1407);
@@ -130688,6 +130840,7 @@ int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(422);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(931);
     s->add_token_ids(8743);
     s->add_token_ids(4208);
@@ -131716,6 +131869,7 @@ int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(454);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(5643);
     s->add_token_ids(902);
     s->add_token_ids(2820);
@@ -132744,6 +132898,7 @@ int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(486);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(10401);
     s->add_token_ids(896);
     s->add_token_ids(2355);
@@ -133772,6 +133927,7 @@ int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(518);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(14225);
     s->add_token_ids(6433);
@@ -134800,6 +134956,7 @@ int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(550);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(18786);
     s->add_token_ids(29889);
     s->add_token_ids(13);
@@ -135828,6 +135985,7 @@ int M7_Set_F1(M7* message, M7* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(582);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(940);
     s->add_token_ids(1258);
@@ -136870,10 +137028,16 @@ int M8_Create_F1(M8* message, M8* other_message, std::string* buffer) { return 0
 int M8_Get_F1(M8* message, M8* other_message, std::string* buffer) { return 0; }
 int M8_Destroy_F1(M8* message, M8* other_message, std::string* buffer) { return 0; }
 
+int M8_Reserve_F1(M8* message, M8* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(19);
+  return 0;
+}
+
 int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(7);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(3118);
     s->add_token_ids(2462);
@@ -137902,6 +138066,7 @@ int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(39);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(13);
     s->add_token_ids(21599);
@@ -138930,6 +139095,7 @@ int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(71);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(4459);
     s->add_token_ids(289);
     s->add_token_ids(4395);
@@ -139958,6 +140124,7 @@ int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(103);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3512);
     s->add_token_ids(1623);
     s->add_token_ids(29889);
@@ -140986,6 +141153,7 @@ int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(135);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(5918);
     s->add_token_ids(6350);
     s->add_token_ids(304);
@@ -142014,6 +142182,7 @@ int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(167);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(931);
     s->add_token_ids(29892);
     s->add_token_ids(727);
@@ -143042,6 +143211,7 @@ int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(199);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(727);
     s->add_token_ids(338);
     s->add_token_ids(263);
@@ -144070,6 +144240,7 @@ int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(231);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1067);
     s->add_token_ids(388);
     s->add_token_ids(306);
@@ -145098,6 +145269,7 @@ int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(263);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29885);
     s->add_token_ids(7423);
     s->add_token_ids(29892);
@@ -146126,6 +146298,7 @@ int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(295);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1754);
     s->add_token_ids(963);
     s->add_token_ids(9796);
@@ -147154,6 +147327,7 @@ int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(327);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2296);
     s->add_token_ids(1258);
     s->add_token_ids(451);
@@ -148182,6 +148356,7 @@ int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(359);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1073);
     s->add_token_ids(825);
     s->add_token_ids(304);
@@ -149210,6 +149385,7 @@ int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(391);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29991);
     s->add_token_ids(2803);
     s->add_token_ids(29915);
@@ -150238,6 +150414,7 @@ int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(423);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(4208);
     s->add_token_ids(29889);
     s->add_token_ids(2);
@@ -151266,6 +151443,7 @@ int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(455);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(18012);
     s->add_token_ids(304);
     s->add_token_ids(1065);
@@ -152294,6 +152472,7 @@ int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(487);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(727);
     s->add_token_ids(471);
     s->add_token_ids(263);
@@ -153322,6 +153501,7 @@ int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(519);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(896);
     s->add_token_ids(892);
     s->add_token_ids(8743);
@@ -154350,6 +154530,7 @@ int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(551);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1584);
     s->add_token_ids(1506);
     s->add_token_ids(14643);
@@ -155378,6 +155559,7 @@ int M8_Set_F1(M8* message, M8* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(583);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(304);
     s->add_token_ids(278);
     s->add_token_ids(470);
@@ -156420,10 +156602,16 @@ int M9_Create_F1(M9* message, M9* other_message, std::string* buffer) { return 0
 int M9_Get_F1(M9* message, M9* other_message, std::string* buffer) { return 0; }
 int M9_Destroy_F1(M9* message, M9* other_message, std::string* buffer) { return 0; }
 
+int M9_Reserve_F1(M9* message, M9* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(19);
+  return 0;
+}
+
 int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(8);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29915);
     s->add_token_ids(29873);
     s->add_token_ids(4480);
@@ -157452,6 +157640,7 @@ int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(40);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2462);
     s->add_token_ids(29892);
     s->add_token_ids(3685);
@@ -158480,6 +158669,7 @@ int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(72);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(411);
     s->add_token_ids(278);
     s->add_token_ids(4802);
@@ -159508,6 +159698,7 @@ int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(104);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(22910);
     s->add_token_ids(696);
@@ -160536,6 +160727,7 @@ int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(136);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(12624);
     s->add_token_ids(373);
     s->add_token_ids(278);
@@ -161564,6 +161756,7 @@ int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(168);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(28674);
     s->add_token_ids(322);
     s->add_token_ids(4335);
@@ -162592,6 +162785,7 @@ int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(200);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7423);
     s->add_token_ids(29892);
     s->add_token_ids(4111);
@@ -163620,6 +163814,7 @@ int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(232);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7679);
     s->add_token_ids(3850);
     s->add_token_ids(450);
@@ -164648,6 +164843,7 @@ int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(264);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2714);
     s->add_token_ids(310);
     s->add_token_ids(385);
@@ -165676,6 +165872,7 @@ int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(296);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2296);
     s->add_token_ids(4433);
     s->add_token_ids(5918);
@@ -166704,6 +166901,7 @@ int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(328);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(17623);
     s->add_token_ids(545);
     s->add_token_ids(29889);
@@ -167732,6 +167930,7 @@ int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(360);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(2688);
     s->add_token_ids(3897);
@@ -168760,6 +168959,7 @@ int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(392);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7256);
     s->add_token_ids(29889);
     s->add_token_ids(7870);
@@ -169788,6 +169988,7 @@ int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(424);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(263);
     s->add_token_ids(11203);
     s->add_token_ids(4257);
@@ -170816,6 +171017,7 @@ int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(456);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3250);
     s->add_token_ids(29889);
     s->add_token_ids(739);
@@ -171844,6 +172046,7 @@ int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(488);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(2);
     s->add_token_ids(1);
@@ -172872,6 +173075,7 @@ int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(520);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2688);
     s->add_token_ids(8459);
     s->add_token_ids(304);
@@ -173900,6 +174104,7 @@ int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(552);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(577);
     s->add_token_ids(1880);
     s->add_token_ids(393);
@@ -174928,6 +175133,7 @@ int M9_Set_F1(M9* message, M9* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(584);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3814);
     s->add_token_ids(29889);
     s->add_token_ids(2296);
@@ -175970,10 +176176,16 @@ int M10_Create_F1(M10* message, M10* other_message, std::string* buffer) { retur
 int M10_Get_F1(M10* message, M10* other_message, std::string* buffer) { return 0; }
 int M10_Destroy_F1(M10* message, M10* other_message, std::string* buffer) { return 0; }
 
+int M10_Reserve_F1(M10* message, M10* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(19);
+  return 0;
+}
+
 int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(9);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(541);
     s->add_token_ids(27661);
     s->add_token_ids(2215);
@@ -177002,6 +177214,7 @@ int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(41);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(13);
     s->add_token_ids(13711);
@@ -178030,6 +178243,7 @@ int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(73);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(3118);
     s->add_token_ids(2462);
@@ -179058,6 +179272,7 @@ int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(105);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(1900);
     s->add_token_ids(310);
@@ -180086,6 +180301,7 @@ int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(137);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(411);
     s->add_token_ids(263);
     s->add_token_ids(8287);
@@ -181114,6 +181330,7 @@ int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(169);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(4266);
     s->add_token_ids(2655);
     s->add_token_ids(29889);
@@ -182142,6 +182359,7 @@ int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(201);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(884);
     s->add_token_ids(14610);
     s->add_token_ids(29889);
@@ -183170,6 +183388,7 @@ int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(233);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1075);
     s->add_token_ids(4459);
     s->add_token_ids(2253);
@@ -184198,6 +184417,7 @@ int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(265);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(18012);
     s->add_token_ids(902);
     s->add_token_ids(7035);
@@ -185226,6 +185446,7 @@ int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(297);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(940);
     s->add_token_ids(1497);
@@ -186254,6 +186475,7 @@ int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(329);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(411);
     s->add_token_ids(670);
     s->add_token_ids(715);
@@ -187282,6 +187504,7 @@ int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(361);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(5858);
     s->add_token_ids(1258);
     s->add_token_ids(451);
@@ -188310,6 +188533,7 @@ int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(393);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(8287);
     s->add_token_ids(29889);
@@ -189338,6 +189562,7 @@ int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(425);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(9999);
     s->add_token_ids(29892);
@@ -190366,6 +190591,7 @@ int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(457);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(714);
     s->add_token_ids(29889);
     s->add_token_ids(2439);
@@ -191394,6 +191620,7 @@ int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(489);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(304);
     s->add_token_ids(443);
     s->add_token_ids(908);
@@ -192422,6 +192649,7 @@ int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(521);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(7870);
     s->add_token_ids(18318);
@@ -193450,6 +193678,7 @@ int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(553);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(750);
     s->add_token_ids(263);
@@ -194478,6 +194707,7 @@ int M10_Set_F1(M10* message, M10* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(585);
+    s->mutable_token_ids()->Reserve(960);
     s->add_token_ids(2688);
     s->add_token_ids(1476);
     s->add_token_ids(263);
@@ -195456,10 +195686,16 @@ int M11_Create_F1(M11* message, M11* other_message, std::string* buffer) { retur
 int M11_Get_F1(M11* message, M11* other_message, std::string* buffer) { return 0; }
 int M11_Destroy_F1(M11* message, M11* other_message, std::string* buffer) { return 0; }
 
+int M11_Reserve_F1(M11* message, M11* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M11_Set_F1(M11* message, M11* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(10);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(376);
     s->add_token_ids(22762);
@@ -196488,6 +196724,7 @@ int M11_Set_F1(M11* message, M11* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(42);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(1105);
     s->add_token_ids(29892);
@@ -197516,6 +197753,7 @@ int M11_Set_F1(M11* message, M11* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(74);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(9563);
     s->add_token_ids(1554);
     s->add_token_ids(4100);
@@ -198544,6 +198782,7 @@ int M11_Set_F1(M11* message, M11* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(106);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(471);
     s->add_token_ids(451);
     s->add_token_ids(9796);
@@ -199572,6 +199811,7 @@ int M11_Set_F1(M11* message, M11* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(138);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(16978);
     s->add_token_ids(29889);
     s->add_token_ids(450);
@@ -200600,6 +200840,7 @@ int M11_Set_F1(M11* message, M11* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(170);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2462);
     s->add_token_ids(29892);
     s->add_token_ids(263);
@@ -201628,6 +201869,7 @@ int M11_Set_F1(M11* message, M11* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(202);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(263);
     s->add_token_ids(2319);
     s->add_token_ids(4726);
@@ -202656,6 +202898,7 @@ int M11_Set_F1(M11* message, M11* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(234);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(304);
     s->add_token_ids(2337);
     s->add_token_ids(367);
@@ -203684,6 +203927,7 @@ int M11_Set_F1(M11* message, M11* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(266);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(805);
     s->add_token_ids(15048);
     s->add_token_ids(1554);
@@ -204712,6 +204956,7 @@ int M11_Set_F1(M11* message, M11* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(298);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(2688);
     s->add_token_ids(23289);
@@ -205740,6 +205985,7 @@ int M11_Set_F1(M11* message, M11* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(330);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2462);
     s->add_token_ids(29892);
     s->add_token_ids(372);
@@ -206768,6 +207014,7 @@ int M11_Set_F1(M11* message, M11* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(362);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2);
     s->add_token_ids(1);
     s->add_token_ids(9038);
@@ -207796,6 +208043,7 @@ int M11_Set_F1(M11* message, M11* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(394);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(304);
     s->add_token_ids(5735);
     s->add_token_ids(297);
@@ -208824,6 +209072,7 @@ int M11_Set_F1(M11* message, M11* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(426);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(670);
     s->add_token_ids(270);
     s->add_token_ids(328);
@@ -209852,6 +210101,7 @@ int M11_Set_F1(M11* message, M11* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(458);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(540);
     s->add_token_ids(3614);
@@ -210880,6 +211130,7 @@ int M11_Set_F1(M11* message, M11* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(490);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(373);
     s->add_token_ids(29892);
     s->add_token_ids(5918);
@@ -211908,6 +212159,7 @@ int M11_Set_F1(M11* message, M11* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(522);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(540);
     s->add_token_ids(471);
     s->add_token_ids(451);
@@ -212936,6 +213188,7 @@ int M11_Set_F1(M11* message, M11* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(554);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(376);
     s->add_token_ids(29902);
     s->add_token_ids(674);
@@ -213978,10 +214231,16 @@ int M12_Create_F1(M12* message, M12* other_message, std::string* buffer) { retur
 int M12_Get_F1(M12* message, M12* other_message, std::string* buffer) { return 0; }
 int M12_Destroy_F1(M12* message, M12* other_message, std::string* buffer) { return 0; }
 
+int M12_Reserve_F1(M12* message, M12* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M12_Set_F1(M12* message, M12* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(11);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(727);
     s->add_token_ids(471);
     s->add_token_ids(263);
@@ -215010,6 +215269,7 @@ int M12_Set_F1(M12* message, M12* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(43);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(545);
     s->add_token_ids(29892);
     s->add_token_ids(2217);
@@ -216038,6 +216298,7 @@ int M12_Set_F1(M12* message, M12* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(75);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3850);
     s->add_token_ids(13);
     s->add_token_ids(18650);
@@ -217066,6 +217327,7 @@ int M12_Set_F1(M12* message, M12* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(107);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3850);
     s->add_token_ids(3938);
     s->add_token_ids(273);
@@ -218094,6 +218356,7 @@ int M12_Set_F1(M12* message, M12* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(139);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(297);
     s->add_token_ids(278);
     s->add_token_ids(4799);
@@ -219122,6 +219385,7 @@ int M12_Set_F1(M12* message, M12* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(171);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(14610);
     s->add_token_ids(29889);
     s->add_token_ids(2688);
@@ -220150,6 +220414,7 @@ int M12_Set_F1(M12* message, M12* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(203);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1925);
     s->add_token_ids(372);
     s->add_token_ids(2978);
@@ -221178,6 +221443,7 @@ int M12_Set_F1(M12* message, M12* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(235);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(11203);
     s->add_token_ids(2000);
     s->add_token_ids(4121);
@@ -222206,6 +222472,7 @@ int M12_Set_F1(M12* message, M12* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(267);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(471);
     s->add_token_ids(21863);
     s->add_token_ids(292);
@@ -223234,6 +223501,7 @@ int M12_Set_F1(M12* message, M12* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(299);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(701);
     s->add_token_ids(278);
     s->add_token_ids(29574);
@@ -224262,6 +224530,7 @@ int M12_Set_F1(M12* message, M12* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(331);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2319);
     s->add_token_ids(29889);
     s->add_token_ids(13);
@@ -225290,6 +225559,7 @@ int M12_Set_F1(M12* message, M12* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(363);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(940);
     s->add_token_ids(4433);
     s->add_token_ids(670);
@@ -226318,6 +226588,7 @@ int M12_Set_F1(M12* message, M12* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(395);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(263);
     s->add_token_ids(2654);
     s->add_token_ids(2594);
@@ -227346,6 +227617,7 @@ int M12_Set_F1(M12* message, M12* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(427);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(12024);
     s->add_token_ids(29915);
     s->add_token_ids(29879);
@@ -228374,6 +228646,7 @@ int M12_Set_F1(M12* message, M12* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(459);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(376);
     s->add_token_ids(29902);
     s->add_token_ids(4446);
@@ -229402,6 +229675,7 @@ int M12_Set_F1(M12* message, M12* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(491);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2090);
     s->add_token_ids(29892);
     s->add_token_ids(541);
@@ -230430,6 +230704,7 @@ int M12_Set_F1(M12* message, M12* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(523);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(769);
     s->add_token_ids(8459);
     s->add_token_ids(304);
@@ -231458,6 +231733,7 @@ int M12_Set_F1(M12* message, M12* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(555);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(28846);
     s->add_token_ids(29991);
@@ -232500,10 +232776,16 @@ int M13_Create_F1(M13* message, M13* other_message, std::string* buffer) { retur
 int M13_Get_F1(M13* message, M13* other_message, std::string* buffer) { return 0; }
 int M13_Destroy_F1(M13* message, M13* other_message, std::string* buffer) { return 0; }
 
+int M13_Reserve_F1(M13* message, M13* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M13_Set_F1(M13* message, M13* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(12);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(472);
     s->add_token_ids(1706);
     s->add_token_ids(327);
@@ -233532,6 +233814,7 @@ int M13_Set_F1(M13* message, M13* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(44);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(16823);
     s->add_token_ids(1357);
     s->add_token_ids(1497);
@@ -234560,6 +234843,7 @@ int M13_Set_F1(M13* message, M13* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(76);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(670);
     s->add_token_ids(15709);
     s->add_token_ids(24706);
@@ -235588,6 +235872,7 @@ int M13_Set_F1(M13* message, M13* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(108);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(270);
     s->add_token_ids(466);
     s->add_token_ids(1537);
@@ -236616,6 +236901,7 @@ int M13_Set_F1(M13* message, M13* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(140);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29891);
     s->add_token_ids(5643);
     s->add_token_ids(372);
@@ -237644,6 +237930,7 @@ int M13_Set_F1(M13* message, M13* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(172);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(10401);
     s->add_token_ids(540);
     s->add_token_ids(11977);
@@ -238672,6 +238959,7 @@ int M13_Set_F1(M13* message, M13* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(204);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(940);
     s->add_token_ids(471);
     s->add_token_ids(577);
@@ -239700,6 +239988,7 @@ int M13_Set_F1(M13* message, M13* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(236);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(2);
     s->add_token_ids(1);
@@ -240728,6 +241017,7 @@ int M13_Set_F1(M13* message, M13* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(268);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1975);
     s->add_token_ids(1623);
     s->add_token_ids(322);
@@ -241756,6 +242046,7 @@ int M13_Set_F1(M13* message, M13* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(300);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(3575);
     s->add_token_ids(16823);
@@ -242784,6 +243075,7 @@ int M13_Set_F1(M13* message, M13* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(332);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(385);
     s->add_token_ids(2030);
     s->add_token_ids(11379);
@@ -243812,6 +244104,7 @@ int M13_Set_F1(M13* message, M13* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(364);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1938);
     s->add_token_ids(366);
     s->add_token_ids(864);
@@ -244840,6 +245133,7 @@ int M13_Set_F1(M13* message, M13* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(396);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2180);
     s->add_token_ids(278);
     s->add_token_ids(1095);
@@ -245868,6 +246162,7 @@ int M13_Set_F1(M13* message, M13* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(428);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1075);
     s->add_token_ids(29889);
     s->add_token_ids(940);
@@ -246896,6 +247191,7 @@ int M13_Set_F1(M13* message, M13* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(460);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7245);
     s->add_token_ids(29887);
     s->add_token_ids(482);
@@ -247924,6 +248220,7 @@ int M13_Set_F1(M13* message, M13* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(492);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(5318);
     s->add_token_ids(4208);
     s->add_token_ids(29892);
@@ -248952,6 +249249,7 @@ int M13_Set_F1(M13* message, M13* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(524);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1497);
     s->add_token_ids(29892);
     s->add_token_ids(376);
@@ -249980,6 +250278,7 @@ int M13_Set_F1(M13* message, M13* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(556);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(9796);
     s->add_token_ids(29889);
@@ -251022,10 +251321,16 @@ int M14_Create_F1(M14* message, M14* other_message, std::string* buffer) { retur
 int M14_Get_F1(M14* message, M14* other_message, std::string* buffer) { return 0; }
 int M14_Destroy_F1(M14* message, M14* other_message, std::string* buffer) { return 0; }
 
+int M14_Reserve_F1(M14* message, M14* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M14_Set_F1(M14* message, M14* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(13);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(697);
     s->add_token_ids(29889);
     s->add_token_ids(2688);
@@ -252054,6 +252359,7 @@ int M14_Set_F1(M14* message, M14* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(45);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(682);
     s->add_token_ids(29889);
     s->add_token_ids(2688);
@@ -253082,6 +253388,7 @@ int M14_Set_F1(M14* message, M14* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(77);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(739);
     s->add_token_ids(4446);
@@ -254110,6 +254417,7 @@ int M14_Set_F1(M14* message, M14* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(109);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(304);
     s->add_token_ids(1371);
     s->add_token_ids(5941);
@@ -255138,6 +255446,7 @@ int M14_Set_F1(M14* message, M14* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(141);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1126);
     s->add_token_ids(896);
     s->add_token_ids(5318);
@@ -256166,6 +256475,7 @@ int M14_Set_F1(M14* message, M14* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(173);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1);
     s->add_token_ids(9038);
     s->add_token_ids(2501);
@@ -257194,6 +257504,7 @@ int M14_Set_F1(M14* message, M14* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(205);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(263);
     s->add_token_ids(931);
     s->add_token_ids(29892);
@@ -258222,6 +258533,7 @@ int M14_Set_F1(M14* message, M14* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(237);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3512);
     s->add_token_ids(304);
     s->add_token_ids(278);
@@ -259250,6 +259562,7 @@ int M14_Set_F1(M14* message, M14* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(269);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(12307);
     s->add_token_ids(363);
     s->add_token_ids(670);
@@ -260278,6 +260591,7 @@ int M14_Set_F1(M14* message, M14* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(301);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(540);
     s->add_token_ids(2714);
     s->add_token_ids(372);
@@ -261306,6 +261620,7 @@ int M14_Set_F1(M14* message, M14* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(333);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2518);
     s->add_token_ids(7091);
     s->add_token_ids(26230);
@@ -262334,6 +262649,7 @@ int M14_Set_F1(M14* message, M14* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(365);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1706);
     s->add_token_ids(327);
     s->add_token_ids(1497);
@@ -263362,6 +263678,7 @@ int M14_Set_F1(M14* message, M14* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(397);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(21682);
     s->add_token_ids(372);
     s->add_token_ids(29889);
@@ -264390,6 +264707,7 @@ int M14_Set_F1(M14* message, M14* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(429);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(338);
     s->add_token_ids(451);
     s->add_token_ids(923);
@@ -265418,6 +265736,7 @@ int M14_Set_F1(M14* message, M14* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(461);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1708);
     s->add_token_ids(373);
     s->add_token_ids(278);
@@ -266446,6 +266765,7 @@ int M14_Set_F1(M14* message, M14* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(493);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(4357);
     s->add_token_ids(592);
     s->add_token_ids(29889);
@@ -267474,6 +267794,7 @@ int M14_Set_F1(M14* message, M14* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(525);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(304);
     s->add_token_ids(29891);
@@ -268502,6 +268823,7 @@ int M14_Set_F1(M14* message, M14* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(557);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2820);
     s->add_token_ids(322);
     s->add_token_ids(4446);
@@ -269544,10 +269866,16 @@ int M15_Create_F1(M15* message, M15* other_message, std::string* buffer) { retur
 int M15_Get_F1(M15* message, M15* other_message, std::string* buffer) { return 0; }
 int M15_Destroy_F1(M15* message, M15* other_message, std::string* buffer) { return 0; }
 
+int M15_Reserve_F1(M15* message, M15* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M15_Set_F1(M15* message, M15* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(14);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(411);
     s->add_token_ids(963);
     s->add_token_ids(29889);
@@ -270576,6 +270904,7 @@ int M15_Set_F1(M15* message, M15* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(46);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(727);
     s->add_token_ids(471);
@@ -271604,6 +271933,7 @@ int M15_Set_F1(M15* message, M15* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(78);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(322);
     s->add_token_ids(7146);
@@ -272632,6 +272962,7 @@ int M15_Set_F1(M15* message, M15* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(110);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(304);
     s->add_token_ids(29891);
     s->add_token_ids(29991);
@@ -273660,6 +273991,7 @@ int M15_Set_F1(M15* message, M15* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(142);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(25156);
     s->add_token_ids(322);
     s->add_token_ids(1497);
@@ -274688,6 +275020,7 @@ int M15_Set_F1(M15* message, M15* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(174);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(6567);
     s->add_token_ids(29889);
@@ -275716,6 +276049,7 @@ int M15_Set_F1(M15* message, M15* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(206);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(13);
     s->add_token_ids(6716);
     s->add_token_ids(2462);
@@ -276744,6 +277078,7 @@ int M15_Set_F1(M15* message, M15* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(238);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1);
     s->add_token_ids(9038);
     s->add_token_ids(2501);
@@ -277772,6 +278107,7 @@ int M15_Set_F1(M15* message, M15* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(270);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1145);
     s->add_token_ids(368);
     s->add_token_ids(29892);
@@ -278800,6 +279136,7 @@ int M15_Set_F1(M15* message, M15* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(302);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3512);
     s->add_token_ids(304);
     s->add_token_ids(278);
@@ -279828,6 +280165,7 @@ int M15_Set_F1(M15* message, M15* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(334);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(263);
     s->add_token_ids(4802);
     s->add_token_ids(8424);
@@ -280856,6 +281194,7 @@ int M15_Set_F1(M15* message, M15* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(366);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(528);
     s->add_token_ids(4901);
     s->add_token_ids(322);
@@ -281884,6 +282223,7 @@ int M15_Set_F1(M15* message, M15* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(398);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(2);
     s->add_token_ids(1);
@@ -282912,6 +283252,7 @@ int M15_Set_F1(M15* message, M15* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(430);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(5162);
     s->add_token_ids(784);
@@ -283940,6 +284281,7 @@ int M15_Set_F1(M15* message, M15* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(462);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(304);
     s->add_token_ids(1708);
     s->add_token_ids(411);
@@ -284968,6 +285310,7 @@ int M15_Set_F1(M15* message, M15* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(494);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1334);
     s->add_token_ids(1818);
     s->add_token_ids(2125);
@@ -285996,6 +286339,7 @@ int M15_Set_F1(M15* message, M15* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(526);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(4094);
     s->add_token_ids(364);
     s->add_token_ids(15392);
@@ -287024,6 +287368,7 @@ int M15_Set_F1(M15* message, M15* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(558);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(376);
     s->add_token_ids(3782);
@@ -288066,10 +288411,16 @@ int M16_Create_F1(M16* message, M16* other_message, std::string* buffer) { retur
 int M16_Get_F1(M16* message, M16* other_message, std::string* buffer) { return 0; }
 int M16_Destroy_F1(M16* message, M16* other_message, std::string* buffer) { return 0; }
 
+int M16_Reserve_F1(M16* message, M16* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M16_Set_F1(M16* message, M16* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(15);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(372);
     s->add_token_ids(1258);
     s->add_token_ids(451);
@@ -289098,6 +289449,7 @@ int M16_Set_F1(M16* message, M16* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(47);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(263);
     s->add_token_ids(1108);
     s->add_token_ids(29889);
@@ -290126,6 +290478,7 @@ int M16_Set_F1(M16* message, M16* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(79);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(540);
     s->add_token_ids(2355);
     s->add_token_ids(278);
@@ -291154,6 +291507,7 @@ int M16_Set_F1(M16* message, M16* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(111);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(368);
     s->add_token_ids(29889);
     s->add_token_ids(3834);
@@ -292182,6 +292536,7 @@ int M16_Set_F1(M16* message, M16* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(143);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(2688);
     s->add_token_ids(5318);
@@ -293210,6 +293565,7 @@ int M16_Set_F1(M16* message, M16* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(175);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(304);
     s->add_token_ids(1074);
     s->add_token_ids(278);
@@ -294238,6 +294594,7 @@ int M16_Set_F1(M16* message, M16* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(207);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(592);
     s->add_token_ids(470);
     s->add_token_ids(5019);
@@ -295266,6 +295623,7 @@ int M16_Set_F1(M16* message, M16* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(239);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(887);
     s->add_token_ids(7952);
     s->add_token_ids(1244);
@@ -296294,6 +296652,7 @@ int M16_Set_F1(M16* message, M16* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(271);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29891);
     s->add_token_ids(29991);
     s->add_token_ids(450);
@@ -297322,6 +297681,7 @@ int M16_Set_F1(M16* message, M16* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(303);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(686);
     s->add_token_ids(1250);
     s->add_token_ids(322);
@@ -298350,6 +298710,7 @@ int M16_Set_F1(M16* message, M16* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(335);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(376);
     s->add_token_ids(25271);
@@ -299378,6 +299739,7 @@ int M16_Set_F1(M16* message, M16* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(367);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(896);
     s->add_token_ids(3512);
@@ -300406,6 +300768,7 @@ int M16_Set_F1(M16* message, M16* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(399);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2222);
     s->add_token_ids(29889);
     s->add_token_ids(2296);
@@ -301434,6 +301797,7 @@ int M16_Set_F1(M16* message, M16* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(431);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29908);
     s->add_token_ids(18567);
     s->add_token_ids(3685);
@@ -302462,6 +302826,7 @@ int M16_Set_F1(M16* message, M16* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(463);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(343);
     s->add_token_ids(468);
     s->add_token_ids(4227);
@@ -303490,6 +303855,7 @@ int M16_Set_F1(M16* message, M16* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(495);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1708);
     s->add_token_ids(411);
     s->add_token_ids(278);
@@ -304518,6 +304884,7 @@ int M16_Set_F1(M16* message, M16* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(527);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(892);
     s->add_token_ids(1407);
     s->add_token_ids(12758);
@@ -305546,6 +305913,7 @@ int M16_Set_F1(M16* message, M16* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(559);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(263);
     s->add_token_ids(931);
     s->add_token_ids(29892);
@@ -306588,10 +306956,16 @@ int M17_Create_F1(M17* message, M17* other_message, std::string* buffer) { retur
 int M17_Get_F1(M17* message, M17* other_message, std::string* buffer) { return 0; }
 int M17_Destroy_F1(M17* message, M17* other_message, std::string* buffer) { return 0; }
 
+int M17_Reserve_F1(M17* message, M17* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M17_Set_F1(M17* message, M17* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(16);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1407);
     s->add_token_ids(7575);
     s->add_token_ids(322);
@@ -307620,6 +307994,7 @@ int M17_Set_F1(M17* message, M17* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(48);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(450);
     s->add_token_ids(11199);
@@ -308648,6 +309023,7 @@ int M17_Set_F1(M17* message, M17* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(80);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(471);
     s->add_token_ids(18345);
     s->add_token_ids(29892);
@@ -309676,6 +310052,7 @@ int M17_Set_F1(M17* message, M17* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(112);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(14731);
     s->add_token_ids(310);
     s->add_token_ids(278);
@@ -310704,6 +311081,7 @@ int M17_Set_F1(M17* message, M17* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(144);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(338);
     s->add_token_ids(884);
     s->add_token_ids(7423);
@@ -311732,6 +312110,7 @@ int M17_Set_F1(M17* message, M17* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(176);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(471);
     s->add_token_ids(263);
     s->add_token_ids(2217);
@@ -312760,6 +313139,7 @@ int M17_Set_F1(M17* message, M17* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(208);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(13);
     s->add_token_ids(29931);
     s->add_token_ids(1008);
@@ -313788,6 +314168,7 @@ int M17_Set_F1(M17* message, M17* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(240);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29902);
     s->add_token_ids(674);
     s->add_token_ids(451);
@@ -314816,6 +315197,7 @@ int M17_Set_F1(M17* message, M17* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(272);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2);
     s->add_token_ids(1);
     s->add_token_ids(9038);
@@ -315844,6 +316226,7 @@ int M17_Set_F1(M17* message, M17* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(304);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2654);
     s->add_token_ids(322);
     s->add_token_ids(3623);
@@ -316872,6 +317255,7 @@ int M17_Set_F1(M17* message, M17* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(336);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(376);
     s->add_token_ids(11008);
     s->add_token_ids(526);
@@ -317900,6 +318284,7 @@ int M17_Set_F1(M17* message, M17* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(368);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(380);
     s->add_token_ids(1466);
     s->add_token_ids(29891);
@@ -318928,6 +319313,7 @@ int M17_Set_F1(M17* message, M17* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(400);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(892);
     s->add_token_ids(8743);
     s->add_token_ids(297);
@@ -319956,6 +320342,7 @@ int M17_Set_F1(M17* message, M17* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(432);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(11008);
     s->add_token_ids(437);
     s->add_token_ids(366);
@@ -320984,6 +321371,7 @@ int M17_Set_F1(M17* message, M17* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(464);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(459);
     s->add_token_ids(538);
     s->add_token_ids(29892);
@@ -322012,6 +322400,7 @@ int M17_Set_F1(M17* message, M17* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(496);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(3614);
     s->add_token_ids(1075);
@@ -323040,6 +323429,7 @@ int M17_Set_F1(M17* message, M17* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(528);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(2688);
     s->add_token_ids(892);
@@ -324068,6 +324458,7 @@ int M17_Set_F1(M17* message, M17* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(560);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1258);
     s->add_token_ids(451);
     s->add_token_ids(763);
@@ -325110,10 +325501,16 @@ int M18_Create_F1(M18* message, M18* other_message, std::string* buffer) { retur
 int M18_Get_F1(M18* message, M18* other_message, std::string* buffer) { return 0; }
 int M18_Destroy_F1(M18* message, M18* other_message, std::string* buffer) { return 0; }
 
+int M18_Reserve_F1(M18* message, M18* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M18_Set_F1(M18* message, M18* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(17);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(376);
     s->add_token_ids(29931);
     s->add_token_ids(2354);
@@ -326142,6 +326539,7 @@ int M18_Set_F1(M18* message, M18* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(49);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(11199);
     s->add_token_ids(750);
     s->add_token_ids(263);
@@ -327170,6 +327568,7 @@ int M18_Set_F1(M18* message, M18* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(81);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7358);
     s->add_token_ids(29892);
     s->add_token_ids(577);
@@ -328198,6 +328597,7 @@ int M18_Set_F1(M18* message, M18* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(113);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2296);
     s->add_token_ids(23051);
     s->add_token_ids(902);
@@ -329226,6 +329626,7 @@ int M18_Set_F1(M18* message, M18* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(145);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(450);
     s->add_token_ids(2305);
     s->add_token_ids(892);
@@ -330254,6 +330655,7 @@ int M18_Set_F1(M18* message, M18* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(177);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(12507);
     s->add_token_ids(346);
     s->add_token_ids(29889);
@@ -331282,6 +331684,7 @@ int M18_Set_F1(M18* message, M18* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(209);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(18423);
     s->add_token_ids(322);
     s->add_token_ids(896);
@@ -332310,6 +332713,7 @@ int M18_Set_F1(M18* message, M18* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(241);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(304);
     s->add_token_ids(278);
     s->add_token_ids(5970);
@@ -333338,6 +333742,7 @@ int M18_Set_F1(M18* message, M18* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(273);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(727);
     s->add_token_ids(471);
@@ -334366,6 +334771,7 @@ int M18_Set_F1(M18* message, M18* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(305);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(670);
     s->add_token_ids(805);
     s->add_token_ids(21705);
@@ -335394,6 +335800,7 @@ int M18_Set_F1(M18* message, M18* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(337);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(508);
     s->add_token_ids(1207);
     s->add_token_ids(263);
@@ -336422,6 +336829,7 @@ int M18_Set_F1(M18* message, M18* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(369);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(376);
     s->add_token_ids(14959);
@@ -337450,6 +337858,7 @@ int M18_Set_F1(M18* message, M18* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(401);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29871);
     s->add_token_ids(13);
     s->add_token_ids(29908);
@@ -338478,6 +338887,7 @@ int M18_Set_F1(M18* message, M18* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(433);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(445);
     s->add_token_ids(6592);
     s->add_token_ids(29889);
@@ -339506,6 +339916,7 @@ int M18_Set_F1(M18* message, M18* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(465);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(3474);
     s->add_token_ids(14455);
@@ -340534,6 +340945,7 @@ int M18_Set_F1(M18* message, M18* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(497);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1009);
     s->add_token_ids(15874);
     s->add_token_ids(322);
@@ -341562,6 +341974,7 @@ int M18_Set_F1(M18* message, M18* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(529);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(541);
     s->add_token_ids(306);
@@ -342590,6 +343003,7 @@ int M18_Set_F1(M18* message, M18* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(561);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(373);
     s->add_token_ids(902);
     s->add_token_ids(2343);
@@ -343632,10 +344046,16 @@ int M19_Create_F1(M19* message, M19* other_message, std::string* buffer) { retur
 int M19_Get_F1(M19* message, M19* other_message, std::string* buffer) { return 0; }
 int M19_Destroy_F1(M19* message, M19* other_message, std::string* buffer) { return 0; }
 
+int M19_Reserve_F1(M19* message, M19* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M19_Set_F1(M19* message, M19* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(18);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(263);
     s->add_token_ids(17343);
     s->add_token_ids(29889);
@@ -344664,6 +345084,7 @@ int M19_Set_F1(M19* message, M19* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(50);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(450);
     s->add_token_ids(11203);
@@ -345692,6 +346113,7 @@ int M19_Set_F1(M19* message, M19* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(82);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7870);
     s->add_token_ids(8459);
     s->add_token_ids(304);
@@ -346720,6 +347142,7 @@ int M19_Set_F1(M19* message, M19* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(114);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3614);
     s->add_token_ids(372);
     s->add_token_ids(714);
@@ -347748,6 +348171,7 @@ int M19_Set_F1(M19* message, M19* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(146);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7875);
     s->add_token_ids(1449);
     s->add_token_ids(29889);
@@ -348776,6 +349200,7 @@ int M19_Set_F1(M19* message, M19* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(178);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(304);
     s->add_token_ids(3183);
     s->add_token_ids(278);
@@ -349804,6 +350229,7 @@ int M19_Set_F1(M19* message, M19* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(210);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1284);
     s->add_token_ids(916);
     s->add_token_ids(17793);
@@ -350832,6 +351258,7 @@ int M19_Set_F1(M19* message, M19* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(242);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(326);
     s->add_token_ids(1250);
     s->add_token_ids(29889);
@@ -351860,6 +352287,7 @@ int M19_Set_F1(M19* message, M19* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(274);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(438);
     s->add_token_ids(271);
     s->add_token_ids(29889);
@@ -352888,6 +353316,7 @@ int M19_Set_F1(M19* message, M19* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(306);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(304);
     s->add_token_ids(298);
     s->add_token_ids(688);
@@ -353916,6 +354345,7 @@ int M19_Set_F1(M19* message, M19* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(338);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(6944);
     s->add_token_ids(29892);
     s->add_token_ids(10459);
@@ -354944,6 +355374,7 @@ int M19_Set_F1(M19* message, M19* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(370);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(297);
     s->add_token_ids(263);
     s->add_token_ids(10668);
@@ -355972,6 +356403,7 @@ int M19_Set_F1(M19* message, M19* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(402);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(557);
     s->add_token_ids(29891);
     s->add_token_ids(2337);
@@ -357000,6 +357432,7 @@ int M19_Set_F1(M19* message, M19* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(434);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(777);
     s->add_token_ids(4497);
     s->add_token_ids(328);
@@ -358028,6 +358461,7 @@ int M19_Set_F1(M19* message, M19* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(466);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(739);
     s->add_token_ids(471);
@@ -359056,6 +359490,7 @@ int M19_Set_F1(M19* message, M19* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(498);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(471);
     s->add_token_ids(24173);
     s->add_token_ids(322);
@@ -360084,6 +360519,7 @@ int M19_Set_F1(M19* message, M19* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(530);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2355);
     s->add_token_ids(714);
     s->add_token_ids(310);
@@ -361112,6 +361548,7 @@ int M19_Set_F1(M19* message, M19* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(562);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(13389);
     s->add_token_ids(967);
@@ -362154,10 +362591,16 @@ int M20_Create_F1(M20* message, M20* other_message, std::string* buffer) { retur
 int M20_Get_F1(M20* message, M20* other_message, std::string* buffer) { return 0; }
 int M20_Destroy_F1(M20* message, M20* other_message, std::string* buffer) { return 0; }
 
+int M20_Reserve_F1(M20* message, M20* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M20_Set_F1(M20* message, M20* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(19);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(287);
     s->add_token_ids(365);
     s->add_token_ids(2354);
@@ -363186,6 +363629,7 @@ int M20_Set_F1(M20* message, M20* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(51);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(393);
     s->add_token_ids(11199);
     s->add_token_ids(515);
@@ -364214,6 +364658,7 @@ int M20_Set_F1(M20* message, M20* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(83);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(1126);
     s->add_token_ids(896);
@@ -365242,6 +365687,7 @@ int M20_Set_F1(M20* message, M20* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(115);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(5318);
     s->add_token_ids(4208);
     s->add_token_ids(29889);
@@ -366270,6 +366716,7 @@ int M20_Set_F1(M20* message, M20* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(147);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(263);
     s->add_token_ids(2217);
@@ -367298,6 +367745,7 @@ int M20_Set_F1(M20* message, M20* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(179);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(4802);
     s->add_token_ids(6635);
@@ -368326,6 +368774,7 @@ int M20_Set_F1(M20* message, M20* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(211);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2646);
     s->add_token_ids(1327);
     s->add_token_ids(287);
@@ -369354,6 +369803,7 @@ int M20_Set_F1(M20* message, M20* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(243);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(6534);
     s->add_token_ids(29889);
     s->add_token_ids(2);
@@ -370382,6 +370832,7 @@ int M20_Set_F1(M20* message, M20* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(275);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1476);
     s->add_token_ids(1302);
     s->add_token_ids(1144);
@@ -371410,6 +371861,7 @@ int M20_Set_F1(M20* message, M20* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(307);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1708);
     s->add_token_ids(411);
     s->add_token_ids(445);
@@ -372438,6 +372890,7 @@ int M20_Set_F1(M20* message, M20* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(339);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(388);
     s->add_token_ids(29892);
     s->add_token_ids(341);
@@ -373466,6 +373919,7 @@ int M20_Set_F1(M20* message, M20* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(371);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3730);
     s->add_token_ids(763);
     s->add_token_ids(263);
@@ -374494,6 +374948,7 @@ int M20_Set_F1(M20* message, M20* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(403);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(4078);
     s->add_token_ids(278);
     s->add_token_ids(4045);
@@ -375522,6 +375977,7 @@ int M20_Set_F1(M20* message, M20* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(435);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1398);
     s->add_token_ids(29889);
     s->add_token_ids(319);
@@ -376550,6 +377006,7 @@ int M20_Set_F1(M20* message, M20* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(467);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(471);
     s->add_token_ids(9796);
     s->add_token_ids(29889);
@@ -377578,6 +378035,7 @@ int M20_Set_F1(M20* message, M20* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(499);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(12500);
     s->add_token_ids(287);
     s->add_token_ids(29892);
@@ -378606,6 +379064,7 @@ int M20_Set_F1(M20* message, M20* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(531);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(25341);
     s->add_token_ids(1754);
     s->add_token_ids(263);
@@ -379634,6 +380093,7 @@ int M20_Set_F1(M20* message, M20* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(563);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(27089);
     s->add_token_ids(29889);
@@ -380676,10 +381136,16 @@ int M21_Create_F1(M21* message, M21* other_message, std::string* buffer) { retur
 int M21_Get_F1(M21* message, M21* other_message, std::string* buffer) { return 0; }
 int M21_Destroy_F1(M21* message, M21* other_message, std::string* buffer) { return 0; }
 
+int M21_Reserve_F1(M21* message, M21* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M21_Set_F1(M21* message, M21* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(20);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(16808);
     s->add_token_ids(18012);
     s->add_token_ids(304);
@@ -381708,6 +382174,7 @@ int M21_Set_F1(M21* message, M21* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(52);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(263);
     s->add_token_ids(19396);
     s->add_token_ids(2030);
@@ -382736,6 +383203,7 @@ int M21_Set_F1(M21* message, M21* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(84);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7875);
     s->add_token_ids(22296);
     s->add_token_ids(29889);
@@ -383764,6 +384232,7 @@ int M21_Set_F1(M21* message, M21* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(116);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(376);
     s->add_token_ids(3112);
     s->add_token_ids(29915);
@@ -384792,6 +385261,7 @@ int M21_Set_F1(M21* message, M21* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(148);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(902);
     s->add_token_ids(1250);
     s->add_token_ids(19852);
@@ -385820,6 +386290,7 @@ int M21_Set_F1(M21* message, M21* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(180);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(701);
     s->add_token_ids(9138);
     s->add_token_ids(901);
@@ -386848,6 +387319,7 @@ int M21_Set_F1(M21* message, M21* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(212);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(450);
     s->add_token_ids(1601);
@@ -387876,6 +388348,7 @@ int M21_Set_F1(M21* message, M21* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(244);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2086);
     s->add_token_ids(9416);
     s->add_token_ids(29889);
@@ -388904,6 +389377,7 @@ int M21_Set_F1(M21* message, M21* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(276);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(734);
     s->add_token_ids(294);
     s->add_token_ids(1129);
@@ -389932,6 +390406,7 @@ int M21_Set_F1(M21* message, M21* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(308);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7870);
     s->add_token_ids(322);
     s->add_token_ids(278);
@@ -390960,6 +391435,7 @@ int M21_Set_F1(M21* message, M21* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(340);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(16423);
     s->add_token_ids(29889);
     s->add_token_ids(8383);
@@ -391988,6 +392464,7 @@ int M21_Set_F1(M21* message, M21* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(372);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(4689);
     s->add_token_ids(304);
@@ -393016,6 +393493,7 @@ int M21_Set_F1(M21* message, M21* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(404);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(263);
     s->add_token_ids(2919);
     s->add_token_ids(11199);
@@ -394044,6 +394522,7 @@ int M21_Set_F1(M21* message, M21* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(436);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(376);
     s->add_token_ids(7058);
@@ -395072,6 +395551,7 @@ int M21_Set_F1(M21* message, M21* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(468);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(366);
     s->add_token_ids(508);
@@ -396100,6 +396580,7 @@ int M21_Set_F1(M21* message, M21* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(500);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(527);
     s->add_token_ids(13120);
     s->add_token_ids(411);
@@ -397128,6 +397609,7 @@ int M21_Set_F1(M21* message, M21* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(532);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(23051);
     s->add_token_ids(29889);
     s->add_token_ids(940);
@@ -398156,6 +398638,7 @@ int M21_Set_F1(M21* message, M21* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(564);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29991);
     s->add_token_ids(13);
     s->add_token_ids(22966);
@@ -399198,10 +399681,16 @@ int M22_Create_F1(M22* message, M22* other_message, std::string* buffer) { retur
 int M22_Get_F1(M22* message, M22* other_message, std::string* buffer) { return 0; }
 int M22_Destroy_F1(M22* message, M22* other_message, std::string* buffer) { return 0; }
 
+int M22_Reserve_F1(M22* message, M22* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M22_Set_F1(M22* message, M22* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(21);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(940);
     s->add_token_ids(21272);
@@ -400230,6 +400719,7 @@ int M22_Set_F1(M22* message, M22* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(53);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(819);
     s->add_token_ids(1056);
     s->add_token_ids(29889);
@@ -401258,6 +401748,7 @@ int M22_Set_F1(M22* message, M22* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(85);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1699);
     s->add_token_ids(540);
     s->add_token_ids(1497);
@@ -402286,6 +402777,7 @@ int M22_Set_F1(M22* message, M22* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(117);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1497);
     s->add_token_ids(29892);
     s->add_token_ids(376);
@@ -403314,6 +403806,7 @@ int M22_Set_F1(M22* message, M22* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(149);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(650);
     s->add_token_ids(29991);
     s->add_token_ids(2688);
@@ -404342,6 +404835,7 @@ int M22_Set_F1(M22* message, M22* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(181);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(450);
     s->add_token_ids(4802);
@@ -405370,6 +405864,7 @@ int M22_Set_F1(M22* message, M22* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(213);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(270);
     s->add_token_ids(573);
     s->add_token_ids(411);
@@ -406398,6 +406893,7 @@ int M22_Set_F1(M22* message, M22* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(245);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(9796);
     s->add_token_ids(29889);
     s->add_token_ids(2567);
@@ -407426,6 +407922,7 @@ int M22_Set_F1(M22* message, M22* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(277);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(4802);
     s->add_token_ids(8805);
     s->add_token_ids(2996);
@@ -408454,6 +408951,7 @@ int M22_Set_F1(M22* message, M22* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(309);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7823);
     s->add_token_ids(6677);
     s->add_token_ids(2439);
@@ -409482,6 +409980,7 @@ int M22_Set_F1(M22* message, M22* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(341);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(1492);
     s->add_token_ids(7623);
@@ -410510,6 +411009,7 @@ int M22_Set_F1(M22* message, M22* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(373);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(376);
     s->add_token_ids(10310);
     s->add_token_ids(29915);
@@ -411538,6 +412038,7 @@ int M22_Set_F1(M22* message, M22* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(405);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(13);
     s->add_token_ids(21599);
@@ -412566,6 +413067,7 @@ int M22_Set_F1(M22* message, M22* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(437);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(16097);
     s->add_token_ids(3850);
     s->add_token_ids(940);
@@ -413594,6 +414096,7 @@ int M22_Set_F1(M22* message, M22* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(469);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(372);
     s->add_token_ids(471);
     s->add_token_ids(263);
@@ -414622,6 +415125,7 @@ int M22_Set_F1(M22* message, M22* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(501);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(15668);
     s->add_token_ids(9559);
     s->add_token_ids(29889);
@@ -415650,6 +416154,7 @@ int M22_Set_F1(M22* message, M22* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(533);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(6635);
     s->add_token_ids(4377);
     s->add_token_ids(2086);
@@ -416678,6 +417183,7 @@ int M22_Set_F1(M22* message, M22* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(565);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(471);
     s->add_token_ids(289);
     s->add_token_ids(1309);
@@ -417720,10 +418226,16 @@ int M23_Create_F1(M23* message, M23* other_message, std::string* buffer) { retur
 int M23_Get_F1(M23* message, M23* other_message, std::string* buffer) { return 0; }
 int M23_Destroy_F1(M23* message, M23* other_message, std::string* buffer) { return 0; }
 
+int M23_Reserve_F1(M23* message, M23* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M23_Set_F1(M23* message, M23* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(22);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(1248);
     s->add_token_ids(1915);
@@ -418752,6 +419264,7 @@ int M23_Set_F1(M23* message, M23* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(54);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(18012);
     s->add_token_ids(304);
     s->add_token_ids(1708);
@@ -419780,6 +420293,7 @@ int M23_Set_F1(M23* message, M23* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(86);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(4208);
     s->add_token_ids(472);
     s->add_token_ids(278);
@@ -420808,6 +421322,7 @@ int M23_Set_F1(M23* message, M23* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(118);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(21692);
     s->add_token_ids(278);
     s->add_token_ids(8341);
@@ -421836,6 +422351,7 @@ int M23_Set_F1(M23* message, M23* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(150);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(365);
     s->add_token_ids(2354);
@@ -422864,6 +423380,7 @@ int M23_Set_F1(M23* message, M23* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(182);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(887);
     s->add_token_ids(763);
     s->add_token_ids(1906);
@@ -423892,6 +424409,7 @@ int M23_Set_F1(M23* message, M23* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(214);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1497);
     s->add_token_ids(29892);
     s->add_token_ids(376);
@@ -424920,6 +425438,7 @@ int M23_Set_F1(M23* message, M23* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(246);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(23289);
     s->add_token_ids(304);
     s->add_token_ids(1708);
@@ -425948,6 +426467,7 @@ int M23_Set_F1(M23* message, M23* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(278);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1106);
     s->add_token_ids(363);
     s->add_token_ids(1554);
@@ -426976,6 +427496,7 @@ int M23_Set_F1(M23* message, M23* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(310);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(471);
     s->add_token_ids(885);
     s->add_token_ids(1965);
@@ -428004,6 +428525,7 @@ int M23_Set_F1(M23* message, M23* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(342);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1503);
     s->add_token_ids(963);
     s->add_token_ids(322);
@@ -429032,6 +429554,7 @@ int M23_Set_F1(M23* message, M23* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(374);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2924);
     s->add_token_ids(310);
     s->add_token_ids(366);
@@ -430060,6 +430583,7 @@ int M23_Set_F1(M23* message, M23* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(406);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1407);
     s->add_token_ids(1568);
     s->add_token_ids(29889);
@@ -431088,6 +431612,7 @@ int M23_Set_F1(M23* message, M23* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(438);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(6808);
     s->add_token_ids(814);
     s->add_token_ids(393);
@@ -432116,6 +432641,7 @@ int M23_Set_F1(M23* message, M23* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(470);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(411);
     s->add_token_ids(341);
     s->add_token_ids(290);
@@ -433144,6 +433670,7 @@ int M23_Set_F1(M23* message, M23* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(502);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2887);
     s->add_token_ids(21828);
     s->add_token_ids(471);
@@ -434172,6 +434699,7 @@ int M23_Set_F1(M23* message, M23* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(534);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(261);
     s->add_token_ids(29889);
     s->add_token_ids(2688);
@@ -435200,6 +435728,7 @@ int M23_Set_F1(M23* message, M23* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(566);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2714);
     s->add_token_ids(322);
     s->add_token_ids(2714);
@@ -436242,10 +436771,16 @@ int M24_Create_F1(M24* message, M24* other_message, std::string* buffer) { retur
 int M24_Get_F1(M24* message, M24* other_message, std::string* buffer) { return 0; }
 int M24_Destroy_F1(M24* message, M24* other_message, std::string* buffer) { return 0; }
 
+int M24_Reserve_F1(M24* message, M24* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M24_Set_F1(M24* message, M24* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(23);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(376);
     s->add_token_ids(10994);
@@ -437274,6 +437809,7 @@ int M24_Set_F1(M24* message, M24* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(55);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(365);
     s->add_token_ids(2354);
     s->add_token_ids(4083);
@@ -438302,6 +438838,7 @@ int M24_Set_F1(M24* message, M24* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(87);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7870);
     s->add_token_ids(322);
     s->add_token_ids(7038);
@@ -439330,6 +439867,7 @@ int M24_Set_F1(M24* message, M24* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(119);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(902);
     s->add_token_ids(24354);
     s->add_token_ids(8099);
@@ -440358,6 +440896,7 @@ int M24_Set_F1(M24* message, M24* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(151);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(512);
     s->add_token_ids(278);
     s->add_token_ids(1095);
@@ -441386,6 +441925,7 @@ int M24_Set_F1(M24* message, M24* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(183);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1497);
     s->add_token_ids(2099);
     s->add_token_ids(2712);
@@ -442414,6 +442954,7 @@ int M24_Set_F1(M24* message, M24* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(215);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2296);
     s->add_token_ids(471);
     s->add_token_ids(11223);
@@ -443442,6 +443983,7 @@ int M24_Set_F1(M24* message, M24* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(247);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29924);
     s->add_token_ids(290);
     s->add_token_ids(471);
@@ -444470,6 +445012,7 @@ int M24_Set_F1(M24* message, M24* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(279);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(902);
     s->add_token_ids(2071);
     s->add_token_ids(2728);
@@ -445498,6 +446041,7 @@ int M24_Set_F1(M24* message, M24* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(311);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(9559);
     s->add_token_ids(29889);
     s->add_token_ids(1932);
@@ -446526,6 +447070,7 @@ int M24_Set_F1(M24* message, M24* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(343);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3271);
     s->add_token_ids(29889);
     s->add_token_ids(13);
@@ -447554,6 +448099,7 @@ int M24_Set_F1(M24* message, M24* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(375);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(1900);
     s->add_token_ids(310);
@@ -448582,6 +449128,7 @@ int M24_Set_F1(M24* message, M24* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(407);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(16187);
     s->add_token_ids(365);
     s->add_token_ids(2354);
@@ -449610,6 +450157,7 @@ int M24_Set_F1(M24* message, M24* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(439);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(887);
     s->add_token_ids(1754);
@@ -450638,6 +451186,7 @@ int M24_Set_F1(M24* message, M24* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(471);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1476);
     s->add_token_ids(278);
     s->add_token_ids(304);
@@ -451666,6 +452215,7 @@ int M24_Set_F1(M24* message, M24* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(503);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(505);
     s->add_token_ids(263);
@@ -452694,6 +453244,7 @@ int M24_Set_F1(M24* message, M24* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(535);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(670);
     s->add_token_ids(5121);
     s->add_token_ids(29892);
@@ -453722,6 +454273,7 @@ int M24_Set_F1(M24* message, M24* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(567);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(940);
     s->add_token_ids(1258);
     s->add_token_ids(451);
@@ -454764,10 +455316,16 @@ int M25_Create_F1(M25* message, M25* other_message, std::string* buffer) { retur
 int M25_Get_F1(M25* message, M25* other_message, std::string* buffer) { return 0; }
 int M25_Destroy_F1(M25* message, M25* other_message, std::string* buffer) { return 0; }
 
+int M25_Reserve_F1(M25* message, M25* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M25_Set_F1(M25* message, M25* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(24);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(6534);
     s->add_token_ids(29891);
@@ -455796,6 +456354,7 @@ int M25_Set_F1(M25* message, M25* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(56);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(714);
     s->add_token_ids(29889);
     s->add_token_ids(4111);
@@ -456824,6 +457383,7 @@ int M25_Set_F1(M25* message, M25* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(88);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(10083);
     s->add_token_ids(29889);
     s->add_token_ids(7870);
@@ -457852,6 +458412,7 @@ int M25_Set_F1(M25* message, M25* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(120);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2000);
     s->add_token_ids(5918);
     s->add_token_ids(1058);
@@ -458880,6 +459441,7 @@ int M25_Set_F1(M25* message, M25* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(152);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(896);
     s->add_token_ids(1033);
     s->add_token_ids(451);
@@ -459908,6 +460470,7 @@ int M25_Set_F1(M25* message, M25* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(184);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(450);
     s->add_token_ids(2654);
     s->add_token_ids(1236);
@@ -460936,6 +461499,7 @@ int M25_Set_F1(M25* message, M25* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(216);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(327);
     s->add_token_ids(3512);
     s->add_token_ids(304);
@@ -461964,6 +462528,7 @@ int M25_Set_F1(M25* message, M25* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(248);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(276);
     s->add_token_ids(20759);
     s->add_token_ids(29892);
@@ -462992,6 +463557,7 @@ int M25_Set_F1(M25* message, M25* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(280);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(341);
     s->add_token_ids(423);
     s->add_token_ids(1106);
@@ -464020,6 +464586,7 @@ int M25_Set_F1(M25* message, M25* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(312);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1258);
     s->add_token_ids(596);
     s->add_token_ids(2343);
@@ -465048,6 +465615,7 @@ int M25_Set_F1(M25* message, M25* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(344);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(769);
     s->add_token_ids(1554);
     s->add_token_ids(15668);
@@ -466076,6 +466644,7 @@ int M25_Set_F1(M25* message, M25* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(376);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1407);
     s->add_token_ids(22314);
     s->add_token_ids(310);
@@ -467104,6 +467673,7 @@ int M25_Set_F1(M25* message, M25* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(408);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2969);
     s->add_token_ids(29889);
     s->add_token_ids(2296);
@@ -468132,6 +468702,7 @@ int M25_Set_F1(M25* message, M25* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(440);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(411);
     s->add_token_ids(963);
     s->add_token_ids(29889);
@@ -469160,6 +469731,7 @@ int M25_Set_F1(M25* message, M25* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(472);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(327);
     s->add_token_ids(19090);
     s->add_token_ids(322);
@@ -470188,6 +470760,7 @@ int M25_Set_F1(M25* message, M25* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(504);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7875);
     s->add_token_ids(892);
     s->add_token_ids(1407);
@@ -471216,6 +471789,7 @@ int M25_Set_F1(M25* message, M25* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(536);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(8287);
     s->add_token_ids(29889);
@@ -472244,6 +472818,7 @@ int M25_Set_F1(M25* message, M25* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(568);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(508);
     s->add_token_ids(8206);
     s->add_token_ids(372);
@@ -473286,10 +473861,16 @@ int M26_Create_F1(M26* message, M26* other_message, std::string* buffer) { retur
 int M26_Get_F1(M26* message, M26* other_message, std::string* buffer) { return 0; }
 int M26_Destroy_F1(M26* message, M26* other_message, std::string* buffer) { return 0; }
 
+int M26_Reserve_F1(M26* message, M26* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M26_Set_F1(M26* message, M26* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(25);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(338);
     s->add_token_ids(2898);
     s->add_token_ids(3850);
@@ -474318,6 +474899,7 @@ int M26_Set_F1(M26* message, M26* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(57);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(471);
     s->add_token_ids(2360);
     s->add_token_ids(6153);
@@ -475346,6 +475928,7 @@ int M26_Set_F1(M26* message, M26* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(89);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(310);
     s->add_token_ids(2090);
     s->add_token_ids(29889);
@@ -476374,6 +476957,7 @@ int M26_Set_F1(M26* message, M26* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(121);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(1183);
     s->add_token_ids(1497);
@@ -477402,6 +477986,7 @@ int M26_Set_F1(M26* message, M26* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(153);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(376);
     s->add_token_ids(17506);
@@ -478430,6 +479015,7 @@ int M26_Set_F1(M26* message, M26* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(185);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3387);
     s->add_token_ids(769);
     s->add_token_ids(29892);
@@ -479458,6 +480044,7 @@ int M26_Set_F1(M26* message, M26* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(217);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(454);
     s->add_token_ids(3712);
@@ -480486,6 +481073,7 @@ int M26_Set_F1(M26* message, M26* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(249);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(22405);
     s->add_token_ids(372);
     s->add_token_ids(3430);
@@ -481514,6 +482102,7 @@ int M26_Set_F1(M26* message, M26* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(281);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(4802);
     s->add_token_ids(322);
     s->add_token_ids(22526);
@@ -482542,6 +483131,7 @@ int M26_Set_F1(M26* message, M26* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(313);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(5650);
     s->add_token_ids(322);
@@ -483570,6 +484160,7 @@ int M26_Set_F1(M26* message, M26* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(345);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(1601);
     s->add_token_ids(8149);
@@ -484598,6 +485189,7 @@ int M26_Set_F1(M26* message, M26* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(377);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(4094);
     s->add_token_ids(287);
     s->add_token_ids(372);
@@ -485626,6 +486218,7 @@ int M26_Set_F1(M26* message, M26* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(409);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(17421);
     s->add_token_ids(290);
@@ -486654,6 +487247,7 @@ int M26_Set_F1(M26* message, M26* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(441);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(940);
     s->add_token_ids(750);
@@ -487682,6 +488276,7 @@ int M26_Set_F1(M26* message, M26* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(473);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(5962);
     s->add_token_ids(29889);
@@ -488710,6 +489305,7 @@ int M26_Set_F1(M26* message, M26* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(505);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(22314);
     s->add_token_ids(310);
     s->add_token_ids(902);
@@ -489738,6 +490334,7 @@ int M26_Set_F1(M26* message, M26* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(537);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(341);
     s->add_token_ids(423);
@@ -490766,6 +491363,7 @@ int M26_Set_F1(M26* message, M26* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(569);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29849);
     s->add_token_ids(367);
     s->add_token_ids(2924);
@@ -491808,10 +492406,16 @@ int M27_Create_F1(M27* message, M27* other_message, std::string* buffer) { retur
 int M27_Get_F1(M27* message, M27* other_message, std::string* buffer) { return 0; }
 int M27_Destroy_F1(M27* message, M27* other_message, std::string* buffer) { return 0; }
 
+int M27_Reserve_F1(M27* message, M27* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M27_Set_F1(M27* message, M27* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(26);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(451);
     s->add_token_ids(278);
     s->add_token_ids(274);
@@ -492840,6 +493444,7 @@ int M27_Set_F1(M27* message, M27* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(58);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2246);
     s->add_token_ids(29892);
     s->add_token_ids(541);
@@ -493868,6 +494473,7 @@ int M27_Set_F1(M27* message, M27* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(90);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1754);
     s->add_token_ids(1784);
     s->add_token_ids(716);
@@ -494896,6 +495502,7 @@ int M27_Set_F1(M27* message, M27* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(122);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(19090);
     s->add_token_ids(411);
@@ -495924,6 +496531,7 @@ int M27_Set_F1(M27* message, M27* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(154);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(2688);
     s->add_token_ids(3614);
@@ -496952,6 +497560,7 @@ int M27_Set_F1(M27* message, M27* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(186);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2646);
     s->add_token_ids(1327);
     s->add_token_ids(287);
@@ -497980,6 +498589,7 @@ int M27_Set_F1(M27* message, M27* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(218);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3013);
     s->add_token_ids(2675);
     s->add_token_ids(29889);
@@ -499008,6 +499618,7 @@ int M27_Set_F1(M27* message, M27* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(250);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(278);
     s->add_token_ids(4094);
@@ -500036,6 +500647,7 @@ int M27_Set_F1(M27* message, M27* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(282);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29915);
     s->add_token_ids(29879);
     s->add_token_ids(377);
@@ -501064,6 +501676,7 @@ int M27_Set_F1(M27* message, M27* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(314);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1009);
     s->add_token_ids(716);
     s->add_token_ids(10200);
@@ -502092,6 +502705,7 @@ int M27_Set_F1(M27* message, M27* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(346);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2462);
     s->add_token_ids(29889);
     s->add_token_ids(3645);
@@ -503120,6 +503734,7 @@ int M27_Set_F1(M27* message, M27* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(378);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(940);
     s->add_token_ids(4446);
@@ -504148,6 +504763,7 @@ int M27_Set_F1(M27* message, M27* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(410);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(363);
     s->add_token_ids(1554);
     s->add_token_ids(1683);
@@ -505176,6 +505792,7 @@ int M27_Set_F1(M27* message, M27* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(442);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(450);
     s->add_token_ids(6709);
@@ -506204,6 +506821,7 @@ int M27_Set_F1(M27* message, M27* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(474);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(18647);
     s->add_token_ids(29889);
     s->add_token_ids(13);
@@ -507232,6 +507850,7 @@ int M27_Set_F1(M27* message, M27* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(506);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(931);
     s->add_token_ids(29892);
     s->add_token_ids(727);
@@ -508260,6 +508879,7 @@ int M27_Set_F1(M27* message, M27* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(538);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(508);
     s->add_token_ids(17545);
     s->add_token_ids(278);
@@ -509288,6 +509908,7 @@ int M27_Set_F1(M27* message, M27* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(570);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(278);
     s->add_token_ids(13328);
@@ -510330,10 +510951,16 @@ int M28_Create_F1(M28* message, M28* other_message, std::string* buffer) { retur
 int M28_Get_F1(M28* message, M28* other_message, std::string* buffer) { return 0; }
 int M28_Destroy_F1(M28* message, M28* other_message, std::string* buffer) { return 0; }
 
+int M28_Reserve_F1(M28* message, M28* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M28_Set_F1(M28* message, M28* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(27);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(534);
     s->add_token_ids(2707);
     s->add_token_ids(3026);
@@ -511362,6 +511989,7 @@ int M28_Set_F1(M28* message, M28* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(59);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(6635);
     s->add_token_ids(1258);
     s->add_token_ids(451);
@@ -512390,6 +513018,7 @@ int M28_Set_F1(M28* message, M28* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(91);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(577);
     s->add_token_ids(1183);
@@ -513418,6 +514047,7 @@ int M28_Set_F1(M28* message, M28* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(123);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(952);
     s->add_token_ids(29991);
     s->add_token_ids(940);
@@ -514446,6 +515076,7 @@ int M28_Set_F1(M28* message, M28* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(155);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(310);
     s->add_token_ids(18187);
     s->add_token_ids(411);
@@ -515474,6 +516105,7 @@ int M28_Set_F1(M28* message, M28* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(187);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2462);
     s->add_token_ids(29892);
     s->add_token_ids(263);
@@ -516502,6 +517134,7 @@ int M28_Set_F1(M28* message, M28* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(219);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(306);
     s->add_token_ids(5360);
     s->add_token_ids(8743);
@@ -517530,6 +518163,7 @@ int M28_Set_F1(M28* message, M28* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(251);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(11308);
     s->add_token_ids(29889);
     s->add_token_ids(2296);
@@ -518558,6 +519192,7 @@ int M28_Set_F1(M28* message, M28* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(283);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7870);
     s->add_token_ids(29889);
     s->add_token_ids(940);
@@ -519586,6 +520221,7 @@ int M28_Set_F1(M28* message, M28* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(315);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(450);
     s->add_token_ids(364);
@@ -520614,6 +521250,7 @@ int M28_Set_F1(M28* message, M28* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(347);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(260);
     s->add_token_ids(579);
     s->add_token_ids(29891);
@@ -521642,6 +522279,7 @@ int M28_Set_F1(M28* message, M28* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(379);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(319);
     s->add_token_ids(2217);
@@ -522670,6 +523308,7 @@ int M28_Set_F1(M28* message, M28* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(411);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3685);
     s->add_token_ids(6350);
     s->add_token_ids(408);
@@ -523698,6 +524337,7 @@ int M28_Set_F1(M28* message, M28* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(443);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7258);
     s->add_token_ids(1784);
     s->add_token_ids(1559);
@@ -524726,6 +525366,7 @@ int M28_Set_F1(M28* message, M28* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(475);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3522);
     s->add_token_ids(472);
     s->add_token_ids(3271);
@@ -525754,6 +526395,7 @@ int M28_Set_F1(M28* message, M28* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(507);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(591);
     s->add_token_ids(508);
     s->add_token_ids(30010);
@@ -526782,6 +527424,7 @@ int M28_Set_F1(M28* message, M28* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(539);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(502);
     s->add_token_ids(1213);
     s->add_token_ids(13);
@@ -527810,6 +528453,7 @@ int M28_Set_F1(M28* message, M28* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(571);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(28674);
     s->add_token_ids(5148);
@@ -528852,10 +529496,16 @@ int M29_Create_F1(M29* message, M29* other_message, std::string* buffer) { retur
 int M29_Get_F1(M29* message, M29* other_message, std::string* buffer) { return 0; }
 int M29_Destroy_F1(M29* message, M29* other_message, std::string* buffer) { return 0; }
 
+int M29_Reserve_F1(M29* message, M29* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M29_Set_F1(M29* message, M29* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(28);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(892);
     s->add_token_ids(2534);
     s->add_token_ids(2090);
@@ -529884,6 +530534,7 @@ int M29_Set_F1(M29* message, M29* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(60);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2217);
     s->add_token_ids(6494);
     s->add_token_ids(322);
@@ -530912,6 +531563,7 @@ int M29_Set_F1(M29* message, M29* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(92);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3685);
     s->add_token_ids(1603);
     s->add_token_ids(3052);
@@ -531940,6 +532592,7 @@ int M29_Set_F1(M29* message, M29* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(124);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3973);
     s->add_token_ids(322);
     s->add_token_ids(5131);
@@ -532968,6 +533621,7 @@ int M29_Set_F1(M29* message, M29* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(156);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(23279);
     s->add_token_ids(29889);
     s->add_token_ids(2296);
@@ -533996,6 +534650,7 @@ int M29_Set_F1(M29* message, M29* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(188);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(18567);
     s->add_token_ids(349);
     s->add_token_ids(666);
@@ -535024,6 +535679,7 @@ int M29_Set_F1(M29* message, M29* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(220);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29879);
     s->add_token_ids(16778);
     s->add_token_ids(29889);
@@ -536052,6 +536708,7 @@ int M29_Set_F1(M29* message, M29* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(252);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29915);
     s->add_token_ids(29879);
     s->add_token_ids(16823);
@@ -537080,6 +537737,7 @@ int M29_Set_F1(M29* message, M29* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(284);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(887);
     s->add_token_ids(526);
     s->add_token_ids(15040);
@@ -538108,6 +538766,7 @@ int M29_Set_F1(M29* message, M29* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(316);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(885);
     s->add_token_ids(1965);
     s->add_token_ids(310);
@@ -539136,6 +539795,7 @@ int M29_Set_F1(M29* message, M29* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(348);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(4720);
     s->add_token_ids(540);
     s->add_token_ids(471);
@@ -540164,6 +540824,7 @@ int M29_Set_F1(M29* message, M29* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(380);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(1106);
     s->add_token_ids(472);
@@ -541192,6 +541853,7 @@ int M29_Set_F1(M29* message, M29* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(412);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(4802);
     s->add_token_ids(11774);
     s->add_token_ids(322);
@@ -542220,6 +542882,7 @@ int M29_Set_F1(M29* message, M29* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(444);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(2688);
     s->add_token_ids(23289);
@@ -543248,6 +543911,7 @@ int M29_Set_F1(M29* message, M29* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(476);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29892);
     s->add_token_ids(297);
     s->add_token_ids(263);
@@ -544276,6 +544940,7 @@ int M29_Set_F1(M29* message, M29* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(508);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2714);
     s->add_token_ids(1048);
     s->add_token_ids(825);
@@ -545304,6 +545969,7 @@ int M29_Set_F1(M29* message, M29* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(540);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(892);
     s->add_token_ids(599);
     s->add_token_ids(9796);
@@ -546332,6 +546998,7 @@ int M29_Set_F1(M29* message, M29* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(572);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2688);
     s->add_token_ids(892);
     s->add_token_ids(577);
@@ -547374,10 +548041,16 @@ int M30_Create_F1(M30* message, M30* other_message, std::string* buffer) { retur
 int M30_Get_F1(M30* message, M30* other_message, std::string* buffer) { return 0; }
 int M30_Destroy_F1(M30* message, M30* other_message, std::string* buffer) { return 0; }
 
+int M30_Reserve_F1(M30* message, M30* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M30_Set_F1(M30* message, M30* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(29);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1363);
     s->add_token_ids(306);
     s->add_token_ids(29915);
@@ -548406,6 +549079,7 @@ int M30_Set_F1(M30* message, M30* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(61);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(750);
     s->add_token_ids(263);
     s->add_token_ids(19548);
@@ -549434,6 +550108,7 @@ int M30_Set_F1(M30* message, M30* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(93);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2217);
     s->add_token_ids(7826);
     s->add_token_ids(29889);
@@ -550462,6 +551137,7 @@ int M30_Set_F1(M30* message, M30* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(125);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29903);
     s->add_token_ids(434);
     s->add_token_ids(322);
@@ -551490,6 +552166,7 @@ int M30_Set_F1(M30* message, M30* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(157);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(471);
     s->add_token_ids(263);
     s->add_token_ids(13328);
@@ -552518,6 +553195,7 @@ int M30_Set_F1(M30* message, M30* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(189);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(1497);
     s->add_token_ids(29892);
@@ -553546,6 +554224,7 @@ int M30_Set_F1(M30* message, M30* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(221);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(471);
     s->add_token_ids(263);
     s->add_token_ids(23455);
@@ -554574,6 +555253,7 @@ int M30_Set_F1(M30* message, M30* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(253);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(6635);
     s->add_token_ids(322);
@@ -555602,6 +556282,7 @@ int M30_Set_F1(M30* message, M30* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(285);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(650);
     s->add_token_ids(471);
     s->add_token_ids(24173);
@@ -556630,6 +557311,7 @@ int M30_Set_F1(M30* message, M30* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(317);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(22424);
     s->add_token_ids(29991);
     s->add_token_ids(2);
@@ -557658,6 +558340,7 @@ int M30_Set_F1(M30* message, M30* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(349);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(17928);
     s->add_token_ids(728);
     s->add_token_ids(9427);
@@ -558686,6 +559369,7 @@ int M30_Set_F1(M30* message, M30* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(381);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(24173);
     s->add_token_ids(304);
     s->add_token_ids(748);
@@ -559714,6 +560398,7 @@ int M30_Set_F1(M30* message, M30* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(413);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(748);
     s->add_token_ids(373);
     s->add_token_ids(278);
@@ -560742,6 +561427,7 @@ int M30_Set_F1(M30* message, M30* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(445);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29903);
     s->add_token_ids(566);
     s->add_token_ids(1145);
@@ -561770,6 +562456,7 @@ int M30_Set_F1(M30* message, M30* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(477);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(512);
     s->add_token_ids(278);
@@ -562798,6 +563485,7 @@ int M30_Set_F1(M30* message, M30* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(509);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(8437);
     s->add_token_ids(304);
     s->add_token_ids(1074);
@@ -563826,6 +564514,7 @@ int M30_Set_F1(M30* message, M30* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(541);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1708);
     s->add_token_ids(599);
     s->add_token_ids(4646);
@@ -564854,6 +565543,7 @@ int M30_Set_F1(M30* message, M30* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(573);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(373);
     s->add_token_ids(372);
     s->add_token_ids(29889);
@@ -565896,10 +566586,16 @@ int M31_Create_F1(M31* message, M31* other_message, std::string* buffer) { retur
 int M31_Get_F1(M31* message, M31* other_message, std::string* buffer) { return 0; }
 int M31_Destroy_F1(M31* message, M31* other_message, std::string* buffer) { return 0; }
 
+int M31_Reserve_F1(M31* message, M31* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M31_Set_F1(M31* message, M31* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(30);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(471);
     s->add_token_ids(1781);
     s->add_token_ids(472);
@@ -566928,6 +567624,7 @@ int M31_Set_F1(M31* message, M31* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(62);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29950);
     s->add_token_ids(14862);
     s->add_token_ids(350);
@@ -567956,6 +568653,7 @@ int M31_Set_F1(M31* message, M31* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(94);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(322);
     s->add_token_ids(5318);
     s->add_token_ids(4208);
@@ -568984,6 +569682,7 @@ int M31_Set_F1(M31* message, M31* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(126);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1407);
     s->add_token_ids(9796);
     s->add_token_ids(29892);
@@ -570012,6 +570711,7 @@ int M31_Set_F1(M31* message, M31* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(158);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(13711);
     s->add_token_ids(4433);
     s->add_token_ids(278);
@@ -571040,6 +571740,7 @@ int M31_Set_F1(M31* message, M31* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(190);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(471);
     s->add_token_ids(13407);
     s->add_token_ids(727);
@@ -572068,6 +572769,7 @@ int M31_Set_F1(M31* message, M31* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(222);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(278);
     s->add_token_ids(17820);
     s->add_token_ids(322);
@@ -573096,6 +573798,7 @@ int M31_Set_F1(M31* message, M31* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(254);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(920);
     s->add_token_ids(8444);
     s->add_token_ids(902);
@@ -574124,6 +574827,7 @@ int M31_Set_F1(M31* message, M31* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(286);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(887);
     s->add_token_ids(817);
@@ -575152,6 +575856,7 @@ int M31_Set_F1(M31* message, M31* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(318);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(2688);
     s->add_token_ids(599);
@@ -576180,6 +576885,7 @@ int M31_Set_F1(M31* message, M31* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(350);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(8991);
     s->add_token_ids(845);
     s->add_token_ids(457);
@@ -577208,6 +577914,7 @@ int M31_Set_F1(M31* message, M31* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(382);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29902);
     s->add_token_ids(508);
     s->add_token_ids(5445);
@@ -578236,6 +578943,7 @@ int M31_Set_F1(M31* message, M31* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(414);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(769);
     s->add_token_ids(270);
     s->add_token_ids(1255);
@@ -579264,6 +579972,7 @@ int M31_Set_F1(M31* message, M31* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(446);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3512);
     s->add_token_ids(304);
     s->add_token_ids(278);
@@ -580292,6 +581001,7 @@ int M31_Set_F1(M31* message, M31* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(478);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(5457);
     s->add_token_ids(322);
     s->add_token_ids(29420);
@@ -581320,6 +582030,7 @@ int M31_Set_F1(M31* message, M31* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(510);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(688);
     s->add_token_ids(3192);
     s->add_token_ids(28846);
@@ -582348,6 +583059,7 @@ int M31_Set_F1(M31* message, M31* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(542);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(13);
     s->add_token_ids(29934);
@@ -583376,6 +584088,7 @@ int M31_Set_F1(M31* message, M31* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(574);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(10730);
     s->add_token_ids(6363);
     s->add_token_ids(393);
@@ -584418,10 +585131,16 @@ int M32_Create_F1(M32* message, M32* other_message, std::string* buffer) { retur
 int M32_Get_F1(M32* message, M32* other_message, std::string* buffer) { return 0; }
 int M32_Destroy_F1(M32* message, M32* other_message, std::string* buffer) { return 0; }
 
+int M32_Reserve_F1(M32* message, M32* other_message, std::string* buffer) {
+  message->mutable_sequences()->Reserve(18);
+  return 0;
+}
+
 int M32_Set_F1(M32* message, M32* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(31);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(3685);
     s->add_token_ids(322);
     s->add_token_ids(5918);
@@ -585450,6 +586169,7 @@ int M32_Set_F1(M32* message, M32* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(63);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(23717);
     s->add_token_ids(1497);
     s->add_token_ids(29892);
@@ -586478,6 +587198,7 @@ int M32_Set_F1(M32* message, M32* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(95);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7575);
     s->add_token_ids(29889);
     s->add_token_ids(13);
@@ -587506,6 +588227,7 @@ int M32_Set_F1(M32* message, M32* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(127);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(2);
     s->add_token_ids(1);
     s->add_token_ids(3118);
@@ -588534,6 +589256,7 @@ int M32_Set_F1(M32* message, M32* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(159);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(931);
     s->add_token_ids(29889);
     s->add_token_ids(306);
@@ -589562,6 +590285,7 @@ int M32_Set_F1(M32* message, M32* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(191);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(450);
     s->add_token_ids(10674);
     s->add_token_ids(381);
@@ -590590,6 +591314,7 @@ int M32_Set_F1(M32* message, M32* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(223);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1938);
     s->add_token_ids(366);
     s->add_token_ids(2274);
@@ -591618,6 +592343,7 @@ int M32_Set_F1(M32* message, M32* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(255);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(881);
     s->add_token_ids(2337);
     s->add_token_ids(6456);
@@ -592646,6 +593372,7 @@ int M32_Set_F1(M32* message, M32* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(287);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(7960);
     s->add_token_ids(363);
     s->add_token_ids(902);
@@ -593674,6 +594401,7 @@ int M32_Set_F1(M32* message, M32* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(319);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(14332);
     s->add_token_ids(29991);
     s->add_token_ids(2);
@@ -594702,6 +595430,7 @@ int M32_Set_F1(M32* message, M32* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(351);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(2296);
     s->add_token_ids(338);
@@ -595730,6 +596459,7 @@ int M32_Set_F1(M32* message, M32* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(383);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(11199);
     s->add_token_ids(4687);
     s->add_token_ids(304);
@@ -596758,6 +597488,7 @@ int M32_Set_F1(M32* message, M32* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(415);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29931);
     s->add_token_ids(2354);
     s->add_token_ids(322);
@@ -597786,6 +598517,7 @@ int M32_Set_F1(M32* message, M32* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(447);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(1549);
     s->add_token_ids(278);
     s->add_token_ids(13569);
@@ -598814,6 +599546,7 @@ int M32_Set_F1(M32* message, M32* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(479);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(28846);
     s->add_token_ids(471);
@@ -599842,6 +600575,7 @@ int M32_Set_F1(M32* message, M32* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(511);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(6635);
     s->add_token_ids(1497);
     s->add_token_ids(29892);
@@ -600870,6 +601604,7 @@ int M32_Set_F1(M32* message, M32* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(543);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(29889);
     s->add_token_ids(1105);
     s->add_token_ids(29892);
@@ -601898,6 +602633,7 @@ int M32_Set_F1(M32* message, M32* other_message, std::string* buffer) {
   {
     auto* s = message->add_sequences();
     s->set_sequence_id(575);
+    s->mutable_token_ids()->Reserve(1024);
     s->add_token_ids(940);
     s->add_token_ids(723);
     s->add_token_ids(1248);
@@ -602937,10 +603673,19 @@ int M32_Deserialize_F1(M32* message, M32* other_message, std::string* buffer) {
 }
 
 
+// [Header] Added for OpenMP, Function Pointers, Memory, and Timing
+#include <functional>
+#include <vector>
+#include <omp.h>
+#include <chrono>
+#include <iostream>
+#include <fstream>
+#include <string>
+
 using namespace Tinystorybench;
 
-std::vector<char> g_flush_buffer(128 * 1024 * 1024, 1);
-
+// [Cache Flush] 1GB Buffer to ensure LLC (Last Level Cache) is cleared
+std::vector<char> g_flush_buffer(1024 * 1024 * 1024, 1);
 void FlushCache() {
   volatile char sink = 0;
   #pragma omp parallel for schedule(static)
@@ -602950,1429 +603695,1762 @@ void FlushCache() {
   }
   (void)sink;
 }
+inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*global_arena*/) {
 
-inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* arena) {
-  auto start_arena = std::chrono::high_resolution_clock::now();
+  // [Setup] Initialize Vectors and Independent Arenas per Message Type
   std::vector<M1*> m1_messages(working_set_size);
   std::vector<M1*> m1_other_messages(working_set_size);
-  std::vector<std::string> m1_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m1_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m1_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m1_messages[j] = google::protobuf::Arena::Create<M1>(arena);
-    m1_other_messages[j] = google::protobuf::Arena::Create<M1>(arena);
-  }
-
+  std::vector<std::string> m1_strings(working_set_size);
+  google::protobuf::Arena m1_arena;
   std::vector<M2*> m2_messages(working_set_size);
   std::vector<M2*> m2_other_messages(working_set_size);
-  std::vector<std::string> m2_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m2_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m2_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m2_messages[j] = google::protobuf::Arena::Create<M2>(arena);
-    m2_other_messages[j] = google::protobuf::Arena::Create<M2>(arena);
-  }
-
+  std::vector<std::string> m2_strings(working_set_size);
+  google::protobuf::Arena m2_arena;
   std::vector<M3*> m3_messages(working_set_size);
   std::vector<M3*> m3_other_messages(working_set_size);
-  std::vector<std::string> m3_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m3_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m3_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m3_messages[j] = google::protobuf::Arena::Create<M3>(arena);
-    m3_other_messages[j] = google::protobuf::Arena::Create<M3>(arena);
-  }
-
+  std::vector<std::string> m3_strings(working_set_size);
+  google::protobuf::Arena m3_arena;
   std::vector<M4*> m4_messages(working_set_size);
   std::vector<M4*> m4_other_messages(working_set_size);
-  std::vector<std::string> m4_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m4_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m4_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m4_messages[j] = google::protobuf::Arena::Create<M4>(arena);
-    m4_other_messages[j] = google::protobuf::Arena::Create<M4>(arena);
-  }
-
+  std::vector<std::string> m4_strings(working_set_size);
+  google::protobuf::Arena m4_arena;
   std::vector<M5*> m5_messages(working_set_size);
   std::vector<M5*> m5_other_messages(working_set_size);
-  std::vector<std::string> m5_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m5_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m5_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m5_messages[j] = google::protobuf::Arena::Create<M5>(arena);
-    m5_other_messages[j] = google::protobuf::Arena::Create<M5>(arena);
-  }
-
+  std::vector<std::string> m5_strings(working_set_size);
+  google::protobuf::Arena m5_arena;
   std::vector<M6*> m6_messages(working_set_size);
   std::vector<M6*> m6_other_messages(working_set_size);
-  std::vector<std::string> m6_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m6_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m6_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m6_messages[j] = google::protobuf::Arena::Create<M6>(arena);
-    m6_other_messages[j] = google::protobuf::Arena::Create<M6>(arena);
-  }
-
+  std::vector<std::string> m6_strings(working_set_size);
+  google::protobuf::Arena m6_arena;
   std::vector<M7*> m7_messages(working_set_size);
   std::vector<M7*> m7_other_messages(working_set_size);
-  std::vector<std::string> m7_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m7_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m7_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m7_messages[j] = google::protobuf::Arena::Create<M7>(arena);
-    m7_other_messages[j] = google::protobuf::Arena::Create<M7>(arena);
-  }
-
+  std::vector<std::string> m7_strings(working_set_size);
+  google::protobuf::Arena m7_arena;
   std::vector<M8*> m8_messages(working_set_size);
   std::vector<M8*> m8_other_messages(working_set_size);
-  std::vector<std::string> m8_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m8_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m8_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m8_messages[j] = google::protobuf::Arena::Create<M8>(arena);
-    m8_other_messages[j] = google::protobuf::Arena::Create<M8>(arena);
-  }
-
+  std::vector<std::string> m8_strings(working_set_size);
+  google::protobuf::Arena m8_arena;
   std::vector<M9*> m9_messages(working_set_size);
   std::vector<M9*> m9_other_messages(working_set_size);
-  std::vector<std::string> m9_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m9_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m9_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m9_messages[j] = google::protobuf::Arena::Create<M9>(arena);
-    m9_other_messages[j] = google::protobuf::Arena::Create<M9>(arena);
-  }
-
+  std::vector<std::string> m9_strings(working_set_size);
+  google::protobuf::Arena m9_arena;
   std::vector<M10*> m10_messages(working_set_size);
   std::vector<M10*> m10_other_messages(working_set_size);
-  std::vector<std::string> m10_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m10_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m10_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m10_messages[j] = google::protobuf::Arena::Create<M10>(arena);
-    m10_other_messages[j] = google::protobuf::Arena::Create<M10>(arena);
-  }
-
+  std::vector<std::string> m10_strings(working_set_size);
+  google::protobuf::Arena m10_arena;
   std::vector<M11*> m11_messages(working_set_size);
   std::vector<M11*> m11_other_messages(working_set_size);
-  std::vector<std::string> m11_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m11_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m11_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m11_messages[j] = google::protobuf::Arena::Create<M11>(arena);
-    m11_other_messages[j] = google::protobuf::Arena::Create<M11>(arena);
-  }
-
+  std::vector<std::string> m11_strings(working_set_size);
+  google::protobuf::Arena m11_arena;
   std::vector<M12*> m12_messages(working_set_size);
   std::vector<M12*> m12_other_messages(working_set_size);
-  std::vector<std::string> m12_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m12_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m12_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m12_messages[j] = google::protobuf::Arena::Create<M12>(arena);
-    m12_other_messages[j] = google::protobuf::Arena::Create<M12>(arena);
-  }
-
+  std::vector<std::string> m12_strings(working_set_size);
+  google::protobuf::Arena m12_arena;
   std::vector<M13*> m13_messages(working_set_size);
   std::vector<M13*> m13_other_messages(working_set_size);
-  std::vector<std::string> m13_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m13_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m13_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m13_messages[j] = google::protobuf::Arena::Create<M13>(arena);
-    m13_other_messages[j] = google::protobuf::Arena::Create<M13>(arena);
-  }
-
+  std::vector<std::string> m13_strings(working_set_size);
+  google::protobuf::Arena m13_arena;
   std::vector<M14*> m14_messages(working_set_size);
   std::vector<M14*> m14_other_messages(working_set_size);
-  std::vector<std::string> m14_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m14_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m14_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m14_messages[j] = google::protobuf::Arena::Create<M14>(arena);
-    m14_other_messages[j] = google::protobuf::Arena::Create<M14>(arena);
-  }
-
+  std::vector<std::string> m14_strings(working_set_size);
+  google::protobuf::Arena m14_arena;
   std::vector<M15*> m15_messages(working_set_size);
   std::vector<M15*> m15_other_messages(working_set_size);
-  std::vector<std::string> m15_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m15_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m15_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m15_messages[j] = google::protobuf::Arena::Create<M15>(arena);
-    m15_other_messages[j] = google::protobuf::Arena::Create<M15>(arena);
-  }
-
+  std::vector<std::string> m15_strings(working_set_size);
+  google::protobuf::Arena m15_arena;
   std::vector<M16*> m16_messages(working_set_size);
   std::vector<M16*> m16_other_messages(working_set_size);
-  std::vector<std::string> m16_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m16_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m16_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m16_messages[j] = google::protobuf::Arena::Create<M16>(arena);
-    m16_other_messages[j] = google::protobuf::Arena::Create<M16>(arena);
-  }
-
+  std::vector<std::string> m16_strings(working_set_size);
+  google::protobuf::Arena m16_arena;
   std::vector<M17*> m17_messages(working_set_size);
   std::vector<M17*> m17_other_messages(working_set_size);
-  std::vector<std::string> m17_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m17_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m17_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m17_messages[j] = google::protobuf::Arena::Create<M17>(arena);
-    m17_other_messages[j] = google::protobuf::Arena::Create<M17>(arena);
-  }
-
+  std::vector<std::string> m17_strings(working_set_size);
+  google::protobuf::Arena m17_arena;
   std::vector<M18*> m18_messages(working_set_size);
   std::vector<M18*> m18_other_messages(working_set_size);
-  std::vector<std::string> m18_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m18_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m18_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m18_messages[j] = google::protobuf::Arena::Create<M18>(arena);
-    m18_other_messages[j] = google::protobuf::Arena::Create<M18>(arena);
-  }
-
+  std::vector<std::string> m18_strings(working_set_size);
+  google::protobuf::Arena m18_arena;
   std::vector<M19*> m19_messages(working_set_size);
   std::vector<M19*> m19_other_messages(working_set_size);
-  std::vector<std::string> m19_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m19_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m19_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m19_messages[j] = google::protobuf::Arena::Create<M19>(arena);
-    m19_other_messages[j] = google::protobuf::Arena::Create<M19>(arena);
-  }
-
+  std::vector<std::string> m19_strings(working_set_size);
+  google::protobuf::Arena m19_arena;
   std::vector<M20*> m20_messages(working_set_size);
   std::vector<M20*> m20_other_messages(working_set_size);
-  std::vector<std::string> m20_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m20_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m20_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m20_messages[j] = google::protobuf::Arena::Create<M20>(arena);
-    m20_other_messages[j] = google::protobuf::Arena::Create<M20>(arena);
-  }
-
+  std::vector<std::string> m20_strings(working_set_size);
+  google::protobuf::Arena m20_arena;
   std::vector<M21*> m21_messages(working_set_size);
   std::vector<M21*> m21_other_messages(working_set_size);
-  std::vector<std::string> m21_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m21_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m21_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m21_messages[j] = google::protobuf::Arena::Create<M21>(arena);
-    m21_other_messages[j] = google::protobuf::Arena::Create<M21>(arena);
-  }
-
+  std::vector<std::string> m21_strings(working_set_size);
+  google::protobuf::Arena m21_arena;
   std::vector<M22*> m22_messages(working_set_size);
   std::vector<M22*> m22_other_messages(working_set_size);
-  std::vector<std::string> m22_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m22_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m22_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m22_messages[j] = google::protobuf::Arena::Create<M22>(arena);
-    m22_other_messages[j] = google::protobuf::Arena::Create<M22>(arena);
-  }
-
+  std::vector<std::string> m22_strings(working_set_size);
+  google::protobuf::Arena m22_arena;
   std::vector<M23*> m23_messages(working_set_size);
   std::vector<M23*> m23_other_messages(working_set_size);
-  std::vector<std::string> m23_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m23_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m23_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m23_messages[j] = google::protobuf::Arena::Create<M23>(arena);
-    m23_other_messages[j] = google::protobuf::Arena::Create<M23>(arena);
-  }
-
+  std::vector<std::string> m23_strings(working_set_size);
+  google::protobuf::Arena m23_arena;
   std::vector<M24*> m24_messages(working_set_size);
   std::vector<M24*> m24_other_messages(working_set_size);
-  std::vector<std::string> m24_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m24_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m24_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m24_messages[j] = google::protobuf::Arena::Create<M24>(arena);
-    m24_other_messages[j] = google::protobuf::Arena::Create<M24>(arena);
-  }
-
+  std::vector<std::string> m24_strings(working_set_size);
+  google::protobuf::Arena m24_arena;
   std::vector<M25*> m25_messages(working_set_size);
   std::vector<M25*> m25_other_messages(working_set_size);
-  std::vector<std::string> m25_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m25_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m25_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m25_messages[j] = google::protobuf::Arena::Create<M25>(arena);
-    m25_other_messages[j] = google::protobuf::Arena::Create<M25>(arena);
-  }
-
+  std::vector<std::string> m25_strings(working_set_size);
+  google::protobuf::Arena m25_arena;
   std::vector<M26*> m26_messages(working_set_size);
   std::vector<M26*> m26_other_messages(working_set_size);
-  std::vector<std::string> m26_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m26_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m26_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m26_messages[j] = google::protobuf::Arena::Create<M26>(arena);
-    m26_other_messages[j] = google::protobuf::Arena::Create<M26>(arena);
-  }
-
+  std::vector<std::string> m26_strings(working_set_size);
+  google::protobuf::Arena m26_arena;
   std::vector<M27*> m27_messages(working_set_size);
   std::vector<M27*> m27_other_messages(working_set_size);
-  std::vector<std::string> m27_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m27_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m27_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m27_messages[j] = google::protobuf::Arena::Create<M27>(arena);
-    m27_other_messages[j] = google::protobuf::Arena::Create<M27>(arena);
-  }
-
+  std::vector<std::string> m27_strings(working_set_size);
+  google::protobuf::Arena m27_arena;
   std::vector<M28*> m28_messages(working_set_size);
   std::vector<M28*> m28_other_messages(working_set_size);
-  std::vector<std::string> m28_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m28_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m28_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m28_messages[j] = google::protobuf::Arena::Create<M28>(arena);
-    m28_other_messages[j] = google::protobuf::Arena::Create<M28>(arena);
-  }
-
+  std::vector<std::string> m28_strings(working_set_size);
+  google::protobuf::Arena m28_arena;
   std::vector<M29*> m29_messages(working_set_size);
   std::vector<M29*> m29_other_messages(working_set_size);
-  std::vector<std::string> m29_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m29_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m29_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m29_messages[j] = google::protobuf::Arena::Create<M29>(arena);
-    m29_other_messages[j] = google::protobuf::Arena::Create<M29>(arena);
-  }
-
+  std::vector<std::string> m29_strings(working_set_size);
+  google::protobuf::Arena m29_arena;
   std::vector<M30*> m30_messages(working_set_size);
   std::vector<M30*> m30_other_messages(working_set_size);
-  std::vector<std::string> m30_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m30_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m30_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m30_messages[j] = google::protobuf::Arena::Create<M30>(arena);
-    m30_other_messages[j] = google::protobuf::Arena::Create<M30>(arena);
-  }
-
+  std::vector<std::string> m30_strings(working_set_size);
+  google::protobuf::Arena m30_arena;
   std::vector<M31*> m31_messages(working_set_size);
   std::vector<M31*> m31_other_messages(working_set_size);
-  std::vector<std::string> m31_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m31_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m31_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m31_messages[j] = google::protobuf::Arena::Create<M31>(arena);
-    m31_other_messages[j] = google::protobuf::Arena::Create<M31>(arena);
-  }
-
+  std::vector<std::string> m31_strings(working_set_size);
+  google::protobuf::Arena m31_arena;
   std::vector<M32*> m32_messages(working_set_size);
   std::vector<M32*> m32_other_messages(working_set_size);
-  std::vector<std::string> m32_str_buffers(working_set_size);
-  std::vector<std::vector<char>> m32_arr_buffers(working_set_size);
-  std::vector<std::stringstream> m32_streams(working_set_size);
-  for (int j = 0; j < working_set_size; ++j) {
-    m32_messages[j] = google::protobuf::Arena::Create<M32>(arena);
-    m32_other_messages[j] = google::protobuf::Arena::Create<M32>(arena);
+  std::vector<std::string> m32_strings(working_set_size);
+  google::protobuf::Arena m32_arena;
+
+  // [Preparation] Group tasks by Top Message (1 Thread handles 1 Message Type entirely)
+  std::vector<std::function<void()>> create_funcs;
+  std::vector<std::function<void()>> reserve_funcs; // [NEW] Added Reserve stage
+  std::vector<std::function<void()>> set_funcs;
+  std::vector<std::function<void()>> serialize_funcs;
+  std::vector<std::function<void()>> deserialize_funcs;
+  std::vector<std::function<void()>> get_funcs;
+  std::vector<std::function<void()>> destroy_funcs;
+
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m1_messages[i] = google::protobuf::Arena::Create<M1>(&m1_arena);
+      m1_other_messages[i] = google::protobuf::Arena::Create<M1>(&m1_arena);
+      M1_Create_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M1_Reserve_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M1_Set_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M1_Serialize_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M1_Deserialize_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M1_Get_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M1_Destroy_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m2_messages[i] = google::protobuf::Arena::Create<M2>(&m2_arena);
+      m2_other_messages[i] = google::protobuf::Arena::Create<M2>(&m2_arena);
+      M2_Create_F1(m2_messages[i], m2_other_messages[i], &m2_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M2_Reserve_F1(m2_messages[i], m2_other_messages[i], &m2_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M2_Set_F1(m2_messages[i], m2_other_messages[i], &m2_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M2_Serialize_F1(m2_messages[i], m2_other_messages[i], &m2_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M2_Deserialize_F1(m2_messages[i], m2_other_messages[i], &m2_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M2_Get_F1(m2_messages[i], m2_other_messages[i], &m2_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M2_Destroy_F1(m2_messages[i], m2_other_messages[i], &m2_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m3_messages[i] = google::protobuf::Arena::Create<M3>(&m3_arena);
+      m3_other_messages[i] = google::protobuf::Arena::Create<M3>(&m3_arena);
+      M3_Create_F1(m3_messages[i], m3_other_messages[i], &m3_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M3_Reserve_F1(m3_messages[i], m3_other_messages[i], &m3_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M3_Set_F1(m3_messages[i], m3_other_messages[i], &m3_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M3_Serialize_F1(m3_messages[i], m3_other_messages[i], &m3_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M3_Deserialize_F1(m3_messages[i], m3_other_messages[i], &m3_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M3_Get_F1(m3_messages[i], m3_other_messages[i], &m3_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M3_Destroy_F1(m3_messages[i], m3_other_messages[i], &m3_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m4_messages[i] = google::protobuf::Arena::Create<M4>(&m4_arena);
+      m4_other_messages[i] = google::protobuf::Arena::Create<M4>(&m4_arena);
+      M4_Create_F1(m4_messages[i], m4_other_messages[i], &m4_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M4_Reserve_F1(m4_messages[i], m4_other_messages[i], &m4_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M4_Set_F1(m4_messages[i], m4_other_messages[i], &m4_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M4_Serialize_F1(m4_messages[i], m4_other_messages[i], &m4_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M4_Deserialize_F1(m4_messages[i], m4_other_messages[i], &m4_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M4_Get_F1(m4_messages[i], m4_other_messages[i], &m4_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M4_Destroy_F1(m4_messages[i], m4_other_messages[i], &m4_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m5_messages[i] = google::protobuf::Arena::Create<M5>(&m5_arena);
+      m5_other_messages[i] = google::protobuf::Arena::Create<M5>(&m5_arena);
+      M5_Create_F1(m5_messages[i], m5_other_messages[i], &m5_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M5_Reserve_F1(m5_messages[i], m5_other_messages[i], &m5_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M5_Set_F1(m5_messages[i], m5_other_messages[i], &m5_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M5_Serialize_F1(m5_messages[i], m5_other_messages[i], &m5_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M5_Deserialize_F1(m5_messages[i], m5_other_messages[i], &m5_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M5_Get_F1(m5_messages[i], m5_other_messages[i], &m5_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M5_Destroy_F1(m5_messages[i], m5_other_messages[i], &m5_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m6_messages[i] = google::protobuf::Arena::Create<M6>(&m6_arena);
+      m6_other_messages[i] = google::protobuf::Arena::Create<M6>(&m6_arena);
+      M6_Create_F1(m6_messages[i], m6_other_messages[i], &m6_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M6_Reserve_F1(m6_messages[i], m6_other_messages[i], &m6_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M6_Set_F1(m6_messages[i], m6_other_messages[i], &m6_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M6_Serialize_F1(m6_messages[i], m6_other_messages[i], &m6_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M6_Deserialize_F1(m6_messages[i], m6_other_messages[i], &m6_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M6_Get_F1(m6_messages[i], m6_other_messages[i], &m6_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M6_Destroy_F1(m6_messages[i], m6_other_messages[i], &m6_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m7_messages[i] = google::protobuf::Arena::Create<M7>(&m7_arena);
+      m7_other_messages[i] = google::protobuf::Arena::Create<M7>(&m7_arena);
+      M7_Create_F1(m7_messages[i], m7_other_messages[i], &m7_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M7_Reserve_F1(m7_messages[i], m7_other_messages[i], &m7_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M7_Set_F1(m7_messages[i], m7_other_messages[i], &m7_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M7_Serialize_F1(m7_messages[i], m7_other_messages[i], &m7_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M7_Deserialize_F1(m7_messages[i], m7_other_messages[i], &m7_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M7_Get_F1(m7_messages[i], m7_other_messages[i], &m7_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M7_Destroy_F1(m7_messages[i], m7_other_messages[i], &m7_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m8_messages[i] = google::protobuf::Arena::Create<M8>(&m8_arena);
+      m8_other_messages[i] = google::protobuf::Arena::Create<M8>(&m8_arena);
+      M8_Create_F1(m8_messages[i], m8_other_messages[i], &m8_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M8_Reserve_F1(m8_messages[i], m8_other_messages[i], &m8_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M8_Set_F1(m8_messages[i], m8_other_messages[i], &m8_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M8_Serialize_F1(m8_messages[i], m8_other_messages[i], &m8_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M8_Deserialize_F1(m8_messages[i], m8_other_messages[i], &m8_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M8_Get_F1(m8_messages[i], m8_other_messages[i], &m8_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M8_Destroy_F1(m8_messages[i], m8_other_messages[i], &m8_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m9_messages[i] = google::protobuf::Arena::Create<M9>(&m9_arena);
+      m9_other_messages[i] = google::protobuf::Arena::Create<M9>(&m9_arena);
+      M9_Create_F1(m9_messages[i], m9_other_messages[i], &m9_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M9_Reserve_F1(m9_messages[i], m9_other_messages[i], &m9_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M9_Set_F1(m9_messages[i], m9_other_messages[i], &m9_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M9_Serialize_F1(m9_messages[i], m9_other_messages[i], &m9_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M9_Deserialize_F1(m9_messages[i], m9_other_messages[i], &m9_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M9_Get_F1(m9_messages[i], m9_other_messages[i], &m9_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M9_Destroy_F1(m9_messages[i], m9_other_messages[i], &m9_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m10_messages[i] = google::protobuf::Arena::Create<M10>(&m10_arena);
+      m10_other_messages[i] = google::protobuf::Arena::Create<M10>(&m10_arena);
+      M10_Create_F1(m10_messages[i], m10_other_messages[i], &m10_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M10_Reserve_F1(m10_messages[i], m10_other_messages[i], &m10_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M10_Set_F1(m10_messages[i], m10_other_messages[i], &m10_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M10_Serialize_F1(m10_messages[i], m10_other_messages[i], &m10_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M10_Deserialize_F1(m10_messages[i], m10_other_messages[i], &m10_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M10_Get_F1(m10_messages[i], m10_other_messages[i], &m10_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M10_Destroy_F1(m10_messages[i], m10_other_messages[i], &m10_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m11_messages[i] = google::protobuf::Arena::Create<M11>(&m11_arena);
+      m11_other_messages[i] = google::protobuf::Arena::Create<M11>(&m11_arena);
+      M11_Create_F1(m11_messages[i], m11_other_messages[i], &m11_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M11_Reserve_F1(m11_messages[i], m11_other_messages[i], &m11_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M11_Set_F1(m11_messages[i], m11_other_messages[i], &m11_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M11_Serialize_F1(m11_messages[i], m11_other_messages[i], &m11_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M11_Deserialize_F1(m11_messages[i], m11_other_messages[i], &m11_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M11_Get_F1(m11_messages[i], m11_other_messages[i], &m11_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M11_Destroy_F1(m11_messages[i], m11_other_messages[i], &m11_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m12_messages[i] = google::protobuf::Arena::Create<M12>(&m12_arena);
+      m12_other_messages[i] = google::protobuf::Arena::Create<M12>(&m12_arena);
+      M12_Create_F1(m12_messages[i], m12_other_messages[i], &m12_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M12_Reserve_F1(m12_messages[i], m12_other_messages[i], &m12_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M12_Set_F1(m12_messages[i], m12_other_messages[i], &m12_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M12_Serialize_F1(m12_messages[i], m12_other_messages[i], &m12_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M12_Deserialize_F1(m12_messages[i], m12_other_messages[i], &m12_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M12_Get_F1(m12_messages[i], m12_other_messages[i], &m12_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M12_Destroy_F1(m12_messages[i], m12_other_messages[i], &m12_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m13_messages[i] = google::protobuf::Arena::Create<M13>(&m13_arena);
+      m13_other_messages[i] = google::protobuf::Arena::Create<M13>(&m13_arena);
+      M13_Create_F1(m13_messages[i], m13_other_messages[i], &m13_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M13_Reserve_F1(m13_messages[i], m13_other_messages[i], &m13_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M13_Set_F1(m13_messages[i], m13_other_messages[i], &m13_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M13_Serialize_F1(m13_messages[i], m13_other_messages[i], &m13_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M13_Deserialize_F1(m13_messages[i], m13_other_messages[i], &m13_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M13_Get_F1(m13_messages[i], m13_other_messages[i], &m13_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M13_Destroy_F1(m13_messages[i], m13_other_messages[i], &m13_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m14_messages[i] = google::protobuf::Arena::Create<M14>(&m14_arena);
+      m14_other_messages[i] = google::protobuf::Arena::Create<M14>(&m14_arena);
+      M14_Create_F1(m14_messages[i], m14_other_messages[i], &m14_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M14_Reserve_F1(m14_messages[i], m14_other_messages[i], &m14_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M14_Set_F1(m14_messages[i], m14_other_messages[i], &m14_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M14_Serialize_F1(m14_messages[i], m14_other_messages[i], &m14_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M14_Deserialize_F1(m14_messages[i], m14_other_messages[i], &m14_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M14_Get_F1(m14_messages[i], m14_other_messages[i], &m14_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M14_Destroy_F1(m14_messages[i], m14_other_messages[i], &m14_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m15_messages[i] = google::protobuf::Arena::Create<M15>(&m15_arena);
+      m15_other_messages[i] = google::protobuf::Arena::Create<M15>(&m15_arena);
+      M15_Create_F1(m15_messages[i], m15_other_messages[i], &m15_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M15_Reserve_F1(m15_messages[i], m15_other_messages[i], &m15_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M15_Set_F1(m15_messages[i], m15_other_messages[i], &m15_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M15_Serialize_F1(m15_messages[i], m15_other_messages[i], &m15_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M15_Deserialize_F1(m15_messages[i], m15_other_messages[i], &m15_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M15_Get_F1(m15_messages[i], m15_other_messages[i], &m15_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M15_Destroy_F1(m15_messages[i], m15_other_messages[i], &m15_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m16_messages[i] = google::protobuf::Arena::Create<M16>(&m16_arena);
+      m16_other_messages[i] = google::protobuf::Arena::Create<M16>(&m16_arena);
+      M16_Create_F1(m16_messages[i], m16_other_messages[i], &m16_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M16_Reserve_F1(m16_messages[i], m16_other_messages[i], &m16_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M16_Set_F1(m16_messages[i], m16_other_messages[i], &m16_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M16_Serialize_F1(m16_messages[i], m16_other_messages[i], &m16_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M16_Deserialize_F1(m16_messages[i], m16_other_messages[i], &m16_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M16_Get_F1(m16_messages[i], m16_other_messages[i], &m16_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M16_Destroy_F1(m16_messages[i], m16_other_messages[i], &m16_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m17_messages[i] = google::protobuf::Arena::Create<M17>(&m17_arena);
+      m17_other_messages[i] = google::protobuf::Arena::Create<M17>(&m17_arena);
+      M17_Create_F1(m17_messages[i], m17_other_messages[i], &m17_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M17_Reserve_F1(m17_messages[i], m17_other_messages[i], &m17_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M17_Set_F1(m17_messages[i], m17_other_messages[i], &m17_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M17_Serialize_F1(m17_messages[i], m17_other_messages[i], &m17_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M17_Deserialize_F1(m17_messages[i], m17_other_messages[i], &m17_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M17_Get_F1(m17_messages[i], m17_other_messages[i], &m17_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M17_Destroy_F1(m17_messages[i], m17_other_messages[i], &m17_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m18_messages[i] = google::protobuf::Arena::Create<M18>(&m18_arena);
+      m18_other_messages[i] = google::protobuf::Arena::Create<M18>(&m18_arena);
+      M18_Create_F1(m18_messages[i], m18_other_messages[i], &m18_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M18_Reserve_F1(m18_messages[i], m18_other_messages[i], &m18_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M18_Set_F1(m18_messages[i], m18_other_messages[i], &m18_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M18_Serialize_F1(m18_messages[i], m18_other_messages[i], &m18_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M18_Deserialize_F1(m18_messages[i], m18_other_messages[i], &m18_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M18_Get_F1(m18_messages[i], m18_other_messages[i], &m18_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M18_Destroy_F1(m18_messages[i], m18_other_messages[i], &m18_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m19_messages[i] = google::protobuf::Arena::Create<M19>(&m19_arena);
+      m19_other_messages[i] = google::protobuf::Arena::Create<M19>(&m19_arena);
+      M19_Create_F1(m19_messages[i], m19_other_messages[i], &m19_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M19_Reserve_F1(m19_messages[i], m19_other_messages[i], &m19_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M19_Set_F1(m19_messages[i], m19_other_messages[i], &m19_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M19_Serialize_F1(m19_messages[i], m19_other_messages[i], &m19_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M19_Deserialize_F1(m19_messages[i], m19_other_messages[i], &m19_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M19_Get_F1(m19_messages[i], m19_other_messages[i], &m19_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M19_Destroy_F1(m19_messages[i], m19_other_messages[i], &m19_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m20_messages[i] = google::protobuf::Arena::Create<M20>(&m20_arena);
+      m20_other_messages[i] = google::protobuf::Arena::Create<M20>(&m20_arena);
+      M20_Create_F1(m20_messages[i], m20_other_messages[i], &m20_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M20_Reserve_F1(m20_messages[i], m20_other_messages[i], &m20_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M20_Set_F1(m20_messages[i], m20_other_messages[i], &m20_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M20_Serialize_F1(m20_messages[i], m20_other_messages[i], &m20_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M20_Deserialize_F1(m20_messages[i], m20_other_messages[i], &m20_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M20_Get_F1(m20_messages[i], m20_other_messages[i], &m20_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M20_Destroy_F1(m20_messages[i], m20_other_messages[i], &m20_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m21_messages[i] = google::protobuf::Arena::Create<M21>(&m21_arena);
+      m21_other_messages[i] = google::protobuf::Arena::Create<M21>(&m21_arena);
+      M21_Create_F1(m21_messages[i], m21_other_messages[i], &m21_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M21_Reserve_F1(m21_messages[i], m21_other_messages[i], &m21_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M21_Set_F1(m21_messages[i], m21_other_messages[i], &m21_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M21_Serialize_F1(m21_messages[i], m21_other_messages[i], &m21_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M21_Deserialize_F1(m21_messages[i], m21_other_messages[i], &m21_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M21_Get_F1(m21_messages[i], m21_other_messages[i], &m21_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M21_Destroy_F1(m21_messages[i], m21_other_messages[i], &m21_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m22_messages[i] = google::protobuf::Arena::Create<M22>(&m22_arena);
+      m22_other_messages[i] = google::protobuf::Arena::Create<M22>(&m22_arena);
+      M22_Create_F1(m22_messages[i], m22_other_messages[i], &m22_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M22_Reserve_F1(m22_messages[i], m22_other_messages[i], &m22_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M22_Set_F1(m22_messages[i], m22_other_messages[i], &m22_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M22_Serialize_F1(m22_messages[i], m22_other_messages[i], &m22_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M22_Deserialize_F1(m22_messages[i], m22_other_messages[i], &m22_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M22_Get_F1(m22_messages[i], m22_other_messages[i], &m22_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M22_Destroy_F1(m22_messages[i], m22_other_messages[i], &m22_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m23_messages[i] = google::protobuf::Arena::Create<M23>(&m23_arena);
+      m23_other_messages[i] = google::protobuf::Arena::Create<M23>(&m23_arena);
+      M23_Create_F1(m23_messages[i], m23_other_messages[i], &m23_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M23_Reserve_F1(m23_messages[i], m23_other_messages[i], &m23_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M23_Set_F1(m23_messages[i], m23_other_messages[i], &m23_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M23_Serialize_F1(m23_messages[i], m23_other_messages[i], &m23_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M23_Deserialize_F1(m23_messages[i], m23_other_messages[i], &m23_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M23_Get_F1(m23_messages[i], m23_other_messages[i], &m23_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M23_Destroy_F1(m23_messages[i], m23_other_messages[i], &m23_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m24_messages[i] = google::protobuf::Arena::Create<M24>(&m24_arena);
+      m24_other_messages[i] = google::protobuf::Arena::Create<M24>(&m24_arena);
+      M24_Create_F1(m24_messages[i], m24_other_messages[i], &m24_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M24_Reserve_F1(m24_messages[i], m24_other_messages[i], &m24_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M24_Set_F1(m24_messages[i], m24_other_messages[i], &m24_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M24_Serialize_F1(m24_messages[i], m24_other_messages[i], &m24_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M24_Deserialize_F1(m24_messages[i], m24_other_messages[i], &m24_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M24_Get_F1(m24_messages[i], m24_other_messages[i], &m24_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M24_Destroy_F1(m24_messages[i], m24_other_messages[i], &m24_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m25_messages[i] = google::protobuf::Arena::Create<M25>(&m25_arena);
+      m25_other_messages[i] = google::protobuf::Arena::Create<M25>(&m25_arena);
+      M25_Create_F1(m25_messages[i], m25_other_messages[i], &m25_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M25_Reserve_F1(m25_messages[i], m25_other_messages[i], &m25_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M25_Set_F1(m25_messages[i], m25_other_messages[i], &m25_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M25_Serialize_F1(m25_messages[i], m25_other_messages[i], &m25_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M25_Deserialize_F1(m25_messages[i], m25_other_messages[i], &m25_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M25_Get_F1(m25_messages[i], m25_other_messages[i], &m25_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M25_Destroy_F1(m25_messages[i], m25_other_messages[i], &m25_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m26_messages[i] = google::protobuf::Arena::Create<M26>(&m26_arena);
+      m26_other_messages[i] = google::protobuf::Arena::Create<M26>(&m26_arena);
+      M26_Create_F1(m26_messages[i], m26_other_messages[i], &m26_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M26_Reserve_F1(m26_messages[i], m26_other_messages[i], &m26_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M26_Set_F1(m26_messages[i], m26_other_messages[i], &m26_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M26_Serialize_F1(m26_messages[i], m26_other_messages[i], &m26_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M26_Deserialize_F1(m26_messages[i], m26_other_messages[i], &m26_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M26_Get_F1(m26_messages[i], m26_other_messages[i], &m26_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M26_Destroy_F1(m26_messages[i], m26_other_messages[i], &m26_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m27_messages[i] = google::protobuf::Arena::Create<M27>(&m27_arena);
+      m27_other_messages[i] = google::protobuf::Arena::Create<M27>(&m27_arena);
+      M27_Create_F1(m27_messages[i], m27_other_messages[i], &m27_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M27_Reserve_F1(m27_messages[i], m27_other_messages[i], &m27_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M27_Set_F1(m27_messages[i], m27_other_messages[i], &m27_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M27_Serialize_F1(m27_messages[i], m27_other_messages[i], &m27_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M27_Deserialize_F1(m27_messages[i], m27_other_messages[i], &m27_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M27_Get_F1(m27_messages[i], m27_other_messages[i], &m27_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M27_Destroy_F1(m27_messages[i], m27_other_messages[i], &m27_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m28_messages[i] = google::protobuf::Arena::Create<M28>(&m28_arena);
+      m28_other_messages[i] = google::protobuf::Arena::Create<M28>(&m28_arena);
+      M28_Create_F1(m28_messages[i], m28_other_messages[i], &m28_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M28_Reserve_F1(m28_messages[i], m28_other_messages[i], &m28_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M28_Set_F1(m28_messages[i], m28_other_messages[i], &m28_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M28_Serialize_F1(m28_messages[i], m28_other_messages[i], &m28_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M28_Deserialize_F1(m28_messages[i], m28_other_messages[i], &m28_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M28_Get_F1(m28_messages[i], m28_other_messages[i], &m28_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M28_Destroy_F1(m28_messages[i], m28_other_messages[i], &m28_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m29_messages[i] = google::protobuf::Arena::Create<M29>(&m29_arena);
+      m29_other_messages[i] = google::protobuf::Arena::Create<M29>(&m29_arena);
+      M29_Create_F1(m29_messages[i], m29_other_messages[i], &m29_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M29_Reserve_F1(m29_messages[i], m29_other_messages[i], &m29_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M29_Set_F1(m29_messages[i], m29_other_messages[i], &m29_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M29_Serialize_F1(m29_messages[i], m29_other_messages[i], &m29_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M29_Deserialize_F1(m29_messages[i], m29_other_messages[i], &m29_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M29_Get_F1(m29_messages[i], m29_other_messages[i], &m29_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M29_Destroy_F1(m29_messages[i], m29_other_messages[i], &m29_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m30_messages[i] = google::protobuf::Arena::Create<M30>(&m30_arena);
+      m30_other_messages[i] = google::protobuf::Arena::Create<M30>(&m30_arena);
+      M30_Create_F1(m30_messages[i], m30_other_messages[i], &m30_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M30_Reserve_F1(m30_messages[i], m30_other_messages[i], &m30_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M30_Set_F1(m30_messages[i], m30_other_messages[i], &m30_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M30_Serialize_F1(m30_messages[i], m30_other_messages[i], &m30_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M30_Deserialize_F1(m30_messages[i], m30_other_messages[i], &m30_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M30_Get_F1(m30_messages[i], m30_other_messages[i], &m30_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M30_Destroy_F1(m30_messages[i], m30_other_messages[i], &m30_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m31_messages[i] = google::protobuf::Arena::Create<M31>(&m31_arena);
+      m31_other_messages[i] = google::protobuf::Arena::Create<M31>(&m31_arena);
+      M31_Create_F1(m31_messages[i], m31_other_messages[i], &m31_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M31_Reserve_F1(m31_messages[i], m31_other_messages[i], &m31_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M31_Set_F1(m31_messages[i], m31_other_messages[i], &m31_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M31_Serialize_F1(m31_messages[i], m31_other_messages[i], &m31_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M31_Deserialize_F1(m31_messages[i], m31_other_messages[i], &m31_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M31_Get_F1(m31_messages[i], m31_other_messages[i], &m31_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M31_Destroy_F1(m31_messages[i], m31_other_messages[i], &m31_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      m32_messages[i] = google::protobuf::Arena::Create<M32>(&m32_arena);
+      m32_other_messages[i] = google::protobuf::Arena::Create<M32>(&m32_arena);
+      M32_Create_F1(m32_messages[i], m32_other_messages[i], &m32_strings[i]);
+    }
+  });
+  reserve_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M32_Reserve_F1(m32_messages[i], m32_other_messages[i], &m32_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M32_Set_F1(m32_messages[i], m32_other_messages[i], &m32_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M32_Serialize_F1(m32_messages[i], m32_other_messages[i], &m32_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M32_Deserialize_F1(m32_messages[i], m32_other_messages[i], &m32_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M32_Get_F1(m32_messages[i], m32_other_messages[i], &m32_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (int i = 0; i < working_set_size; ++i) {
+      M32_Destroy_F1(m32_messages[i], m32_other_messages[i], &m32_strings[i]);
+    }
+  });
+
+  // [Execute] Create (Parallelized by Message Type)
+  FlushCache();
+  auto start_create = std::chrono::high_resolution_clock::now();
+  #pragma omp parallel for schedule(guided)
+  for(size_t m = 0; m < create_funcs.size(); ++m) {
+    create_funcs[m]();
   }
+  auto end_create = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double> diff_create = end_create - start_create;
+  std::cout << "Create Time: " << diff_create.count() << " s" << std::endl;
 
-  auto end_arena = std::chrono::high_resolution_clock::now();
-  std::cout << "Arena Allocation Time: " << std::chrono::duration<double, std::milli>(end_arena - start_arena).count() << " ms" << std::endl;
-
-  using BenchFunc = std::function<int()>;
-  std::vector<BenchFunc> create_funcs;  create_funcs.reserve(working_set_size * 32);
-  std::vector<BenchFunc> set_funcs;     set_funcs.reserve(working_set_size * 32);
-  std::vector<BenchFunc> prepare_funcs; prepare_funcs.reserve(working_set_size * 32);
-  std::vector<BenchFunc> ser_str_funcs; ser_str_funcs.reserve(working_set_size * 32);
-  std::vector<BenchFunc> ser_arr_funcs; ser_arr_funcs.reserve(working_set_size * 32);
-  std::vector<BenchFunc> ser_os_funcs;  ser_os_funcs.reserve(working_set_size * 32);
-  std::vector<BenchFunc> des_funcs;     des_funcs.reserve(working_set_size * 32);
-  std::vector<BenchFunc> destroy_funcs; destroy_funcs.reserve(working_set_size * 32);
-
-  for (int idx = 0; idx < working_set_size; ++idx) {
-    create_funcs.emplace_back([&, idx]() { return M1_Create_F1(m1_messages[idx], m1_other_messages[idx], &m1_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M1_Set_F1(m1_messages[idx], m1_other_messages[idx], &m1_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M1_Destroy_F1(m1_messages[idx], m1_other_messages[idx], &m1_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m1_messages[idx]->ByteSizeLong();
-      m1_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M1_Serialize_F1(m1_messages[idx], m1_other_messages[idx], &m1_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m1_messages[idx];
-      auto& buf = m1_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m1_messages[idx];
-      auto& ss = m1_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M1_Deserialize_F1(m1_messages[idx], m1_other_messages[idx], &m1_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M2_Create_F1(m2_messages[idx], m2_other_messages[idx], &m2_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M2_Set_F1(m2_messages[idx], m2_other_messages[idx], &m2_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M2_Destroy_F1(m2_messages[idx], m2_other_messages[idx], &m2_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m2_messages[idx]->ByteSizeLong();
-      m2_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M2_Serialize_F1(m2_messages[idx], m2_other_messages[idx], &m2_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m2_messages[idx];
-      auto& buf = m2_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m2_messages[idx];
-      auto& ss = m2_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M2_Deserialize_F1(m2_messages[idx], m2_other_messages[idx], &m2_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M3_Create_F1(m3_messages[idx], m3_other_messages[idx], &m3_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M3_Set_F1(m3_messages[idx], m3_other_messages[idx], &m3_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M3_Destroy_F1(m3_messages[idx], m3_other_messages[idx], &m3_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m3_messages[idx]->ByteSizeLong();
-      m3_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M3_Serialize_F1(m3_messages[idx], m3_other_messages[idx], &m3_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m3_messages[idx];
-      auto& buf = m3_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m3_messages[idx];
-      auto& ss = m3_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M3_Deserialize_F1(m3_messages[idx], m3_other_messages[idx], &m3_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M4_Create_F1(m4_messages[idx], m4_other_messages[idx], &m4_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M4_Set_F1(m4_messages[idx], m4_other_messages[idx], &m4_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M4_Destroy_F1(m4_messages[idx], m4_other_messages[idx], &m4_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m4_messages[idx]->ByteSizeLong();
-      m4_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M4_Serialize_F1(m4_messages[idx], m4_other_messages[idx], &m4_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m4_messages[idx];
-      auto& buf = m4_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m4_messages[idx];
-      auto& ss = m4_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M4_Deserialize_F1(m4_messages[idx], m4_other_messages[idx], &m4_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M5_Create_F1(m5_messages[idx], m5_other_messages[idx], &m5_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M5_Set_F1(m5_messages[idx], m5_other_messages[idx], &m5_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M5_Destroy_F1(m5_messages[idx], m5_other_messages[idx], &m5_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m5_messages[idx]->ByteSizeLong();
-      m5_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M5_Serialize_F1(m5_messages[idx], m5_other_messages[idx], &m5_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m5_messages[idx];
-      auto& buf = m5_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m5_messages[idx];
-      auto& ss = m5_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M5_Deserialize_F1(m5_messages[idx], m5_other_messages[idx], &m5_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M6_Create_F1(m6_messages[idx], m6_other_messages[idx], &m6_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M6_Set_F1(m6_messages[idx], m6_other_messages[idx], &m6_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M6_Destroy_F1(m6_messages[idx], m6_other_messages[idx], &m6_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m6_messages[idx]->ByteSizeLong();
-      m6_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M6_Serialize_F1(m6_messages[idx], m6_other_messages[idx], &m6_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m6_messages[idx];
-      auto& buf = m6_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m6_messages[idx];
-      auto& ss = m6_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M6_Deserialize_F1(m6_messages[idx], m6_other_messages[idx], &m6_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M7_Create_F1(m7_messages[idx], m7_other_messages[idx], &m7_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M7_Set_F1(m7_messages[idx], m7_other_messages[idx], &m7_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M7_Destroy_F1(m7_messages[idx], m7_other_messages[idx], &m7_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m7_messages[idx]->ByteSizeLong();
-      m7_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M7_Serialize_F1(m7_messages[idx], m7_other_messages[idx], &m7_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m7_messages[idx];
-      auto& buf = m7_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m7_messages[idx];
-      auto& ss = m7_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M7_Deserialize_F1(m7_messages[idx], m7_other_messages[idx], &m7_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M8_Create_F1(m8_messages[idx], m8_other_messages[idx], &m8_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M8_Set_F1(m8_messages[idx], m8_other_messages[idx], &m8_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M8_Destroy_F1(m8_messages[idx], m8_other_messages[idx], &m8_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m8_messages[idx]->ByteSizeLong();
-      m8_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M8_Serialize_F1(m8_messages[idx], m8_other_messages[idx], &m8_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m8_messages[idx];
-      auto& buf = m8_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m8_messages[idx];
-      auto& ss = m8_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M8_Deserialize_F1(m8_messages[idx], m8_other_messages[idx], &m8_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M9_Create_F1(m9_messages[idx], m9_other_messages[idx], &m9_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M9_Set_F1(m9_messages[idx], m9_other_messages[idx], &m9_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M9_Destroy_F1(m9_messages[idx], m9_other_messages[idx], &m9_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m9_messages[idx]->ByteSizeLong();
-      m9_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M9_Serialize_F1(m9_messages[idx], m9_other_messages[idx], &m9_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m9_messages[idx];
-      auto& buf = m9_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m9_messages[idx];
-      auto& ss = m9_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M9_Deserialize_F1(m9_messages[idx], m9_other_messages[idx], &m9_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M10_Create_F1(m10_messages[idx], m10_other_messages[idx], &m10_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M10_Set_F1(m10_messages[idx], m10_other_messages[idx], &m10_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M10_Destroy_F1(m10_messages[idx], m10_other_messages[idx], &m10_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m10_messages[idx]->ByteSizeLong();
-      m10_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M10_Serialize_F1(m10_messages[idx], m10_other_messages[idx], &m10_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m10_messages[idx];
-      auto& buf = m10_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m10_messages[idx];
-      auto& ss = m10_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M10_Deserialize_F1(m10_messages[idx], m10_other_messages[idx], &m10_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M11_Create_F1(m11_messages[idx], m11_other_messages[idx], &m11_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M11_Set_F1(m11_messages[idx], m11_other_messages[idx], &m11_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M11_Destroy_F1(m11_messages[idx], m11_other_messages[idx], &m11_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m11_messages[idx]->ByteSizeLong();
-      m11_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M11_Serialize_F1(m11_messages[idx], m11_other_messages[idx], &m11_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m11_messages[idx];
-      auto& buf = m11_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m11_messages[idx];
-      auto& ss = m11_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M11_Deserialize_F1(m11_messages[idx], m11_other_messages[idx], &m11_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M12_Create_F1(m12_messages[idx], m12_other_messages[idx], &m12_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M12_Set_F1(m12_messages[idx], m12_other_messages[idx], &m12_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M12_Destroy_F1(m12_messages[idx], m12_other_messages[idx], &m12_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m12_messages[idx]->ByteSizeLong();
-      m12_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M12_Serialize_F1(m12_messages[idx], m12_other_messages[idx], &m12_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m12_messages[idx];
-      auto& buf = m12_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m12_messages[idx];
-      auto& ss = m12_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M12_Deserialize_F1(m12_messages[idx], m12_other_messages[idx], &m12_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M13_Create_F1(m13_messages[idx], m13_other_messages[idx], &m13_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M13_Set_F1(m13_messages[idx], m13_other_messages[idx], &m13_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M13_Destroy_F1(m13_messages[idx], m13_other_messages[idx], &m13_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m13_messages[idx]->ByteSizeLong();
-      m13_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M13_Serialize_F1(m13_messages[idx], m13_other_messages[idx], &m13_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m13_messages[idx];
-      auto& buf = m13_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m13_messages[idx];
-      auto& ss = m13_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M13_Deserialize_F1(m13_messages[idx], m13_other_messages[idx], &m13_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M14_Create_F1(m14_messages[idx], m14_other_messages[idx], &m14_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M14_Set_F1(m14_messages[idx], m14_other_messages[idx], &m14_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M14_Destroy_F1(m14_messages[idx], m14_other_messages[idx], &m14_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m14_messages[idx]->ByteSizeLong();
-      m14_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M14_Serialize_F1(m14_messages[idx], m14_other_messages[idx], &m14_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m14_messages[idx];
-      auto& buf = m14_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m14_messages[idx];
-      auto& ss = m14_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M14_Deserialize_F1(m14_messages[idx], m14_other_messages[idx], &m14_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M15_Create_F1(m15_messages[idx], m15_other_messages[idx], &m15_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M15_Set_F1(m15_messages[idx], m15_other_messages[idx], &m15_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M15_Destroy_F1(m15_messages[idx], m15_other_messages[idx], &m15_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m15_messages[idx]->ByteSizeLong();
-      m15_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M15_Serialize_F1(m15_messages[idx], m15_other_messages[idx], &m15_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m15_messages[idx];
-      auto& buf = m15_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m15_messages[idx];
-      auto& ss = m15_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M15_Deserialize_F1(m15_messages[idx], m15_other_messages[idx], &m15_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M16_Create_F1(m16_messages[idx], m16_other_messages[idx], &m16_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M16_Set_F1(m16_messages[idx], m16_other_messages[idx], &m16_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M16_Destroy_F1(m16_messages[idx], m16_other_messages[idx], &m16_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m16_messages[idx]->ByteSizeLong();
-      m16_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M16_Serialize_F1(m16_messages[idx], m16_other_messages[idx], &m16_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m16_messages[idx];
-      auto& buf = m16_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m16_messages[idx];
-      auto& ss = m16_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M16_Deserialize_F1(m16_messages[idx], m16_other_messages[idx], &m16_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M17_Create_F1(m17_messages[idx], m17_other_messages[idx], &m17_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M17_Set_F1(m17_messages[idx], m17_other_messages[idx], &m17_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M17_Destroy_F1(m17_messages[idx], m17_other_messages[idx], &m17_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m17_messages[idx]->ByteSizeLong();
-      m17_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M17_Serialize_F1(m17_messages[idx], m17_other_messages[idx], &m17_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m17_messages[idx];
-      auto& buf = m17_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m17_messages[idx];
-      auto& ss = m17_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M17_Deserialize_F1(m17_messages[idx], m17_other_messages[idx], &m17_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M18_Create_F1(m18_messages[idx], m18_other_messages[idx], &m18_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M18_Set_F1(m18_messages[idx], m18_other_messages[idx], &m18_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M18_Destroy_F1(m18_messages[idx], m18_other_messages[idx], &m18_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m18_messages[idx]->ByteSizeLong();
-      m18_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M18_Serialize_F1(m18_messages[idx], m18_other_messages[idx], &m18_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m18_messages[idx];
-      auto& buf = m18_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m18_messages[idx];
-      auto& ss = m18_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M18_Deserialize_F1(m18_messages[idx], m18_other_messages[idx], &m18_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M19_Create_F1(m19_messages[idx], m19_other_messages[idx], &m19_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M19_Set_F1(m19_messages[idx], m19_other_messages[idx], &m19_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M19_Destroy_F1(m19_messages[idx], m19_other_messages[idx], &m19_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m19_messages[idx]->ByteSizeLong();
-      m19_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M19_Serialize_F1(m19_messages[idx], m19_other_messages[idx], &m19_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m19_messages[idx];
-      auto& buf = m19_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m19_messages[idx];
-      auto& ss = m19_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M19_Deserialize_F1(m19_messages[idx], m19_other_messages[idx], &m19_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M20_Create_F1(m20_messages[idx], m20_other_messages[idx], &m20_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M20_Set_F1(m20_messages[idx], m20_other_messages[idx], &m20_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M20_Destroy_F1(m20_messages[idx], m20_other_messages[idx], &m20_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m20_messages[idx]->ByteSizeLong();
-      m20_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M20_Serialize_F1(m20_messages[idx], m20_other_messages[idx], &m20_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m20_messages[idx];
-      auto& buf = m20_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m20_messages[idx];
-      auto& ss = m20_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M20_Deserialize_F1(m20_messages[idx], m20_other_messages[idx], &m20_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M21_Create_F1(m21_messages[idx], m21_other_messages[idx], &m21_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M21_Set_F1(m21_messages[idx], m21_other_messages[idx], &m21_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M21_Destroy_F1(m21_messages[idx], m21_other_messages[idx], &m21_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m21_messages[idx]->ByteSizeLong();
-      m21_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M21_Serialize_F1(m21_messages[idx], m21_other_messages[idx], &m21_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m21_messages[idx];
-      auto& buf = m21_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m21_messages[idx];
-      auto& ss = m21_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M21_Deserialize_F1(m21_messages[idx], m21_other_messages[idx], &m21_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M22_Create_F1(m22_messages[idx], m22_other_messages[idx], &m22_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M22_Set_F1(m22_messages[idx], m22_other_messages[idx], &m22_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M22_Destroy_F1(m22_messages[idx], m22_other_messages[idx], &m22_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m22_messages[idx]->ByteSizeLong();
-      m22_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M22_Serialize_F1(m22_messages[idx], m22_other_messages[idx], &m22_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m22_messages[idx];
-      auto& buf = m22_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m22_messages[idx];
-      auto& ss = m22_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M22_Deserialize_F1(m22_messages[idx], m22_other_messages[idx], &m22_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M23_Create_F1(m23_messages[idx], m23_other_messages[idx], &m23_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M23_Set_F1(m23_messages[idx], m23_other_messages[idx], &m23_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M23_Destroy_F1(m23_messages[idx], m23_other_messages[idx], &m23_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m23_messages[idx]->ByteSizeLong();
-      m23_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M23_Serialize_F1(m23_messages[idx], m23_other_messages[idx], &m23_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m23_messages[idx];
-      auto& buf = m23_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m23_messages[idx];
-      auto& ss = m23_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M23_Deserialize_F1(m23_messages[idx], m23_other_messages[idx], &m23_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M24_Create_F1(m24_messages[idx], m24_other_messages[idx], &m24_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M24_Set_F1(m24_messages[idx], m24_other_messages[idx], &m24_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M24_Destroy_F1(m24_messages[idx], m24_other_messages[idx], &m24_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m24_messages[idx]->ByteSizeLong();
-      m24_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M24_Serialize_F1(m24_messages[idx], m24_other_messages[idx], &m24_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m24_messages[idx];
-      auto& buf = m24_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m24_messages[idx];
-      auto& ss = m24_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M24_Deserialize_F1(m24_messages[idx], m24_other_messages[idx], &m24_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M25_Create_F1(m25_messages[idx], m25_other_messages[idx], &m25_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M25_Set_F1(m25_messages[idx], m25_other_messages[idx], &m25_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M25_Destroy_F1(m25_messages[idx], m25_other_messages[idx], &m25_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m25_messages[idx]->ByteSizeLong();
-      m25_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M25_Serialize_F1(m25_messages[idx], m25_other_messages[idx], &m25_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m25_messages[idx];
-      auto& buf = m25_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m25_messages[idx];
-      auto& ss = m25_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M25_Deserialize_F1(m25_messages[idx], m25_other_messages[idx], &m25_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M26_Create_F1(m26_messages[idx], m26_other_messages[idx], &m26_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M26_Set_F1(m26_messages[idx], m26_other_messages[idx], &m26_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M26_Destroy_F1(m26_messages[idx], m26_other_messages[idx], &m26_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m26_messages[idx]->ByteSizeLong();
-      m26_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M26_Serialize_F1(m26_messages[idx], m26_other_messages[idx], &m26_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m26_messages[idx];
-      auto& buf = m26_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m26_messages[idx];
-      auto& ss = m26_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M26_Deserialize_F1(m26_messages[idx], m26_other_messages[idx], &m26_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M27_Create_F1(m27_messages[idx], m27_other_messages[idx], &m27_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M27_Set_F1(m27_messages[idx], m27_other_messages[idx], &m27_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M27_Destroy_F1(m27_messages[idx], m27_other_messages[idx], &m27_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m27_messages[idx]->ByteSizeLong();
-      m27_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M27_Serialize_F1(m27_messages[idx], m27_other_messages[idx], &m27_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m27_messages[idx];
-      auto& buf = m27_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m27_messages[idx];
-      auto& ss = m27_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M27_Deserialize_F1(m27_messages[idx], m27_other_messages[idx], &m27_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M28_Create_F1(m28_messages[idx], m28_other_messages[idx], &m28_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M28_Set_F1(m28_messages[idx], m28_other_messages[idx], &m28_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M28_Destroy_F1(m28_messages[idx], m28_other_messages[idx], &m28_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m28_messages[idx]->ByteSizeLong();
-      m28_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M28_Serialize_F1(m28_messages[idx], m28_other_messages[idx], &m28_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m28_messages[idx];
-      auto& buf = m28_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m28_messages[idx];
-      auto& ss = m28_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M28_Deserialize_F1(m28_messages[idx], m28_other_messages[idx], &m28_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M29_Create_F1(m29_messages[idx], m29_other_messages[idx], &m29_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M29_Set_F1(m29_messages[idx], m29_other_messages[idx], &m29_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M29_Destroy_F1(m29_messages[idx], m29_other_messages[idx], &m29_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m29_messages[idx]->ByteSizeLong();
-      m29_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M29_Serialize_F1(m29_messages[idx], m29_other_messages[idx], &m29_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m29_messages[idx];
-      auto& buf = m29_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m29_messages[idx];
-      auto& ss = m29_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M29_Deserialize_F1(m29_messages[idx], m29_other_messages[idx], &m29_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M30_Create_F1(m30_messages[idx], m30_other_messages[idx], &m30_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M30_Set_F1(m30_messages[idx], m30_other_messages[idx], &m30_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M30_Destroy_F1(m30_messages[idx], m30_other_messages[idx], &m30_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m30_messages[idx]->ByteSizeLong();
-      m30_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M30_Serialize_F1(m30_messages[idx], m30_other_messages[idx], &m30_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m30_messages[idx];
-      auto& buf = m30_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m30_messages[idx];
-      auto& ss = m30_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M30_Deserialize_F1(m30_messages[idx], m30_other_messages[idx], &m30_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M31_Create_F1(m31_messages[idx], m31_other_messages[idx], &m31_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M31_Set_F1(m31_messages[idx], m31_other_messages[idx], &m31_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M31_Destroy_F1(m31_messages[idx], m31_other_messages[idx], &m31_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m31_messages[idx]->ByteSizeLong();
-      m31_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M31_Serialize_F1(m31_messages[idx], m31_other_messages[idx], &m31_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m31_messages[idx];
-      auto& buf = m31_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m31_messages[idx];
-      auto& ss = m31_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M31_Deserialize_F1(m31_messages[idx], m31_other_messages[idx], &m31_str_buffers[idx]); });
-    create_funcs.emplace_back([&, idx]() { return M32_Create_F1(m32_messages[idx], m32_other_messages[idx], &m32_str_buffers[idx]); });
-    set_funcs.emplace_back([&, idx]() { return M32_Set_F1(m32_messages[idx], m32_other_messages[idx], &m32_str_buffers[idx]); });
-    destroy_funcs.emplace_back([&, idx]() { return M32_Destroy_F1(m32_messages[idx], m32_other_messages[idx], &m32_str_buffers[idx]); });
-    prepare_funcs.emplace_back([&, idx]() {
-      size_t size = m32_messages[idx]->ByteSizeLong();
-      m32_arr_buffers[idx].reserve(size);
-      return 0;
-    });
-    ser_str_funcs.emplace_back([&, idx]() { return M32_Serialize_F1(m32_messages[idx], m32_other_messages[idx], &m32_str_buffers[idx]); });
-    ser_arr_funcs.emplace_back([&, idx]() {
-      auto* msg = m32_messages[idx];
-      auto& buf = m32_arr_buffers[idx];
-      size_t size = msg->ByteSizeLong();
-      return msg->SerializeToArray(buf.data(), size) ? 0 : 1;
-    });
-    ser_os_funcs.emplace_back([&, idx]() {
-      auto* msg = m32_messages[idx];
-      auto& ss = m32_streams[idx];
-      ss.str(""); ss.clear();
-      return msg->SerializeToOstream(&ss) ? 0 : 1;
-    });
-    des_funcs.emplace_back([&, idx]() { return M32_Deserialize_F1(m32_messages[idx], m32_other_messages[idx], &m32_str_buffers[idx]); });
+  // [Execute] Reserve (Parallelized by Message Type)
+  FlushCache();
+  auto start_reserve = std::chrono::high_resolution_clock::now();
+  #pragma omp parallel for schedule(guided)
+  for(size_t m = 0; m < reserve_funcs.size(); ++m) {
+    reserve_funcs[m]();
   }
+  auto end_reserve = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double> diff_reserve = end_reserve - start_reserve;
+  std::cout << "Reserve Time: " << diff_reserve.count() << " s" << std::endl;
 
+  // [Execute] Set (Parallelized by Message Type)
   FlushCache();
   auto start_set = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(guided)
-  for(size_t j = 0; j < set_funcs.size(); j++) { set_funcs[j](); }
+  for(size_t m = 0; m < set_funcs.size(); ++m) {
+    set_funcs[m]();
+  }
   auto end_set = std::chrono::high_resolution_clock::now();
-  std::cout << "Set Time: " << std::chrono::duration<double, std::milli>(end_set - start_set).count() << " ms" << std::endl;
-  // [Pre-warm] Allocating Buffers (reserve)
-  #pragma omp parallel for schedule(guided)
-  for(size_t j = 0; j < prepare_funcs.size(); j++) { prepare_funcs[j](); }
+  std::chrono::duration<double> diff_set = end_set - start_set;
+  std::cout << "Set Time: " << diff_set.count() << " s" << std::endl;
 
+  // [Execute] Serialization (Parallelized by Message Type)
   FlushCache();
-  auto start_str = std::chrono::high_resolution_clock::now();
+  auto start_ser = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(guided)
-  for(size_t j = 0; j < ser_str_funcs.size(); j++) { ser_str_funcs[j](); }
-  auto end_str = std::chrono::high_resolution_clock::now();
-  std::cout << "Serialize Time (Dynamic): " << std::chrono::duration<double, std::milli>(end_str - start_str).count() << " ms" << std::endl;
+  for(size_t m = 0; m < serialize_funcs.size(); ++m) {
+    serialize_funcs[m]();
+  }
+  auto end_ser = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double> diff_ser = end_ser - start_ser;
+  std::cout << "Serialization Time: " << diff_ser.count() << " s" << std::endl;
 
-  // File Write (Individual Files from SerializeToString)
-  std::cout << "Writing SerializeToString data to individual files..." << std::endl;
+  // [File I/O] Save serialized values
+  {
+    std::ofstream out_file("tinystories_M1_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m1_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m1_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M2_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m2_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m2_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M3_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m3_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m3_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M4_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m4_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m4_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M5_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m5_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m5_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M6_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m6_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m6_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M7_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m7_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m7_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M8_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m8_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m8_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M9_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m9_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m9_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M10_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m10_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m10_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M11_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m11_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m11_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M12_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m12_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m12_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M13_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m13_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m13_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M14_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m14_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m14_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M15_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m15_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m15_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M16_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m16_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m16_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M17_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m17_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m17_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M18_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m18_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m18_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M19_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m19_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m19_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M20_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m20_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m20_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M21_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m21_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m21_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M22_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m22_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m22_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M23_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m23_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m23_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M24_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m24_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m24_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M25_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m25_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m25_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M26_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m26_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m26_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M27_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m27_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m27_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M28_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m28_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m28_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M29_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m29_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m29_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M30_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m30_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m30_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M31_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m31_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m31_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
+  {
+    std::ofstream out_file("tinystories_M32_0.bin", std::ios::binary);
+    if (out_file.is_open()) {
+      for(int i = 0; i < working_set_size; ++i) {
+        uint32_t len = m32_strings[i].size();
+        out_file.write(reinterpret_cast<const char*>(&len), sizeof(len));
+        out_file.write(m32_strings[i].data(), len);
+      }
+      out_file.close();
+    }
+  }
 
-  { 
-      std::ofstream outfile("tinystories_M1_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m1_str_buffers[idx].data(), m1_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M1_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M2_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m2_str_buffers[idx].data(), m2_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M2_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M3_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m3_str_buffers[idx].data(), m3_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M3_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M4_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m4_str_buffers[idx].data(), m4_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M4_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M5_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m5_str_buffers[idx].data(), m5_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M5_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M6_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m6_str_buffers[idx].data(), m6_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M6_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M7_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m7_str_buffers[idx].data(), m7_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M7_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M8_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m8_str_buffers[idx].data(), m8_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M8_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M9_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m9_str_buffers[idx].data(), m9_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M9_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M10_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m10_str_buffers[idx].data(), m10_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M10_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M11_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m11_str_buffers[idx].data(), m11_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M11_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M12_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m12_str_buffers[idx].data(), m12_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M12_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M13_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m13_str_buffers[idx].data(), m13_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M13_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M14_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m14_str_buffers[idx].data(), m14_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M14_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M15_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m15_str_buffers[idx].data(), m15_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M15_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M16_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m16_str_buffers[idx].data(), m16_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M16_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M17_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m17_str_buffers[idx].data(), m17_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M17_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M18_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m18_str_buffers[idx].data(), m18_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M18_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M19_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m19_str_buffers[idx].data(), m19_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M19_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M20_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m20_str_buffers[idx].data(), m20_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M20_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M21_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m21_str_buffers[idx].data(), m21_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M21_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M22_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m22_str_buffers[idx].data(), m22_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M22_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M23_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m23_str_buffers[idx].data(), m23_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M23_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M24_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m24_str_buffers[idx].data(), m24_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M24_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M25_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m25_str_buffers[idx].data(), m25_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M25_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M26_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m26_str_buffers[idx].data(), m26_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M26_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M27_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m27_str_buffers[idx].data(), m27_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M27_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M28_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m28_str_buffers[idx].data(), m28_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M28_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M29_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m29_str_buffers[idx].data(), m29_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M29_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M30_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m30_str_buffers[idx].data(), m30_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M30_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M31_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m31_str_buffers[idx].data(), m31_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M31_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("tinystories_M32_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (int idx = 0; idx < working_set_size; ++idx) {
-              outfile.write(m32_str_buffers[idx].data(), m32_str_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open tinystories_M32_0.bin" << std::endl;
-      }
-  }
-  std::cout << "File writing done." << std::endl;
-
+  // [Execute] Deserialization (Parallelized by Message Type)
   FlushCache();
   auto start_des = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(guided)
-  for(size_t j = 0; j < des_funcs.size(); j++) { des_funcs[j](); }
+  for(size_t m = 0; m < deserialize_funcs.size(); ++m) {
+    deserialize_funcs[m]();
+  }
   auto end_des = std::chrono::high_resolution_clock::now();
-  std::cout << "Deserialize Time: " << std::chrono::duration<double, std::milli>(end_des - start_des).count() << " ms" << std::endl;
+  std::chrono::duration<double> diff_des = end_des - start_des;
+  std::cout << "Deserialization Time: " << diff_des.count() << " s" << std::endl;
+
+  // [Execute] Get (Parallelized by Message Type)
+  FlushCache();
+  auto start_get = std::chrono::high_resolution_clock::now();
+  #pragma omp parallel for schedule(guided)
+  for(size_t m = 0; m < get_funcs.size(); ++m) {
+    get_funcs[m]();
+  }
+  auto end_get = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double> diff_get = end_get - start_get;
+  std::cout << "Get Time: " << diff_get.count() << " s" << std::endl;
+
+  // [Execute] Destroy (Parallelized by Message Type)
+  FlushCache();
+  auto start_destroy = std::chrono::high_resolution_clock::now();
+  #pragma omp parallel for schedule(guided)
+  for(size_t m = 0; m < destroy_funcs.size(); ++m) {
+    destroy_funcs[m]();
+  }
+  auto end_destroy = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double> diff_destroy = end_destroy - start_destroy;
+  std::cout << "Destroy Time: " << diff_destroy.count() << " s" << std::endl;
 
   return 0;
 }

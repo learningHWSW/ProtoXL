@@ -2077,7 +2077,7 @@ int M68_Set_F1(M68* message, M68* other_message, std::string* serialized) {
 }
 
 
-// Include necessary headers
+// [Header] Added for OpenMP, Function Pointers, Memory, and Timing
 #include <functional>
 #include <vector>
 #include <omp.h>
@@ -2086,302 +2086,492 @@ int M68_Set_F1(M68* message, M68* other_message, std::string* serialized) {
 #include <fstream>
 #include <string>
 
+using namespace hyperprotobench;
+
 // --- Cache Flush Helper ---
-// Allocate 256MB buffer (larger than typical L3 cache)
+// Allocate 256MB x 4 = 1GB buffer to ensure LLC is cleared
 std::vector<char> g_flush_buffer(256 * 1024 * 1024 * 4, 1);
 void FlushCache() {
   // Access memory with stride 64 (typical cache line size) to evict lines
   volatile char sink = 0;
+  #pragma omp parallel for schedule(static)
   for (size_t i = 0; i < g_flush_buffer.size(); i += 64) {
     g_flush_buffer[i]++;
     sink += g_flush_buffer[i];
   }
   (void)sink; // Prevent optimization
 }
-inline int BenchmarkIteration(uint32_t working_set_size, google::protobuf::Arena* arena) {
+inline int BenchmarkIteration(uint32_t working_set_size, google::protobuf::Arena* /*global_arena*/) {
 
-  std::vector<int> indices(working_set_size);
-  for (int i = 0; i < indices.size(); ++i) { indices[i] = i; };
-
-  // [Timer] Start Arena Allocation
-  auto start_arena = std::chrono::high_resolution_clock::now();
-
-  // Declare local variables for M1
+  // [Setup] Initialize Vectors and Independent Arenas
   std::vector<M1*> m1_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m1_messages[i] = google::protobuf::Arena::Create<M1>(arena); };
   std::vector<M1*> m1_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m1_other_messages[i] = google::protobuf::Arena::Create<M1>(arena); };
   std::vector<std::string> m1_strings(working_set_size);
-
-  // Declare local variables for M35
+  google::protobuf::Arena m1_arena;
   std::vector<M35*> m35_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m35_messages[i] = google::protobuf::Arena::Create<M35>(arena); };
   std::vector<M35*> m35_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m35_other_messages[i] = google::protobuf::Arena::Create<M35>(arena); };
   std::vector<std::string> m35_strings(working_set_size);
-
-  // Declare local variables for M68
+  google::protobuf::Arena m35_arena;
   std::vector<M68*> m68_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m68_messages[i] = google::protobuf::Arena::Create<M68>(arena); };
   std::vector<M68*> m68_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m68_other_messages[i] = google::protobuf::Arena::Create<M68>(arena); };
   std::vector<std::string> m68_strings(working_set_size);
-
-  // Declare local variables for M104
+  google::protobuf::Arena m68_arena;
   std::vector<M104*> m104_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m104_messages[i] = google::protobuf::Arena::Create<M104>(arena); };
   std::vector<M104*> m104_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m104_other_messages[i] = google::protobuf::Arena::Create<M104>(arena); };
   std::vector<std::string> m104_strings(working_set_size);
-
-  // Declare local variables for M129
+  google::protobuf::Arena m104_arena;
   std::vector<M129*> m129_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m129_messages[i] = google::protobuf::Arena::Create<M129>(arena); };
   std::vector<M129*> m129_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m129_other_messages[i] = google::protobuf::Arena::Create<M129>(arena); };
   std::vector<std::string> m129_strings(working_set_size);
-
-  // Declare local variables for M163
+  google::protobuf::Arena m129_arena;
   std::vector<M163*> m163_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m163_messages[i] = google::protobuf::Arena::Create<M163>(arena); };
   std::vector<M163*> m163_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m163_other_messages[i] = google::protobuf::Arena::Create<M163>(arena); };
   std::vector<std::string> m163_strings(working_set_size);
-
-  // Declare local variables for M193
+  google::protobuf::Arena m163_arena;
   std::vector<M193*> m193_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m193_messages[i] = google::protobuf::Arena::Create<M193>(arena); };
   std::vector<M193*> m193_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m193_other_messages[i] = google::protobuf::Arena::Create<M193>(arena); };
   std::vector<std::string> m193_strings(working_set_size);
-
-  // Declare local variables for M223
+  google::protobuf::Arena m193_arena;
   std::vector<M223*> m223_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m223_messages[i] = google::protobuf::Arena::Create<M223>(arena); };
   std::vector<M223*> m223_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m223_other_messages[i] = google::protobuf::Arena::Create<M223>(arena); };
   std::vector<std::string> m223_strings(working_set_size);
-
-  // Declare local variables for M252
+  google::protobuf::Arena m223_arena;
   std::vector<M252*> m252_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m252_messages[i] = google::protobuf::Arena::Create<M252>(arena); };
   std::vector<M252*> m252_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m252_other_messages[i] = google::protobuf::Arena::Create<M252>(arena); };
   std::vector<std::string> m252_strings(working_set_size);
-
-  // Declare local variables for M281
+  google::protobuf::Arena m252_arena;
   std::vector<M281*> m281_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m281_messages[i] = google::protobuf::Arena::Create<M281>(arena); };
   std::vector<M281*> m281_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m281_other_messages[i] = google::protobuf::Arena::Create<M281>(arena); };
   std::vector<std::string> m281_strings(working_set_size);
+  google::protobuf::Arena m281_arena;
 
-  auto end_arena = std::chrono::high_resolution_clock::now();
-  std::chrono::duration<double> diff_arena = end_arena - start_arena;
-  std::cout << "Arena Allocation Time: " << diff_arena.count() << " s" << std::endl;
+  // [Preparation] Group tasks by Top Message
+  std::vector<std::function<void()>> create_funcs;
+  std::vector<std::function<void()>> set_funcs;
+  std::vector<std::function<void()>> serialize_funcs;
+  std::vector<std::function<void()>> deserialize_funcs;
+  std::vector<std::function<void()>> get_funcs;
+  std::vector<std::function<void()>> destroy_funcs;
 
-  using BenchFunc = std::function<int()>;
-  size_t total_tasks = working_set_size * 10;
-  std::vector<BenchFunc> set_funcs;
-  set_funcs.reserve(total_tasks);
-  std::vector<BenchFunc> serialize_funcs;
-  serialize_funcs.reserve(total_tasks);
-  std::vector<BenchFunc> deserialize_funcs;
-  deserialize_funcs.reserve(total_tasks);
-  std::vector<BenchFunc> create_funcs;
-  create_funcs.reserve(total_tasks);
-  std::vector<BenchFunc> get_funcs;
-  get_funcs.reserve(total_tasks);
-  std::vector<BenchFunc> destroy_funcs;
-  destroy_funcs.reserve(total_tasks);
+  create_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      m1_messages[i] = google::protobuf::Arena::Create<M1>(&m1_arena);
+      m1_other_messages[i] = google::protobuf::Arena::Create<M1>(&m1_arena);
+      M1_Create_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M1_Set_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M1_Serialize_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M1_Deserialize_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M1_Get_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M1_Destroy_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      m35_messages[i] = google::protobuf::Arena::Create<M35>(&m35_arena);
+      m35_other_messages[i] = google::protobuf::Arena::Create<M35>(&m35_arena);
+      M35_Create_F1(m35_messages[i], m35_other_messages[i], &m35_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M35_Set_F1(m35_messages[i], m35_other_messages[i], &m35_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M35_Serialize_F1(m35_messages[i], m35_other_messages[i], &m35_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M35_Deserialize_F1(m35_messages[i], m35_other_messages[i], &m35_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M35_Get_F1(m35_messages[i], m35_other_messages[i], &m35_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M35_Destroy_F1(m35_messages[i], m35_other_messages[i], &m35_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      m68_messages[i] = google::protobuf::Arena::Create<M68>(&m68_arena);
+      m68_other_messages[i] = google::protobuf::Arena::Create<M68>(&m68_arena);
+      M68_Create_F1(m68_messages[i], m68_other_messages[i], &m68_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M68_Set_F1(m68_messages[i], m68_other_messages[i], &m68_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M68_Serialize_F1(m68_messages[i], m68_other_messages[i], &m68_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M68_Deserialize_F1(m68_messages[i], m68_other_messages[i], &m68_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M68_Get_F1(m68_messages[i], m68_other_messages[i], &m68_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M68_Destroy_F1(m68_messages[i], m68_other_messages[i], &m68_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      m104_messages[i] = google::protobuf::Arena::Create<M104>(&m104_arena);
+      m104_other_messages[i] = google::protobuf::Arena::Create<M104>(&m104_arena);
+      M104_Create_F1(m104_messages[i], m104_other_messages[i], &m104_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M104_Set_F1(m104_messages[i], m104_other_messages[i], &m104_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M104_Serialize_F1(m104_messages[i], m104_other_messages[i], &m104_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M104_Deserialize_F1(m104_messages[i], m104_other_messages[i], &m104_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M104_Get_F1(m104_messages[i], m104_other_messages[i], &m104_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M104_Destroy_F1(m104_messages[i], m104_other_messages[i], &m104_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      m129_messages[i] = google::protobuf::Arena::Create<M129>(&m129_arena);
+      m129_other_messages[i] = google::protobuf::Arena::Create<M129>(&m129_arena);
+      M129_Create_F1(m129_messages[i], m129_other_messages[i], &m129_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M129_Set_F1(m129_messages[i], m129_other_messages[i], &m129_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M129_Serialize_F1(m129_messages[i], m129_other_messages[i], &m129_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M129_Deserialize_F1(m129_messages[i], m129_other_messages[i], &m129_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M129_Get_F1(m129_messages[i], m129_other_messages[i], &m129_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M129_Destroy_F1(m129_messages[i], m129_other_messages[i], &m129_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      m163_messages[i] = google::protobuf::Arena::Create<M163>(&m163_arena);
+      m163_other_messages[i] = google::protobuf::Arena::Create<M163>(&m163_arena);
+      M163_Create_F1(m163_messages[i], m163_other_messages[i], &m163_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M163_Set_F1(m163_messages[i], m163_other_messages[i], &m163_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M163_Serialize_F1(m163_messages[i], m163_other_messages[i], &m163_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M163_Deserialize_F1(m163_messages[i], m163_other_messages[i], &m163_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M163_Get_F1(m163_messages[i], m163_other_messages[i], &m163_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M163_Destroy_F1(m163_messages[i], m163_other_messages[i], &m163_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      m193_messages[i] = google::protobuf::Arena::Create<M193>(&m193_arena);
+      m193_other_messages[i] = google::protobuf::Arena::Create<M193>(&m193_arena);
+      M193_Create_F1(m193_messages[i], m193_other_messages[i], &m193_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M193_Set_F1(m193_messages[i], m193_other_messages[i], &m193_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M193_Serialize_F1(m193_messages[i], m193_other_messages[i], &m193_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M193_Deserialize_F1(m193_messages[i], m193_other_messages[i], &m193_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M193_Get_F1(m193_messages[i], m193_other_messages[i], &m193_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M193_Destroy_F1(m193_messages[i], m193_other_messages[i], &m193_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      m223_messages[i] = google::protobuf::Arena::Create<M223>(&m223_arena);
+      m223_other_messages[i] = google::protobuf::Arena::Create<M223>(&m223_arena);
+      M223_Create_F1(m223_messages[i], m223_other_messages[i], &m223_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M223_Set_F1(m223_messages[i], m223_other_messages[i], &m223_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M223_Serialize_F1(m223_messages[i], m223_other_messages[i], &m223_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M223_Deserialize_F1(m223_messages[i], m223_other_messages[i], &m223_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M223_Get_F1(m223_messages[i], m223_other_messages[i], &m223_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M223_Destroy_F1(m223_messages[i], m223_other_messages[i], &m223_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      m252_messages[i] = google::protobuf::Arena::Create<M252>(&m252_arena);
+      m252_other_messages[i] = google::protobuf::Arena::Create<M252>(&m252_arena);
+      M252_Create_F1(m252_messages[i], m252_other_messages[i], &m252_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M252_Set_F1(m252_messages[i], m252_other_messages[i], &m252_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M252_Serialize_F1(m252_messages[i], m252_other_messages[i], &m252_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M252_Deserialize_F1(m252_messages[i], m252_other_messages[i], &m252_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M252_Get_F1(m252_messages[i], m252_other_messages[i], &m252_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M252_Destroy_F1(m252_messages[i], m252_other_messages[i], &m252_strings[i]);
+    }
+  });
+  create_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      m281_messages[i] = google::protobuf::Arena::Create<M281>(&m281_arena);
+      m281_other_messages[i] = google::protobuf::Arena::Create<M281>(&m281_arena);
+      M281_Create_F1(m281_messages[i], m281_other_messages[i], &m281_strings[i]);
+    }
+  });
+  set_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M281_Set_F1(m281_messages[i], m281_other_messages[i], &m281_strings[i]);
+    }
+  });
+  serialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M281_Serialize_F1(m281_messages[i], m281_other_messages[i], &m281_strings[i]);
+    }
+  });
+  deserialize_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M281_Deserialize_F1(m281_messages[i], m281_other_messages[i], &m281_strings[i]);
+    }
+  });
+  get_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M281_Get_F1(m281_messages[i], m281_other_messages[i], &m281_strings[i]);
+    }
+  });
+  destroy_funcs.emplace_back([&]() {
+    for (uint32_t i = 0; i < working_set_size; ++i) {
+      M281_Destroy_F1(m281_messages[i], m281_other_messages[i], &m281_strings[i]);
+    }
+  });
 
-  for (int i = 0; i < working_set_size; ++i) {
-    create_funcs.emplace_back([&, i]() { return M1_Create_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]); });
-    set_funcs.emplace_back([&, i]() { return M1_Set_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]); });
-    serialize_funcs.emplace_back([&, i]() {
-      int ret = M1_Serialize_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]);
-      return ret;
-    });
-    deserialize_funcs.emplace_back([&, i]() { return M1_Deserialize_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]); });
-    get_funcs.emplace_back([&, i]() { return M1_Get_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]); });
-    destroy_funcs.emplace_back([&, i]() { return M1_Destroy_F1(m1_messages[i], m1_other_messages[i], &m1_strings[i]); });
-    create_funcs.emplace_back([&, i]() { return M35_Create_F1(m35_messages[i], m35_other_messages[i], &m35_strings[i]); });
-    set_funcs.emplace_back([&, i]() { return M35_Set_F1(m35_messages[i], m35_other_messages[i], &m35_strings[i]); });
-    serialize_funcs.emplace_back([&, i]() {
-      int ret = M35_Serialize_F1(m35_messages[i], m35_other_messages[i], &m35_strings[i]);
-      return ret;
-    });
-    deserialize_funcs.emplace_back([&, i]() { return M35_Deserialize_F1(m35_messages[i], m35_other_messages[i], &m35_strings[i]); });
-    get_funcs.emplace_back([&, i]() { return M35_Get_F1(m35_messages[i], m35_other_messages[i], &m35_strings[i]); });
-    destroy_funcs.emplace_back([&, i]() { return M35_Destroy_F1(m35_messages[i], m35_other_messages[i], &m35_strings[i]); });
-    create_funcs.emplace_back([&, i]() { return M68_Create_F1(m68_messages[i], m68_other_messages[i], &m68_strings[i]); });
-    set_funcs.emplace_back([&, i]() { return M68_Set_F1(m68_messages[i], m68_other_messages[i], &m68_strings[i]); });
-    serialize_funcs.emplace_back([&, i]() {
-      int ret = M68_Serialize_F1(m68_messages[i], m68_other_messages[i], &m68_strings[i]);
-      return ret;
-    });
-    deserialize_funcs.emplace_back([&, i]() { return M68_Deserialize_F1(m68_messages[i], m68_other_messages[i], &m68_strings[i]); });
-    get_funcs.emplace_back([&, i]() { return M68_Get_F1(m68_messages[i], m68_other_messages[i], &m68_strings[i]); });
-    destroy_funcs.emplace_back([&, i]() { return M68_Destroy_F1(m68_messages[i], m68_other_messages[i], &m68_strings[i]); });
-    create_funcs.emplace_back([&, i]() { return M104_Create_F1(m104_messages[i], m104_other_messages[i], &m104_strings[i]); });
-    set_funcs.emplace_back([&, i]() { return M104_Set_F1(m104_messages[i], m104_other_messages[i], &m104_strings[i]); });
-    serialize_funcs.emplace_back([&, i]() {
-      int ret = M104_Serialize_F1(m104_messages[i], m104_other_messages[i], &m104_strings[i]);
-      return ret;
-    });
-    deserialize_funcs.emplace_back([&, i]() { return M104_Deserialize_F1(m104_messages[i], m104_other_messages[i], &m104_strings[i]); });
-    get_funcs.emplace_back([&, i]() { return M104_Get_F1(m104_messages[i], m104_other_messages[i], &m104_strings[i]); });
-    destroy_funcs.emplace_back([&, i]() { return M104_Destroy_F1(m104_messages[i], m104_other_messages[i], &m104_strings[i]); });
-    create_funcs.emplace_back([&, i]() { return M129_Create_F1(m129_messages[i], m129_other_messages[i], &m129_strings[i]); });
-    set_funcs.emplace_back([&, i]() { return M129_Set_F1(m129_messages[i], m129_other_messages[i], &m129_strings[i]); });
-    serialize_funcs.emplace_back([&, i]() {
-      int ret = M129_Serialize_F1(m129_messages[i], m129_other_messages[i], &m129_strings[i]);
-      return ret;
-    });
-    deserialize_funcs.emplace_back([&, i]() { return M129_Deserialize_F1(m129_messages[i], m129_other_messages[i], &m129_strings[i]); });
-    get_funcs.emplace_back([&, i]() { return M129_Get_F1(m129_messages[i], m129_other_messages[i], &m129_strings[i]); });
-    destroy_funcs.emplace_back([&, i]() { return M129_Destroy_F1(m129_messages[i], m129_other_messages[i], &m129_strings[i]); });
-    create_funcs.emplace_back([&, i]() { return M163_Create_F1(m163_messages[i], m163_other_messages[i], &m163_strings[i]); });
-    set_funcs.emplace_back([&, i]() { return M163_Set_F1(m163_messages[i], m163_other_messages[i], &m163_strings[i]); });
-    serialize_funcs.emplace_back([&, i]() {
-      int ret = M163_Serialize_F1(m163_messages[i], m163_other_messages[i], &m163_strings[i]);
-      return ret;
-    });
-    deserialize_funcs.emplace_back([&, i]() { return M163_Deserialize_F1(m163_messages[i], m163_other_messages[i], &m163_strings[i]); });
-    get_funcs.emplace_back([&, i]() { return M163_Get_F1(m163_messages[i], m163_other_messages[i], &m163_strings[i]); });
-    destroy_funcs.emplace_back([&, i]() { return M163_Destroy_F1(m163_messages[i], m163_other_messages[i], &m163_strings[i]); });
-    create_funcs.emplace_back([&, i]() { return M193_Create_F1(m193_messages[i], m193_other_messages[i], &m193_strings[i]); });
-    set_funcs.emplace_back([&, i]() { return M193_Set_F1(m193_messages[i], m193_other_messages[i], &m193_strings[i]); });
-    serialize_funcs.emplace_back([&, i]() {
-      int ret = M193_Serialize_F1(m193_messages[i], m193_other_messages[i], &m193_strings[i]);
-      return ret;
-    });
-    deserialize_funcs.emplace_back([&, i]() { return M193_Deserialize_F1(m193_messages[i], m193_other_messages[i], &m193_strings[i]); });
-    get_funcs.emplace_back([&, i]() { return M193_Get_F1(m193_messages[i], m193_other_messages[i], &m193_strings[i]); });
-    destroy_funcs.emplace_back([&, i]() { return M193_Destroy_F1(m193_messages[i], m193_other_messages[i], &m193_strings[i]); });
-    create_funcs.emplace_back([&, i]() { return M223_Create_F1(m223_messages[i], m223_other_messages[i], &m223_strings[i]); });
-    set_funcs.emplace_back([&, i]() { return M223_Set_F1(m223_messages[i], m223_other_messages[i], &m223_strings[i]); });
-    serialize_funcs.emplace_back([&, i]() {
-      int ret = M223_Serialize_F1(m223_messages[i], m223_other_messages[i], &m223_strings[i]);
-      return ret;
-    });
-    deserialize_funcs.emplace_back([&, i]() { return M223_Deserialize_F1(m223_messages[i], m223_other_messages[i], &m223_strings[i]); });
-    get_funcs.emplace_back([&, i]() { return M223_Get_F1(m223_messages[i], m223_other_messages[i], &m223_strings[i]); });
-    destroy_funcs.emplace_back([&, i]() { return M223_Destroy_F1(m223_messages[i], m223_other_messages[i], &m223_strings[i]); });
-    create_funcs.emplace_back([&, i]() { return M252_Create_F1(m252_messages[i], m252_other_messages[i], &m252_strings[i]); });
-    set_funcs.emplace_back([&, i]() { return M252_Set_F1(m252_messages[i], m252_other_messages[i], &m252_strings[i]); });
-    serialize_funcs.emplace_back([&, i]() {
-      int ret = M252_Serialize_F1(m252_messages[i], m252_other_messages[i], &m252_strings[i]);
-      return ret;
-    });
-    deserialize_funcs.emplace_back([&, i]() { return M252_Deserialize_F1(m252_messages[i], m252_other_messages[i], &m252_strings[i]); });
-    get_funcs.emplace_back([&, i]() { return M252_Get_F1(m252_messages[i], m252_other_messages[i], &m252_strings[i]); });
-    destroy_funcs.emplace_back([&, i]() { return M252_Destroy_F1(m252_messages[i], m252_other_messages[i], &m252_strings[i]); });
-    create_funcs.emplace_back([&, i]() { return M281_Create_F1(m281_messages[i], m281_other_messages[i], &m281_strings[i]); });
-    set_funcs.emplace_back([&, i]() { return M281_Set_F1(m281_messages[i], m281_other_messages[i], &m281_strings[i]); });
-    serialize_funcs.emplace_back([&, i]() {
-      int ret = M281_Serialize_F1(m281_messages[i], m281_other_messages[i], &m281_strings[i]);
-      return ret;
-    });
-    deserialize_funcs.emplace_back([&, i]() { return M281_Deserialize_F1(m281_messages[i], m281_other_messages[i], &m281_strings[i]); });
-    get_funcs.emplace_back([&, i]() { return M281_Get_F1(m281_messages[i], m281_other_messages[i], &m281_strings[i]); });
-    destroy_funcs.emplace_back([&, i]() { return M281_Destroy_F1(m281_messages[i], m281_other_messages[i], &m281_strings[i]); });
+  // [Execute] Create (Parallelized by Message Type)
+  FlushCache();
+  auto start_create = std::chrono::high_resolution_clock::now();
+  #pragma omp parallel for schedule(dynamic, 1)
+  for(size_t m = 0; m < create_funcs.size(); ++m) {
+    create_funcs[m]();
   }
+  auto end_create = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double> diff_create = end_create - start_create;
+  std::cout << "Create Time: " << diff_create.count() << " s" << std::endl;
 
-  // Execute Create
-  for(size_t i = 0; i < create_funcs.size(); i++ ) create_funcs[i]();
-
-  // [Flush] Flushing Cache before Set...
+  // [Execute] Set (Parallelized by Message Type)
   FlushCache();
   auto start_set = std::chrono::high_resolution_clock::now();
-
-  #pragma omp parallel for schedule (guided)
-  for(size_t i = 0; i < set_funcs.size(); i++ ){
-    set_funcs[i]();
+  #pragma omp parallel for schedule(dynamic, 1)
+  for(size_t m = 0; m < set_funcs.size(); ++m) {
+    set_funcs[m]();
   }
-
   auto end_set = std::chrono::high_resolution_clock::now();
   std::chrono::duration<double> diff_set = end_set - start_set;
-  std::cout << "Set Time (Cold Cache): " << diff_set.count() << " s" << std::endl;
+  std::cout << "Set Time: " << diff_set.count() << " s" << std::endl;
 
-  // [Flush] Flushing Cache before Serialize...
+  // [Execute] Serialization (Parallelized by Message Type)
   FlushCache();
   auto start_ser = std::chrono::high_resolution_clock::now();
-
-  #pragma omp parallel for schedule (guided)
-  for(size_t i = 0; i < serialize_funcs.size(); i++ ){
-    serialize_funcs[i]();
+  #pragma omp parallel for schedule(dynamic, 1)
+  for(size_t m = 0; m < serialize_funcs.size(); ++m) {
+    serialize_funcs[m]();
   }
-
   auto end_ser = std::chrono::high_resolution_clock::now();
   std::chrono::duration<double> diff_ser = end_ser - start_ser;
-  std::cout << "Serialization Time (Cold Cache): " << diff_ser.count() << " s" << std::endl;
+  std::cout << "Serialization Time: " << diff_ser.count() << " s" << std::endl;
 
   // [File Extraction] Save serialized data to disk (Outside of timing)
-  for(size_t i = 0; i < m1_strings.size(); i++) {
+  for(uint32_t i = 0; i < working_set_size; i++) {
     std::string filename = "bench2_M1_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
       outfile.write(m1_strings[i].data(), m1_strings[i].size());
     }
   }
-  for(size_t i = 0; i < m35_strings.size(); i++) {
+  for(uint32_t i = 0; i < working_set_size; i++) {
     std::string filename = "bench2_M35_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
       outfile.write(m35_strings[i].data(), m35_strings[i].size());
     }
   }
-  for(size_t i = 0; i < m68_strings.size(); i++) {
+  for(uint32_t i = 0; i < working_set_size; i++) {
     std::string filename = "bench2_M68_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
       outfile.write(m68_strings[i].data(), m68_strings[i].size());
     }
   }
-  for(size_t i = 0; i < m104_strings.size(); i++) {
+  for(uint32_t i = 0; i < working_set_size; i++) {
     std::string filename = "bench2_M104_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
       outfile.write(m104_strings[i].data(), m104_strings[i].size());
     }
   }
-  for(size_t i = 0; i < m129_strings.size(); i++) {
+  for(uint32_t i = 0; i < working_set_size; i++) {
     std::string filename = "bench2_M129_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
       outfile.write(m129_strings[i].data(), m129_strings[i].size());
     }
   }
-  for(size_t i = 0; i < m163_strings.size(); i++) {
+  for(uint32_t i = 0; i < working_set_size; i++) {
     std::string filename = "bench2_M163_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
       outfile.write(m163_strings[i].data(), m163_strings[i].size());
     }
   }
-  for(size_t i = 0; i < m193_strings.size(); i++) {
+  for(uint32_t i = 0; i < working_set_size; i++) {
     std::string filename = "bench2_M193_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
       outfile.write(m193_strings[i].data(), m193_strings[i].size());
     }
   }
-  for(size_t i = 0; i < m223_strings.size(); i++) {
+  for(uint32_t i = 0; i < working_set_size; i++) {
     std::string filename = "bench2_M223_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
       outfile.write(m223_strings[i].data(), m223_strings[i].size());
     }
   }
-  for(size_t i = 0; i < m252_strings.size(); i++) {
+  for(uint32_t i = 0; i < working_set_size; i++) {
     std::string filename = "bench2_M252_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
       outfile.write(m252_strings[i].data(), m252_strings[i].size());
     }
   }
-  for(size_t i = 0; i < m281_strings.size(); i++) {
+  for(uint32_t i = 0; i < working_set_size; i++) {
     std::string filename = "bench2_M281_" + std::to_string(i) + ".bin";
     std::ofstream outfile(filename, std::ios::binary);
     if (outfile.is_open()) {
@@ -2389,20 +2579,38 @@ inline int BenchmarkIteration(uint32_t working_set_size, google::protobuf::Arena
     }
   }
 
-  // [Flush] Flushing Cache before Deserialize...
+  // [Execute] Deserialization (Parallelized by Message Type)
   FlushCache();
   auto start_des = std::chrono::high_resolution_clock::now();
-
-  #pragma omp parallel for schedule (guided)
-  for(size_t i = 0; i < deserialize_funcs.size(); i++ ){
-    deserialize_funcs[i]();
+  #pragma omp parallel for schedule(dynamic, 1)
+  for(size_t m = 0; m < deserialize_funcs.size(); ++m) {
+    deserialize_funcs[m]();
   }
-
   auto end_des = std::chrono::high_resolution_clock::now();
   std::chrono::duration<double> diff_des = end_des - start_des;
-  std::cout << "Deserialization Time (Cold Cache): " << diff_des.count() << " s" << std::endl;
+  std::cout << "Deserialization Time: " << diff_des.count() << " s" << std::endl;
 
-  for(size_t i = 0; i < get_funcs.size(); i++ ) get_funcs[i]();
-  for(size_t i = 0; i < destroy_funcs.size(); i++ ) destroy_funcs[i]();
+  // [Execute] Get (Parallelized by Message Type)
+  FlushCache();
+  auto start_get = std::chrono::high_resolution_clock::now();
+  #pragma omp parallel for schedule(dynamic, 1)
+  for(size_t m = 0; m < get_funcs.size(); ++m) {
+    get_funcs[m]();
+  }
+  auto end_get = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double> diff_get = end_get - start_get;
+  std::cout << "Get Time: " << diff_get.count() << " s" << std::endl;
+
+  // [Execute] Destroy (Parallelized by Message Type)
+  FlushCache();
+  auto start_destroy = std::chrono::high_resolution_clock::now();
+  #pragma omp parallel for schedule(dynamic, 1)
+  for(size_t m = 0; m < destroy_funcs.size(); ++m) {
+    destroy_funcs[m]();
+  }
+  auto end_destroy = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double> diff_destroy = end_destroy - start_destroy;
+  std::cout << "Destroy Time: " << diff_destroy.count() << " s" << std::endl;
+
   return 0;
 }

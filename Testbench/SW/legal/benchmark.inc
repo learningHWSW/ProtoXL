@@ -2,9 +2,17 @@
 #include <vector>
 #include <cstdint>
 #include <string>
+#include <iostream>
+#include <fstream>
+#include <chrono>
 using namespace GOOG_message_1_bench;
 
 int M1_Create_F1(M1* message, M1* other_message, std::vector<uint8_t>* buffer) {
+  return 0;
+}
+
+int M1_Reserve_F1(M1* message, M1* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
   return 0;
 }
 
@@ -1465,6 +1473,11 @@ int M2_Create_F1(M2* message, M2* other_message, std::vector<uint8_t>* buffer) {
   return 0;
 }
 
+int M2_Reserve_F1(M2* message, M2* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
+  return 0;
+}
+
 int M2_Set_F1(M2* message, M2* other_message, std::vector<uint8_t>* buffer) {
   {
     auto* r = message->add_rows();
@@ -2919,6 +2932,11 @@ int M2_Destroy_F1(M2* message, M2* other_message, std::vector<uint8_t>* buffer) 
 }
 
 int M3_Create_F1(M3* message, M3* other_message, std::vector<uint8_t>* buffer) {
+  return 0;
+}
+
+int M3_Reserve_F1(M3* message, M3* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
   return 0;
 }
 
@@ -4379,6 +4397,11 @@ int M4_Create_F1(M4* message, M4* other_message, std::vector<uint8_t>* buffer) {
   return 0;
 }
 
+int M4_Reserve_F1(M4* message, M4* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
+  return 0;
+}
+
 int M4_Set_F1(M4* message, M4* other_message, std::vector<uint8_t>* buffer) {
   {
     auto* r = message->add_rows();
@@ -5833,6 +5856,11 @@ int M4_Destroy_F1(M4* message, M4* other_message, std::vector<uint8_t>* buffer) 
 }
 
 int M5_Create_F1(M5* message, M5* other_message, std::vector<uint8_t>* buffer) {
+  return 0;
+}
+
+int M5_Reserve_F1(M5* message, M5* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
   return 0;
 }
 
@@ -7293,6 +7321,11 @@ int M6_Create_F1(M6* message, M6* other_message, std::vector<uint8_t>* buffer) {
   return 0;
 }
 
+int M6_Reserve_F1(M6* message, M6* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
+  return 0;
+}
+
 int M6_Set_F1(M6* message, M6* other_message, std::vector<uint8_t>* buffer) {
   {
     auto* r = message->add_rows();
@@ -8747,6 +8780,11 @@ int M6_Destroy_F1(M6* message, M6* other_message, std::vector<uint8_t>* buffer) 
 }
 
 int M7_Create_F1(M7* message, M7* other_message, std::vector<uint8_t>* buffer) {
+  return 0;
+}
+
+int M7_Reserve_F1(M7* message, M7* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
   return 0;
 }
 
@@ -10207,6 +10245,11 @@ int M8_Create_F1(M8* message, M8* other_message, std::vector<uint8_t>* buffer) {
   return 0;
 }
 
+int M8_Reserve_F1(M8* message, M8* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
+  return 0;
+}
+
 int M8_Set_F1(M8* message, M8* other_message, std::vector<uint8_t>* buffer) {
   {
     auto* r = message->add_rows();
@@ -11661,6 +11704,11 @@ int M8_Destroy_F1(M8* message, M8* other_message, std::vector<uint8_t>* buffer) 
 }
 
 int M9_Create_F1(M9* message, M9* other_message, std::vector<uint8_t>* buffer) {
+  return 0;
+}
+
+int M9_Reserve_F1(M9* message, M9* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
   return 0;
 }
 
@@ -13121,6 +13169,11 @@ int M10_Create_F1(M10* message, M10* other_message, std::vector<uint8_t>* buffer
   return 0;
 }
 
+int M10_Reserve_F1(M10* message, M10* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
+  return 0;
+}
+
 int M10_Set_F1(M10* message, M10* other_message, std::vector<uint8_t>* buffer) {
   {
     auto* r = message->add_rows();
@@ -14575,6 +14628,11 @@ int M10_Destroy_F1(M10* message, M10* other_message, std::vector<uint8_t>* buffe
 }
 
 int M11_Create_F1(M11* message, M11* other_message, std::vector<uint8_t>* buffer) {
+  return 0;
+}
+
+int M11_Reserve_F1(M11* message, M11* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
   return 0;
 }
 
@@ -16035,6 +16093,11 @@ int M12_Create_F1(M12* message, M12* other_message, std::vector<uint8_t>* buffer
   return 0;
 }
 
+int M12_Reserve_F1(M12* message, M12* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
+  return 0;
+}
+
 int M12_Set_F1(M12* message, M12* other_message, std::vector<uint8_t>* buffer) {
   {
     auto* r = message->add_rows();
@@ -17489,6 +17552,11 @@ int M12_Destroy_F1(M12* message, M12* other_message, std::vector<uint8_t>* buffe
 }
 
 int M13_Create_F1(M13* message, M13* other_message, std::vector<uint8_t>* buffer) {
+  return 0;
+}
+
+int M13_Reserve_F1(M13* message, M13* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
   return 0;
 }
 
@@ -18949,6 +19017,11 @@ int M14_Create_F1(M14* message, M14* other_message, std::vector<uint8_t>* buffer
   return 0;
 }
 
+int M14_Reserve_F1(M14* message, M14* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
+  return 0;
+}
+
 int M14_Set_F1(M14* message, M14* other_message, std::vector<uint8_t>* buffer) {
   {
     auto* r = message->add_rows();
@@ -20403,6 +20476,11 @@ int M14_Destroy_F1(M14* message, M14* other_message, std::vector<uint8_t>* buffe
 }
 
 int M15_Create_F1(M15* message, M15* other_message, std::vector<uint8_t>* buffer) {
+  return 0;
+}
+
+int M15_Reserve_F1(M15* message, M15* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
   return 0;
 }
 
@@ -21863,6 +21941,11 @@ int M16_Create_F1(M16* message, M16* other_message, std::vector<uint8_t>* buffer
   return 0;
 }
 
+int M16_Reserve_F1(M16* message, M16* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
+  return 0;
+}
+
 int M16_Set_F1(M16* message, M16* other_message, std::vector<uint8_t>* buffer) {
   {
     auto* r = message->add_rows();
@@ -23317,6 +23400,11 @@ int M16_Destroy_F1(M16* message, M16* other_message, std::vector<uint8_t>* buffe
 }
 
 int M17_Create_F1(M17* message, M17* other_message, std::vector<uint8_t>* buffer) {
+  return 0;
+}
+
+int M17_Reserve_F1(M17* message, M17* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
   return 0;
 }
 
@@ -24777,6 +24865,11 @@ int M18_Create_F1(M18* message, M18* other_message, std::vector<uint8_t>* buffer
   return 0;
 }
 
+int M18_Reserve_F1(M18* message, M18* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
+  return 0;
+}
+
 int M18_Set_F1(M18* message, M18* other_message, std::vector<uint8_t>* buffer) {
   {
     auto* r = message->add_rows();
@@ -26231,6 +26324,11 @@ int M18_Destroy_F1(M18* message, M18* other_message, std::vector<uint8_t>* buffe
 }
 
 int M19_Create_F1(M19* message, M19* other_message, std::vector<uint8_t>* buffer) {
+  return 0;
+}
+
+int M19_Reserve_F1(M19* message, M19* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
   return 0;
 }
 
@@ -27691,6 +27789,11 @@ int M20_Create_F1(M20* message, M20* other_message, std::vector<uint8_t>* buffer
   return 0;
 }
 
+int M20_Reserve_F1(M20* message, M20* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
+  return 0;
+}
+
 int M20_Set_F1(M20* message, M20* other_message, std::vector<uint8_t>* buffer) {
   {
     auto* r = message->add_rows();
@@ -29145,6 +29248,11 @@ int M20_Destroy_F1(M20* message, M20* other_message, std::vector<uint8_t>* buffe
 }
 
 int M21_Create_F1(M21* message, M21* other_message, std::vector<uint8_t>* buffer) {
+  return 0;
+}
+
+int M21_Reserve_F1(M21* message, M21* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
   return 0;
 }
 
@@ -30605,6 +30713,11 @@ int M22_Create_F1(M22* message, M22* other_message, std::vector<uint8_t>* buffer
   return 0;
 }
 
+int M22_Reserve_F1(M22* message, M22* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
+  return 0;
+}
+
 int M22_Set_F1(M22* message, M22* other_message, std::vector<uint8_t>* buffer) {
   {
     auto* r = message->add_rows();
@@ -32059,6 +32172,11 @@ int M22_Destroy_F1(M22* message, M22* other_message, std::vector<uint8_t>* buffe
 }
 
 int M23_Create_F1(M23* message, M23* other_message, std::vector<uint8_t>* buffer) {
+  return 0;
+}
+
+int M23_Reserve_F1(M23* message, M23* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
   return 0;
 }
 
@@ -33519,6 +33637,11 @@ int M24_Create_F1(M24* message, M24* other_message, std::vector<uint8_t>* buffer
   return 0;
 }
 
+int M24_Reserve_F1(M24* message, M24* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
+  return 0;
+}
+
 int M24_Set_F1(M24* message, M24* other_message, std::vector<uint8_t>* buffer) {
   {
     auto* r = message->add_rows();
@@ -34973,6 +35096,11 @@ int M24_Destroy_F1(M24* message, M24* other_message, std::vector<uint8_t>* buffe
 }
 
 int M25_Create_F1(M25* message, M25* other_message, std::vector<uint8_t>* buffer) {
+  return 0;
+}
+
+int M25_Reserve_F1(M25* message, M25* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
   return 0;
 }
 
@@ -36433,6 +36561,11 @@ int M26_Create_F1(M26* message, M26* other_message, std::vector<uint8_t>* buffer
   return 0;
 }
 
+int M26_Reserve_F1(M26* message, M26* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
+  return 0;
+}
+
 int M26_Set_F1(M26* message, M26* other_message, std::vector<uint8_t>* buffer) {
   {
     auto* r = message->add_rows();
@@ -37887,6 +38020,11 @@ int M26_Destroy_F1(M26* message, M26* other_message, std::vector<uint8_t>* buffe
 }
 
 int M27_Create_F1(M27* message, M27* other_message, std::vector<uint8_t>* buffer) {
+  return 0;
+}
+
+int M27_Reserve_F1(M27* message, M27* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
   return 0;
 }
 
@@ -39347,6 +39485,11 @@ int M28_Create_F1(M28* message, M28* other_message, std::vector<uint8_t>* buffer
   return 0;
 }
 
+int M28_Reserve_F1(M28* message, M28* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
+  return 0;
+}
+
 int M28_Set_F1(M28* message, M28* other_message, std::vector<uint8_t>* buffer) {
   {
     auto* r = message->add_rows();
@@ -40801,6 +40944,11 @@ int M28_Destroy_F1(M28* message, M28* other_message, std::vector<uint8_t>* buffe
 }
 
 int M29_Create_F1(M29* message, M29* other_message, std::vector<uint8_t>* buffer) {
+  return 0;
+}
+
+int M29_Reserve_F1(M29* message, M29* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
   return 0;
 }
 
@@ -42261,6 +42409,11 @@ int M30_Create_F1(M30* message, M30* other_message, std::vector<uint8_t>* buffer
   return 0;
 }
 
+int M30_Reserve_F1(M30* message, M30* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
+  return 0;
+}
+
 int M30_Set_F1(M30* message, M30* other_message, std::vector<uint8_t>* buffer) {
   {
     auto* r = message->add_rows();
@@ -43715,6 +43868,11 @@ int M30_Destroy_F1(M30* message, M30* other_message, std::vector<uint8_t>* buffe
 }
 
 int M31_Create_F1(M31* message, M31* other_message, std::vector<uint8_t>* buffer) {
+  return 0;
+}
+
+int M31_Reserve_F1(M31* message, M31* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(204);
   return 0;
 }
 
@@ -45175,6 +45333,11 @@ int M32_Create_F1(M32* message, M32* other_message, std::vector<uint8_t>* buffer
   return 0;
 }
 
+int M32_Reserve_F1(M32* message, M32* other_message, std::vector<uint8_t>* buffer) {
+  message->mutable_rows()->Reserve(176);
+  return 0;
+}
+
 int M32_Set_F1(M32* message, M32* other_message, std::vector<uint8_t>* buffer) {
   {
     auto* r = message->add_rows();
@@ -46433,1043 +46596,5 @@ int M32_Destroy_F1(M32* message, M32* other_message, std::vector<uint8_t>* buffe
 }
 
 inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* arena) {
-
-  //time0
-  std::chrono::time_point<std::chrono::steady_clock> start0, end0;
-  start0 = std::chrono::steady_clock::now();
-
-  std::vector<int> indices(working_set_size);
-  for (int i = 0; i < indices.size(); ++i) { indices[i] = i; };
-
-  std::vector<M1*> m1_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m1_messages[i] = google::protobuf::Arena::Create<M1>(arena); };
-  std::vector<M1*> m1_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m1_other_messages[i] = google::protobuf::Arena::Create<M1>(arena); };
-
-  std::vector<M2*> m2_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m2_messages[i] = google::protobuf::Arena::Create<M2>(arena); };
-  std::vector<M2*> m2_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m2_other_messages[i] = google::protobuf::Arena::Create<M2>(arena); };
-
-  std::vector<M3*> m3_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m3_messages[i] = google::protobuf::Arena::Create<M3>(arena); };
-  std::vector<M3*> m3_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m3_other_messages[i] = google::protobuf::Arena::Create<M3>(arena); };
-
-  std::vector<M4*> m4_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m4_messages[i] = google::protobuf::Arena::Create<M4>(arena); };
-  std::vector<M4*> m4_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m4_other_messages[i] = google::protobuf::Arena::Create<M4>(arena); };
-
-  std::vector<M5*> m5_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m5_messages[i] = google::protobuf::Arena::Create<M5>(arena); };
-  std::vector<M5*> m5_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m5_other_messages[i] = google::protobuf::Arena::Create<M5>(arena); };
-
-  std::vector<M6*> m6_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m6_messages[i] = google::protobuf::Arena::Create<M6>(arena); };
-  std::vector<M6*> m6_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m6_other_messages[i] = google::protobuf::Arena::Create<M6>(arena); };
-
-  std::vector<M7*> m7_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m7_messages[i] = google::protobuf::Arena::Create<M7>(arena); };
-  std::vector<M7*> m7_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m7_other_messages[i] = google::protobuf::Arena::Create<M7>(arena); };
-
-  std::vector<M8*> m8_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m8_messages[i] = google::protobuf::Arena::Create<M8>(arena); };
-  std::vector<M8*> m8_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m8_other_messages[i] = google::protobuf::Arena::Create<M8>(arena); };
-
-  std::vector<M9*> m9_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m9_messages[i] = google::protobuf::Arena::Create<M9>(arena); };
-  std::vector<M9*> m9_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m9_other_messages[i] = google::protobuf::Arena::Create<M9>(arena); };
-
-  std::vector<M10*> m10_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m10_messages[i] = google::protobuf::Arena::Create<M10>(arena); };
-  std::vector<M10*> m10_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m10_other_messages[i] = google::protobuf::Arena::Create<M10>(arena); };
-
-  std::vector<M11*> m11_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m11_messages[i] = google::protobuf::Arena::Create<M11>(arena); };
-  std::vector<M11*> m11_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m11_other_messages[i] = google::protobuf::Arena::Create<M11>(arena); };
-
-  std::vector<M12*> m12_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m12_messages[i] = google::protobuf::Arena::Create<M12>(arena); };
-  std::vector<M12*> m12_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m12_other_messages[i] = google::protobuf::Arena::Create<M12>(arena); };
-
-  std::vector<M13*> m13_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m13_messages[i] = google::protobuf::Arena::Create<M13>(arena); };
-  std::vector<M13*> m13_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m13_other_messages[i] = google::protobuf::Arena::Create<M13>(arena); };
-
-  std::vector<M14*> m14_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m14_messages[i] = google::protobuf::Arena::Create<M14>(arena); };
-  std::vector<M14*> m14_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m14_other_messages[i] = google::protobuf::Arena::Create<M14>(arena); };
-
-  std::vector<M15*> m15_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m15_messages[i] = google::protobuf::Arena::Create<M15>(arena); };
-  std::vector<M15*> m15_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m15_other_messages[i] = google::protobuf::Arena::Create<M15>(arena); };
-
-  std::vector<M16*> m16_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m16_messages[i] = google::protobuf::Arena::Create<M16>(arena); };
-  std::vector<M16*> m16_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m16_other_messages[i] = google::protobuf::Arena::Create<M16>(arena); };
-
-  std::vector<M17*> m17_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m17_messages[i] = google::protobuf::Arena::Create<M17>(arena); };
-  std::vector<M17*> m17_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m17_other_messages[i] = google::protobuf::Arena::Create<M17>(arena); };
-
-  std::vector<M18*> m18_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m18_messages[i] = google::protobuf::Arena::Create<M18>(arena); };
-  std::vector<M18*> m18_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m18_other_messages[i] = google::protobuf::Arena::Create<M18>(arena); };
-
-  std::vector<M19*> m19_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m19_messages[i] = google::protobuf::Arena::Create<M19>(arena); };
-  std::vector<M19*> m19_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m19_other_messages[i] = google::protobuf::Arena::Create<M19>(arena); };
-
-  std::vector<M20*> m20_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m20_messages[i] = google::protobuf::Arena::Create<M20>(arena); };
-  std::vector<M20*> m20_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m20_other_messages[i] = google::protobuf::Arena::Create<M20>(arena); };
-
-  std::vector<M21*> m21_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m21_messages[i] = google::protobuf::Arena::Create<M21>(arena); };
-  std::vector<M21*> m21_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m21_other_messages[i] = google::protobuf::Arena::Create<M21>(arena); };
-
-  std::vector<M22*> m22_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m22_messages[i] = google::protobuf::Arena::Create<M22>(arena); };
-  std::vector<M22*> m22_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m22_other_messages[i] = google::protobuf::Arena::Create<M22>(arena); };
-
-  std::vector<M23*> m23_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m23_messages[i] = google::protobuf::Arena::Create<M23>(arena); };
-  std::vector<M23*> m23_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m23_other_messages[i] = google::protobuf::Arena::Create<M23>(arena); };
-
-  std::vector<M24*> m24_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m24_messages[i] = google::protobuf::Arena::Create<M24>(arena); };
-  std::vector<M24*> m24_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m24_other_messages[i] = google::protobuf::Arena::Create<M24>(arena); };
-
-  std::vector<M25*> m25_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m25_messages[i] = google::protobuf::Arena::Create<M25>(arena); };
-  std::vector<M25*> m25_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m25_other_messages[i] = google::protobuf::Arena::Create<M25>(arena); };
-
-  std::vector<M26*> m26_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m26_messages[i] = google::protobuf::Arena::Create<M26>(arena); };
-  std::vector<M26*> m26_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m26_other_messages[i] = google::protobuf::Arena::Create<M26>(arena); };
-
-  std::vector<M27*> m27_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m27_messages[i] = google::protobuf::Arena::Create<M27>(arena); };
-  std::vector<M27*> m27_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m27_other_messages[i] = google::protobuf::Arena::Create<M27>(arena); };
-
-  std::vector<M28*> m28_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m28_messages[i] = google::protobuf::Arena::Create<M28>(arena); };
-  std::vector<M28*> m28_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m28_other_messages[i] = google::protobuf::Arena::Create<M28>(arena); };
-
-  std::vector<M29*> m29_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m29_messages[i] = google::protobuf::Arena::Create<M29>(arena); };
-  std::vector<M29*> m29_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m29_other_messages[i] = google::protobuf::Arena::Create<M29>(arena); };
-
-  std::vector<M30*> m30_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m30_messages[i] = google::protobuf::Arena::Create<M30>(arena); };
-  std::vector<M30*> m30_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m30_other_messages[i] = google::protobuf::Arena::Create<M30>(arena); };
-
-  std::vector<M31*> m31_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m31_messages[i] = google::protobuf::Arena::Create<M31>(arena); };
-  std::vector<M31*> m31_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m31_other_messages[i] = google::protobuf::Arena::Create<M31>(arena); };
-
-  std::vector<M32*> m32_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m32_messages[i] = google::protobuf::Arena::Create<M32>(arena); };
-  std::vector<M32*> m32_other_messages(working_set_size);
-  for (int i = 0; i < working_set_size; ++i) { m32_other_messages[i] = google::protobuf::Arena::Create<M32>(arena); };
-
-  end0 = std::chrono::steady_clock::now();
-  std::chrono::duration<double> elapsed0 = end0 - start0;
-  std::cout << std::chrono::duration_cast<std::chrono::nanoseconds>(elapsed0).count()  << " ns <- memory arena allocation time"  << "\n";
-
-  std::vector<std::vector<uint8_t>> m1_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m2_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m3_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m4_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m5_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m6_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m7_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m8_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m9_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m10_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m11_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m12_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m13_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m14_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m15_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m16_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m17_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m18_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m19_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m20_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m21_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m22_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m23_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m24_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m25_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m26_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m27_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m28_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m29_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m30_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m31_buffers(working_set_size);
-  std::vector<std::vector<uint8_t>> m32_buffers(working_set_size);
-
-  // Create
-  for (const auto& i : indices) {
-    M1_Create_F1(m1_messages[i], m1_other_messages[i], &m1_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M2_Create_F1(m2_messages[i], m2_other_messages[i], &m2_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M3_Create_F1(m3_messages[i], m3_other_messages[i], &m3_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M4_Create_F1(m4_messages[i], m4_other_messages[i], &m4_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M5_Create_F1(m5_messages[i], m5_other_messages[i], &m5_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M6_Create_F1(m6_messages[i], m6_other_messages[i], &m6_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M7_Create_F1(m7_messages[i], m7_other_messages[i], &m7_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M8_Create_F1(m8_messages[i], m8_other_messages[i], &m8_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M9_Create_F1(m9_messages[i], m9_other_messages[i], &m9_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M10_Create_F1(m10_messages[i], m10_other_messages[i], &m10_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M11_Create_F1(m11_messages[i], m11_other_messages[i], &m11_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M12_Create_F1(m12_messages[i], m12_other_messages[i], &m12_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M13_Create_F1(m13_messages[i], m13_other_messages[i], &m13_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M14_Create_F1(m14_messages[i], m14_other_messages[i], &m14_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M15_Create_F1(m15_messages[i], m15_other_messages[i], &m15_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M16_Create_F1(m16_messages[i], m16_other_messages[i], &m16_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M17_Create_F1(m17_messages[i], m17_other_messages[i], &m17_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M18_Create_F1(m18_messages[i], m18_other_messages[i], &m18_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M19_Create_F1(m19_messages[i], m19_other_messages[i], &m19_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M20_Create_F1(m20_messages[i], m20_other_messages[i], &m20_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M21_Create_F1(m21_messages[i], m21_other_messages[i], &m21_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M22_Create_F1(m22_messages[i], m22_other_messages[i], &m22_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M23_Create_F1(m23_messages[i], m23_other_messages[i], &m23_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M24_Create_F1(m24_messages[i], m24_other_messages[i], &m24_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M25_Create_F1(m25_messages[i], m25_other_messages[i], &m25_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M26_Create_F1(m26_messages[i], m26_other_messages[i], &m26_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M27_Create_F1(m27_messages[i], m27_other_messages[i], &m27_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M28_Create_F1(m28_messages[i], m28_other_messages[i], &m28_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M29_Create_F1(m29_messages[i], m29_other_messages[i], &m29_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M30_Create_F1(m30_messages[i], m30_other_messages[i], &m30_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M31_Create_F1(m31_messages[i], m31_other_messages[i], &m31_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M32_Create_F1(m32_messages[i], m32_other_messages[i], &m32_buffers[i]);
-  };
-
-  //time1
-  std::chrono::time_point<std::chrono::steady_clock> start1, end1;
-  start1 = std::chrono::steady_clock::now();
-  for (const auto& i : indices) {
-    M1_Set_F1(m1_messages[i], m1_other_messages[i], &m1_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M2_Set_F1(m2_messages[i], m2_other_messages[i], &m2_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M3_Set_F1(m3_messages[i], m3_other_messages[i], &m3_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M4_Set_F1(m4_messages[i], m4_other_messages[i], &m4_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M5_Set_F1(m5_messages[i], m5_other_messages[i], &m5_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M6_Set_F1(m6_messages[i], m6_other_messages[i], &m6_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M7_Set_F1(m7_messages[i], m7_other_messages[i], &m7_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M8_Set_F1(m8_messages[i], m8_other_messages[i], &m8_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M9_Set_F1(m9_messages[i], m9_other_messages[i], &m9_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M10_Set_F1(m10_messages[i], m10_other_messages[i], &m10_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M11_Set_F1(m11_messages[i], m11_other_messages[i], &m11_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M12_Set_F1(m12_messages[i], m12_other_messages[i], &m12_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M13_Set_F1(m13_messages[i], m13_other_messages[i], &m13_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M14_Set_F1(m14_messages[i], m14_other_messages[i], &m14_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M15_Set_F1(m15_messages[i], m15_other_messages[i], &m15_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M16_Set_F1(m16_messages[i], m16_other_messages[i], &m16_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M17_Set_F1(m17_messages[i], m17_other_messages[i], &m17_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M18_Set_F1(m18_messages[i], m18_other_messages[i], &m18_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M19_Set_F1(m19_messages[i], m19_other_messages[i], &m19_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M20_Set_F1(m20_messages[i], m20_other_messages[i], &m20_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M21_Set_F1(m21_messages[i], m21_other_messages[i], &m21_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M22_Set_F1(m22_messages[i], m22_other_messages[i], &m22_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M23_Set_F1(m23_messages[i], m23_other_messages[i], &m23_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M24_Set_F1(m24_messages[i], m24_other_messages[i], &m24_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M25_Set_F1(m25_messages[i], m25_other_messages[i], &m25_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M26_Set_F1(m26_messages[i], m26_other_messages[i], &m26_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M27_Set_F1(m27_messages[i], m27_other_messages[i], &m27_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M28_Set_F1(m28_messages[i], m28_other_messages[i], &m28_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M29_Set_F1(m29_messages[i], m29_other_messages[i], &m29_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M30_Set_F1(m30_messages[i], m30_other_messages[i], &m30_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M31_Set_F1(m31_messages[i], m31_other_messages[i], &m31_buffers[i]);
-   };
-  for (const auto& i : indices) {
-    M32_Set_F1(m32_messages[i], m32_other_messages[i], &m32_buffers[i]);
-   };
-  end1 = std::chrono::steady_clock::now();
-  std::chrono::duration<double> elapsed1 = end1 - start1;
-  std::cout << std::chrono::duration_cast<std::chrono::nanoseconds>(elapsed1).count()  << " ns <- value setting time"  << "\n";
-
-  //time2
-  std::chrono::time_point<std::chrono::steady_clock> start2, end2;
-  start2 = std::chrono::steady_clock::now();
-
-  for (const auto& i : indices) {
-    M1_Serialize_F1(m1_messages[i], m1_other_messages[i], &m1_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M2_Serialize_F1(m2_messages[i], m2_other_messages[i], &m2_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M3_Serialize_F1(m3_messages[i], m3_other_messages[i], &m3_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M4_Serialize_F1(m4_messages[i], m4_other_messages[i], &m4_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M5_Serialize_F1(m5_messages[i], m5_other_messages[i], &m5_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M6_Serialize_F1(m6_messages[i], m6_other_messages[i], &m6_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M7_Serialize_F1(m7_messages[i], m7_other_messages[i], &m7_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M8_Serialize_F1(m8_messages[i], m8_other_messages[i], &m8_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M9_Serialize_F1(m9_messages[i], m9_other_messages[i], &m9_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M10_Serialize_F1(m10_messages[i], m10_other_messages[i], &m10_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M11_Serialize_F1(m11_messages[i], m11_other_messages[i], &m11_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M12_Serialize_F1(m12_messages[i], m12_other_messages[i], &m12_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M13_Serialize_F1(m13_messages[i], m13_other_messages[i], &m13_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M14_Serialize_F1(m14_messages[i], m14_other_messages[i], &m14_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M15_Serialize_F1(m15_messages[i], m15_other_messages[i], &m15_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M16_Serialize_F1(m16_messages[i], m16_other_messages[i], &m16_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M17_Serialize_F1(m17_messages[i], m17_other_messages[i], &m17_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M18_Serialize_F1(m18_messages[i], m18_other_messages[i], &m18_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M19_Serialize_F1(m19_messages[i], m19_other_messages[i], &m19_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M20_Serialize_F1(m20_messages[i], m20_other_messages[i], &m20_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M21_Serialize_F1(m21_messages[i], m21_other_messages[i], &m21_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M22_Serialize_F1(m22_messages[i], m22_other_messages[i], &m22_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M23_Serialize_F1(m23_messages[i], m23_other_messages[i], &m23_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M24_Serialize_F1(m24_messages[i], m24_other_messages[i], &m24_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M25_Serialize_F1(m25_messages[i], m25_other_messages[i], &m25_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M26_Serialize_F1(m26_messages[i], m26_other_messages[i], &m26_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M27_Serialize_F1(m27_messages[i], m27_other_messages[i], &m27_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M28_Serialize_F1(m28_messages[i], m28_other_messages[i], &m28_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M29_Serialize_F1(m29_messages[i], m29_other_messages[i], &m29_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M30_Serialize_F1(m30_messages[i], m30_other_messages[i], &m30_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M31_Serialize_F1(m31_messages[i], m31_other_messages[i], &m31_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M32_Serialize_F1(m32_messages[i], m32_other_messages[i], &m32_buffers[i]);
-  };
-  end2 = std::chrono::steady_clock::now();
-  std::chrono::duration<double> elapsed2 = end2 - start2;
-  std::cout << std::chrono::duration_cast<std::chrono::nanoseconds>(elapsed2).count()  << " ns <- serialization time"  << "\n";
-
-  // File Write (Individual Files)
-  std::cout << "Writing serialized data to individual files..." << std::endl;
-
-  { 
-      std::ofstream outfile("legal_M1_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m1_buffers[idx].data()), m1_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M1_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M2_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m2_buffers[idx].data()), m2_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M2_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M3_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m3_buffers[idx].data()), m3_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M3_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M4_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m4_buffers[idx].data()), m4_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M4_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M5_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m5_buffers[idx].data()), m5_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M5_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M6_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m6_buffers[idx].data()), m6_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M6_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M7_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m7_buffers[idx].data()), m7_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M7_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M8_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m8_buffers[idx].data()), m8_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M8_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M9_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m9_buffers[idx].data()), m9_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M9_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M10_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m10_buffers[idx].data()), m10_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M10_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M11_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m11_buffers[idx].data()), m11_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M11_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M12_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m12_buffers[idx].data()), m12_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M12_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M13_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m13_buffers[idx].data()), m13_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M13_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M14_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m14_buffers[idx].data()), m14_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M14_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M15_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m15_buffers[idx].data()), m15_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M15_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M16_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m16_buffers[idx].data()), m16_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M16_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M17_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m17_buffers[idx].data()), m17_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M17_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M18_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m18_buffers[idx].data()), m18_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M18_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M19_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m19_buffers[idx].data()), m19_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M19_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M20_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m20_buffers[idx].data()), m20_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M20_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M21_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m21_buffers[idx].data()), m21_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M21_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M22_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m22_buffers[idx].data()), m22_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M22_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M23_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m23_buffers[idx].data()), m23_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M23_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M24_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m24_buffers[idx].data()), m24_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M24_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M25_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m25_buffers[idx].data()), m25_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M25_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M26_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m26_buffers[idx].data()), m26_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M26_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M27_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m27_buffers[idx].data()), m27_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M27_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M28_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m28_buffers[idx].data()), m28_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M28_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M29_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m29_buffers[idx].data()), m29_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M29_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M30_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m30_buffers[idx].data()), m30_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M30_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M31_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m31_buffers[idx].data()), m31_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M31_0.bin" << std::endl;
-      }
-  }
-  { 
-      std::ofstream outfile("legal_M32_0.bin", std::ios::out | std::ios::binary);
-      if (outfile.is_open()) {
-          for (const auto& idx : indices) {
-              outfile.write(reinterpret_cast<const char*>(m32_buffers[idx].data()), m32_buffers[idx].size());
-          }
-          outfile.close();
-      } else {
-          std::cerr << "Failed to open legal_M32_0.bin" << std::endl;
-      }
-  }
-  std::cout << "File writing done." << std::endl;
-
-  //time3
-  std::chrono::time_point<std::chrono::steady_clock> start3, end3;
-  start3 = std::chrono::steady_clock::now();
-
-  /* 
-  for (const auto& i : indices) {
-    M1_Deserialize_F1(m1_messages[i], m1_other_messages[i], &m1_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M2_Deserialize_F1(m2_messages[i], m2_other_messages[i], &m2_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M3_Deserialize_F1(m3_messages[i], m3_other_messages[i], &m3_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M4_Deserialize_F1(m4_messages[i], m4_other_messages[i], &m4_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M5_Deserialize_F1(m5_messages[i], m5_other_messages[i], &m5_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M6_Deserialize_F1(m6_messages[i], m6_other_messages[i], &m6_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M7_Deserialize_F1(m7_messages[i], m7_other_messages[i], &m7_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M8_Deserialize_F1(m8_messages[i], m8_other_messages[i], &m8_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M9_Deserialize_F1(m9_messages[i], m9_other_messages[i], &m9_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M10_Deserialize_F1(m10_messages[i], m10_other_messages[i], &m10_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M11_Deserialize_F1(m11_messages[i], m11_other_messages[i], &m11_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M12_Deserialize_F1(m12_messages[i], m12_other_messages[i], &m12_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M13_Deserialize_F1(m13_messages[i], m13_other_messages[i], &m13_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M14_Deserialize_F1(m14_messages[i], m14_other_messages[i], &m14_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M15_Deserialize_F1(m15_messages[i], m15_other_messages[i], &m15_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M16_Deserialize_F1(m16_messages[i], m16_other_messages[i], &m16_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M17_Deserialize_F1(m17_messages[i], m17_other_messages[i], &m17_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M18_Deserialize_F1(m18_messages[i], m18_other_messages[i], &m18_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M19_Deserialize_F1(m19_messages[i], m19_other_messages[i], &m19_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M20_Deserialize_F1(m20_messages[i], m20_other_messages[i], &m20_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M21_Deserialize_F1(m21_messages[i], m21_other_messages[i], &m21_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M22_Deserialize_F1(m22_messages[i], m22_other_messages[i], &m22_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M23_Deserialize_F1(m23_messages[i], m23_other_messages[i], &m23_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M24_Deserialize_F1(m24_messages[i], m24_other_messages[i], &m24_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M25_Deserialize_F1(m25_messages[i], m25_other_messages[i], &m25_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M26_Deserialize_F1(m26_messages[i], m26_other_messages[i], &m26_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M27_Deserialize_F1(m27_messages[i], m27_other_messages[i], &m27_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M28_Deserialize_F1(m28_messages[i], m28_other_messages[i], &m28_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M29_Deserialize_F1(m29_messages[i], m29_other_messages[i], &m29_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M30_Deserialize_F1(m30_messages[i], m30_other_messages[i], &m30_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M31_Deserialize_F1(m31_messages[i], m31_other_messages[i], &m31_buffers[i]);
-  };
-  for (const auto& i : indices) {
-    M32_Deserialize_F1(m32_messages[i], m32_other_messages[i], &m32_buffers[i]);
-  };
-  */
-  end3 = std::chrono::steady_clock::now();
-  std::chrono::duration<double> elapsed3 = end3 - start3;
-  std::cout << std::chrono::duration_cast<std::chrono::nanoseconds>(elapsed3).count()  << " ns <- deserialization time"  << "\n";
-
-  for (const auto& i : indices) { M1_Get_F1(m1_messages[i], m1_other_messages[i], &m1_buffers[i]); };
-  for (const auto& i : indices) { M2_Get_F1(m2_messages[i], m2_other_messages[i], &m2_buffers[i]); };
-  for (const auto& i : indices) { M3_Get_F1(m3_messages[i], m3_other_messages[i], &m3_buffers[i]); };
-  for (const auto& i : indices) { M4_Get_F1(m4_messages[i], m4_other_messages[i], &m4_buffers[i]); };
-  for (const auto& i : indices) { M5_Get_F1(m5_messages[i], m5_other_messages[i], &m5_buffers[i]); };
-  for (const auto& i : indices) { M6_Get_F1(m6_messages[i], m6_other_messages[i], &m6_buffers[i]); };
-  for (const auto& i : indices) { M7_Get_F1(m7_messages[i], m7_other_messages[i], &m7_buffers[i]); };
-  for (const auto& i : indices) { M8_Get_F1(m8_messages[i], m8_other_messages[i], &m8_buffers[i]); };
-  for (const auto& i : indices) { M9_Get_F1(m9_messages[i], m9_other_messages[i], &m9_buffers[i]); };
-  for (const auto& i : indices) { M10_Get_F1(m10_messages[i], m10_other_messages[i], &m10_buffers[i]); };
-  for (const auto& i : indices) { M11_Get_F1(m11_messages[i], m11_other_messages[i], &m11_buffers[i]); };
-  for (const auto& i : indices) { M12_Get_F1(m12_messages[i], m12_other_messages[i], &m12_buffers[i]); };
-  for (const auto& i : indices) { M13_Get_F1(m13_messages[i], m13_other_messages[i], &m13_buffers[i]); };
-  for (const auto& i : indices) { M14_Get_F1(m14_messages[i], m14_other_messages[i], &m14_buffers[i]); };
-  for (const auto& i : indices) { M15_Get_F1(m15_messages[i], m15_other_messages[i], &m15_buffers[i]); };
-  for (const auto& i : indices) { M16_Get_F1(m16_messages[i], m16_other_messages[i], &m16_buffers[i]); };
-  for (const auto& i : indices) { M17_Get_F1(m17_messages[i], m17_other_messages[i], &m17_buffers[i]); };
-  for (const auto& i : indices) { M18_Get_F1(m18_messages[i], m18_other_messages[i], &m18_buffers[i]); };
-  for (const auto& i : indices) { M19_Get_F1(m19_messages[i], m19_other_messages[i], &m19_buffers[i]); };
-  for (const auto& i : indices) { M20_Get_F1(m20_messages[i], m20_other_messages[i], &m20_buffers[i]); };
-  for (const auto& i : indices) { M21_Get_F1(m21_messages[i], m21_other_messages[i], &m21_buffers[i]); };
-  for (const auto& i : indices) { M22_Get_F1(m22_messages[i], m22_other_messages[i], &m22_buffers[i]); };
-  for (const auto& i : indices) { M23_Get_F1(m23_messages[i], m23_other_messages[i], &m23_buffers[i]); };
-  for (const auto& i : indices) { M24_Get_F1(m24_messages[i], m24_other_messages[i], &m24_buffers[i]); };
-  for (const auto& i : indices) { M25_Get_F1(m25_messages[i], m25_other_messages[i], &m25_buffers[i]); };
-  for (const auto& i : indices) { M26_Get_F1(m26_messages[i], m26_other_messages[i], &m26_buffers[i]); };
-  for (const auto& i : indices) { M27_Get_F1(m27_messages[i], m27_other_messages[i], &m27_buffers[i]); };
-  for (const auto& i : indices) { M28_Get_F1(m28_messages[i], m28_other_messages[i], &m28_buffers[i]); };
-  for (const auto& i : indices) { M29_Get_F1(m29_messages[i], m29_other_messages[i], &m29_buffers[i]); };
-  for (const auto& i : indices) { M30_Get_F1(m30_messages[i], m30_other_messages[i], &m30_buffers[i]); };
-  for (const auto& i : indices) { M31_Get_F1(m31_messages[i], m31_other_messages[i], &m31_buffers[i]); };
-  for (const auto& i : indices) { M32_Get_F1(m32_messages[i], m32_other_messages[i], &m32_buffers[i]); };
-  for (const auto& i : indices) { M1_Destroy_F1(m1_messages[i], m1_other_messages[i], &m1_buffers[i]); };
-  for (const auto& i : indices) { M2_Destroy_F1(m2_messages[i], m2_other_messages[i], &m2_buffers[i]); };
-  for (const auto& i : indices) { M3_Destroy_F1(m3_messages[i], m3_other_messages[i], &m3_buffers[i]); };
-  for (const auto& i : indices) { M4_Destroy_F1(m4_messages[i], m4_other_messages[i], &m4_buffers[i]); };
-  for (const auto& i : indices) { M5_Destroy_F1(m5_messages[i], m5_other_messages[i], &m5_buffers[i]); };
-  for (const auto& i : indices) { M6_Destroy_F1(m6_messages[i], m6_other_messages[i], &m6_buffers[i]); };
-  for (const auto& i : indices) { M7_Destroy_F1(m7_messages[i], m7_other_messages[i], &m7_buffers[i]); };
-  for (const auto& i : indices) { M8_Destroy_F1(m8_messages[i], m8_other_messages[i], &m8_buffers[i]); };
-  for (const auto& i : indices) { M9_Destroy_F1(m9_messages[i], m9_other_messages[i], &m9_buffers[i]); };
-  for (const auto& i : indices) { M10_Destroy_F1(m10_messages[i], m10_other_messages[i], &m10_buffers[i]); };
-  for (const auto& i : indices) { M11_Destroy_F1(m11_messages[i], m11_other_messages[i], &m11_buffers[i]); };
-  for (const auto& i : indices) { M12_Destroy_F1(m12_messages[i], m12_other_messages[i], &m12_buffers[i]); };
-  for (const auto& i : indices) { M13_Destroy_F1(m13_messages[i], m13_other_messages[i], &m13_buffers[i]); };
-  for (const auto& i : indices) { M14_Destroy_F1(m14_messages[i], m14_other_messages[i], &m14_buffers[i]); };
-  for (const auto& i : indices) { M15_Destroy_F1(m15_messages[i], m15_other_messages[i], &m15_buffers[i]); };
-  for (const auto& i : indices) { M16_Destroy_F1(m16_messages[i], m16_other_messages[i], &m16_buffers[i]); };
-  for (const auto& i : indices) { M17_Destroy_F1(m17_messages[i], m17_other_messages[i], &m17_buffers[i]); };
-  for (const auto& i : indices) { M18_Destroy_F1(m18_messages[i], m18_other_messages[i], &m18_buffers[i]); };
-  for (const auto& i : indices) { M19_Destroy_F1(m19_messages[i], m19_other_messages[i], &m19_buffers[i]); };
-  for (const auto& i : indices) { M20_Destroy_F1(m20_messages[i], m20_other_messages[i], &m20_buffers[i]); };
-  for (const auto& i : indices) { M21_Destroy_F1(m21_messages[i], m21_other_messages[i], &m21_buffers[i]); };
-  for (const auto& i : indices) { M22_Destroy_F1(m22_messages[i], m22_other_messages[i], &m22_buffers[i]); };
-  for (const auto& i : indices) { M23_Destroy_F1(m23_messages[i], m23_other_messages[i], &m23_buffers[i]); };
-  for (const auto& i : indices) { M24_Destroy_F1(m24_messages[i], m24_other_messages[i], &m24_buffers[i]); };
-  for (const auto& i : indices) { M25_Destroy_F1(m25_messages[i], m25_other_messages[i], &m25_buffers[i]); };
-  for (const auto& i : indices) { M26_Destroy_F1(m26_messages[i], m26_other_messages[i], &m26_buffers[i]); };
-  for (const auto& i : indices) { M27_Destroy_F1(m27_messages[i], m27_other_messages[i], &m27_buffers[i]); };
-  for (const auto& i : indices) { M28_Destroy_F1(m28_messages[i], m28_other_messages[i], &m28_buffers[i]); };
-  for (const auto& i : indices) { M29_Destroy_F1(m29_messages[i], m29_other_messages[i], &m29_buffers[i]); };
-  for (const auto& i : indices) { M30_Destroy_F1(m30_messages[i], m30_other_messages[i], &m30_buffers[i]); };
-  for (const auto& i : indices) { M31_Destroy_F1(m31_messages[i], m31_other_messages[i], &m31_buffers[i]); };
-  for (const auto& i : indices) { M32_Destroy_F1(m32_messages[i], m32_other_messages[i], &m32_buffers[i]); };
-
   return 0;
 }

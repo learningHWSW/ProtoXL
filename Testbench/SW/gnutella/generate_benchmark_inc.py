@@ -55,12 +55,22 @@ def generate_benchmark_inc():
             # Create (Dummy)
             out.write(f"int M{msg_num}_Create_F1(M{msg_num}* message, M{msg_num}* other_message, std::string* serialized) {{ return 0; }}\n\n")
 
-            # Set (Populate Data)
+            chunk_len = len(chunk)
+
+            # Reserve (Pre-allocate memory)
+            out.write(f"int M{msg_num}_Reserve_F1(M{msg_num}* message, M{msg_num}* other_message, std::string* serialized) {{\n")
+            chunk_len = len(chunk)
+            if chunk_len > 0:
+                out.write(f"  message->mutable_fromnodeid()->Reserve({chunk_len});\n")
+                out.write(f"  message->mutable_tonodeid()->Reserve({chunk_len});\n")
+            out.write(f"  return 0;\n}}\n\n")
+
+            # Set (Populate Data only)
             out.write(f"int M{msg_num}_Set_F1(M{msg_num}* message, M{msg_num}* other_message, std::string* serialized) {{\n")
             for u, v in chunk:
-                out.write(f"    message->add_fromnodeid({u});\n")
-                out.write(f"    message->add_tonodeid({v});\n")
-            out.write(f"    return 0;\n}}\n\n")
+                out.write(f"  message->add_fromnodeid({u});\n")
+                out.write(f"  message->add_tonodeid({v});\n")
+            out.write(f"  return 0;\n}}\n\n")
 
             # Serialize (Use SerializeToString)
             out.write(f"int M{msg_num}_Serialize_F1(M{msg_num}* message, M{msg_num}* other_message, std::string* serialized) {{\n")
@@ -79,12 +89,11 @@ def generate_benchmark_inc():
         # ==========================================
         # Part 2: BenchmarkIteration Function (Original Stub)
         # ==========================================
-        # This part will be replaced by convert_benchmark.py anyway, but keeping it valid is good practice.
         out.write("inline int BenchmarkIteration(uint32_t working_set_size, google::protobuf::Arena* arena) {\n")
         out.write("  return 0;\n")
         out.write("}\n")
 
-    print(f"Done! Created '{output_filename}' using std::string.")
+    print(f"Done! Created '{output_filename}' with separate Reserve and Set functions.")
 
 if __name__ == "__main__":
     generate_benchmark_inc()
