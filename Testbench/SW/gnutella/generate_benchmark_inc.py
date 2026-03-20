@@ -67,9 +67,34 @@ def generate_benchmark_inc():
 
             # Set (Populate Data only)
             out.write(f"int M{msg_num}_Set_F1(M{msg_num}* message, M{msg_num}* other_message, std::string* serialized) {{\n")
-            for u, v in chunk:
-                out.write(f"  message->add_fromnodeid({u});\n")
-                out.write(f"  message->add_tonodeid({v});\n")
+            #for u, v in chunk:
+            #    out.write(f"  message->add_fromnodeid({u});\n")
+            #    out.write(f"  message->add_tonodeid({v});\n")
+            if chunk_len > 0:
+                # Embed the raw data as static arrays 
+                out.write(f"  static const uint32_t from_nodes[{chunk_len}] = {{\n    ")
+                for idx, (u, v) in enumerate(chunk):
+                    out.write(f"{u},")
+                    if idx % 20 == 19: out.write("\n    ") # 20 elements per line 
+                out.write("\n  };\n")
+
+                out.write(f"  static const uint32_t to_nodes[{chunk_len}] = {{\n    ")
+                for idx, (u, v) in enumerate(chunk):
+                    out.write(f"{v},")
+                    if idx % 20 == 19: out.write("\n    ")
+                out.write("\n  };\n\n")
+
+                # Get pointers to repeated fields
+                out.write(f"  auto* from_field = message->mutable_fromnodeid();\n")
+                out.write(f"  auto* to_field = message->mutable_tonodeid();\n\n")
+
+                # Resize the arrays 
+                #out.write(f"  from_field->Resize({chunk_len}, 0);\n")
+                #out.write(f"  to_field->Resize({chunk_len}, 0);\n\n")
+
+                # Bulk memory copy
+                out.write(f"  std::memcpy(from_field->mutable_data(), from_nodes, {chunk_len} * sizeof(uint32_t));\n")
+                out.write(f"  std::memcpy(to_field->mutable_data(), to_nodes, {chunk_len} * sizeof(uint32_t));\n")
             out.write(f"  return 0;\n}}\n\n")
 
             # Serialize (Use SerializeToString)
