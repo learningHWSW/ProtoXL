@@ -27,18 +27,6 @@ def generate_openmp_func_ptr_benchmark(input_content):
         "",
         "using namespace GOOG_message_1_bench;", 
         "",
-        "// [Cache Flush] 1GB Buffer to ensure LLC (Last Level Cache) is cleared",
-        "std::vector<char> g_flush_buffer(1024 * 1024 * 1024, 1);", 
-        "void FlushCache() {",
-        "  volatile char sink = 0;",
-        "  #pragma omp parallel for schedule(static)",
-        "  for (size_t i = 0; i < g_flush_buffer.size(); i += 64) {",
-        "    g_flush_buffer[i]++;",
-        "    sink += g_flush_buffer[i];",
-        "  }",
-        "  (void)sink;",
-        "}",
-        ""
     ]
     header_part += "\n".join(additional_headers)
 
@@ -130,7 +118,6 @@ def generate_openmp_func_ptr_benchmark(input_content):
     def generate_exec_block(stage_name, funcs_vector_name, diff_name):
         block = []
         block.append(f"  // [Execute] {stage_name} (Parallelized by Message Type)")
-        block.append("  FlushCache();")
         block.append(f"  auto start_{diff_name} = std::chrono::high_resolution_clock::now();")
         block.append("  #pragma omp parallel for schedule(guided)")
         block.append(f"  for(size_t m = 0; m < {funcs_vector_name}.size(); ++m) {{")

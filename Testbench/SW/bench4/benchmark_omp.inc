@@ -532,20 +532,6 @@ int M6_Set_F1(M6* message, M6* other_message, std::string* serialized) {
 #include <string>
 
 using namespace hyperprotobench;
-
-// --- Cache Flush Helper ---
-// Allocate 256MB x 4 = 1GB buffer to ensure LLC is cleared
-std::vector<char> g_flush_buffer(256 * 1024 * 1024 * 4, 1);
-void FlushCache() {
-  // Access memory with stride 64 (typical cache line size) to evict lines
-  volatile char sink = 0;
-  #pragma omp parallel for schedule(static)
-  for (size_t i = 0; i < g_flush_buffer.size(); i += 64) {
-    g_flush_buffer[i]++;
-    sink += g_flush_buffer[i];
-  }
-  (void)sink; // Prevent optimization
-}
 inline int BenchmarkIteration(uint32_t working_set_size, google::protobuf::Arena* /*global_arena*/) {
 
   // [Setup] Initialize Vectors and Independent Arenas
@@ -920,7 +906,6 @@ inline int BenchmarkIteration(uint32_t working_set_size, google::protobuf::Arena
   });
 
   // [Execute] Create (Parallelized by Message Type)
-  FlushCache();
   auto start_create = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(dynamic, 1)
   for(size_t m = 0; m < create_funcs.size(); ++m) {
@@ -931,7 +916,6 @@ inline int BenchmarkIteration(uint32_t working_set_size, google::protobuf::Arena
   std::cout << "Create Time: " << diff_create.count() << " s" << std::endl;
 
   // [Execute] Set (Parallelized by Message Type)
-  FlushCache();
   auto start_set = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(dynamic, 1)
   for(size_t m = 0; m < set_funcs.size(); ++m) {
@@ -942,7 +926,6 @@ inline int BenchmarkIteration(uint32_t working_set_size, google::protobuf::Arena
   std::cout << "Set Time: " << diff_set.count() << " s" << std::endl;
 
   // [Execute] Serialization (Parallelized by Message Type)
-  FlushCache();
   auto start_ser = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(dynamic, 1)
   for(size_t m = 0; m < serialize_funcs.size(); ++m) {
@@ -1025,7 +1008,6 @@ inline int BenchmarkIteration(uint32_t working_set_size, google::protobuf::Arena
   }
 
   // [Execute] Deserialization (Parallelized by Message Type)
-  FlushCache();
   auto start_des = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(dynamic, 1)
   for(size_t m = 0; m < deserialize_funcs.size(); ++m) {
@@ -1036,7 +1018,6 @@ inline int BenchmarkIteration(uint32_t working_set_size, google::protobuf::Arena
   std::cout << "Deserialization Time: " << diff_des.count() << " s" << std::endl;
 
   // [Execute] Get (Parallelized by Message Type)
-  FlushCache();
   auto start_get = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(dynamic, 1)
   for(size_t m = 0; m < get_funcs.size(); ++m) {
@@ -1047,7 +1028,6 @@ inline int BenchmarkIteration(uint32_t working_set_size, google::protobuf::Arena
   std::cout << "Get Time: " << diff_get.count() << " s" << std::endl;
 
   // [Execute] Destroy (Parallelized by Message Type)
-  FlushCache();
   auto start_destroy = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(dynamic, 1)
   for(size_t m = 0; m < destroy_funcs.size(); ++m) {

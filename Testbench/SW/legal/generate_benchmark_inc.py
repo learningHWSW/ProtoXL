@@ -89,7 +89,7 @@ def generate_benchmark_inc():
             out.write(f"int M{msg_num}_Create_F1(M{msg_num}* message, M{msg_num}* other_message, std::vector<uint8_t>* buffer) {{\n")
             out.write(f"  return 0;\n}}\n\n")
 
-            # 2. Reserve [수정됨: 함수 정의부(바깥쪽)에 위치]
+            # 2. Reserve
             out.write(f"int M{msg_num}_Reserve_F1(M{msg_num}* message, M{msg_num}* other_message, std::vector<uint8_t>* buffer) {{\n")
             if chunk_len > 0:
                 out.write(f"  message->mutable_rows()->Reserve({chunk_len});\n")

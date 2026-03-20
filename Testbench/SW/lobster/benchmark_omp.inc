@@ -1332350,18 +1332350,6 @@ int M32_Destroy_F1(M32* message, M32* other_message, std::vector<uint8_t>* buffe
 #include <cstdint>
 
 using namespace GOOG_message_1_bench;
-
-// [Cache Flush] 1GB Buffer to ensure LLC (Last Level Cache) is cleared
-std::vector<char> g_flush_buffer(1024 * 1024 * 1024, 1);
-void FlushCache() {
-  volatile char sink = 0;
-  #pragma omp parallel for schedule(static)
-  for (size_t i = 0; i < g_flush_buffer.size(); i += 64) {
-    g_flush_buffer[i]++;
-    sink += g_flush_buffer[i];
-  }
-  (void)sink;
-}
 inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*global_arena*/) {
 
   // [Setup] Initialize Vectors and Independent Arenas per Message Type
@@ -1333689,7 +1333677,6 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
   });
 
   // [Execute] Create (Parallelized by Message Type)
-  FlushCache();
   auto start_create = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(guided)
   for(size_t m = 0; m < create_funcs.size(); ++m) {
@@ -1333700,7 +1333687,6 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
   std::cout << "Create Time: " << diff_create.count() << " s" << std::endl;
 
   // [Execute] Reserve (Parallelized by Message Type)
-  FlushCache();
   auto start_reserve = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(guided)
   for(size_t m = 0; m < reserve_funcs.size(); ++m) {
@@ -1333711,7 +1333697,6 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
   std::cout << "Reserve Time: " << diff_reserve.count() << " s" << std::endl;
 
   // [Execute] Set (Parallelized by Message Type)
-  FlushCache();
   auto start_set = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(guided)
   for(size_t m = 0; m < set_funcs.size(); ++m) {
@@ -1333722,7 +1333707,6 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
   std::cout << "Set Time: " << diff_set.count() << " s" << std::endl;
 
   // [Execute] Serialization (Parallelized by Message Type)
-  FlushCache();
   auto start_ser = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(guided)
   for(size_t m = 0; m < serialize_funcs.size(); ++m) {
@@ -1334087,7 +1334071,6 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
   }
 
   // [Execute] Deserialization (Parallelized by Message Type)
-  FlushCache();
   auto start_des = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(guided)
   for(size_t m = 0; m < deserialize_funcs.size(); ++m) {
@@ -1334098,7 +1334081,6 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
   std::cout << "Deserialization Time: " << diff_des.count() << " s" << std::endl;
 
   // [Execute] Get (Parallelized by Message Type)
-  FlushCache();
   auto start_get = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(guided)
   for(size_t m = 0; m < get_funcs.size(); ++m) {
@@ -1334109,7 +1334091,6 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
   std::cout << "Get Time: " << diff_get.count() << " s" << std::endl;
 
   // [Execute] Destroy (Parallelized by Message Type)
-  FlushCache();
   auto start_destroy = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(guided)
   for(size_t m = 0; m < destroy_funcs.size(); ++m) {

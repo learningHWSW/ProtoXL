@@ -23,7 +23,7 @@ def generate_timed_openmp_benchmark_with_flush(input_content):
     split_marker = match.group(0)
     header_part = input_content.split(split_marker)[0]
     
-    # [Injection] Add includes and FlushCache function
+    # [Injection] Add includes
     additional_headers = [
         "",
         "// [Header] Added for OpenMP, Function Pointers, Memory, and Timing",
@@ -37,27 +37,12 @@ def generate_timed_openmp_benchmark_with_flush(input_content):
         "",
         "using namespace hyperprotobench;", 
         "",
-        "// --- Cache Flush Helper ---",
-        "// Allocate 256MB x 4 = 1GB buffer to ensure LLC is cleared",
-        "std::vector<char> g_flush_buffer(256 * 1024 * 1024 * 4, 1);",
-        "void FlushCache() {",
-        "  // Access memory with stride 64 (typical cache line size) to evict lines",
-        "  volatile char sink = 0;",
-        "  #pragma omp parallel for schedule(static)",
-        "  for (size_t i = 0; i < g_flush_buffer.size(); i += 64) {",
-        "    g_flush_buffer[i]++;",
-        "    sink += g_flush_buffer[i];",
-        "  }",
-        "  (void)sink; // Prevent optimization",
-        "}",
-        ""
     ]
     header_part += "\n".join(additional_headers)
 
     # 4. Construct new BenchmarkIteration body
     new_body = []
     
-    # [FIX] 괄호 꼬임 에러 및 자료형 충돌 해결
     new_body.append("inline int BenchmarkIteration(uint32_t working_set_size, google::protobuf::Arena* /*global_arena*/) {")
     new_body.append("")
     
@@ -147,7 +132,6 @@ def generate_timed_openmp_benchmark_with_flush(input_content):
     def generate_exec_block(stage_name, funcs_vector_name, diff_name):
         block = []
         block.append(f"  // [Execute] {stage_name} (Parallelized by Message Type)")
-        block.append("  FlushCache();")
         block.append(f"  auto start_{diff_name} = std::chrono::high_resolution_clock::now();")
         block.append("  #pragma omp parallel for schedule(dynamic, 1)")
         block.append(f"  for(size_t m = 0; m < {funcs_vector_name}.size(); ++m) {{")
@@ -199,7 +183,7 @@ if __name__ == "__main__":
         with open(output_filename, 'w') as f:
             f.write(new_content)
             
-        print(f"Successfully generated '{output_filename}' with Extreme Optimization & Cache Flush logic.")
+        print(f"Successfully generated '{output_filename}' with Extreme Optimization.")
         
     except FileNotFoundError:
         print("Error: 'benchmark.inc' file not found.")

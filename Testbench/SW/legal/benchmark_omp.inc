@@ -46607,18 +46607,6 @@ int M32_Destroy_F1(M32* message, M32* other_message, std::vector<uint8_t>* buffe
 #include <cstdint>
 
 using namespace GOOG_message_1_bench;
-
-// [Cache Flush] 1GB Buffer to ensure LLC (Last Level Cache) is cleared
-std::vector<char> g_flush_buffer(1024 * 1024 * 1024, 1);
-void FlushCache() {
-  volatile char sink = 0;
-  #pragma omp parallel for schedule(static)
-  for (size_t i = 0; i < g_flush_buffer.size(); i += 64) {
-    g_flush_buffer[i]++;
-    sink += g_flush_buffer[i];
-  }
-  (void)sink;
-}
 inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*global_arena*/) {
 
   // [Setup] Initialize Vectors and Independent Arenas per Message Type
@@ -47946,7 +47934,6 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
   });
 
   // [Execute] Create (Parallelized by Message Type)
-  FlushCache();
   auto start_create = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(guided)
   for(size_t m = 0; m < create_funcs.size(); ++m) {
@@ -47957,7 +47944,6 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
   std::cout << "Create Time: " << diff_create.count() << " s" << std::endl;
 
   // [Execute] Reserve (Parallelized by Message Type)
-  FlushCache();
   auto start_reserve = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(guided)
   for(size_t m = 0; m < reserve_funcs.size(); ++m) {
@@ -47968,7 +47954,6 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
   std::cout << "Reserve Time: " << diff_reserve.count() << " s" << std::endl;
 
   // [Execute] Set (Parallelized by Message Type)
-  FlushCache();
   auto start_set = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(guided)
   for(size_t m = 0; m < set_funcs.size(); ++m) {
@@ -47979,7 +47964,6 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
   std::cout << "Set Time: " << diff_set.count() << " s" << std::endl;
 
   // [Execute] Serialization (Parallelized by Message Type)
-  FlushCache();
   auto start_ser = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(guided)
   for(size_t m = 0; m < serialize_funcs.size(); ++m) {
@@ -47991,7 +47975,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
 
   // [File I/O] Save serialized values
   {
-    std::ofstream out_file("weblog_M1_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M1_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m1_buffers[i].size();
@@ -48002,7 +47986,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M2_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M2_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m2_buffers[i].size();
@@ -48013,7 +47997,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M3_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M3_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m3_buffers[i].size();
@@ -48024,7 +48008,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M4_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M4_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m4_buffers[i].size();
@@ -48035,7 +48019,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M5_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M5_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m5_buffers[i].size();
@@ -48046,7 +48030,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M6_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M6_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m6_buffers[i].size();
@@ -48057,7 +48041,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M7_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M7_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m7_buffers[i].size();
@@ -48068,7 +48052,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M8_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M8_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m8_buffers[i].size();
@@ -48079,7 +48063,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M9_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M9_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m9_buffers[i].size();
@@ -48090,7 +48074,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M10_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M10_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m10_buffers[i].size();
@@ -48101,7 +48085,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M11_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M11_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m11_buffers[i].size();
@@ -48112,7 +48096,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M12_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M12_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m12_buffers[i].size();
@@ -48123,7 +48107,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M13_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M13_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m13_buffers[i].size();
@@ -48134,7 +48118,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M14_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M14_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m14_buffers[i].size();
@@ -48145,7 +48129,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M15_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M15_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m15_buffers[i].size();
@@ -48156,7 +48140,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M16_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M16_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m16_buffers[i].size();
@@ -48167,7 +48151,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M17_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M17_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m17_buffers[i].size();
@@ -48178,7 +48162,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M18_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M18_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m18_buffers[i].size();
@@ -48189,7 +48173,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M19_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M19_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m19_buffers[i].size();
@@ -48200,7 +48184,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M20_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M20_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m20_buffers[i].size();
@@ -48211,7 +48195,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M21_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M21_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m21_buffers[i].size();
@@ -48222,7 +48206,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M22_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M22_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m22_buffers[i].size();
@@ -48233,7 +48217,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M23_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M23_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m23_buffers[i].size();
@@ -48244,7 +48228,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M24_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M24_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m24_buffers[i].size();
@@ -48255,7 +48239,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M25_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M25_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m25_buffers[i].size();
@@ -48266,7 +48250,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M26_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M26_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m26_buffers[i].size();
@@ -48277,7 +48261,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M27_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M27_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m27_buffers[i].size();
@@ -48288,7 +48272,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M28_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M28_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m28_buffers[i].size();
@@ -48299,7 +48283,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M29_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M29_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m29_buffers[i].size();
@@ -48310,7 +48294,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M30_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M30_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m30_buffers[i].size();
@@ -48321,7 +48305,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M31_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M31_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m31_buffers[i].size();
@@ -48332,7 +48316,7 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
     }
   }
   {
-    std::ofstream out_file("weblog_M32_0.bin", std::ios::binary);
+    std::ofstream out_file("legal_M32_0.bin", std::ios::binary);
     if (out_file.is_open()) {
       for(int i = 0; i < working_set_size; ++i) {
         uint32_t len = m32_buffers[i].size();
@@ -48344,7 +48328,6 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
   }
 
   // [Execute] Deserialization (Parallelized by Message Type)
-  FlushCache();
   auto start_des = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(guided)
   for(size_t m = 0; m < deserialize_funcs.size(); ++m) {
@@ -48355,7 +48338,6 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
   std::cout << "Deserialization Time: " << diff_des.count() << " s" << std::endl;
 
   // [Execute] Get (Parallelized by Message Type)
-  FlushCache();
   auto start_get = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(guided)
   for(size_t m = 0; m < get_funcs.size(); ++m) {
@@ -48366,7 +48348,6 @@ inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*g
   std::cout << "Get Time: " << diff_get.count() << " s" << std::endl;
 
   // [Execute] Destroy (Parallelized by Message Type)
-  FlushCache();
   auto start_destroy = std::chrono::high_resolution_clock::now();
   #pragma omp parallel for schedule(guided)
   for(size_t m = 0; m < destroy_funcs.size(); ++m) {
