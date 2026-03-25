@@ -97,9 +97,9 @@ LDFLAGS += -lrt -lstdc++
 
 ifeq ($(TARGET), hw)
 ifndef RS_FLOW
-VPP_LDFLAGS += --kernel_frequency 220
+#VPP_LDFLAGS += --kernel_frequency 220
 #VPP_LDFLAGS += --vivado.prop run.impl_1.strategy=Performance_Explore
-VPP_LDFLAGS += --vivado.prop run.impl_1.strategy=Congestion_SpreadLogic_high
+#VPP_LDFLAGS += --vivado.prop run.impl_1.strategy=Congestion_SpreadLogic_high
 endif
 endif
 
