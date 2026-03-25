@@ -20,7 +20,7 @@
 #include "scenario_loader.h"
 
 // Hardware Settings
-#define NUM_PES 16
+#define NUM_PES 1
 
 // User required alignment
 #define ALIGNMENT 16      

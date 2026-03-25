@@ -1217,7 +1217,7 @@ void serialize(
         serialize_single_iter(in_array, out_array, ext_read, ext_write, num_fields);
     }
 }
-
+/*
 extern "C" void serialize_multipe(
     hls::vector<byte,16>* in0, hls::vector<byte,16>* out0, ap_uint<512>* ext_read0, ap_uint<512>* ext_write0,
     hls::vector<byte,16>* in1, hls::vector<byte,16>* out1, ap_uint<512>* ext_read1, ap_uint<512>* ext_write1,
@@ -1430,3 +1430,30 @@ extern "C" void serialize_multipe(
     serialize(in14, out14, ext_read14, ext_write14, n14, num_iterations);
     serialize(in15, out15, ext_read15, ext_write15, n15, num_iterations);
 }
+*/
+extern "C" void serialize_multipe(
+    hls::vector<byte,16>* in0, hls::vector<byte,16>* out0, ap_uint<512>* ext_read0, ap_uint<512>* ext_write0,
+
+    u32 n0,
+    u32 num_iterations
+) {
+    #pragma HLS INTERFACE m_axi port=in0  bundle=gmem0
+    #pragma HLS INTERFACE m_axi port=out0 bundle=gmem0
+    #pragma HLS INTERFACE m_axi port=ext_read0  bundle=gmem1
+    #pragma HLS INTERFACE m_axi port=ext_write0 bundle=gmem1
+    
+    #pragma HLS INTERFACE s_axilite port=in0  bundle=control
+    #pragma HLS INTERFACE s_axilite port=out0 bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_read0  bundle=control
+    #pragma HLS INTERFACE s_axilite port=ext_write0 bundle=control
+    
+    #pragma HLS INTERFACE s_axilite port=n0 bundle=control
+    
+    #pragma HLS INTERFACE s_axilite port=num_iterations bundle=control
+    
+    #pragma HLS INTERFACE s_axilite port=return bundle=control
+    
+    #pragma HLS DATAFLOW
+    serialize(in0, out0, ext_read0, ext_write0, n0, num_iterations);
+}
+
