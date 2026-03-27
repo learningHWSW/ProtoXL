@@ -677,7 +677,7 @@ void merge_and_write(
 #pragma HLS INLINE off
 
     hls::vector<byte,16> out_buffer[WRITE_BURSTLEN];
-    #pragma HLS bind_storage variable=out_buffer type=ram_2p impl=bram
+    //#pragma HLS bind_storage variable=out_buffer type=ram_2p impl=bram
 
     ap_uint<384> shift_buffer = 0; 
     u32 byte_count = 0;
@@ -694,7 +694,7 @@ void merge_and_write(
 
 MERGE_AND_WRITE_LOOP:
     while(write_idx < num_fields || byte_count > 0 || state == 1 || buf_idx > 0) {
-    #pragma HLS PIPELINE II=1 style=stp
+#pragma HLS PIPELINE II=1 style=stp
 
         if (state == 0) {
             if (write_idx < num_fields) {
@@ -704,82 +704,82 @@ MERGE_AND_WRITE_LOOP:
                 
                 if (merge_state == 0 && fr.is_end) {
                     write_idx++;
-                    continue; 
                 }
+				else{
+					ap_uint<384> shift_buffer_temp = shift_buffer; 
+					switch(merge_state) {
+						case 0: { 
+									for(int j = 0; j < 48; j++){
+										if( byte_count <= j && j < byte_count + 20 ){
+											shift_buffer_temp.range(j*8 + 7, j*8) = ef.key_val_buf[j - byte_count];
+										}
+										else{
+											shift_buffer_temp.range(j*8 + 7, j*8) = shift_buffer.range(j*8 + 7, j*8);
+										}
+									}
 
-                ap_uint<384> shift_buffer_temp = shift_buffer; 
-                switch(merge_state) {
-                    case 0: { 
-                        for(int j = 0; j < 48; j++){
-                            if( byte_count <= j && j < byte_count + 20 ){
-                                shift_buffer_temp.range(j*8 + 7, j*8) = ef.key_val_buf[j - byte_count];
-                            }
-                            else{
-                                shift_buffer_temp.range(j*8 + 7, j*8) = shift_buffer.range(j*8 + 7, j*8);
-                            }
-                        }
+									byte_count += ef.key_val_len;
 
-                        byte_count += ef.key_val_len;
+									if (fr.is_start) { merge_state = 0; }
+									else if (fr.present == 0) { merge_state = 0; }
+									else if (fr.ftype == 0) { merge_state = 0; }
+									else if (fr.ftype == 2 && fr.len > 0) { merge_state = 1; remaining_len = fr.len; }
+									else { merge_state = 0; }
+									break;
+								}
+						case 1: { 
+									for(int j = 0; j < 48; j++){
+										if( byte_count <= j && j < byte_count + 16 ){
+											shift_buffer_temp.range(j*8 + 7, j*8) = chunk[j - byte_count];
+										}
+										else{
+											shift_buffer_temp.range(j*8 + 7, j*8) = shift_buffer.range(j*8 + 7, j*8);
+										}
+									}
 
-                        if (fr.is_start) { merge_state = 0; }
-                        else if (fr.present == 0) { merge_state = 0; }
-                        else if (fr.ftype == 0) { merge_state = 0; }
-                        else if (fr.ftype == 2 && fr.len > 0) { merge_state = 1; remaining_len = fr.len; }
-                        else { merge_state = 0; }
-                        break;
-                    }
-                    case 1: { 
-                        for(int j = 0; j < 48; j++){
-                            if( byte_count <= j && j < byte_count + 16 ){
-                                shift_buffer_temp.range(j*8 + 7, j*8) = chunk[j - byte_count];
-                            }
-                            else{
-                                shift_buffer_temp.range(j*8 + 7, j*8) = shift_buffer.range(j*8 + 7, j*8);
-                            }
-                        }
+									if( remaining_len > 16 ){
+										byte_count += 16;
+										remaining_len -= 16;
+										merge_state = 1;
+									}
+									else{
+										byte_count += remaining_len;
+										remaining_len = 0;
+										merge_state = 0;
+									}
+									break;
+								}
+						case 2: break;
+					}
 
-                        if( remaining_len > 16 ){
-                            byte_count += 16;
-                            remaining_len -= 16;
-                            merge_state = 1;
-                        }
-                        else{
-                            byte_count += remaining_len;
-                            remaining_len = 0;
-                            merge_state = 0;
-                        }
-                        break;
-                    }
-                    case 2: break;
-                }
+					if( byte_count >= 16) {
+						shift_buffer.range(383, 256) = 0;
+						shift_buffer.range(255, 0) = shift_buffer_temp.range(383, 128);
+					}
+					else{
+						shift_buffer = shift_buffer_temp;
+					}
 
-                if( byte_count >= 16) {
-                    shift_buffer.range(383, 256) = 0;
-                    shift_buffer.range(255, 0) = shift_buffer_temp.range(383, 128);
-                }
-                else{
-                    shift_buffer = shift_buffer_temp;
-                }
+					if (byte_count >= 16) {
+						ap_uint<128> out_bits = shift_buffer_temp.range(127, 0); 
+						hls::vector<byte,16> out_vec_local;
+						for(int k=0; k<16; k++) {
+#pragma HLS UNROLL
+							out_vec_local[k] = out_bits.range(k*8+7, k*8);
+						}
 
-                if (byte_count >= 16) {
-                    ap_uint<128> out_bits = shift_buffer_temp.range(127, 0); 
-                    hls::vector<byte,16> out_vec_local;
-                    for(int k=0; k<16; k++) {
-                        #pragma HLS UNROLL
-                        out_vec_local[k] = out_bits.range(k*8+7, k*8);
-                    }
+						out_buffer[buf_idx] = out_vec_local;
+						buf_idx++;
+						valid_num++;
 
-                    out_buffer[buf_idx] = out_vec_local;
-                    buf_idx++;
-                    valid_num++;
+						byte_count -= 16;
 
-                    byte_count -= 16;
-                    
-                    if (buf_idx == WRITE_BURSTLEN) {
-                        state = 1;
-                    }
-                }
-                write_idx++;
+						if (buf_idx == WRITE_BURSTLEN) {
+							state = 1;
+						}
+					}
+					write_idx++;
+				}
             }
             else if (byte_count > 0) { 
                 ap_uint<128> out_bits = shift_buffer.range(127, 0);
