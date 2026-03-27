@@ -73,7 +73,7 @@ endif
 #include ./config.mk
 
 CXXFLAGS += -I$(XILINX_XRT)/include -I$(XILINX_VIVADO)/include -Wall -O3 -std=c++1y
-#CXXFLAGS += -g
+CXXFLAGS += -g
 LDFLAGS += -L$(XILINX_XRT)/lib -pthread -lOpenCL
 
 ########################## Checking if PLATFORM in allowlist #######################
@@ -120,8 +120,8 @@ VPP_LDFLAGS += --connectivity.nk serialize_multipe:1:serialize_multipe_1
 # PE 0 (Uses HBM 0, 1)
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.in0:HBM[0]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.out0:HBM[0]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read0:HBM[1]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write0:HBM[1]
+#VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read0:HBM[1]
+#VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write0:HBM[1]
 
 # PE 1 (Uses HBM 2, 3)
 #VPP_FLAGS += --connectivity.sp serialize_multipe_1.in1:HBM[2]

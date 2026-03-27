@@ -230,9 +230,9 @@ int main(int argc, char** argv) {
 
     std::vector<cl::Buffer> cl_in_bufs(NUM_PES);
     std::vector<cl::Buffer> cl_out_bufs(NUM_PES);
-    std::vector<cl::Buffer> cl_ext_bufs(NUM_PES);
+    //std::vector<cl::Buffer> cl_ext_bufs(NUM_PES);
   
-	  size_t total_input_load = 0;
+    size_t total_input_load = 0;
  
     u32 num_iterations = 100;
 
@@ -245,27 +245,27 @@ int main(int argc, char** argv) {
         cl_in_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, dma_aligned_transfer_size, pe_ctx[p].in_ptr, &err);
         cl_out_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_WRITE_ONLY, out_size, pe_ctx[p].out_ptr, &err);
         //cl_ext_bufs[p] = cl::Buffer(context, CL_MEM_READ_WRITE, ext_fifo_bytes, nullptr, &err);
-        cl_ext_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_WRITE, ext_fifo_bytes, pe_ctx[p].ext_fifo_ptr, &err);
+        //cl_ext_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_WRITE, ext_fifo_bytes, pe_ctx[p].ext_fifo_ptr, &err);
 
-        krnl.setArg(p*4 + 0, cl_in_bufs[p]);  
-        krnl.setArg(p*4 + 1, cl_out_bufs[p]); 
-        krnl.setArg(p*4 + 2, cl_ext_bufs[p]); 
-        krnl.setArg(p*4 + 3, cl_ext_bufs[p]); 
+        krnl.setArg(p*2 + 0, cl_in_bufs[p]);  
+        krnl.setArg(p*2 + 1, cl_out_bufs[p]); 
+        //krnl.setArg(p*4 + 2, cl_ext_bufs[p]); 
+        //krnl.setArg(p*4 + 3, cl_ext_bufs[p]); 
 
 		u32 num_fields = (u32)(pe_ctx[p].valid_size / ALIGNMENT);
-        krnl.setArg(NUM_PES * 4 + p, num_fields);
+        krnl.setArg(NUM_PES * 2 + p, num_fields);
     }
-    krnl.setArg(NUM_PES * 5, num_iterations);
+    krnl.setArg(NUM_PES * 3, num_iterations);
 
     std::cout << "\n[Host] Launching Kernel..." << std::endl;
 
     cl::Event ev_in, ev_krnl, ev_out;
     std::vector<cl::Memory> in_objs(cl_in_bufs.begin(), cl_in_bufs.end());
     std::vector<cl::Memory> out_objs(cl_out_bufs.begin(), cl_out_bufs.end());
-	std::vector<cl::Memory> ext_fifo_objs(cl_ext_bufs.begin(), cl_ext_bufs.end());
+	//std::vector<cl::Memory> ext_fifo_objs(cl_ext_bufs.begin(), cl_ext_bufs.end());
 
-	q.enqueueMigrateMemObjects(ext_fifo_objs, 0, nullptr, nullptr);
-	q.finish(); // Warning: Do not measure this - only inserted for bug prevention
+	//q.enqueueMigrateMemObjects(ext_fifo_objs, 0, nullptr, nullptr);
+	//q.finish(); // Warning: Do not measure this - only inserted for bug prevention
 
     q.enqueueMigrateMemObjects(in_objs, 0, nullptr, &ev_in);
     std::vector<cl::Event> wait_krnl = {ev_in};
