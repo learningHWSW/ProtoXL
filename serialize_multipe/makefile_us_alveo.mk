@@ -119,6 +119,7 @@ VPP_LDFLAGS += --connectivity.nk serialize_multipe:1:serialize_multipe_1
 
 # PE 0 (Uses HBM 0, 1)
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.in0:HBM[0]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.bready0:HBM[0]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.out0:HBM[0]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read0:HBM[1]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write0:HBM[1]

@@ -110,101 +110,118 @@ static ap_uint<5> get_varint_len(u64 val) {
 // =========================================================
 // Stage 1: Read Block
 // =========================================================
+
 void read_block(
-    hls::vector<byte,16>* field_array,
-    hls::stream<FieldRec> &rec_stream,
-    hls::stream<hls::vector<byte,16>> &len_stream_re,
-    u32 num_fields
-) {
-    u32 pairs = num_fields;
-    u32 vec_idx = 0;
-    
-    hls::vector<byte,16> tmp_vec16;
-    u32 count = 0;
-    ap_uint<2> state = 0;
-    FieldRec fr1;
+		hls::vector<byte,16>* field_array,
+		hls::vector<byte,16>* bready,  
+		hls::stream<FieldRec> &rec_stream,
+		hls::stream<hls::vector<byte,16>> &len_stream_re,
+		u32 num_fields,
+		u32 blk_logsize
+		) {
+	u32 blk_num = (num_fields * 16 + (1<<blk_logsize) - 1) >> blk_logsize;
+
+	hls::vector<byte,16> tmp_vec16;
+	u32 count = 0;
+	ap_uint<2> state = 0;
+	FieldRec fr1;
+
+	u32 blk_num_fields_log = blk_logsize - 4;
+	u32 blk_num_fields = 1 << blk_num_fields_log;
+
+	for (u32 b = 0; b < blk_num; ++b) {
+		u32 remaining_len = num_fields - (b<<blk_num_fields_log);
+		u32 field_burst_len = (blk_num_fields > remaining_len) ? remaining_len : blk_num_fields;
+
+BREADY_LOOP:
+		while(1){
+			hls::vector<byte,16> bready_flag = bready[b];
+			if( bready_flag[0] != 0 ){
+				break;
+			}
+		}
+
 
 READ_LOOP:
-    for (u32 i = 0; i < pairs; ++i) {
-    #pragma HLS PIPELINE II=1
+		for (u32 i = 0; i < field_burst_len; ++i) {
+#pragma HLS PIPELINE II=1
 
-        byte buf16[16];
-        #pragma HLS ARRAY_PARTITION variable=buf16 complete
+			byte buf16[16];
+#pragma HLS ARRAY_PARTITION variable=buf16 complete
 
-        for (int j = 0; j < 16; j++) {
-        #pragma HLS UNROLL
-            buf16[j] = field_array[vec_idx][j];
-        }
+			for (int j = 0; j < 16; j++) {
+#pragma HLS UNROLL
+				buf16[j] = field_array[b*blk_num_fields+i][j];
+			}
 
-        // 1. Parse Header (Bytes 0-3)
-        // Layout: [Bit 0: Present] [Bit 1-3: Ftype] [Bit 4-7: VarintType] 
-        //         [Bit 8-23: FieldNum] [Bit 24: Start] [Bit 25: End]
-        u32 header = (u32)buf16[0] | ((u32)buf16[1] << 8) | ((u32)buf16[2] << 16) | ((u32)buf16[3] << 24);
+			// 1. Parse Header (Bytes 0-3)
+			// Layout: [Bit 0: Present] [Bit 1-3: Ftype] [Bit 4-7: VarintType] 
+			//         [Bit 8-23: FieldNum] [Bit 24: Start] [Bit 25: End]
+			u32 header = (u32)buf16[0] | ((u32)buf16[1] << 8) | ((u32)buf16[2] << 16) | ((u32)buf16[3] << 24);
 
-        fr1.present     = (byte)(header & 0x01);
-        fr1.ftype       = (byte)((header >> 1) & 0x07);
-        fr1.varint_type = (byte)((header >> 4) & 0x0F);
-        fr1.field_num   = (u16)((header >> 8) & 0xFFFF);
-        fr1.is_start    = (bool)((header >> 24) & 0x01);
-        fr1.is_end      = (bool)((header >> 25) & 0x01);
+			fr1.present     = (byte)(header & 0x01);
+			fr1.ftype       = (byte)((header >> 1) & 0x07);
+			fr1.varint_type = (byte)((header >> 4) & 0x0F);
+			fr1.field_num   = (u16)((header >> 8) & 0xFFFF);
+			fr1.is_start    = (bool)((header >> 24) & 0x01);
+			fr1.is_end      = (bool)((header >> 25) & 0x01);
 
-        fr1.len = ((u32)buf16[4])       | 
-                  ((u32)buf16[5] << 8)  | 
-                  ((u32)buf16[6] << 16) | 
-                  ((u32)buf16[7] << 24);
+			fr1.len = ((u32)buf16[4])       | 
+				((u32)buf16[5] << 8)  | 
+				((u32)buf16[6] << 16) | 
+				((u32)buf16[7] << 24);
 
-        fr1.d0 = ((u32)buf16[8])  | ((u32)buf16[9] << 8)  | ((u32)buf16[10] << 16) | ((u32)buf16[11] << 24);
-        fr1.d1 = ((u32)buf16[12]) | ((u32)buf16[13] << 8) | ((u32)buf16[14] << 16) | ((u32)buf16[15] << 24);
+			fr1.d0 = ((u32)buf16[8])  | ((u32)buf16[9] << 8)  | ((u32)buf16[10] << 16) | ((u32)buf16[11] << 24);
+			fr1.d1 = ((u32)buf16[12]) | ((u32)buf16[13] << 8) | ((u32)buf16[14] << 16) | ((u32)buf16[15] << 24);
 
-        // State Machine for Data Skipping
-        switch (state) {
-            case 0: { 
-                for (int k = 0; k < 16; k++) {
-                    #pragma HLS UNROLL
-                    tmp_vec16[k] = 0;
-                }
-                
-                if (fr1.present == 0) {
-                    state = 0;
-                } 
-                else if (fr1.ftype == 2 && fr1.len > 0) {
-                    state = 1; 
-                    count = (fr1.len + 15) >> 4; // string
-                } 
-                else if (fr1.ftype == 7 && fr1.len > 0) {
-                    state = 1;
-                    count = (fr1.len + 1) >> 1;  // Packed Array: 8B+8B
-                } 
-                else {
-                    state = 0; 
-                }
-                break;
-            
-            }
-            case 1: { // Consuming data chunks
-                fr1.present = 0;
-                fr1.ftype = 0;
-                fr1.is_start = false;
-                fr1.is_end = false;
-                fr1.field_num = 0;
-                fr1.len = 0; 
-                for (int k = 0; k < 16; k++) {
-                    #pragma HLS UNROLL
-                    tmp_vec16[k] = buf16[k];
-                }
-                count--;
-                if (count == 0) state = 0;
-                else state = 1;
-                break;
-            }
-            case 2: break; // Idle/Skip
-        }
-        
-        vec_idx++;
-        rec_stream.write(fr1);
-        len_stream_re.write(tmp_vec16);
-    }
+			// State Machine for Data Skipping
+			switch (state) {
+				case 0: { 
+							for (int k = 0; k < 16; k++) {
+#pragma HLS UNROLL
+								tmp_vec16[k] = 0;
+							}
 
+							if (fr1.present == 0) {
+								state = 0;
+							} 
+							else if (fr1.ftype == 2 && fr1.len > 0) {
+								state = 1; 
+								count = (fr1.len + 15) >> 4; // string
+							} 
+							else if (fr1.ftype == 7 && fr1.len > 0) {
+								state = 1;
+								count = (fr1.len + 1) >> 1;  // Packed Array: 8B+8B
+							} 
+							else {
+								state = 0; 
+							}
+							break;
+
+						}
+				case 1: { // Consuming data chunks
+							fr1.present = 0;
+							fr1.ftype = 0;
+							fr1.is_start = false;
+							fr1.is_end = false;
+							fr1.field_num = 0;
+							fr1.len = 0; 
+							for (int k = 0; k < 16; k++) {
+#pragma HLS UNROLL
+								tmp_vec16[k] = buf16[k];
+							}
+							count--;
+							if (count == 0) state = 0;
+							else state = 1;
+							break;
+						}
+				case 2: break; // Idle/Skip
+			}
+
+			rec_stream.write(fr1);
+			len_stream_re.write(tmp_vec16);
+		}
+	}
 }
 
 // =========================================================
@@ -1133,10 +1150,12 @@ OUTPUT_WRITE_LOOP:
 
 void serialize_single_iter(
     hls::vector<byte,16>* in_array,  
+    hls::vector<byte,16>* bready,  
     hls::vector<byte,16>* out_array, 
 	ap_uint<512>* ext_read,
 	ap_uint<512>* ext_write,
-    u32 num_fields
+    u32 num_fields,
+	u32 blk_logsize
 ) {
 #pragma HLS INLINE off
 
@@ -1144,12 +1163,17 @@ void serialize_single_iter(
 
     // 1. Read -> Encode
     hls::stream<FieldRec> rec_stream("rec_stream");
+#pragma HLS STREAM variable=rec_stream depth=8
     hls::stream<hls::vector<byte,16>> len_stream_read("len_stream_read");
+#pragma HLS STREAM variable=len_stream_read depth=8
 
     // 2. Encode -> Stack Process
     hls::stream<FieldRec> pass_stream("pass_stream");
+#pragma HLS STREAM variable=pass_stream depth=8
     hls::stream<EncodedField> enc_stream("enc_stream");
+#pragma HLS STREAM variable=enc_stream depth=8
     hls::stream<hls::vector<byte,16>> len_stream_enc("len_stream_enc"); 
+#pragma HLS STREAM variable=len_stream_enc depth=8
 
     // 3. Stack Process -> Stack Flush
     // [Merged Stream using Optimized Struct]
@@ -1180,15 +1204,18 @@ void serialize_single_iter(
 
     // 4. Stack Flush -> Merge
     hls::stream<FieldRec> fr_final("fr_final");
+#pragma HLS STREAM variable=fr_final depth=8
     hls::stream<EncodedField> ef_final("ef_final");
+#pragma HLS STREAM variable=ef_final depth=8
     hls::stream<hls::vector<byte,16>> len_final("len_final"); 
+#pragma HLS STREAM variable=len_final depth=8
 
-      hls::stream<OutputData> output_stream;
-    #pragma HLS STREAM variable=output_stream depth=WRITE_BUFFER_SIZE
+    hls::stream<OutputData> output_stream;
+#pragma HLS STREAM variable=output_stream depth=WRITE_BUFFER_SIZE
 
     // --- Execution Pipeline ---
 
-    read_block(in_array, rec_stream, len_stream_read, num_fields);
+    read_block(in_array, bready, rec_stream, len_stream_read, num_fields, blk_logsize);
     encode_block_wrapper(rec_stream, enc_stream, pass_stream, len_stream_read, len_stream_enc, num_fields);
     stack_process(pass_stream, enc_stream, len_stream_enc, int_wstream, len_streams, num_fields);
 
@@ -1206,15 +1233,17 @@ void serialize_single_iter(
 
 void serialize(
     hls::vector<byte,16>* in_array,  
+    hls::vector<byte,16>* bready,  
     hls::vector<byte,16>* out_array, 
-	  ap_uint<512>* ext_read,
-	  ap_uint<512>* ext_write,
+	ap_uint<512>* ext_read,
+	ap_uint<512>* ext_write,
     u32 num_fields,
+	u32 blk_logsize,
     u32 num_iterations
 ) {
     
     for (u32 iter = 0; iter < num_iterations; iter++) {
-        serialize_single_iter(in_array, out_array, ext_read, ext_write, num_fields);
+        serialize_single_iter(in_array, bready, out_array, ext_read, ext_write, num_fields, blk_logsize);
     }
 }
 /*
@@ -1432,28 +1461,22 @@ extern "C" void serialize_multipe(
 }
 */
 extern "C" void serialize_multipe(
-    hls::vector<byte,16>* in0, hls::vector<byte,16>* out0, ap_uint<512>* ext_read0, ap_uint<512>* ext_write0,
-
+    hls::vector<byte,16>* in0,
+    hls::vector<byte,16>* bready0,  
+	hls::vector<byte,16>* out0,
+	ap_uint<512>* ext_read0,
+	ap_uint<512>* ext_write0,
     u32 n0,
+	u32 blk_logsize,
     u32 num_iterations
 ) {
     #pragma HLS INTERFACE m_axi port=in0  bundle=gmem0
+    #pragma HLS INTERFACE m_axi port=bready0 bundle=gmem0
     #pragma HLS INTERFACE m_axi port=out0 bundle=gmem0
     #pragma HLS INTERFACE m_axi port=ext_read0  bundle=gmem1
     #pragma HLS INTERFACE m_axi port=ext_write0 bundle=gmem1
     
-    #pragma HLS INTERFACE s_axilite port=in0  bundle=control
-    #pragma HLS INTERFACE s_axilite port=out0 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_read0  bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_write0 bundle=control
-    
-    #pragma HLS INTERFACE s_axilite port=n0 bundle=control
-    
-    #pragma HLS INTERFACE s_axilite port=num_iterations bundle=control
-    
-    #pragma HLS INTERFACE s_axilite port=return bundle=control
-    
     #pragma HLS DATAFLOW
-    serialize(in0, out0, ext_read0, ext_write0, n0, num_iterations);
+    serialize(in0, bready0, out0, ext_read0, ext_write0, n0, blk_logsize, num_iterations);
 }
 
