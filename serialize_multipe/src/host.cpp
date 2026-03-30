@@ -148,7 +148,7 @@ int main(int argc, char** argv) {
     }
 
 	size_t ext_fifo_bytes = EXT_FIFO_SIZE * 64;
-	size_t bready_bytes = ((MAX_BUFFER_SIZE + (1 << BLK_SIZE_LOG) - 1)>>BLK_SIZE_LOG)*16;
+	size_t max_bready_bytes = ((MAX_BUFFER_SIZE + (1 << BLK_SIZE_LOG) - 1)>>BLK_SIZE_LOG)*16;
 	    
 	std::cout << "\n[Host] Pre-allocating memory and generating headers..." << std::endl;
     for(int p = 0; p < NUM_PES; p++) {
@@ -158,8 +158,8 @@ int main(int argc, char** argv) {
             std::cerr << "Error: Aligned allocation failed for in_ptr on PE " << p << std::endl;
             exit(EXIT_FAILURE);
         }
-		if (posix_memalign((void**)&ctx.bready_ptr, DMA_ALIGNMENT, bready_bytes) != 0) {
-            std::cerr << "Error: Aligned allocation failed for in_ptr on PE " << p << std::endl;
+		if (posix_memalign((void**)&ctx.bready_ptr, DMA_ALIGNMENT, max_bready_bytes) != 0) {
+            std::cerr << "Error: Aligned allocation failed for bready_ptr on PE " << p << std::endl;
             exit(EXIT_FAILURE);
         }
 		if (posix_memalign((void**)&ctx.out_ptr, DMA_ALIGNMENT, MAX_BUFFER_SIZE) != 0) {
@@ -258,9 +258,10 @@ int main(int argc, char** argv) {
         size_t dma_aligned_transfer_size = std::max((size_t)DMA_ALIGNMENT, calc_size); 
         total_input_load += pe_ctx[p].valid_size;
         size_t out_size = std::max((size_t)(2 * 1024 * 1024), pe_ctx[p].valid_size * 10); 
+		size_t bready_bytes = ((pe_ctx[p].valid_size + (1 << BLK_SIZE_LOG) - 1)>>BLK_SIZE_LOG)*16;
         
         cl_in_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, dma_aligned_transfer_size, pe_ctx[p].in_ptr, &err);
-        cl_bready_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, dma_aligned_transfer_size, pe_ctx[p].bready_ptr, &err);
+        cl_bready_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bready_bytes, pe_ctx[p].bready_ptr, &err);
         cl_out_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_WRITE_ONLY, out_size, pe_ctx[p].out_ptr, &err);
         //cl_ext_bufs[p] = cl::Buffer(context, CL_MEM_READ_WRITE, ext_fifo_bytes, nullptr, &err);
         cl_ext_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_WRITE, ext_fifo_bytes, pe_ctx[p].ext_fifo_ptr, &err);
