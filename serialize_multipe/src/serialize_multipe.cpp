@@ -1366,22 +1366,22 @@ extern "C" void serialize_multipe(
     #pragma HLS INTERFACE m_axi port=ext_write15 bundle=gmem31
 
     #pragma HLS DATAFLOW
-    serialize(in0,  bready0,  out0, ext_read0, ext_write0, n0, num_iterations, blk_logsize);
-    serialize(in1,  bready1,  out1, ext_read1, ext_write1, n1, num_iterations, blk_logsize);
-    serialize(in2,  bready2,  out2, ext_read2, ext_write2, n2, num_iterations, blk_logsize);
-    serialize(in3,  bready3,  out3, ext_read3, ext_write3, n3, num_iterations, blk_logsize);
-    serialize(in4,  bready4,  out4, ext_read4, ext_write4, n4, num_iterations, blk_logsize);
-    serialize(in5,  bready5,  out5, ext_read5, ext_write5, n5, num_iterations, blk_logsize);
-    serialize(in6,  bready6,  out6, ext_read6, ext_write6, n6, num_iterations, blk_logsize);
-    serialize(in7,  bready7,  out7, ext_read7, ext_write7, n7, num_iterations, blk_logsize);
+    serialize(in0,  bready0,  out0, ext_read0, ext_write0, n0, blk_logsize, num_iterations);
+    serialize(in1,  bready1,  out1, ext_read1, ext_write1, n1, blk_logsize, num_iterations);
+    serialize(in2,  bready2,  out2, ext_read2, ext_write2, n2, blk_logsize, num_iterations);
+    serialize(in3,  bready3,  out3, ext_read3, ext_write3, n3, blk_logsize, num_iterations);
+    serialize(in4,  bready4,  out4, ext_read4, ext_write4, n4, blk_logsize, num_iterations);
+    serialize(in5,  bready5,  out5, ext_read5, ext_write5, n5, blk_logsize, num_iterations);
+    serialize(in6,  bready6,  out6, ext_read6, ext_write6, n6, blk_logsize, num_iterations);
+    serialize(in7,  bready7,  out7, ext_read7, ext_write7, n7, blk_logsize, num_iterations);
     
-    serialize(in8,  bready8,   out8,  ext_read8,  ext_write8,  n8, num_iterations, blk_logsize);
-    serialize(in9,  bready9,   out9,  ext_read9,  ext_write9,  n9, num_iterations, blk_logsize);
-    serialize(in10, bready10,   out10, ext_read10, ext_write10, n10, num_iterations, blk_logsize);
-    serialize(in11, bready11,   out11, ext_read11, ext_write11, n11, num_iterations, blk_logsize);
-    serialize(in12, bready12,   out12, ext_read12, ext_write12, n12, num_iterations, blk_logsize);
-    serialize(in13, bready13,   out13, ext_read13, ext_write13, n13, num_iterations, blk_logsize);
-    serialize(in14, bready14,   out14, ext_read14, ext_write14, n14, num_iterations, blk_logsize);
-    serialize(in15, bready15,   out15, ext_read15, ext_write15, n15, num_iterations, blk_logsize);
+    serialize(in8,  bready8,   out8,  ext_read8,  ext_write8,  n8,   blk_logsize, num_iterations);
+    serialize(in9,  bready9,   out9,  ext_read9,  ext_write9,  n9,   blk_logsize, num_iterations);
+    serialize(in10, bready10,   out10, ext_read10, ext_write10, n10, blk_logsize, num_iterations);
+    serialize(in11, bready11,   out11, ext_read11, ext_write11, n11, blk_logsize, num_iterations);
+    serialize(in12, bready12,   out12, ext_read12, ext_write12, n12, blk_logsize, num_iterations);
+    serialize(in13, bready13,   out13, ext_read13, ext_write13, n13, blk_logsize, num_iterations);
+    serialize(in14, bready14,   out14, ext_read14, ext_write14, n14, blk_logsize, num_iterations);
+    serialize(in15, bready15,   out15, ext_read15, ext_write15, n15, blk_logsize, num_iterations);
 }
 
