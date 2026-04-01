@@ -110,101 +110,118 @@ static ap_uint<5> get_varint_len(u64 val) {
 // =========================================================
 // Stage 1: Read Block
 // =========================================================
+
 void read_block(
-    hls::vector<byte,16>* field_array,
-    hls::stream<FieldRec> &rec_stream,
-    hls::stream<hls::vector<byte,16>> &len_stream_re,
-    u32 num_fields
-) {
-    u32 pairs = num_fields;
-    u32 vec_idx = 0;
-    
-    hls::vector<byte,16> tmp_vec16;
-    u32 count = 0;
-    ap_uint<2> state = 0;
-    FieldRec fr1;
+		hls::vector<byte,16>* field_array,
+		hls::vector<byte,16>* bready,  
+		hls::stream<FieldRec> &rec_stream,
+		hls::stream<hls::vector<byte,16>> &len_stream_re,
+		u32 num_fields,
+		u32 blk_logsize
+		) {
+	u32 blk_num = (num_fields * 16 + (1<<blk_logsize) - 1) >> blk_logsize;
+
+	hls::vector<byte,16> tmp_vec16;
+	u32 count = 0;
+	ap_uint<2> state = 0;
+	FieldRec fr1;
+
+	u32 blk_num_fields_log = blk_logsize - 4;
+	u32 blk_num_fields = 1 << blk_num_fields_log;
+
+	for (u32 b = 0; b < blk_num; ++b) {
+		u32 remaining_len = num_fields - (b<<blk_num_fields_log);
+		u32 field_burst_len = (blk_num_fields > remaining_len) ? remaining_len : blk_num_fields;
+
+BREADY_LOOP:
+		while(1){
+			hls::vector<byte,16> bready_flag = bready[b];
+			if( bready_flag[0] != 0 ){
+				break;
+			}
+		}
+
 
 READ_LOOP:
-    for (u32 i = 0; i < pairs; ++i) {
-    #pragma HLS PIPELINE II=1
+		for (u32 i = 0; i < field_burst_len; ++i) {
+#pragma HLS PIPELINE II=1
 
-        byte buf16[16];
-        #pragma HLS ARRAY_PARTITION variable=buf16 complete
+			byte buf16[16];
+#pragma HLS ARRAY_PARTITION variable=buf16 complete
 
-        for (int j = 0; j < 16; j++) {
-        #pragma HLS UNROLL
-            buf16[j] = field_array[vec_idx][j];
-        }
+			for (int j = 0; j < 16; j++) {
+#pragma HLS UNROLL
+				buf16[j] = field_array[b*blk_num_fields+i][j];
+			}
 
-        // 1. Parse Header (Bytes 0-3)
-        // Layout: [Bit 0: Present] [Bit 1-3: Ftype] [Bit 4-7: VarintType] 
-        //         [Bit 8-23: FieldNum] [Bit 24: Start] [Bit 25: End]
-        u32 header = (u32)buf16[0] | ((u32)buf16[1] << 8) | ((u32)buf16[2] << 16) | ((u32)buf16[3] << 24);
+			// 1. Parse Header (Bytes 0-3)
+			// Layout: [Bit 0: Present] [Bit 1-3: Ftype] [Bit 4-7: VarintType] 
+			//         [Bit 8-23: FieldNum] [Bit 24: Start] [Bit 25: End]
+			u32 header = (u32)buf16[0] | ((u32)buf16[1] << 8) | ((u32)buf16[2] << 16) | ((u32)buf16[3] << 24);
 
-        fr1.present     = (byte)(header & 0x01);
-        fr1.ftype       = (byte)((header >> 1) & 0x07);
-        fr1.varint_type = (byte)((header >> 4) & 0x0F);
-        fr1.field_num   = (u16)((header >> 8) & 0xFFFF);
-        fr1.is_start    = (bool)((header >> 24) & 0x01);
-        fr1.is_end      = (bool)((header >> 25) & 0x01);
+			fr1.present     = (byte)(header & 0x01);
+			fr1.ftype       = (byte)((header >> 1) & 0x07);
+			fr1.varint_type = (byte)((header >> 4) & 0x0F);
+			fr1.field_num   = (u16)((header >> 8) & 0xFFFF);
+			fr1.is_start    = (bool)((header >> 24) & 0x01);
+			fr1.is_end      = (bool)((header >> 25) & 0x01);
 
-        fr1.len = ((u32)buf16[4])       | 
-                  ((u32)buf16[5] << 8)  | 
-                  ((u32)buf16[6] << 16) | 
-                  ((u32)buf16[7] << 24);
+			fr1.len = ((u32)buf16[4])       | 
+				((u32)buf16[5] << 8)  | 
+				((u32)buf16[6] << 16) | 
+				((u32)buf16[7] << 24);
 
-        fr1.d0 = ((u32)buf16[8])  | ((u32)buf16[9] << 8)  | ((u32)buf16[10] << 16) | ((u32)buf16[11] << 24);
-        fr1.d1 = ((u32)buf16[12]) | ((u32)buf16[13] << 8) | ((u32)buf16[14] << 16) | ((u32)buf16[15] << 24);
+			fr1.d0 = ((u32)buf16[8])  | ((u32)buf16[9] << 8)  | ((u32)buf16[10] << 16) | ((u32)buf16[11] << 24);
+			fr1.d1 = ((u32)buf16[12]) | ((u32)buf16[13] << 8) | ((u32)buf16[14] << 16) | ((u32)buf16[15] << 24);
 
-        // State Machine for Data Skipping
-        switch (state) {
-            case 0: { 
-                for (int k = 0; k < 16; k++) {
-                    #pragma HLS UNROLL
-                    tmp_vec16[k] = 0;
-                }
-                
-                if (fr1.present == 0) {
-                    state = 0;
-                } 
-                else if (fr1.ftype == 2 && fr1.len > 0) {
-                    state = 1; 
-                    count = (fr1.len + 15) >> 4; // string
-                } 
-                else if (fr1.ftype == 7 && fr1.len > 0) {
-                    state = 1;
-                    count = (fr1.len + 1) >> 1;  // Packed Array: 8B+8B
-                } 
-                else {
-                    state = 0; 
-                }
-                break;
-            
-            }
-            case 1: { // Consuming data chunks
-                fr1.present = 0;
-                fr1.ftype = 0;
-                fr1.is_start = false;
-                fr1.is_end = false;
-                fr1.field_num = 0;
-                fr1.len = 0; 
-                for (int k = 0; k < 16; k++) {
-                    #pragma HLS UNROLL
-                    tmp_vec16[k] = buf16[k];
-                }
-                count--;
-                if (count == 0) state = 0;
-                else state = 1;
-                break;
-            }
-            case 2: break; // Idle/Skip
-        }
-        
-        vec_idx++;
-        rec_stream.write(fr1);
-        len_stream_re.write(tmp_vec16);
-    }
+			// State Machine for Data Skipping
+			switch (state) {
+				case 0: { 
+							for (int k = 0; k < 16; k++) {
+#pragma HLS UNROLL
+								tmp_vec16[k] = 0;
+							}
 
+							if (fr1.present == 0) {
+								state = 0;
+							} 
+							else if (fr1.ftype == 2 && fr1.len > 0) {
+								state = 1; 
+								count = (fr1.len + 15) >> 4; // string
+							} 
+							else if (fr1.ftype == 7 && fr1.len > 0) {
+								state = 1;
+								count = (fr1.len + 1) >> 1;  // Packed Array: 8B+8B
+							} 
+							else {
+								state = 0; 
+							}
+							break;
+
+						}
+				case 1: { // Consuming data chunks
+							fr1.present = 0;
+							fr1.ftype = 0;
+							fr1.is_start = false;
+							fr1.is_end = false;
+							fr1.field_num = 0;
+							fr1.len = 0; 
+							for (int k = 0; k < 16; k++) {
+#pragma HLS UNROLL
+								tmp_vec16[k] = buf16[k];
+							}
+							count--;
+							if (count == 0) state = 0;
+							else state = 1;
+							break;
+						}
+				case 2: break; // Idle/Skip
+			}
+
+			rec_stream.write(fr1);
+			len_stream_re.write(tmp_vec16);
+		}
+	}
 }
 
 // =========================================================
@@ -1133,10 +1150,12 @@ OUTPUT_WRITE_LOOP:
 
 void serialize_single_iter(
     hls::vector<byte,16>* in_array,  
+    hls::vector<byte,16>* bready,  
     hls::vector<byte,16>* out_array, 
 	ap_uint<512>* ext_read,
 	ap_uint<512>* ext_write,
-    u32 num_fields
+    u32 num_fields,
+	u32 blk_logsize
 ) {
 #pragma HLS INLINE off
 
@@ -1144,12 +1163,17 @@ void serialize_single_iter(
 
     // 1. Read -> Encode
     hls::stream<FieldRec> rec_stream("rec_stream");
+#pragma HLS STREAM variable=rec_stream depth=8
     hls::stream<hls::vector<byte,16>> len_stream_read("len_stream_read");
+#pragma HLS STREAM variable=len_stream_read depth=8
 
     // 2. Encode -> Stack Process
     hls::stream<FieldRec> pass_stream("pass_stream");
+#pragma HLS STREAM variable=pass_stream depth=8
     hls::stream<EncodedField> enc_stream("enc_stream");
+#pragma HLS STREAM variable=enc_stream depth=8
     hls::stream<hls::vector<byte,16>> len_stream_enc("len_stream_enc"); 
+#pragma HLS STREAM variable=len_stream_enc depth=8
 
     // 3. Stack Process -> Stack Flush
     // [Merged Stream using Optimized Struct]
@@ -1180,15 +1204,18 @@ void serialize_single_iter(
 
     // 4. Stack Flush -> Merge
     hls::stream<FieldRec> fr_final("fr_final");
+#pragma HLS STREAM variable=fr_final depth=8
     hls::stream<EncodedField> ef_final("ef_final");
+#pragma HLS STREAM variable=ef_final depth=8
     hls::stream<hls::vector<byte,16>> len_final("len_final"); 
+#pragma HLS STREAM variable=len_final depth=8
 
-      hls::stream<OutputData> output_stream;
-    #pragma HLS STREAM variable=output_stream depth=WRITE_BUFFER_SIZE
+    hls::stream<OutputData> output_stream;
+#pragma HLS STREAM variable=output_stream depth=WRITE_BUFFER_SIZE
 
     // --- Execution Pipeline ---
 
-    read_block(in_array, rec_stream, len_stream_read, num_fields);
+    read_block(in_array, bready, rec_stream, len_stream_read, num_fields, blk_logsize);
     encode_block_wrapper(rec_stream, enc_stream, pass_stream, len_stream_read, len_stream_enc, num_fields);
     stack_process(pass_stream, enc_stream, len_stream_enc, int_wstream, len_streams, num_fields);
 
@@ -1206,227 +1233,155 @@ void serialize_single_iter(
 
 void serialize(
     hls::vector<byte,16>* in_array,  
+    hls::vector<byte,16>* bready,  
     hls::vector<byte,16>* out_array, 
-	  ap_uint<512>* ext_read,
-	  ap_uint<512>* ext_write,
+	ap_uint<512>* ext_read,
+	ap_uint<512>* ext_write,
     u32 num_fields,
+	u32 blk_logsize,
     u32 num_iterations
 ) {
     
     for (u32 iter = 0; iter < num_iterations; iter++) {
-        serialize_single_iter(in_array, out_array, ext_read, ext_write, num_fields);
+        serialize_single_iter(in_array, bready, out_array, ext_read, ext_write, num_fields, blk_logsize);
     }
 }
 
 extern "C" void serialize_multipe(
-    hls::vector<byte,16>* in0, hls::vector<byte,16>* out0, ap_uint<512>* ext_read0, ap_uint<512>* ext_write0,
-    hls::vector<byte,16>* in1, hls::vector<byte,16>* out1, ap_uint<512>* ext_read1, ap_uint<512>* ext_write1,
-    hls::vector<byte,16>* in2, hls::vector<byte,16>* out2, ap_uint<512>* ext_read2, ap_uint<512>* ext_write2,
-    hls::vector<byte,16>* in3, hls::vector<byte,16>* out3, ap_uint<512>* ext_read3, ap_uint<512>* ext_write3,
-    hls::vector<byte,16>* in4, hls::vector<byte,16>* out4, ap_uint<512>* ext_read4, ap_uint<512>* ext_write4,
-    hls::vector<byte,16>* in5, hls::vector<byte,16>* out5, ap_uint<512>* ext_read5, ap_uint<512>* ext_write5,
-    hls::vector<byte,16>* in6, hls::vector<byte,16>* out6, ap_uint<512>* ext_read6, ap_uint<512>* ext_write6,
-    hls::vector<byte,16>* in7, hls::vector<byte,16>* out7, ap_uint<512>* ext_read7, ap_uint<512>* ext_write7,
-    hls::vector<byte,16>* in8,  hls::vector<byte,16>* out8,  ap_uint<512>* ext_read8,  ap_uint<512>* ext_write8,
-    hls::vector<byte,16>* in9,  hls::vector<byte,16>* out9,  ap_uint<512>* ext_read9,  ap_uint<512>* ext_write9,
-    hls::vector<byte,16>* in10, hls::vector<byte,16>* out10, ap_uint<512>* ext_read10, ap_uint<512>* ext_write10,
-    hls::vector<byte,16>* in11, hls::vector<byte,16>* out11, ap_uint<512>* ext_read11, ap_uint<512>* ext_write11,
-    hls::vector<byte,16>* in12, hls::vector<byte,16>* out12, ap_uint<512>* ext_read12, ap_uint<512>* ext_write12,
-    hls::vector<byte,16>* in13, hls::vector<byte,16>* out13, ap_uint<512>* ext_read13, ap_uint<512>* ext_write13,
-    hls::vector<byte,16>* in14, hls::vector<byte,16>* out14, ap_uint<512>* ext_read14, ap_uint<512>* ext_write14,
-    hls::vector<byte,16>* in15, hls::vector<byte,16>* out15, ap_uint<512>* ext_read15, ap_uint<512>* ext_write15,
+    hls::vector<byte,16>* in0,  hls::vector<byte,16>* bready0, hls::vector<byte,16>* out0, ap_uint<512>* ext_read0, ap_uint<512>* ext_write0,
+    hls::vector<byte,16>* in1,  hls::vector<byte,16>* bready1, hls::vector<byte,16>* out1, ap_uint<512>* ext_read1, ap_uint<512>* ext_write1,
+    hls::vector<byte,16>* in2,  hls::vector<byte,16>* bready2, hls::vector<byte,16>* out2, ap_uint<512>* ext_read2, ap_uint<512>* ext_write2,
+    hls::vector<byte,16>* in3,  hls::vector<byte,16>* bready3, hls::vector<byte,16>* out3, ap_uint<512>* ext_read3, ap_uint<512>* ext_write3,
+    hls::vector<byte,16>* in4,  hls::vector<byte,16>* bready4, hls::vector<byte,16>* out4, ap_uint<512>* ext_read4, ap_uint<512>* ext_write4,
+    hls::vector<byte,16>* in5,  hls::vector<byte,16>* bready5, hls::vector<byte,16>* out5, ap_uint<512>* ext_read5, ap_uint<512>* ext_write5,
+    hls::vector<byte,16>* in6,  hls::vector<byte,16>* bready6, hls::vector<byte,16>* out6, ap_uint<512>* ext_read6, ap_uint<512>* ext_write6,
+    hls::vector<byte,16>* in7,  hls::vector<byte,16>* bready7, hls::vector<byte,16>* out7, ap_uint<512>* ext_read7, ap_uint<512>* ext_write7,
+    hls::vector<byte,16>* in8,  hls::vector<byte,16>* bready8,  hls::vector<byte,16>* out8,  ap_uint<512>* ext_read8,  ap_uint<512>* ext_write8,
+    hls::vector<byte,16>* in9,  hls::vector<byte,16>* bready9,  hls::vector<byte,16>* out9,  ap_uint<512>* ext_read9,  ap_uint<512>* ext_write9,
+    hls::vector<byte,16>* in10, hls::vector<byte,16>* bready10,  hls::vector<byte,16>* out10, ap_uint<512>* ext_read10, ap_uint<512>* ext_write10,
+    hls::vector<byte,16>* in11, hls::vector<byte,16>* bready11,  hls::vector<byte,16>* out11, ap_uint<512>* ext_read11, ap_uint<512>* ext_write11,
+    hls::vector<byte,16>* in12, hls::vector<byte,16>* bready12,  hls::vector<byte,16>* out12, ap_uint<512>* ext_read12, ap_uint<512>* ext_write12,
+    hls::vector<byte,16>* in13, hls::vector<byte,16>* bready13,  hls::vector<byte,16>* out13, ap_uint<512>* ext_read13, ap_uint<512>* ext_write13,
+    hls::vector<byte,16>* in14, hls::vector<byte,16>* bready14,  hls::vector<byte,16>* out14, ap_uint<512>* ext_read14, ap_uint<512>* ext_write14,
+    hls::vector<byte,16>* in15, hls::vector<byte,16>* bready15,  hls::vector<byte,16>* out15, ap_uint<512>* ext_read15, ap_uint<512>* ext_write15,
 
     u32 n0, u32 n1, u32 n2, u32 n3, u32 n4, u32 n5, u32 n6, u32 n7,
     u32 n8, u32 n9, u32 n10, u32 n11, u32 n12, u32 n13, u32 n14, u32 n15,
-    u32 num_iterations
+    u32 blk_logsize, u32 num_iterations
 ) {
     #pragma HLS INTERFACE m_axi port=in0  bundle=gmem0
     #pragma HLS INTERFACE m_axi port=out0 bundle=gmem0
+    #pragma HLS INTERFACE m_axi port=bready0 bundle=gmem0
     #pragma HLS INTERFACE m_axi port=ext_read0  bundle=gmem1
     #pragma HLS INTERFACE m_axi port=ext_write0 bundle=gmem1
     
     #pragma HLS INTERFACE m_axi port=in1  bundle=gmem2
     #pragma HLS INTERFACE m_axi port=out1 bundle=gmem2
+    #pragma HLS INTERFACE m_axi port=bready1 bundle=gmem2
     #pragma HLS INTERFACE m_axi port=ext_read1  bundle=gmem3
     #pragma HLS INTERFACE m_axi port=ext_write1 bundle=gmem3
     
     #pragma HLS INTERFACE m_axi port=in2  bundle=gmem4
     #pragma HLS INTERFACE m_axi port=out2 bundle=gmem4
+    #pragma HLS INTERFACE m_axi port=bready2 bundle=gmem4
     #pragma HLS INTERFACE m_axi port=ext_read2  bundle=gmem5
     #pragma HLS INTERFACE m_axi port=ext_write2 bundle=gmem5
     
     #pragma HLS INTERFACE m_axi port=in3  bundle=gmem6
     #pragma HLS INTERFACE m_axi port=out3 bundle=gmem6
+    #pragma HLS INTERFACE m_axi port=bready3 bundle=gmem6
     #pragma HLS INTERFACE m_axi port=ext_read3  bundle=gmem7
     #pragma HLS INTERFACE m_axi port=ext_write3 bundle=gmem7
     
     #pragma HLS INTERFACE m_axi port=in4  bundle=gmem8
     #pragma HLS INTERFACE m_axi port=out4 bundle=gmem8
+    #pragma HLS INTERFACE m_axi port=bready4 bundle=gmem8
     #pragma HLS INTERFACE m_axi port=ext_read4  bundle=gmem9
     #pragma HLS INTERFACE m_axi port=ext_write4 bundle=gmem9
     
     #pragma HLS INTERFACE m_axi port=in5  bundle=gmem10
     #pragma HLS INTERFACE m_axi port=out5 bundle=gmem10
+    #pragma HLS INTERFACE m_axi port=bready5 bundle=gmem10
     #pragma HLS INTERFACE m_axi port=ext_read5  bundle=gmem11
     #pragma HLS INTERFACE m_axi port=ext_write5 bundle=gmem11
     
     #pragma HLS INTERFACE m_axi port=in6  bundle=gmem12
     #pragma HLS INTERFACE m_axi port=out6 bundle=gmem12
+    #pragma HLS INTERFACE m_axi port=bready6 bundle=gmem12
     #pragma HLS INTERFACE m_axi port=ext_read6  bundle=gmem13
     #pragma HLS INTERFACE m_axi port=ext_write6 bundle=gmem13
     
     #pragma HLS INTERFACE m_axi port=in7  bundle=gmem14
     #pragma HLS INTERFACE m_axi port=out7 bundle=gmem14
+    #pragma HLS INTERFACE m_axi port=bready7 bundle=gmem14
     #pragma HLS INTERFACE m_axi port=ext_read7  bundle=gmem15
     #pragma HLS INTERFACE m_axi port=ext_write7 bundle=gmem15
 
     #pragma HLS INTERFACE m_axi port=in8  bundle=gmem16
     #pragma HLS INTERFACE m_axi port=out8 bundle=gmem16
+    #pragma HLS INTERFACE m_axi port=bready8 bundle=gmem16
     #pragma HLS INTERFACE m_axi port=ext_read8  bundle=gmem17
     #pragma HLS INTERFACE m_axi port=ext_write8 bundle=gmem17
 
     #pragma HLS INTERFACE m_axi port=in9  bundle=gmem18
     #pragma HLS INTERFACE m_axi port=out9 bundle=gmem18
+    #pragma HLS INTERFACE m_axi port=bready9 bundle=gmem18
     #pragma HLS INTERFACE m_axi port=ext_read9  bundle=gmem19
     #pragma HLS INTERFACE m_axi port=ext_write9 bundle=gmem19
 
     #pragma HLS INTERFACE m_axi port=in10  bundle=gmem20
     #pragma HLS INTERFACE m_axi port=out10 bundle=gmem20
+    #pragma HLS INTERFACE m_axi port=bready10 bundle=gmem20
     #pragma HLS INTERFACE m_axi port=ext_read10  bundle=gmem21
     #pragma HLS INTERFACE m_axi port=ext_write10 bundle=gmem21
 
     #pragma HLS INTERFACE m_axi port=in11  bundle=gmem22
     #pragma HLS INTERFACE m_axi port=out11 bundle=gmem22
+    #pragma HLS INTERFACE m_axi port=bready11 bundle=gmem22
     #pragma HLS INTERFACE m_axi port=ext_read11  bundle=gmem23
     #pragma HLS INTERFACE m_axi port=ext_write11 bundle=gmem23
 
     #pragma HLS INTERFACE m_axi port=in12  bundle=gmem24
     #pragma HLS INTERFACE m_axi port=out12 bundle=gmem24
+    #pragma HLS INTERFACE m_axi port=bready12 bundle=gmem24
     #pragma HLS INTERFACE m_axi port=ext_read12  bundle=gmem25
     #pragma HLS INTERFACE m_axi port=ext_write12 bundle=gmem25
 
     #pragma HLS INTERFACE m_axi port=in13  bundle=gmem26
     #pragma HLS INTERFACE m_axi port=out13 bundle=gmem26
+    #pragma HLS INTERFACE m_axi port=bready13 bundle=gmem26
     #pragma HLS INTERFACE m_axi port=ext_read13  bundle=gmem27
     #pragma HLS INTERFACE m_axi port=ext_write13 bundle=gmem27
 
     #pragma HLS INTERFACE m_axi port=in14  bundle=gmem28
     #pragma HLS INTERFACE m_axi port=out14 bundle=gmem28
+    #pragma HLS INTERFACE m_axi port=bready14 bundle=gmem28
     #pragma HLS INTERFACE m_axi port=ext_read14  bundle=gmem29
     #pragma HLS INTERFACE m_axi port=ext_write14 bundle=gmem29
 
     #pragma HLS INTERFACE m_axi port=in15  bundle=gmem30
     #pragma HLS INTERFACE m_axi port=out15 bundle=gmem30
+    #pragma HLS INTERFACE m_axi port=bready15 bundle=gmem30
     #pragma HLS INTERFACE m_axi port=ext_read15  bundle=gmem31
     #pragma HLS INTERFACE m_axi port=ext_write15 bundle=gmem31
 
-    #pragma HLS INTERFACE s_axilite port=in0  bundle=control
-    #pragma HLS INTERFACE s_axilite port=out0 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in1  bundle=control
-    #pragma HLS INTERFACE s_axilite port=out1 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in2  bundle=control
-    #pragma HLS INTERFACE s_axilite port=out2 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in3  bundle=control
-    #pragma HLS INTERFACE s_axilite port=out3 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in4  bundle=control
-    #pragma HLS INTERFACE s_axilite port=out4 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in5  bundle=control
-    #pragma HLS INTERFACE s_axilite port=out5 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in6  bundle=control
-    #pragma HLS INTERFACE s_axilite port=out6 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in7  bundle=control
-    #pragma HLS INTERFACE s_axilite port=out7 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_read0  bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_write0 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_read1  bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_write1 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_read2  bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_write2 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_read3  bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_write3 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_read4  bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_write4 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_read5  bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_write5 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_read6  bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_write6 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_read7  bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_write7 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in8  bundle=control
-    #pragma HLS INTERFACE s_axilite port=out8 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in9  bundle=control
-    #pragma HLS INTERFACE s_axilite port=out9 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in10 bundle=control
-    #pragma HLS INTERFACE s_axilite port=out10 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in11 bundle=control
-    #pragma HLS INTERFACE s_axilite port=out11 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in12 bundle=control
-    #pragma HLS INTERFACE s_axilite port=out12 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in13 bundle=control
-    #pragma HLS INTERFACE s_axilite port=out13 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in14 bundle=control
-    #pragma HLS INTERFACE s_axilite port=out14 bundle=control
-    #pragma HLS INTERFACE s_axilite port=in15 bundle=control
-    #pragma HLS INTERFACE s_axilite port=out15 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_read8  bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_write8 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_read9  bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_write9 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_read10 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_write10 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_read11 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_write11 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_read12 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_write12 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_read13 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_write13 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_read14 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_write14 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_read15 bundle=control
-    #pragma HLS INTERFACE s_axilite port=ext_write15 bundle=control
-
-    
-    #pragma HLS INTERFACE s_axilite port=n0 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n1 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n2 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n3 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n4 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n5 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n6 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n7 bundle=control
-    
-    #pragma HLS INTERFACE s_axilite port=n8 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n9 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n10 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n11 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n12 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n13 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n14 bundle=control
-    #pragma HLS INTERFACE s_axilite port=n15 bundle=control
-    
-    #pragma HLS INTERFACE s_axilite port=num_iterations bundle=control
-    
-    #pragma HLS INTERFACE s_axilite port=return bundle=control
-    
-    
-    
-    
     #pragma HLS DATAFLOW
-    serialize(in0, out0, ext_read0, ext_write0, n0, num_iterations);
-    serialize(in1, out1, ext_read1, ext_write1, n1, num_iterations);
-    serialize(in2, out2, ext_read2, ext_write2, n2, num_iterations);
-    serialize(in3, out3, ext_read3, ext_write3, n3, num_iterations);
-    serialize(in4, out4, ext_read4, ext_write4, n4, num_iterations);
-    serialize(in5, out5, ext_read5, ext_write5, n5, num_iterations);
-    serialize(in6, out6, ext_read6, ext_write6, n6, num_iterations);
-    serialize(in7, out7, ext_read7, ext_write7, n7, num_iterations);
+    serialize(in0,  bready0,  out0, ext_read0, ext_write0, n0, num_iterations, blk_logsize);
+    serialize(in1,  bready1,  out1, ext_read1, ext_write1, n1, num_iterations, blk_logsize);
+    serialize(in2,  bready2,  out2, ext_read2, ext_write2, n2, num_iterations, blk_logsize);
+    serialize(in3,  bready3,  out3, ext_read3, ext_write3, n3, num_iterations, blk_logsize);
+    serialize(in4,  bready4,  out4, ext_read4, ext_write4, n4, num_iterations, blk_logsize);
+    serialize(in5,  bready5,  out5, ext_read5, ext_write5, n5, num_iterations, blk_logsize);
+    serialize(in6,  bready6,  out6, ext_read6, ext_write6, n6, num_iterations, blk_logsize);
+    serialize(in7,  bready7,  out7, ext_read7, ext_write7, n7, num_iterations, blk_logsize);
     
-    serialize(in8,  out8,  ext_read8,  ext_write8,  n8, num_iterations);
-    serialize(in9,  out9,  ext_read9,  ext_write9,  n9, num_iterations);
-    serialize(in10, out10, ext_read10, ext_write10, n10, num_iterations);
-    serialize(in11, out11, ext_read11, ext_write11, n11, num_iterations);
-    serialize(in12, out12, ext_read12, ext_write12, n12, num_iterations);
-    serialize(in13, out13, ext_read13, ext_write13, n13, num_iterations);
-    serialize(in14, out14, ext_read14, ext_write14, n14, num_iterations);
-    serialize(in15, out15, ext_read15, ext_write15, n15, num_iterations);
+    serialize(in8,  bready8,   out8,  ext_read8,  ext_write8,  n8, num_iterations, blk_logsize);
+    serialize(in9,  bready9,   out9,  ext_read9,  ext_write9,  n9, num_iterations, blk_logsize);
+    serialize(in10, bready10,   out10, ext_read10, ext_write10, n10, num_iterations, blk_logsize);
+    serialize(in11, bready11,   out11, ext_read11, ext_write11, n11, num_iterations, blk_logsize);
+    serialize(in12, bready12,   out12, ext_read12, ext_write12, n12, num_iterations, blk_logsize);
+    serialize(in13, bready13,   out13, ext_read13, ext_write13, n13, num_iterations, blk_logsize);
+    serialize(in14, bready14,   out14, ext_read14, ext_write14, n14, num_iterations, blk_logsize);
+    serialize(in15, bready15,   out15, ext_read15, ext_write15, n15, num_iterations, blk_logsize);
 }
+
