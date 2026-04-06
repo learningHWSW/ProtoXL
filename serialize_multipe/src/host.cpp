@@ -32,6 +32,46 @@ const size_t BLK_SIZE_LOG = 14; // ex) 14 -> (1<<14) = 16KB
 const u32 NUM_ITER = 1;
 
 // ------------------------------------------------------------------------------------
+// CXL Hardware Parameters & Calculation
+// ------------------------------------------------------------------------------------
+const size_t PAGE_SIZE_2MB = 2 * 1024 * 1024; // 2 MiB Page Size
+const size_t BLOCK_SIZE = 1 << BLK_SIZE_LOG;  // 16 KB (14 -> 16384)
+
+struct CXLParams {
+    std::string version;
+    double effective_bw_gbps;
+    double polling_ns;
+    double l_acc_ns;
+    double l_ats_ns;
+};
+
+// CXL 2.0, 3.0, 4.0 parameter, Effective BW (GB/s), Polling latency (P) (ns), Initial access latency (L_acc) (ns), Per-miss translation latency (L_ATS) (ns)
+const CXLParams cxl20 = {"CXL 2.0", 53.4,  500.0, 700.0, 1000.0};
+const CXLParams cxl30 = {"CXL 3.0", 101.9, 500.0, 700.0, 1000.0};
+const CXLParams cxl40 = {"CXL 4.0", 195.5, 500.0, 675.0, 1000.0};
+
+// CXL Transfer Latency (ms)
+double calc_cxl_transfer_ms(size_t total_bytes, size_t max_bytes_among_pes, const CXLParams& cxl) {
+    if (total_bytes == 0) return 0.0;
+
+    // 1. Block-level overhead: (P/2 + 2 * L_acc) per BLOCK_SIZE
+    size_t num_blocks = (total_bytes + BLOCK_SIZE - 1) / BLOCK_SIZE;
+    double block_overhead_ns = num_blocks * ((cxl.polling_ns / 2.0) + (2.0 * cxl.l_acc_ns));
+
+    // 2. ATS Translation latency: CEILING(Bmax / 2MiB) * L_ATS
+    size_t num_pages = (max_bytes_among_pes + PAGE_SIZE_2MB - 1) / PAGE_SIZE_2MB;
+    double ats_latency_ns = num_pages * cxl.l_ats_ns;
+
+    // 3. Transfer Time: CEILING(Size, 64) / Effective_BW
+    size_t aligned_bytes = (total_bytes + 63) / 64 * 64;
+    double transfer_ns = (double)aligned_bytes / cxl.effective_bw_gbps;
+
+    double total_ns = block_overhead_ns + ats_latency_ns + transfer_ns;
+    return total_ns / 1e6; // ns -> ms
+}
+
+
+// ------------------------------------------------------------------------------------
 // Helper Functions & Structs
 // ------------------------------------------------------------------------------------
 
@@ -86,7 +126,6 @@ int main(int argc, char** argv) {
     omp_set_num_threads(NUM_PES);
     std::cout << "[Host] OpenMP Threads set to: " << NUM_PES << " (1 Thread per PE)" << std::endl;
     
-    auto t_app_start = std::chrono::high_resolution_clock::now();
 
     if (argc < 2) {
         std::cout << "Usage: " << argv[0] << " <xclbin> [benchmark_name]" << std::endl;
@@ -179,7 +218,7 @@ int main(int argc, char** argv) {
         }
     }
 
-	std::cout << "[Host] Starting data filling..." << std::endl;
+    std::cout << "[Host] Starting data filling..." << std::endl;
 
     auto t_fill_start = std::chrono::high_resolution_clock::now();
     
@@ -352,26 +391,46 @@ int main(int argc, char** argv) {
         free(pe_ctx[p].out_ptr);
     }
 
-    auto t_app_end = std::chrono::high_resolution_clock::now();
-    double t_app_ms = std::chrono::duration<double, std::milli>(t_app_end - t_app_start).count();
+
+    // -----------------------------------------------------
+    // 5. CXL Calculation & Final Timing Report
+    // -----------------------------------------------------
+    size_t max_valid_size = 0;
+    size_t total_valid_size = 0;
+    for(int p = 0; p < NUM_PES; p++) {
+        max_valid_size = std::max(max_valid_size, pe_ctx[p].valid_size);
+        total_valid_size += pe_ctx[p].valid_size;
+    }
+
+
+    double cxl40_trans_ms = calc_cxl_transfer_ms(total_valid_size, max_valid_size, cxl40);
+    double set_time_ms = total_fill_ms;
+    double serialize_time_ms = avg_krnl_ms;
+    double run_time_cxl40 = std::max(set_time_ms + cxl40_trans_ms,  serialize_time_ms);
+    double throughput_cxl40_gbps = (double)total_valid_size / (run_time_cxl40 * 1000000.0);
+
 
     // -----------------------------------------------------
     // Final Timing Report
     // -----------------------------------------------------
     std::cout << "\n======================================================\n";
     std::cout << "                 Performance Summary                      \n";
-    std::cout << "======================================================\n";
-    std::cout << std::left << std::setw(30) << "Fill Time " << ": " << total_fill_ms << " ms\n";
-    std::cout << "------------------------------------------------------\n";
+    //std::cout << "======================================================\n";
+    //std::cout << std::left << std::setw(30) << "Fill Time " << ": " << total_fill_ms << " ms\n";
+    //std::cout << "------------------------------------------------------\n";
+    //std::cout << std::left << std::setw(30) << "PCIe In (H2D)" << ": " << t_h2d_ms << " ms\n";
+    //std::cout << std::left << std::setw(30) << ("Kernel Execution (" + std::to_string(num_iterations) + "X)") << ": " << t_krnl_ms << " ms\n";
+    //std::cout << std::left << std::setw(30) << "Avg Kernel Execution/Msg" << ": " << avg_krnl_ms << " ms\n";
+    //std::cout << std::left << std::setw(30) << "PCIe Out (D2H)" << ": " << t_d2h_ms << " ms\n";
+    //std::cout << "------------------------------------------------------\n";
+    //std::cout << std::left << std::setw(30) << "Total Input Load" << ": " << total_input_load << " bytes\n";
+    //std::cout << std::left << std::setw(30) << "Total Serialized Size" << ": " << total_serialized_size << " bytes\n";
     std::cout << std::left << std::setw(30) << "PCIe In (H2D)" << ": " << t_h2d_ms << " ms\n";
-    std::cout << std::left << std::setw(30) << ("Kernel Execution (" + std::to_string(num_iterations) + "X)") << ": " << t_krnl_ms << " ms\n";
-    std::cout << std::left << std::setw(30) << "Avg Kernel Execution/Msg" << ": " << avg_krnl_ms << " ms\n";
-    std::cout << std::left << std::setw(30) << "PCIe Out (D2H)" << ": " << t_d2h_ms << " ms\n";
-    std::cout << "------------------------------------------------------\n";
-    std::cout << std::left << std::setw(30) << "Total Input Load" << ": " << total_input_load << " bytes\n";
-    std::cout << std::left << std::setw(30) << "Total Serialized Size" << ": " << total_serialized_size << " bytes\n";
-    std::cout << "------------------------------------------------------\n";
-    std::cout << std::left << std::setw(30) << "Total Execution Time" << ": " << t_app_ms << " ms\n";
+    std::cout << std::left << std::setw(30) << "PIR Population Time (ms)" << ": " << set_time_ms << " ms\n";
+    std::cout << std::left << std::setw(30) << "PIR Transfer Time (CXL 4.0) (ms)" << ": " <<  cxl40_trans_ms << " ms\n";
+    std::cout << std::left << std::setw(30) << "Serialization Kernel Time (ms)" << ": " << serialize_time_ms << " ms\n";
+    std::cout << std::left << std::setw(30) << "End-to-End Latency (CXL 4.0) (ms)" << ": " << run_time_cxl40 << " ms\n";
+    std::cout << std::left << std::setw(30) << "End-to-End Throughput (CXL 4.0)" << ": " << throughput_cxl40_gbps << " GB/s\n";
     std::cout << "======================================================\n";
 
     if (global_pass) {
