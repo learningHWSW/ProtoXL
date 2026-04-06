@@ -113,7 +113,6 @@ static ap_uint<5> get_varint_len(u64 val) {
 
 void read_block(
 		hls::vector<byte,16>* field_array,
-		hls::vector<byte,16>* bready,  
 		hls::stream<FieldRec> &rec_stream,
 		hls::stream<hls::vector<byte,16>> &len_stream_re,
 		u32 num_fields,
@@ -135,7 +134,7 @@ void read_block(
 
 BREADY_LOOP:
 		while(1){
-			hls::vector<byte,16> bready_flag = bready[b];
+			hls::vector<byte,16> bready_flag = field_array[num_fields+b];
 			if( bready_flag[0] != 0 ){
 				break;
 			}
@@ -733,13 +732,13 @@ EXT_WFIFO_LOOP:
 					CompactMergedDataExt stream_data = ext_wstream.read();
 	
 					ap_uint<512> ext_data = (
-						ap_uint<180>(0),       // Zero-padding 
+						ap_uint<181>(0),       // Zero-padding 
 						// 16*8 = 128 bits
 						stream_data.data.chunk[15], stream_data.data.chunk[14], stream_data.data.chunk[13], stream_data.data.chunk[12],
 						stream_data.data.chunk[11], stream_data.data.chunk[10], stream_data.data.chunk[9],  stream_data.data.chunk[8],
 						stream_data.data.chunk[7],  stream_data.data.chunk[6],  stream_data.data.chunk[5],  stream_data.data.chunk[4],
 						stream_data.data.chunk[3],  stream_data.data.chunk[2],  stream_data.data.chunk[1],  stream_data.data.chunk[0],
-						stream_data.data.key_val_buf,   // 120 bits
+						stream_data.data.key_val_buf,   // 160 bits
 						stream_data.data.key_val_len,   // 4 bits
 						stream_data.data.len,           // 32 bits
 						stream_data.data.is_len_delim,  // 1 bit
@@ -792,22 +791,22 @@ EXT_RFIFO_LOOP:
 					stream_data.len          = ext_data(38, 7);
 					stream_data.key_val_len  = ext_data(43, 39);
 					stream_data.key_val_buf  = ext_data(203, 44);
-					stream_data.chunk[0]  = ext_data(170, 163);
-					stream_data.chunk[1]  = ext_data(178, 171);
-					stream_data.chunk[2]  = ext_data(186, 179);
-					stream_data.chunk[3]  = ext_data(194, 187);
-					stream_data.chunk[4]  = ext_data(202, 195);
-					stream_data.chunk[5]  = ext_data(210, 203);
-					stream_data.chunk[6]  = ext_data(218, 211);
-					stream_data.chunk[7]  = ext_data(226, 219);
-					stream_data.chunk[8]  = ext_data(234, 227);
-					stream_data.chunk[9]  = ext_data(242, 235);
-					stream_data.chunk[10] = ext_data(250, 243);
-					stream_data.chunk[11] = ext_data(258, 251);
-					stream_data.chunk[12] = ext_data(266, 259);
-					stream_data.chunk[13] = ext_data(274, 267);
-					stream_data.chunk[14] = ext_data(282, 275);
-					stream_data.chunk[15] = ext_data(290, 283);
+					stream_data.chunk[0]  = ext_data(211, 204);
+          stream_data.chunk[1]  = ext_data(219, 212);
+          stream_data.chunk[2]  = ext_data(227, 220);
+          stream_data.chunk[3]  = ext_data(235, 228);
+          stream_data.chunk[4]  = ext_data(243, 236);
+          stream_data.chunk[5]  = ext_data(251, 244);
+          stream_data.chunk[6]  = ext_data(259, 252);
+          stream_data.chunk[7]  = ext_data(267, 260);
+          stream_data.chunk[8]  = ext_data(275, 268);
+          stream_data.chunk[9]  = ext_data(283, 276);
+          stream_data.chunk[10] = ext_data(291, 284);
+          stream_data.chunk[11] = ext_data(299, 292);
+          stream_data.chunk[12] = ext_data(307, 300);
+          stream_data.chunk[13] = ext_data(315, 308);
+          stream_data.chunk[14] = ext_data(323, 316);
+          stream_data.chunk[15] = ext_data(331, 324);
 
 					if( i < valid_num ){
 						ext_rstream.write(stream_data);
@@ -910,7 +909,7 @@ FLUSH_LOOP:
 
                 // Re-encode header with new length
                 ap_uint<160> key_buf_raw = 0;
-                for(int b=0; b<15; b++) { 
+                for(int b=0; b<20; b++) { 
 #pragma HLS UNROLL
                     key_buf_raw.range(b*8+7, b*8) = ef.key_val_buf[b];
                 }
@@ -925,9 +924,9 @@ FLUSH_LOOP:
                     len_part.range(v*8+7, v*8) = byte_val;
                 }
 
-                ap_uint<120> new_buf = key_part | ((ap_uint<120>)len_part << (key_len * 8));
+                ap_uint<160> new_buf = key_part | ((ap_uint<120>)len_part << (key_len * 8));
 
-                for(int b=0; b<15; b++) { 
+                for(int b=0; b<20; b++) { 
 #pragma HLS UNROLL
                     ef.key_val_buf[b] = new_buf.range(b*8+7, b*8);
                 }
@@ -959,15 +958,13 @@ void merge_block(
     hls::stream<OutputData> & output_stream,
     u32 num_fields
 ) {
-    ap_uint<384> shift_buffer = 0; 
+    ap_uint<288> shift_buffer = 0; //36B
     
     u32 byte_count = 0;
     hls::vector<byte,16> out_vec_local;
-    ap_uint<2> state = 0;
+    ap_uint<1> state = 0;
    
     u32 remaining_len = 0; 
-
-    u32 pairs = num_fields;
 
     // Placeholder for writing output length (first 16 bytes)
     {
@@ -981,82 +978,96 @@ void merge_block(
     }
     u16 blk_count_total = 1;
     
-  
+    //u32 i = 0;
+    //bool do_read = true;
 
-    MERGE_LOOP:
-    for (u32 i = 0; i < pairs; ++i) {
-    #pragma HLS PIPELINE II=1 style=stp
-        FieldRec fr = fr_stream.read();
-        EncodedField ef = ef_stream.read();
-        hls::vector<byte,16> chunk = len_stream.read();
-        
-        if (state == 0 && fr.is_end) continue; 
+MERGE_LOOP:
+    //while( i < num_fields ){
+    for(u32 i = 0; i < num_fields; i++){
+#pragma HLS PIPELINE II=1 style=stp
 
-		ap_uint<384> shift_buffer_temp = shift_buffer; 
-        switch(state) {
-            case 0: { // Header State
-				
-				for(int j = 0; j < 48; j++){
-					if( byte_count <= j && j < byte_count + 20 ){
-						shift_buffer_temp.range(j*8 + 7, j*8) = ef.key_val_buf[j - byte_count];
-					}
-					else{
-						shift_buffer_temp.range(j*8 + 7, j*8) = shift_buffer.range(j*8 + 7, j*8);
-					}
-				}
+        ap_uint<288> shift_buffer_temp; // 36B
 
-                byte_count += ef.key_val_len;
+				//if( do_read == true ){
+            FieldRec fr = fr_stream.read();
+            EncodedField ef = ef_stream.read();
+            hls::vector<byte,16> chunk = len_stream.read();
+            
+            if (state != 0 || !fr.is_end){                
+                switch(state) {
+                    case 0: { // Header State
+                        for(int j = 0; j < 36; j++){
+                            if( byte_count <= j && j < byte_count + 20 ){
+                                shift_buffer_temp.range(j*8 + 7, j*8) = ef.key_val_buf[j - byte_count];
+                            }
+                            else{
+                                shift_buffer_temp.range(j*8 + 7, j*8) = shift_buffer.range(j*8 + 7, j*8);
+                            }
+                        }
 
-                // State Transition Logic
-                if (fr.is_start) {
-                    state = 0;
-                } else if (fr.present == 0) {
-                    state = 0;
-                } else if (fr.ftype == 0) {
-                    state = 0; 
-                } else if (fr.ftype == 2 && fr.len > 0) {
-                    state = 1; 
-                    remaining_len = fr.len; 
-                } else {
-                    state = 0;
+                        byte_count += ef.key_val_len;
+                
+                        // State Transition Logic
+                        if (fr.is_start) {
+                            state = 0;
+                        } else if (fr.present == 0) {
+                            state = 0;
+                        } else if (fr.ftype == 0) {
+                            state = 0; 
+                        } else if (fr.ftype == 2 && fr.len > 0) {
+                            state = 1; 
+                            remaining_len = fr.len; 
+                        } else {
+                            state = 0;
+                        }
+                        break;
+                    }
+                    default: { // Data State                
+                        for(int j = 0; j < 36; j++){
+                            if( byte_count <= j && j < byte_count + 16 ){
+                                shift_buffer_temp.range(j*8 + 7, j*8) = chunk[j - byte_count];
+                            }
+                            else{
+                                shift_buffer_temp.range(j*8 + 7, j*8) = shift_buffer.range(j*8 + 7, j*8);
+                            }
+                        }
+                        
+                        if( remaining_len > 16 ){
+                            byte_count += 16;
+                            remaining_len -= 16;
+                            state = 1;
+                        }
+                        else{
+                            byte_count += remaining_len;
+                            remaining_len = 0;
+                            state = 0;
+                        }
+                
+                        break;
+                    }
                 }
-                break;
             }
-            case 1: { // Data State
-			
-				for(int j = 0; j < 48; j++){
-					if( byte_count <= j && j < byte_count + 16 ){
-						shift_buffer_temp.range(j*8 + 7, j*8) = chunk[j - byte_count];
-					}
-					else{
-						shift_buffer_temp.range(j*8 + 7, j*8) = shift_buffer.range(j*8 + 7, j*8);
-					}
-				}
+        //    i++;
+        //}
+        //else{
+        //    shift_buffer_temp = shift_buffer;
+        //} 
+        
+        //if( byte_count >= 32 ){
+        //    do_read = false;
+        //}                
+        //else{
+        //    do_read = true;
+        //}
 
-				if( remaining_len > 16 ){
-					byte_count += 16;
-					remaining_len -= 16;
-					state = 1;
-				}
-				else{
-					byte_count += remaining_len;
-					remaining_len = 0;
-					state = 0;
-				}
-
-                break;
-            }
-            case 2: break;
+        if( byte_count >= 16) {
+        	  shift_buffer.range(287, 160) = 0;
+            shift_buffer.range(159, 0) = shift_buffer_temp.range(287, 128);
         }
-
-		if( byte_count >= 16) {
-			shift_buffer.range(383, 256) = 0;
-      shift_buffer.range(255, 0) = shift_buffer_temp.range(383, 128);
-		}
-		else{
-			shift_buffer = shift_buffer_temp;
-		}
-
+        else{
+            shift_buffer = shift_buffer_temp;
+        }
+        
         // Flush 16 Bytes (128 bits) to Output Memory
         if (byte_count >= 16) {
             ap_uint<128> out_bits = shift_buffer_temp.range(127, 0); 
@@ -1064,15 +1075,15 @@ void merge_block(
                 #pragma HLS UNROLL
                 out_vec_local[k] = out_bits.range(k*8+7, k*8);
             }
-
+        
             OutputData data;
             data.is_end = false;
             data.output = out_vec_local;
             output_stream.write(data);
             blk_count_total++;
-
+        
             byte_count -= 16;
-        }
+        } 
     }
     
     // Flush remaining bytes in the buffer
@@ -1101,8 +1112,7 @@ void merge_block(
             data.output[k] = 0;
         }
         output_stream.write(data);
-    }
-    
+    }    
 }
 
 void output_write(
@@ -1150,7 +1160,6 @@ OUTPUT_WRITE_LOOP:
 
 void serialize_single_iter(
     hls::vector<byte,16>* in_array,  
-    hls::vector<byte,16>* bready,  
     hls::vector<byte,16>* out_array, 
 	ap_uint<512>* ext_read,
 	ap_uint<512>* ext_write,
@@ -1163,9 +1172,9 @@ void serialize_single_iter(
 
     // 1. Read -> Encode
     hls::stream<FieldRec> rec_stream("rec_stream");
-#pragma HLS STREAM variable=rec_stream depth=8
+#pragma HLS STREAM variable=rec_stream depth=2
     hls::stream<hls::vector<byte,16>> len_stream_read("len_stream_read");
-#pragma HLS STREAM variable=len_stream_read depth=8
+#pragma HLS STREAM variable=len_stream_read depth=2
 
     // 2. Encode -> Stack Process
     hls::stream<FieldRec> pass_stream("pass_stream");
@@ -1204,18 +1213,18 @@ void serialize_single_iter(
 
     // 4. Stack Flush -> Merge
     hls::stream<FieldRec> fr_final("fr_final");
-#pragma HLS STREAM variable=fr_final depth=8
+#pragma HLS STREAM variable=fr_final depth=2
     hls::stream<EncodedField> ef_final("ef_final");
-#pragma HLS STREAM variable=ef_final depth=8
+#pragma HLS STREAM variable=ef_final depth=2
     hls::stream<hls::vector<byte,16>> len_final("len_final"); 
-#pragma HLS STREAM variable=len_final depth=8
+#pragma HLS STREAM variable=len_final depth=2
 
     hls::stream<OutputData> output_stream;
 #pragma HLS STREAM variable=output_stream depth=WRITE_BUFFER_SIZE
 
     // --- Execution Pipeline ---
 
-    read_block(in_array, bready, rec_stream, len_stream_read, num_fields, blk_logsize);
+    read_block(in_array, rec_stream, len_stream_read, num_fields, blk_logsize);
     encode_block_wrapper(rec_stream, enc_stream, pass_stream, len_stream_read, len_stream_enc, num_fields);
     stack_process(pass_stream, enc_stream, len_stream_enc, int_wstream, len_streams, num_fields);
 
@@ -1233,7 +1242,6 @@ void serialize_single_iter(
 
 void serialize(
     hls::vector<byte,16>* in_array,  
-    hls::vector<byte,16>* bready,  
     hls::vector<byte,16>* out_array, 
 	ap_uint<512>* ext_read,
 	ap_uint<512>* ext_write,
@@ -1243,27 +1251,27 @@ void serialize(
 ) {
     
     for (u32 iter = 0; iter < num_iterations; iter++) {
-        serialize_single_iter(in_array, bready, out_array, ext_read, ext_write, num_fields, blk_logsize);
+        serialize_single_iter(in_array, out_array, ext_read, ext_write, num_fields, blk_logsize);
     }
 }
 
 extern "C" void serialize_multipe(
-    hls::vector<byte,16>* in0,  hls::vector<byte,16>* bready0, hls::vector<byte,16>* out0, ap_uint<512>* ext_read0, ap_uint<512>* ext_write0,
-    hls::vector<byte,16>* in1,  hls::vector<byte,16>* bready1, hls::vector<byte,16>* out1, ap_uint<512>* ext_read1, ap_uint<512>* ext_write1,
-    hls::vector<byte,16>* in2,  hls::vector<byte,16>* bready2, hls::vector<byte,16>* out2, ap_uint<512>* ext_read2, ap_uint<512>* ext_write2,
-    hls::vector<byte,16>* in3,  hls::vector<byte,16>* bready3, hls::vector<byte,16>* out3, ap_uint<512>* ext_read3, ap_uint<512>* ext_write3,
-    hls::vector<byte,16>* in4,  hls::vector<byte,16>* bready4, hls::vector<byte,16>* out4, ap_uint<512>* ext_read4, ap_uint<512>* ext_write4,
-    hls::vector<byte,16>* in5,  hls::vector<byte,16>* bready5, hls::vector<byte,16>* out5, ap_uint<512>* ext_read5, ap_uint<512>* ext_write5,
-    hls::vector<byte,16>* in6,  hls::vector<byte,16>* bready6, hls::vector<byte,16>* out6, ap_uint<512>* ext_read6, ap_uint<512>* ext_write6,
-    hls::vector<byte,16>* in7,  hls::vector<byte,16>* bready7, hls::vector<byte,16>* out7, ap_uint<512>* ext_read7, ap_uint<512>* ext_write7,
-    hls::vector<byte,16>* in8,  hls::vector<byte,16>* bready8,  hls::vector<byte,16>* out8,  ap_uint<512>* ext_read8,  ap_uint<512>* ext_write8,
-    hls::vector<byte,16>* in9,  hls::vector<byte,16>* bready9,  hls::vector<byte,16>* out9,  ap_uint<512>* ext_read9,  ap_uint<512>* ext_write9,
-    hls::vector<byte,16>* in10, hls::vector<byte,16>* bready10,  hls::vector<byte,16>* out10, ap_uint<512>* ext_read10, ap_uint<512>* ext_write10,
-    hls::vector<byte,16>* in11, hls::vector<byte,16>* bready11,  hls::vector<byte,16>* out11, ap_uint<512>* ext_read11, ap_uint<512>* ext_write11,
-    hls::vector<byte,16>* in12, hls::vector<byte,16>* bready12,  hls::vector<byte,16>* out12, ap_uint<512>* ext_read12, ap_uint<512>* ext_write12,
-    hls::vector<byte,16>* in13, hls::vector<byte,16>* bready13,  hls::vector<byte,16>* out13, ap_uint<512>* ext_read13, ap_uint<512>* ext_write13,
-    hls::vector<byte,16>* in14, hls::vector<byte,16>* bready14,  hls::vector<byte,16>* out14, ap_uint<512>* ext_read14, ap_uint<512>* ext_write14,
-    hls::vector<byte,16>* in15, hls::vector<byte,16>* bready15,  hls::vector<byte,16>* out15, ap_uint<512>* ext_read15, ap_uint<512>* ext_write15,
+    hls::vector<byte,16>* in0,  hls::vector<byte,16>* out0,  ap_uint<512>* ext_read0,  ap_uint<512>* ext_write0,
+    hls::vector<byte,16>* in1,  hls::vector<byte,16>* out1,  ap_uint<512>* ext_read1,  ap_uint<512>* ext_write1,
+    hls::vector<byte,16>* in2,  hls::vector<byte,16>* out2,  ap_uint<512>* ext_read2,  ap_uint<512>* ext_write2,
+    hls::vector<byte,16>* in3,  hls::vector<byte,16>* out3,  ap_uint<512>* ext_read3,  ap_uint<512>* ext_write3,
+    hls::vector<byte,16>* in4,  hls::vector<byte,16>* out4,  ap_uint<512>* ext_read4,  ap_uint<512>* ext_write4,
+    hls::vector<byte,16>* in5,  hls::vector<byte,16>* out5,  ap_uint<512>* ext_read5,  ap_uint<512>* ext_write5,
+    hls::vector<byte,16>* in6,  hls::vector<byte,16>* out6,  ap_uint<512>* ext_read6,  ap_uint<512>* ext_write6,
+    hls::vector<byte,16>* in7,  hls::vector<byte,16>* out7,  ap_uint<512>* ext_read7,  ap_uint<512>* ext_write7,
+    hls::vector<byte,16>* in8,  hls::vector<byte,16>* out8,  ap_uint<512>* ext_read8,  ap_uint<512>* ext_write8,
+    hls::vector<byte,16>* in9,  hls::vector<byte,16>* out9,  ap_uint<512>* ext_read9,  ap_uint<512>* ext_write9,
+    hls::vector<byte,16>* in10, hls::vector<byte,16>* out10, ap_uint<512>* ext_read10, ap_uint<512>* ext_write10,
+    hls::vector<byte,16>* in11, hls::vector<byte,16>* out11, ap_uint<512>* ext_read11, ap_uint<512>* ext_write11,
+    hls::vector<byte,16>* in12, hls::vector<byte,16>* out12, ap_uint<512>* ext_read12, ap_uint<512>* ext_write12,
+    hls::vector<byte,16>* in13, hls::vector<byte,16>* out13, ap_uint<512>* ext_read13, ap_uint<512>* ext_write13,
+    hls::vector<byte,16>* in14, hls::vector<byte,16>* out14, ap_uint<512>* ext_read14, ap_uint<512>* ext_write14,
+    hls::vector<byte,16>* in15, hls::vector<byte,16>* out15, ap_uint<512>* ext_read15, ap_uint<512>* ext_write15,
 
     u32 n0, u32 n1, u32 n2, u32 n3, u32 n4, u32 n5, u32 n6, u32 n7,
     u32 n8, u32 n9, u32 n10, u32 n11, u32 n12, u32 n13, u32 n14, u32 n15,
@@ -1271,117 +1279,101 @@ extern "C" void serialize_multipe(
 ) {
     #pragma HLS INTERFACE m_axi port=in0  bundle=gmem0
     #pragma HLS INTERFACE m_axi port=out0 bundle=gmem0
-    #pragma HLS INTERFACE m_axi port=bready0 bundle=gmem0
     #pragma HLS INTERFACE m_axi port=ext_read0  bundle=gmem1
     #pragma HLS INTERFACE m_axi port=ext_write0 bundle=gmem1
     
     #pragma HLS INTERFACE m_axi port=in1  bundle=gmem2
     #pragma HLS INTERFACE m_axi port=out1 bundle=gmem2
-    #pragma HLS INTERFACE m_axi port=bready1 bundle=gmem2
     #pragma HLS INTERFACE m_axi port=ext_read1  bundle=gmem3
     #pragma HLS INTERFACE m_axi port=ext_write1 bundle=gmem3
     
     #pragma HLS INTERFACE m_axi port=in2  bundle=gmem4
     #pragma HLS INTERFACE m_axi port=out2 bundle=gmem4
-    #pragma HLS INTERFACE m_axi port=bready2 bundle=gmem4
     #pragma HLS INTERFACE m_axi port=ext_read2  bundle=gmem5
     #pragma HLS INTERFACE m_axi port=ext_write2 bundle=gmem5
     
     #pragma HLS INTERFACE m_axi port=in3  bundle=gmem6
     #pragma HLS INTERFACE m_axi port=out3 bundle=gmem6
-    #pragma HLS INTERFACE m_axi port=bready3 bundle=gmem6
     #pragma HLS INTERFACE m_axi port=ext_read3  bundle=gmem7
     #pragma HLS INTERFACE m_axi port=ext_write3 bundle=gmem7
     
     #pragma HLS INTERFACE m_axi port=in4  bundle=gmem8
     #pragma HLS INTERFACE m_axi port=out4 bundle=gmem8
-    #pragma HLS INTERFACE m_axi port=bready4 bundle=gmem8
     #pragma HLS INTERFACE m_axi port=ext_read4  bundle=gmem9
     #pragma HLS INTERFACE m_axi port=ext_write4 bundle=gmem9
     
     #pragma HLS INTERFACE m_axi port=in5  bundle=gmem10
     #pragma HLS INTERFACE m_axi port=out5 bundle=gmem10
-    #pragma HLS INTERFACE m_axi port=bready5 bundle=gmem10
     #pragma HLS INTERFACE m_axi port=ext_read5  bundle=gmem11
     #pragma HLS INTERFACE m_axi port=ext_write5 bundle=gmem11
     
     #pragma HLS INTERFACE m_axi port=in6  bundle=gmem12
     #pragma HLS INTERFACE m_axi port=out6 bundle=gmem12
-    #pragma HLS INTERFACE m_axi port=bready6 bundle=gmem12
     #pragma HLS INTERFACE m_axi port=ext_read6  bundle=gmem13
     #pragma HLS INTERFACE m_axi port=ext_write6 bundle=gmem13
     
     #pragma HLS INTERFACE m_axi port=in7  bundle=gmem14
     #pragma HLS INTERFACE m_axi port=out7 bundle=gmem14
-    #pragma HLS INTERFACE m_axi port=bready7 bundle=gmem14
     #pragma HLS INTERFACE m_axi port=ext_read7  bundle=gmem15
     #pragma HLS INTERFACE m_axi port=ext_write7 bundle=gmem15
 
     #pragma HLS INTERFACE m_axi port=in8  bundle=gmem16
     #pragma HLS INTERFACE m_axi port=out8 bundle=gmem16
-    #pragma HLS INTERFACE m_axi port=bready8 bundle=gmem16
     #pragma HLS INTERFACE m_axi port=ext_read8  bundle=gmem17
     #pragma HLS INTERFACE m_axi port=ext_write8 bundle=gmem17
 
     #pragma HLS INTERFACE m_axi port=in9  bundle=gmem18
     #pragma HLS INTERFACE m_axi port=out9 bundle=gmem18
-    #pragma HLS INTERFACE m_axi port=bready9 bundle=gmem18
     #pragma HLS INTERFACE m_axi port=ext_read9  bundle=gmem19
     #pragma HLS INTERFACE m_axi port=ext_write9 bundle=gmem19
 
     #pragma HLS INTERFACE m_axi port=in10  bundle=gmem20
     #pragma HLS INTERFACE m_axi port=out10 bundle=gmem20
-    #pragma HLS INTERFACE m_axi port=bready10 bundle=gmem20
     #pragma HLS INTERFACE m_axi port=ext_read10  bundle=gmem21
     #pragma HLS INTERFACE m_axi port=ext_write10 bundle=gmem21
 
     #pragma HLS INTERFACE m_axi port=in11  bundle=gmem22
     #pragma HLS INTERFACE m_axi port=out11 bundle=gmem22
-    #pragma HLS INTERFACE m_axi port=bready11 bundle=gmem22
     #pragma HLS INTERFACE m_axi port=ext_read11  bundle=gmem23
     #pragma HLS INTERFACE m_axi port=ext_write11 bundle=gmem23
 
     #pragma HLS INTERFACE m_axi port=in12  bundle=gmem24
     #pragma HLS INTERFACE m_axi port=out12 bundle=gmem24
-    #pragma HLS INTERFACE m_axi port=bready12 bundle=gmem24
     #pragma HLS INTERFACE m_axi port=ext_read12  bundle=gmem25
     #pragma HLS INTERFACE m_axi port=ext_write12 bundle=gmem25
 
     #pragma HLS INTERFACE m_axi port=in13  bundle=gmem26
     #pragma HLS INTERFACE m_axi port=out13 bundle=gmem26
-    #pragma HLS INTERFACE m_axi port=bready13 bundle=gmem26
     #pragma HLS INTERFACE m_axi port=ext_read13  bundle=gmem27
     #pragma HLS INTERFACE m_axi port=ext_write13 bundle=gmem27
 
     #pragma HLS INTERFACE m_axi port=in14  bundle=gmem28
     #pragma HLS INTERFACE m_axi port=out14 bundle=gmem28
-    #pragma HLS INTERFACE m_axi port=bready14 bundle=gmem28
     #pragma HLS INTERFACE m_axi port=ext_read14  bundle=gmem29
     #pragma HLS INTERFACE m_axi port=ext_write14 bundle=gmem29
 
     #pragma HLS INTERFACE m_axi port=in15  bundle=gmem30
     #pragma HLS INTERFACE m_axi port=out15 bundle=gmem30
-    #pragma HLS INTERFACE m_axi port=bready15 bundle=gmem30
     #pragma HLS INTERFACE m_axi port=ext_read15  bundle=gmem31
     #pragma HLS INTERFACE m_axi port=ext_write15 bundle=gmem31
 
     #pragma HLS DATAFLOW
-    serialize(in0,  bready0,  out0, ext_read0, ext_write0, n0, blk_logsize, num_iterations);
-    serialize(in1,  bready1,  out1, ext_read1, ext_write1, n1, blk_logsize, num_iterations);
-    serialize(in2,  bready2,  out2, ext_read2, ext_write2, n2, blk_logsize, num_iterations);
-    serialize(in3,  bready3,  out3, ext_read3, ext_write3, n3, blk_logsize, num_iterations);
-    serialize(in4,  bready4,  out4, ext_read4, ext_write4, n4, blk_logsize, num_iterations);
-    serialize(in5,  bready5,  out5, ext_read5, ext_write5, n5, blk_logsize, num_iterations);
-    serialize(in6,  bready6,  out6, ext_read6, ext_write6, n6, blk_logsize, num_iterations);
-    serialize(in7,  bready7,  out7, ext_read7, ext_write7, n7, blk_logsize, num_iterations);
+    serialize(in0,  out0,  ext_read0,  ext_write0,  n0,  blk_logsize, num_iterations);
+    serialize(in1,  out1,  ext_read1,  ext_write1,  n1,  blk_logsize, num_iterations);
+    serialize(in2,  out2,  ext_read2,  ext_write2,  n2,  blk_logsize, num_iterations);
+    serialize(in3,  out3,  ext_read3,  ext_write3,  n3,  blk_logsize, num_iterations);
+    serialize(in4,  out4,  ext_read4,  ext_write4,  n4,  blk_logsize, num_iterations);
+    serialize(in5,  out5,  ext_read5,  ext_write5,  n5,  blk_logsize, num_iterations);
+    serialize(in6,  out6,  ext_read6,  ext_write6,  n6,  blk_logsize, num_iterations);
+    serialize(in7,  out7,  ext_read7,  ext_write7,  n7,  blk_logsize, num_iterations);
     
-    serialize(in8,  bready8,   out8,  ext_read8,  ext_write8,  n8,   blk_logsize, num_iterations);
-    serialize(in9,  bready9,   out9,  ext_read9,  ext_write9,  n9,   blk_logsize, num_iterations);
-    serialize(in10, bready10,   out10, ext_read10, ext_write10, n10, blk_logsize, num_iterations);
-    serialize(in11, bready11,   out11, ext_read11, ext_write11, n11, blk_logsize, num_iterations);
-    serialize(in12, bready12,   out12, ext_read12, ext_write12, n12, blk_logsize, num_iterations);
-    serialize(in13, bready13,   out13, ext_read13, ext_write13, n13, blk_logsize, num_iterations);
-    serialize(in14, bready14,   out14, ext_read14, ext_write14, n14, blk_logsize, num_iterations);
-    serialize(in15, bready15,   out15, ext_read15, ext_write15, n15, blk_logsize, num_iterations);
+    serialize(in8,  out8,  ext_read8,  ext_write8,  n8,  blk_logsize, num_iterations);
+    serialize(in9,  out9,  ext_read9,  ext_write9,  n9,  blk_logsize, num_iterations);
+    serialize(in10, out10, ext_read10, ext_write10, n10, blk_logsize, num_iterations);
+    serialize(in11, out11, ext_read11, ext_write11, n11, blk_logsize, num_iterations);
+    serialize(in12, out12, ext_read12, ext_write12, n12, blk_logsize, num_iterations);
+    serialize(in13, out13, ext_read13, ext_write13, n13, blk_logsize, num_iterations);
+    serialize(in14, out14, ext_read14, ext_write14, n14, blk_logsize, num_iterations);
+    serialize(in15, out15, ext_read15, ext_write15, n15, blk_logsize, num_iterations);
 }
 

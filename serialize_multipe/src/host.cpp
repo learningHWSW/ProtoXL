@@ -50,7 +50,7 @@ struct PEContext {
 
     // Buffers (Raw Pointers)
     u8* in_ptr = nullptr;
-    u8* bready_ptr = nullptr;
+    //u8* bready_ptr = nullptr;
     u8* out_ptr = nullptr;
     u8* ext_fifo_ptr = nullptr;
     
@@ -148,7 +148,7 @@ int main(int argc, char** argv) {
     }
 
 	size_t ext_fifo_bytes = EXT_FIFO_SIZE * 64;
-	size_t max_bready_bytes = ((MAX_BUFFER_SIZE + (1 << BLK_SIZE_LOG) - 1)>>BLK_SIZE_LOG)*16;
+	//size_t max_bready_bytes = ((MAX_BUFFER_SIZE + (1 << BLK_SIZE_LOG) - 1)>>BLK_SIZE_LOG)*16;
 	    
 	std::cout << "\n[Host] Pre-allocating memory and generating headers..." << std::endl;
     for(int p = 0; p < NUM_PES; p++) {
@@ -158,10 +158,10 @@ int main(int argc, char** argv) {
             std::cerr << "Error: Aligned allocation failed for in_ptr on PE " << p << std::endl;
             exit(EXIT_FAILURE);
         }
-		if (posix_memalign((void**)&ctx.bready_ptr, DMA_ALIGNMENT, max_bready_bytes) != 0) {
-            std::cerr << "Error: Aligned allocation failed for bready_ptr on PE " << p << std::endl;
-            exit(EXIT_FAILURE);
-        }
+		//if (posix_memalign((void**)&ctx.bready_ptr, DMA_ALIGNMENT, max_bready_bytes) != 0) {
+        //    std::cerr << "Error: Aligned allocation failed for bready_ptr on PE " << p << std::endl;
+        //    exit(EXIT_FAILURE);
+        //}
 		if (posix_memalign((void**)&ctx.out_ptr, DMA_ALIGNMENT, MAX_BUFFER_SIZE) != 0) {
             std::cerr << "Error: Aligned allocation failed for out_ptr on PE " << p << std::endl;
             exit(EXIT_FAILURE);
@@ -219,7 +219,8 @@ int main(int argc, char** argv) {
 	{
 		size_t blk_num = (pe_ctx[p].valid_size + (1 << BLK_SIZE_LOG) - 1)>>BLK_SIZE_LOG;
 		for(size_t i = 0; i < blk_num; i++ ){
-			pe_ctx[p].bready_ptr[16*i] = 1;			
+			//pe_ctx[p].bready_ptr[16*i] = 1;			
+			pe_ctx[p].in_ptr[pe_ctx[p].valid_size+16*i] = 1;			
 		}
 	}
 
@@ -244,7 +245,7 @@ int main(int argc, char** argv) {
     cl::Kernel krnl(program, "serialize_multipe", &err);
 
     std::vector<cl::Buffer> cl_in_bufs(NUM_PES);
-    std::vector<cl::Buffer> cl_bready_bufs(NUM_PES);
+    //std::vector<cl::Buffer> cl_bready_bufs(NUM_PES);
     std::vector<cl::Buffer> cl_out_bufs(NUM_PES);
     std::vector<cl::Buffer> cl_ext_bufs(NUM_PES);
   
@@ -254,39 +255,40 @@ int main(int argc, char** argv) {
 	u32 blk_logsize = BLK_SIZE_LOG;
 
     for(int p=0; p<NUM_PES; p++) {
-        size_t calc_size = (pe_ctx[p].valid_size + DMA_ALIGNMENT - 1) / DMA_ALIGNMENT * DMA_ALIGNMENT;
+        size_t bready_bytes_raw = ((pe_ctx[p].valid_size + (1 << BLK_SIZE_LOG) - 1) >> BLK_SIZE_LOG) * 16;
+        //size_t bready_bytes_aligned = (bready_bytes_raw + DMA_ALIGNMENT - 1) / DMA_ALIGNMENT * DMA_ALIGNMENT;
+        //size_t bready_bytes = std::max((size_t)DMA_ALIGNMENT, bready_bytes_aligned);
+
+        size_t calc_size = (pe_ctx[p].valid_size + bready_bytes_raw + DMA_ALIGNMENT - 1) / DMA_ALIGNMENT * DMA_ALIGNMENT;
         size_t dma_aligned_transfer_size = std::max((size_t)DMA_ALIGNMENT, calc_size); 
         total_input_load += pe_ctx[p].valid_size;
         size_t out_size_raw = std::max((size_t)(2 * 1024 * 1024), pe_ctx[p].valid_size * 10); 
         size_t out_size = (out_size_raw + DMA_ALIGNMENT - 1) / DMA_ALIGNMENT * DMA_ALIGNMENT;
 
-        size_t bready_bytes_raw = ((pe_ctx[p].valid_size + (1 << BLK_SIZE_LOG) - 1) >> BLK_SIZE_LOG) * 16;
-        size_t bready_bytes_aligned = (bready_bytes_raw + DMA_ALIGNMENT - 1) / DMA_ALIGNMENT * DMA_ALIGNMENT;
-        size_t bready_bytes = std::max((size_t)DMA_ALIGNMENT, bready_bytes_aligned);
 
         cl_in_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, dma_aligned_transfer_size, pe_ctx[p].in_ptr, &err);
-        cl_bready_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bready_bytes, pe_ctx[p].bready_ptr, &err);
+        //cl_bready_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bready_bytes, pe_ctx[p].bready_ptr, &err);
         cl_out_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_WRITE_ONLY, out_size, pe_ctx[p].out_ptr, &err);
         //cl_ext_bufs[p] = cl::Buffer(context, CL_MEM_READ_WRITE, ext_fifo_bytes, nullptr, &err);
         cl_ext_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_WRITE, ext_fifo_bytes, pe_ctx[p].ext_fifo_ptr, &err);
 
-        krnl.setArg(p*5 + 0, cl_in_bufs[p]);  
-        krnl.setArg(p*5 + 1, cl_bready_bufs[p]);  
-        krnl.setArg(p*5 + 2, cl_out_bufs[p]); 
-        krnl.setArg(p*5 + 3, cl_ext_bufs[p]); 
-        krnl.setArg(p*5 + 4, cl_ext_bufs[p]); 
+        krnl.setArg(p*4 + 0, cl_in_bufs[p]);  
+        //krnl.setArg(p*5 + 1, cl_bready_bufs[p]);  
+        krnl.setArg(p*4 + 1, cl_out_bufs[p]); 
+        krnl.setArg(p*4 + 2, cl_ext_bufs[p]); 
+        krnl.setArg(p*4 + 3, cl_ext_bufs[p]); 
 
 		u32 num_fields = (u32)(pe_ctx[p].valid_size / ALIGNMENT);
-        krnl.setArg(NUM_PES * 5 + p, num_fields);
+        krnl.setArg(NUM_PES * 4 + p, num_fields);
     }
-    krnl.setArg(NUM_PES * 6, blk_logsize);
-    krnl.setArg(NUM_PES * 6 + 1, num_iterations);
+    krnl.setArg(NUM_PES * 5, blk_logsize);
+    krnl.setArg(NUM_PES * 5 + 1, num_iterations);
 
     std::cout << "\n[Host] Launching Kernel..." << std::endl;
 
     cl::Event ev_in, ev_krnl, ev_out;
     std::vector<cl::Memory> in_objs(cl_in_bufs.begin(), cl_in_bufs.end());
-    std::vector<cl::Memory> bready_objs(cl_bready_bufs.begin(), cl_bready_bufs.end());
+    //std::vector<cl::Memory> bready_objs(cl_bready_bufs.begin(), cl_bready_bufs.end());
     std::vector<cl::Memory> out_objs(cl_out_bufs.begin(), cl_out_bufs.end());
 	std::vector<cl::Memory> ext_fifo_objs(cl_ext_bufs.begin(), cl_ext_bufs.end());
 
@@ -294,7 +296,7 @@ int main(int argc, char** argv) {
 	q.finish(); // Warning: Do not measure this - only inserted for bug prevention
 
     q.enqueueMigrateMemObjects(in_objs, 0, nullptr, &ev_in);
-    q.enqueueMigrateMemObjects(bready_objs, 0, nullptr, &ev_in);
+    //q.enqueueMigrateMemObjects(bready_objs, 0, nullptr, &ev_in);
     std::vector<cl::Event> wait_krnl = {ev_in};
     q.enqueueTask(krnl, &wait_krnl, &ev_krnl);
     std::vector<cl::Event> wait_out = {ev_krnl};
