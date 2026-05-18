@@ -20,6 +20,529 @@
 #endif
 
 
+class FPGA_Friendly_M12 {
+public:
+    static constexpr uint32_t header_for_f1 = 289U;
+    static constexpr uint32_t header_for_f2 = 1377U;
+    static constexpr uint32_t header_for_f3 = 2305U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+    uint64_t header_f3 = 0;
+
+    FPGA_Friendly_M12() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+        reserve_f3();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int32_t v) {
+        uint64_t h = header_f1;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, bool v) {
+        uint64_t h = header_f2;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 1);
+        c.ptr += 16;
+    }
+    void reserve_f3() {
+        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
+        header_f3 = h;
+    }
+    inline void fill_f3(Cursor& c, int32_t v) {
+        uint64_t h = header_f3;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M16 {
+public:
+    static constexpr uint32_t header_for_f1 = 1569U;
+    static constexpr uint32_t header_for_f2 = 1795U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+
+    FPGA_Friendly_M16() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int32_t v) {
+        uint64_t h = header_f1;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, double v) {
+        uint64_t h = header_f2;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M21 {
+public:
+    static constexpr uint32_t header_for_f1 = 801U;
+    static constexpr uint32_t header_for_f2 = 1121U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+
+    FPGA_Friendly_M21() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int32_t v) {
+        uint64_t h = header_f1;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, bool v) {
+        uint64_t h = header_f2;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 1);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M20 {
+public:
+    static constexpr uint32_t header_for_f1 = 817U;
+    static constexpr uint32_t header_for_f2 = 1283U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+
+    FPGA_Friendly_M20() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int64_t v) {
+        uint64_t h = header_f1;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, uint64_t v) {
+        uint64_t h = header_f2;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M19 {
+public:
+    static constexpr uint32_t header_for_f1 = 267U;
+    static constexpr uint32_t header_for_f2 = 517U;
+    static constexpr uint32_t header_start_f2 = 16777733U;
+    static constexpr uint32_t header_end_f2   = 33554949U;
+    static constexpr uint32_t header_for_f3 = 1585U;
+    static constexpr uint32_t header_for_f4 = 1841U;
+    static constexpr uint32_t header_for_f5 = 2065U;
+    static constexpr uint32_t header_for_f6 = 2353U;
+    static constexpr uint32_t header_for_f7 = 3077U;
+    static constexpr uint32_t header_for_f8 = 3333U;
+    static constexpr uint32_t header_start_f8 = 16780549U;
+    static constexpr uint32_t header_end_f8   = 33557765U;
+
+    uint64_t header_f1 = 0;
+    FPGA_Friendly_M20 shadow_f2;
+    uint64_t header_f3 = 0;
+    uint64_t header_f4 = 0;
+    uint64_t header_f5 = 0;
+    uint64_t header_f6 = 0;
+    uint64_t header_f7 = 0;
+    FPGA_Friendly_M21 shadow_f8;
+
+    FPGA_Friendly_M19() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+        reserve_f3();
+        reserve_f4();
+        reserve_f5();
+        reserve_f6();
+        reserve_f7();
+        reserve_f8();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, uint32_t v) {
+        uint64_t h = header_f1;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+    void reserve_f2() { /* Handled automatically */ }
+    inline void fill_start_f2(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f2, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_f2(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f2, 4);
+        c.ptr += 16;
+    }
+    void reserve_f3() {
+        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
+        header_f3 = h;
+    }
+    inline void fill_f3(Cursor& c, int64_t v) {
+        uint64_t h = header_f3;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+    void reserve_f4() {
+        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
+        header_f4 = h;
+    }
+    inline void fill_f4(Cursor& c, int64_t v) {
+        uint64_t h = header_f4;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+    void reserve_f5() {
+        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
+        header_f5 = h;
+    }
+    inline void fill_f5(Cursor& c, uint64_t v) {
+        uint64_t h = header_f5;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+    void reserve_f6() {
+        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
+        header_f6 = h;
+    }
+    inline void fill_f6(Cursor& c, int64_t v) {
+        uint64_t h = header_f6;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+    void reserve_f7() {
+        uint64_t h = 0; uint32_t id = header_for_f7; std::memcpy(&h, &id, 4);
+        header_f7 = h;
+    }
+    inline void fill_f7(Cursor& c, const std::string& s) {
+        uint64_t h = header_f7;
+        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+        c.ptr += 16;
+        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
+    }
+    void reserve_f8() { /* Handled automatically */ }
+    inline void fill_start_f8(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f8, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_f8(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f8, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M27 {
+public:
+    static constexpr uint32_t header_for_f1 = 1329U;
+    static constexpr uint32_t header_for_f2 = 1569U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+
+    FPGA_Friendly_M27() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int64_t v) {
+        uint64_t h = header_f1;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, int32_t v) {
+        uint64_t h = header_f2;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M10 {
+public:
+    static constexpr uint32_t header_for_f1 = 353U;
+    static constexpr uint32_t header_for_f2 = 545U;
+    static constexpr uint32_t header_for_f3 = 801U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+    uint64_t header_f3 = 0;
+
+    FPGA_Friendly_M10() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+        reserve_f3();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, bool v) {
+        uint64_t h = header_f1;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 1);
+        c.ptr += 16;
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, int32_t v) {
+        uint64_t h = header_f2;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+    void reserve_f3() {
+        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
+        header_f3 = h;
+    }
+    inline void fill_f3(Cursor& c, int32_t v) {
+        uint64_t h = header_f3;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M9 {
+public:
+    static constexpr uint32_t header_for_f1 = 289U;
+    static constexpr uint32_t header_for_f2 = 773U;
+    static constexpr uint32_t header_for_f3 = 1057U;
+    static constexpr uint32_t header_packed_start_f3 = 83887137U;
+    static constexpr uint32_t header_end_f3   = 100664353U;
+    static constexpr uint32_t header_for_f4 = 1541U;
+    static constexpr uint32_t header_start_f4 = 16778757U;
+    static constexpr uint32_t header_end_f4   = 33555973U;
+    static constexpr uint32_t header_for_f5 = 2337U;
+    static constexpr uint32_t header_for_f6 = 2609U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+    std::vector<uint64_t> header_f3;
+    FPGA_Friendly_M10 shadow_f4;
+    uint64_t header_f5 = 0;
+    uint64_t header_f6 = 0;
+
+    FPGA_Friendly_M9() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+        reserve_f4();
+        reserve_f5();
+        reserve_f6();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int32_t v) {
+        uint64_t h = header_f1;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, const std::string& s) {
+        uint64_t h = header_f2;
+        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+        c.ptr += 16;
+        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
+    }
+    void reserve_f3(size_t count) { /* Packed */ }
+    template <typename T>
+    inline void fill_packed_f3(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // 1. Packed Header (16B)
+        uint64_t h = 0; uint32_t id = header_packed_start_f3; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        c.ptr += 16;
+        // 2. Data Chunks [8B + 8B]
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+            c.ptr += 16;
+        }
+        if (i < arr.size()) { 
+            //std::memset(c.ptr, 0, 16);
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            c.ptr += 16;
+        }
+        // 3. End Marker (16B)
+        uint64_t end_h = 0; uint32_t end_id = header_end_f3; std::memcpy(&end_h, &end_id, 4);
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &end_h, 8);
+        c.ptr += 16;
+    }
+    void reserve_f4() { /* Handled automatically */ }
+    inline void fill_start_f4(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f4, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_f4(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f4, 4);
+        c.ptr += 16;
+    }
+    void reserve_f5() {
+        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
+        header_f5 = h;
+    }
+    inline void fill_f5(Cursor& c, int32_t v) {
+        uint64_t h = header_f5;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+    void reserve_f6() {
+        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
+        header_f6 = h;
+    }
+    inline void fill_f6(Cursor& c, int64_t v) {
+        uint64_t h = header_f6;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M30 {
+public:
+    static constexpr uint32_t header_for_f1 = 1073U;
+
+    uint64_t header_f1 = 0;
+
+    FPGA_Friendly_M30() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int64_t v) {
+        uint64_t h = header_f1;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+};
 class FPGA_Friendly_M8 {
 public:
     static constexpr uint32_t header_for_f1 = 305U;
@@ -54,29 +577,6 @@ public:
         //std::memset(c.ptr, 0, 16);
         std::memcpy(c.ptr, &h, 8);
         std::memcpy(c.ptr + 8, &v, 1);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M28 {
-public:
-    static constexpr uint32_t header_for_f1 = 515U;
-
-    uint64_t header_f1 = 0;
-
-    FPGA_Friendly_M28() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, uint64_t v) {
-        uint64_t h = header_f1;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
         c.ptr += 16;
     }
 };
@@ -135,92 +635,38 @@ public:
         c.ptr += 16;
     }
 };
-class FPGA_Friendly_M16 {
+class FPGA_Friendly_M6 {
 public:
-    static constexpr uint32_t header_for_f1 = 1569U;
-    static constexpr uint32_t header_for_f2 = 1795U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-
-    FPGA_Friendly_M16() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, int32_t v) {
-        uint64_t h = header_f1;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, double v) {
-        uint64_t h = header_f2;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M24 {
-public:
-    static constexpr uint32_t header_for_f1 = 259U;
-
-    uint64_t header_f1 = 0;
-
-    FPGA_Friendly_M24() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, uint64_t v) {
-        uint64_t h = header_f1;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M23 {
-public:
-    static constexpr uint32_t header_for_f1 = 289U;
+    static constexpr uint32_t header_for_f1 = 609U;
     static constexpr uint32_t header_for_f2 = 865U;
-    static constexpr uint32_t header_for_f3 = 1297U;
+    static constexpr uint32_t header_for_f3 = 2609U;
+    static constexpr uint32_t header_for_f4 = 3105U;
+    static constexpr uint32_t header_for_f5 = 3345U;
 
     uint64_t header_f1 = 0;
     uint64_t header_f2 = 0;
     uint64_t header_f3 = 0;
+    uint64_t header_f4 = 0;
+    uint64_t header_f5 = 0;
 
-    FPGA_Friendly_M23() { reserve_static_fields(); }
+    FPGA_Friendly_M6() { reserve_static_fields(); }
     void reserve_static_fields() {
         reserve_f1();
         reserve_f2();
         reserve_f3();
+        reserve_f4();
+        reserve_f5();
     }
 
     void reserve_f1() {
         uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
         header_f1 = h;
     }
-    inline void fill_f1(Cursor& c, int32_t v) {
+    inline void fill_f1(Cursor& c, bool v) {
         uint64_t h = header_f1;
         //std::memset(c.ptr, 0, 16);
         std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
+        std::memcpy(c.ptr + 8, &v, 1);
         c.ptr += 16;
     }
     void reserve_f2() {
@@ -233,109 +679,6 @@ public:
         std::memcpy(c.ptr, &h, 8);
         std::memcpy(c.ptr + 8, &v, 1);
         c.ptr += 16;
-    }
-    void reserve_f3() {
-        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
-        header_f3 = h;
-    }
-    inline void fill_f3(Cursor& c, uint64_t v) {
-        uint64_t h = header_f3;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M25 {
-public:
-    static constexpr uint32_t header_for_f1 = 289U;
-
-    uint64_t header_f1 = 0;
-
-    FPGA_Friendly_M25() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, int32_t v) {
-        uint64_t h = header_f1;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M22 {
-public:
-    static constexpr uint32_t header_for_f1 = 801U;
-    static constexpr uint32_t header_for_f2 = 1029U;
-    static constexpr uint32_t header_for_f3 = 1329U;
-    static constexpr uint32_t header_for_f4 = 2053U;
-    static constexpr uint32_t header_start_f4 = 16779269U;
-    static constexpr uint32_t header_end_f4   = 33556485U;
-    static constexpr uint32_t header_for_f5 = 2565U;
-    static constexpr uint32_t header_for_f6 = 2833U;
-    static constexpr uint32_t header_for_f7 = 3077U;
-    static constexpr uint32_t header_start_f7 = 16780293U;
-    static constexpr uint32_t header_end_f7   = 33557509U;
-    static constexpr uint32_t header_for_f8 = 4869U;
-    static constexpr uint32_t header_start_f8 = 16782085U;
-    static constexpr uint32_t header_end_f8   = 33559301U;
-    static constexpr uint32_t header_for_f9 = 5153U;
-    static constexpr uint32_t header_for_f10 = 5409U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-    uint64_t header_f3 = 0;
-    FPGA_Friendly_M23 shadow_f4;
-    uint64_t header_f5 = 0;
-    uint64_t header_f6 = 0;
-    FPGA_Friendly_M24 shadow_f7;
-    FPGA_Friendly_M25 shadow_f8;
-    uint64_t header_f9 = 0;
-    uint64_t header_f10 = 0;
-
-    FPGA_Friendly_M22() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-        reserve_f3();
-        reserve_f4();
-        reserve_f5();
-        reserve_f6();
-        reserve_f7();
-        reserve_f8();
-        reserve_f9();
-        reserve_f10();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, int32_t v) {
-        uint64_t h = header_f1;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, const std::string& s) {
-        uint64_t h = header_f2;
-        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-        c.ptr += 16;
-        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
     }
     void reserve_f3() {
         uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
@@ -348,134 +691,26 @@ public:
         std::memcpy(c.ptr + 8, &v, 8);
         c.ptr += 16;
     }
-    void reserve_f4() { /* Handled automatically */ }
-    inline void fill_start_f4(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f4, 4);
-        c.ptr += 16;
+    void reserve_f4() {
+        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
+        header_f4 = h;
     }
-    inline void fill_end_f4(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f4, 4);
+    inline void fill_f4(Cursor& c, int32_t v) {
+        uint64_t h = header_f4;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
         c.ptr += 16;
     }
     void reserve_f5() {
         uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
         header_f5 = h;
     }
-    inline void fill_f5(Cursor& c, const std::string& s) {
+    inline void fill_f5(Cursor& c, uint64_t v) {
         uint64_t h = header_f5;
-        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-        c.ptr += 16;
-        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
-    }
-    void reserve_f6() {
-        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
-        header_f6 = h;
-    }
-    inline void fill_f6(Cursor& c, uint64_t v) {
-        uint64_t h = header_f6;
         //std::memset(c.ptr, 0, 16);
         std::memcpy(c.ptr, &h, 8);
         std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-    void reserve_f7() { /* Handled automatically */ }
-    inline void fill_start_f7(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f7, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_f7(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f7, 4);
-        c.ptr += 16;
-    }
-    void reserve_f8() { /* Handled automatically */ }
-    inline void fill_start_f8(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f8, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_f8(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f8, 4);
-        c.ptr += 16;
-    }
-    void reserve_f9() {
-        uint64_t h = 0; uint32_t id = header_for_f9; std::memcpy(&h, &id, 4);
-        header_f9 = h;
-    }
-    inline void fill_f9(Cursor& c, int32_t v) {
-        uint64_t h = header_f9;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-    void reserve_f10() {
-        uint64_t h = 0; uint32_t id = header_for_f10; std::memcpy(&h, &id, 4);
-        header_f10 = h;
-    }
-    inline void fill_f10(Cursor& c, int32_t v) {
-        uint64_t h = header_f10;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M12 {
-public:
-    static constexpr uint32_t header_for_f1 = 289U;
-    static constexpr uint32_t header_for_f2 = 1377U;
-    static constexpr uint32_t header_for_f3 = 2305U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-    uint64_t header_f3 = 0;
-
-    FPGA_Friendly_M12() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-        reserve_f3();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, int32_t v) {
-        uint64_t h = header_f1;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, bool v) {
-        uint64_t h = header_f2;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 1);
-        c.ptr += 16;
-    }
-    void reserve_f3() {
-        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
-        header_f3 = h;
-    }
-    inline void fill_f3(Cursor& c, int32_t v) {
-        uint64_t h = header_f3;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
         c.ptr += 16;
     }
 };
@@ -588,6 +823,356 @@ public:
     }
     inline void fill_f7(Cursor& c, const std::string& s) {
         uint64_t h = header_f7;
+        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+        c.ptr += 16;
+        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
+    }
+};
+class FPGA_Friendly_M18 {
+public:
+    static constexpr uint32_t header_for_f1 = 261U;
+    static constexpr uint32_t header_for_f2 = 561U;
+    static constexpr uint32_t header_for_f3 = 801U;
+    static constexpr uint32_t header_for_f4 = 1029U;
+    static constexpr uint32_t header_for_f5 = 1329U;
+    static constexpr uint32_t header_for_f6 = 1569U;
+    static constexpr uint32_t header_for_f7 = 1825U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+    uint64_t header_f3 = 0;
+    uint64_t header_f4 = 0;
+    uint64_t header_f5 = 0;
+    uint64_t header_f6 = 0;
+    uint64_t header_f7 = 0;
+
+    FPGA_Friendly_M18() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+        reserve_f3();
+        reserve_f4();
+        reserve_f5();
+        reserve_f6();
+        reserve_f7();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, const std::string& s) {
+        uint64_t h = header_f1;
+        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+        c.ptr += 16;
+        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, int64_t v) {
+        uint64_t h = header_f2;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+    void reserve_f3() {
+        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
+        header_f3 = h;
+    }
+    inline void fill_f3(Cursor& c, int32_t v) {
+        uint64_t h = header_f3;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+    void reserve_f4() {
+        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
+        header_f4 = h;
+    }
+    inline void fill_f4(Cursor& c, const std::string& s) {
+        uint64_t h = header_f4;
+        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+        c.ptr += 16;
+        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
+    }
+    void reserve_f5() {
+        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
+        header_f5 = h;
+    }
+    inline void fill_f5(Cursor& c, int64_t v) {
+        uint64_t h = header_f5;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+    void reserve_f6() {
+        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
+        header_f6 = h;
+    }
+    inline void fill_f6(Cursor& c, int32_t v) {
+        uint64_t h = header_f6;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+    void reserve_f7() {
+        uint64_t h = 0; uint32_t id = header_for_f7; std::memcpy(&h, &id, 4);
+        header_f7 = h;
+    }
+    inline void fill_f7(Cursor& c, int32_t v) {
+        uint64_t h = header_f7;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M17 {
+public:
+    static constexpr uint32_t header_for_f1 = 261U;
+    static constexpr uint32_t header_start_f1 = 16777477U;
+    static constexpr uint32_t header_end_f1   = 33554693U;
+    static constexpr uint32_t header_for_f2 = 1057U;
+    static constexpr uint32_t header_packed_start_f2 = 83887137U;
+    static constexpr uint32_t header_end_f2   = 100664353U;
+    static constexpr uint32_t header_for_f3 = 1585U;
+    static constexpr uint32_t header_for_f4 = 1795U;
+    static constexpr uint32_t header_for_f5 = 2565U;
+    static constexpr uint32_t header_for_f6 = 2865U;
+    static constexpr uint32_t header_for_f7 = 3077U;
+    static constexpr uint32_t header_for_f8 = 3617U;
+    static constexpr uint32_t header_packed_start_f8 = 83889697U;
+    static constexpr uint32_t header_end_f8   = 100666913U;
+    static constexpr uint32_t header_for_f9 = 4145U;
+    static constexpr uint32_t header_for_f10 = 4357U;
+    static constexpr uint32_t header_for_f11 = 4641U;
+    static constexpr uint32_t header_for_f12 = 5125U;
+
+    FPGA_Friendly_M18 shadow_f1;
+    std::vector<uint64_t> header_f2;
+    uint64_t header_f3 = 0;
+    uint64_t header_f4 = 0;
+    uint64_t header_f5 = 0;
+    uint64_t header_f6 = 0;
+    uint64_t header_f7 = 0;
+    std::vector<uint64_t> header_f8;
+    uint64_t header_f9 = 0;
+    uint64_t header_f10 = 0;
+    uint64_t header_f11 = 0;
+    uint64_t header_f12 = 0;
+
+    FPGA_Friendly_M17() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f3();
+        reserve_f4();
+        reserve_f5();
+        reserve_f6();
+        reserve_f7();
+        reserve_f9();
+        reserve_f10();
+        reserve_f11();
+        reserve_f12();
+    }
+
+    void reserve_f1() { /* Handled automatically */ }
+    inline void fill_start_f1(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f1, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_f1(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f1, 4);
+        c.ptr += 16;
+    }
+    void reserve_f2(size_t count) { /* Packed */ }
+    template <typename T>
+    inline void fill_packed_f2(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // 1. Packed Header (16B)
+        uint64_t h = 0; uint32_t id = header_packed_start_f2; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        c.ptr += 16;
+        // 2. Data Chunks [8B + 8B]
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+            c.ptr += 16;
+        }
+        if (i < arr.size()) { 
+            //std::memset(c.ptr, 0, 16);
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            c.ptr += 16;
+        }
+        // 3. End Marker (16B)
+        uint64_t end_h = 0; uint32_t end_id = header_end_f2; std::memcpy(&end_h, &end_id, 4);
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &end_h, 8);
+        c.ptr += 16;
+    }
+    void reserve_f3() {
+        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
+        header_f3 = h;
+    }
+    inline void fill_f3(Cursor& c, int64_t v) {
+        uint64_t h = header_f3;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+    void reserve_f4() {
+        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
+        header_f4 = h;
+    }
+    inline void fill_f4(Cursor& c, double v) {
+        uint64_t h = header_f4;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+    void reserve_f5() {
+        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
+        header_f5 = h;
+    }
+    inline void fill_f5(Cursor& c, const std::string& s) {
+        uint64_t h = header_f5;
+        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+        c.ptr += 16;
+        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
+    }
+    void reserve_f6() {
+        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
+        header_f6 = h;
+    }
+    inline void fill_f6(Cursor& c, int64_t v) {
+        uint64_t h = header_f6;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+    void reserve_f7() {
+        uint64_t h = 0; uint32_t id = header_for_f7; std::memcpy(&h, &id, 4);
+        header_f7 = h;
+    }
+    inline void fill_f7(Cursor& c, const std::string& s) {
+        uint64_t h = header_f7;
+        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+        c.ptr += 16;
+        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
+    }
+    void reserve_f8(size_t count) { /* Packed */ }
+    template <typename T>
+    inline void fill_packed_f8(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // 1. Packed Header (16B)
+        uint64_t h = 0; uint32_t id = header_packed_start_f8; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        c.ptr += 16;
+        // 2. Data Chunks [8B + 8B]
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+            c.ptr += 16;
+        }
+        if (i < arr.size()) { 
+            //std::memset(c.ptr, 0, 16);
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            c.ptr += 16;
+        }
+        // 3. End Marker (16B)
+        uint64_t end_h = 0; uint32_t end_id = header_end_f8; std::memcpy(&end_h, &end_id, 4);
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &end_h, 8);
+        c.ptr += 16;
+    }
+    void reserve_f9() {
+        uint64_t h = 0; uint32_t id = header_for_f9; std::memcpy(&h, &id, 4);
+        header_f9 = h;
+    }
+    inline void fill_f9(Cursor& c, int64_t v) {
+        uint64_t h = header_f9;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+    void reserve_f10() {
+        uint64_t h = 0; uint32_t id = header_for_f10; std::memcpy(&h, &id, 4);
+        header_f10 = h;
+    }
+    inline void fill_f10(Cursor& c, const std::string& s) {
+        uint64_t h = header_f10;
+        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+        c.ptr += 16;
+        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
+    }
+    void reserve_f11() {
+        uint64_t h = 0; uint32_t id = header_for_f11; std::memcpy(&h, &id, 4);
+        header_f11 = h;
+    }
+    inline void fill_f11(Cursor& c, int32_t v) {
+        uint64_t h = header_f11;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+    void reserve_f12() {
+        uint64_t h = 0; uint32_t id = header_for_f12; std::memcpy(&h, &id, 4);
+        header_f12 = h;
+    }
+    inline void fill_f12(Cursor& c, const std::string& s) {
+        uint64_t h = header_f12;
         size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
         //std::memset(c.ptr, 0, 16);
         std::memcpy(c.ptr, &h, 8);
@@ -785,160 +1370,67 @@ public:
         if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
     }
 };
-class FPGA_Friendly_M30 {
-public:
-    static constexpr uint32_t header_for_f1 = 1073U;
-
-    uint64_t header_f1 = 0;
-
-    FPGA_Friendly_M30() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, int64_t v) {
-        uint64_t h = header_f1;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M29 {
-public:
-    static constexpr uint32_t header_for_f1 = 305U;
-    static constexpr uint32_t header_for_f2 = 801U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-
-    FPGA_Friendly_M29() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, int64_t v) {
-        uint64_t h = header_f1;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, int32_t v) {
-        uint64_t h = header_f2;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M27 {
-public:
-    static constexpr uint32_t header_for_f1 = 1329U;
-    static constexpr uint32_t header_for_f2 = 1569U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-
-    FPGA_Friendly_M27() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, int64_t v) {
-        uint64_t h = header_f1;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, int32_t v) {
-        uint64_t h = header_f2;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M26 {
+class FPGA_Friendly_M25 {
 public:
     static constexpr uint32_t header_for_f1 = 289U;
-    static constexpr uint32_t header_for_f2 = 1283U;
-    static constexpr uint32_t header_for_f3 = 1569U;
-    static constexpr uint32_t header_for_f4 = 1841U;
-    static constexpr uint32_t header_for_f5 = 2821U;
-    static constexpr uint32_t header_start_f5 = 16780037U;
-    static constexpr uint32_t header_end_f5   = 33557253U;
-    static constexpr uint32_t header_for_f6 = 3077U;
-    static constexpr uint32_t header_for_f7 = 3333U;
-    static constexpr uint32_t header_start_f7 = 16780549U;
-    static constexpr uint32_t header_end_f7   = 33557765U;
-    static constexpr uint32_t header_for_f8 = 3681U;
-    static constexpr uint32_t header_for_f9 = 3845U;
-    static constexpr uint32_t header_start_f9 = 16781061U;
-    static constexpr uint32_t header_end_f9   = 33558277U;
-    static constexpr uint32_t header_for_f10 = 4129U;
-    static constexpr uint32_t header_for_f11 = 4401U;
-    static constexpr uint32_t header_for_f12 = 4611U;
-    static constexpr uint32_t header_for_f13 = 4869U;
-    static constexpr uint32_t header_start_f13 = 16782085U;
-    static constexpr uint32_t header_end_f13   = 33559301U;
-    static constexpr uint32_t header_for_f14 = 5153U;
-    static constexpr uint32_t header_packed_start_f14 = 16782383U;
-    static constexpr uint32_t header_end_f14   = 33559599U;
+
+    uint64_t header_f1 = 0;
+
+    FPGA_Friendly_M25() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int32_t v) {
+        uint64_t h = header_f1;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M24 {
+public:
+    static constexpr uint32_t header_for_f1 = 259U;
+
+    uint64_t header_f1 = 0;
+
+    FPGA_Friendly_M24() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, uint64_t v) {
+        uint64_t h = header_f1;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M23 {
+public:
+    static constexpr uint32_t header_for_f1 = 289U;
+    static constexpr uint32_t header_for_f2 = 865U;
+    static constexpr uint32_t header_for_f3 = 1297U;
 
     uint64_t header_f1 = 0;
     uint64_t header_f2 = 0;
     uint64_t header_f3 = 0;
-    uint64_t header_f4 = 0;
-    FPGA_Friendly_M27 shadow_f5;
-    uint64_t header_f6 = 0;
-    FPGA_Friendly_M28 shadow_f7;
-    uint64_t header_f8 = 0;
-    FPGA_Friendly_M29 shadow_f9;
-    uint64_t header_f10 = 0;
-    uint64_t header_f11 = 0;
-    uint64_t header_f12 = 0;
-    FPGA_Friendly_M30 shadow_f13;
-    std::vector<uint64_t> header_f14;
 
-    FPGA_Friendly_M26() { reserve_static_fields(); }
+    FPGA_Friendly_M23() { reserve_static_fields(); }
     void reserve_static_fields() {
         reserve_f1();
         reserve_f2();
         reserve_f3();
-        reserve_f4();
-        reserve_f5();
-        reserve_f6();
-        reserve_f7();
-        reserve_f8();
-        reserve_f9();
-        reserve_f10();
-        reserve_f11();
-        reserve_f12();
-        reserve_f13();
     }
 
     void reserve_f1() {
@@ -956,58 +1448,138 @@ public:
         uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
         header_f2 = h;
     }
-    inline void fill_f2(Cursor& c, double v) {
+    inline void fill_f2(Cursor& c, bool v) {
         uint64_t h = header_f2;
         //std::memset(c.ptr, 0, 16);
         std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
+        std::memcpy(c.ptr + 8, &v, 1);
         c.ptr += 16;
     }
     void reserve_f3() {
         uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
         header_f3 = h;
     }
-    inline void fill_f3(Cursor& c, int32_t v) {
+    inline void fill_f3(Cursor& c, uint64_t v) {
         uint64_t h = header_f3;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-    void reserve_f4() {
-        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
-        header_f4 = h;
-    }
-    inline void fill_f4(Cursor& c, int64_t v) {
-        uint64_t h = header_f4;
         //std::memset(c.ptr, 0, 16);
         std::memcpy(c.ptr, &h, 8);
         std::memcpy(c.ptr + 8, &v, 8);
         c.ptr += 16;
     }
-    void reserve_f5() { /* Handled automatically */ }
-    inline void fill_start_f5(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f5, 4);
+};
+class FPGA_Friendly_M22 {
+public:
+    static constexpr uint32_t header_for_f1 = 801U;
+    static constexpr uint32_t header_for_f2 = 1029U;
+    static constexpr uint32_t header_for_f3 = 1329U;
+    static constexpr uint32_t header_for_f4 = 2053U;
+    static constexpr uint32_t header_start_f4 = 16779269U;
+    static constexpr uint32_t header_end_f4   = 33556485U;
+    static constexpr uint32_t header_for_f5 = 2565U;
+    static constexpr uint32_t header_for_f6 = 2833U;
+    static constexpr uint32_t header_for_f7 = 3077U;
+    static constexpr uint32_t header_start_f7 = 16780293U;
+    static constexpr uint32_t header_end_f7   = 33557509U;
+    static constexpr uint32_t header_for_f8 = 4869U;
+    static constexpr uint32_t header_start_f8 = 16782085U;
+    static constexpr uint32_t header_end_f8   = 33559301U;
+    static constexpr uint32_t header_for_f9 = 5153U;
+    static constexpr uint32_t header_for_f10 = 5409U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+    uint64_t header_f3 = 0;
+    FPGA_Friendly_M23 shadow_f4;
+    uint64_t header_f5 = 0;
+    uint64_t header_f6 = 0;
+    FPGA_Friendly_M24 shadow_f7;
+    FPGA_Friendly_M25 shadow_f8;
+    uint64_t header_f9 = 0;
+    uint64_t header_f10 = 0;
+
+    FPGA_Friendly_M22() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+        reserve_f3();
+        reserve_f4();
+        reserve_f5();
+        reserve_f6();
+        reserve_f7();
+        reserve_f8();
+        reserve_f9();
+        reserve_f10();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int32_t v) {
+        uint64_t h = header_f1;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
         c.ptr += 16;
     }
-    inline void fill_end_f5(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f5, 4);
-        c.ptr += 16;
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
     }
-    void reserve_f6() {
-        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
-        header_f6 = h;
-    }
-    inline void fill_f6(Cursor& c, const std::string& s) {
-        uint64_t h = header_f6;
+    inline void fill_f2(Cursor& c, const std::string& s) {
+        uint64_t h = header_f2;
         size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
         //std::memset(c.ptr, 0, 16);
         std::memcpy(c.ptr, &h, 8);
         uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
         c.ptr += 16;
         if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
+    }
+    void reserve_f3() {
+        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
+        header_f3 = h;
+    }
+    inline void fill_f3(Cursor& c, int64_t v) {
+        uint64_t h = header_f3;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+    void reserve_f4() { /* Handled automatically */ }
+    inline void fill_start_f4(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f4, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_f4(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f4, 4);
+        c.ptr += 16;
+    }
+    void reserve_f5() {
+        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
+        header_f5 = h;
+    }
+    inline void fill_f5(Cursor& c, const std::string& s) {
+        uint64_t h = header_f5;
+        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+        c.ptr += 16;
+        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
+    }
+    void reserve_f6() {
+        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
+        header_f6 = h;
+    }
+    inline void fill_f6(Cursor& c, uint64_t v) {
+        uint64_t h = header_f6;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
     }
     void reserve_f7() { /* Handled automatically */ }
     inline void fill_start_f7(Cursor& c) {
@@ -1020,26 +1592,26 @@ public:
         std::memcpy(c.ptr, &header_end_f7, 4);
         c.ptr += 16;
     }
-    void reserve_f8() {
-        uint64_t h = 0; uint32_t id = header_for_f8; std::memcpy(&h, &id, 4);
-        header_f8 = h;
+    void reserve_f8() { /* Handled automatically */ }
+    inline void fill_start_f8(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f8, 4);
+        c.ptr += 16;
     }
-    inline void fill_f8(Cursor& c, bool v) {
-        uint64_t h = header_f8;
+    inline void fill_end_f8(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f8, 4);
+        c.ptr += 16;
+    }
+    void reserve_f9() {
+        uint64_t h = 0; uint32_t id = header_for_f9; std::memcpy(&h, &id, 4);
+        header_f9 = h;
+    }
+    inline void fill_f9(Cursor& c, int32_t v) {
+        uint64_t h = header_f9;
         //std::memset(c.ptr, 0, 16);
         std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 1);
-        c.ptr += 16;
-    }
-    void reserve_f9() { /* Handled automatically */ }
-    inline void fill_start_f9(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f9, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_f9(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f9, 4);
+        std::memcpy(c.ptr + 8, &v, 4);
         c.ptr += 16;
     }
     void reserve_f10() {
@@ -1053,73 +1625,27 @@ public:
         std::memcpy(c.ptr + 8, &v, 4);
         c.ptr += 16;
     }
-    void reserve_f11() {
-        uint64_t h = 0; uint32_t id = header_for_f11; std::memcpy(&h, &id, 4);
-        header_f11 = h;
+};
+class FPGA_Friendly_M28 {
+public:
+    static constexpr uint32_t header_for_f1 = 515U;
+
+    uint64_t header_f1 = 0;
+
+    FPGA_Friendly_M28() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
     }
-    inline void fill_f11(Cursor& c, int64_t v) {
-        uint64_t h = header_f11;
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, uint64_t v) {
+        uint64_t h = header_f1;
         //std::memset(c.ptr, 0, 16);
         std::memcpy(c.ptr, &h, 8);
         std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-    void reserve_f12() {
-        uint64_t h = 0; uint32_t id = header_for_f12; std::memcpy(&h, &id, 4);
-        header_f12 = h;
-    }
-    inline void fill_f12(Cursor& c, double v) {
-        uint64_t h = header_f12;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-    void reserve_f13() { /* Handled automatically */ }
-    inline void fill_start_f13(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f13, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_f13(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f13, 4);
-        c.ptr += 16;
-    }
-    void reserve_f14(size_t count) { /* Packed */ }
-    template <typename T>
-    inline void fill_packed_f14(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // 1. Packed Header (16B)
-        uint64_t h = 0; uint32_t id = header_packed_start_f14; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        c.ptr += 16;
-        // 2. Data Chunks [8B + 8B]
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-            c.ptr += 16;
-        }
-        if (i < arr.size()) { 
-            //std::memset(c.ptr, 0, 16);
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            c.ptr += 16;
-        }
-        // 3. End Marker (16B)
-        uint64_t end_h = 0; uint32_t end_id = header_end_f14; std::memcpy(&end_h, &end_id, 4);
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &end_h, 8);
         c.ptr += 16;
     }
 };
@@ -1363,11 +1889,486 @@ public:
         c.ptr += 16;
     }
 };
+class FPGA_Friendly_M15 {
+public:
+    static constexpr uint32_t header_for_f1 = 529U;
+    static constexpr uint32_t header_packed_start_f1 = 83886609U;
+    static constexpr uint32_t header_end_f1   = 100663825U;
+
+    std::vector<uint64_t> header_f1;
+
+    FPGA_Friendly_M15() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_f1(size_t count) { /* Packed */ }
+    template <typename T>
+    inline void fill_packed_f1(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // 1. Packed Header (16B)
+        uint64_t h = 0; uint32_t id = header_packed_start_f1; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        c.ptr += 16;
+        // 2. Data Chunks [8B + 8B]
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            uint64_t tmp_a = static_cast<uint64_t>(arr[i]);
+            uint64_t tmp_b = static_cast<uint64_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(uint64_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(uint64_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+            c.ptr += 16;
+        }
+        if (i < arr.size()) { 
+            //std::memset(c.ptr, 0, 16);
+            uint64_t val_a = 0;
+            uint64_t tmp_a = static_cast<uint64_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(uint64_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            c.ptr += 16;
+        }
+        // 3. End Marker (16B)
+        uint64_t end_h = 0; uint32_t end_id = header_end_f1; std::memcpy(&end_h, &end_id, 4);
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &end_h, 8);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M14 {
+public:
+    static constexpr uint32_t header_for_f1 = 261U;
+    static constexpr uint32_t header_start_f1 = 16777477U;
+    static constexpr uint32_t header_end_f1   = 33554693U;
+    static constexpr uint32_t header_for_f2 = 545U;
+    static constexpr uint32_t header_packed_start_f2 = 83886625U;
+    static constexpr uint32_t header_end_f2   = 100663841U;
+    static constexpr uint32_t header_for_f3 = 1029U;
+    static constexpr uint32_t header_start_f3 = 16778245U;
+    static constexpr uint32_t header_end_f3   = 33555461U;
+    static constexpr uint32_t header_for_f4 = 1285U;
+    static constexpr uint32_t header_for_f5 = 1841U;
+
+    FPGA_Friendly_M15 shadow_f1;
+    std::vector<uint64_t> header_f2;
+    FPGA_Friendly_M16 shadow_f3;
+    uint64_t header_f4 = 0;
+    uint64_t header_f5 = 0;
+
+    FPGA_Friendly_M14() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f3();
+        reserve_f4();
+        reserve_f5();
+    }
+
+    void reserve_f1() { /* Handled automatically */ }
+    inline void fill_start_f1(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f1, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_f1(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f1, 4);
+        c.ptr += 16;
+    }
+    void reserve_f2(size_t count) { /* Packed */ }
+    template <typename T>
+    inline void fill_packed_f2(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // 1. Packed Header (16B)
+        uint64_t h = 0; uint32_t id = header_packed_start_f2; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        c.ptr += 16;
+        // 2. Data Chunks [8B + 8B]
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+            c.ptr += 16;
+        }
+        if (i < arr.size()) { 
+            //std::memset(c.ptr, 0, 16);
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            c.ptr += 16;
+        }
+        // 3. End Marker (16B)
+        uint64_t end_h = 0; uint32_t end_id = header_end_f2; std::memcpy(&end_h, &end_id, 4);
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &end_h, 8);
+        c.ptr += 16;
+    }
+    void reserve_f3() { /* Handled automatically */ }
+    inline void fill_start_f3(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f3, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_f3(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f3, 4);
+        c.ptr += 16;
+    }
+    void reserve_f4() {
+        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
+        header_f4 = h;
+    }
+    inline void fill_f4(Cursor& c, const std::string& s) {
+        uint64_t h = header_f4;
+        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+        c.ptr += 16;
+        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
+    }
+    void reserve_f5() {
+        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
+        header_f5 = h;
+    }
+    inline void fill_f5(Cursor& c, int64_t v) {
+        uint64_t h = header_f5;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M29 {
+public:
+    static constexpr uint32_t header_for_f1 = 305U;
+    static constexpr uint32_t header_for_f2 = 801U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+
+    FPGA_Friendly_M29() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int64_t v) {
+        uint64_t h = header_f1;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, int32_t v) {
+        uint64_t h = header_f2;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M26 {
+public:
+    static constexpr uint32_t header_for_f1 = 289U;
+    static constexpr uint32_t header_for_f2 = 1283U;
+    static constexpr uint32_t header_for_f3 = 1569U;
+    static constexpr uint32_t header_for_f4 = 1841U;
+    static constexpr uint32_t header_for_f5 = 2821U;
+    static constexpr uint32_t header_start_f5 = 16780037U;
+    static constexpr uint32_t header_end_f5   = 33557253U;
+    static constexpr uint32_t header_for_f6 = 3077U;
+    static constexpr uint32_t header_for_f7 = 3333U;
+    static constexpr uint32_t header_start_f7 = 16780549U;
+    static constexpr uint32_t header_end_f7   = 33557765U;
+    static constexpr uint32_t header_for_f8 = 3681U;
+    static constexpr uint32_t header_for_f9 = 3845U;
+    static constexpr uint32_t header_start_f9 = 16781061U;
+    static constexpr uint32_t header_end_f9   = 33558277U;
+    static constexpr uint32_t header_for_f10 = 4129U;
+    static constexpr uint32_t header_for_f11 = 4401U;
+    static constexpr uint32_t header_for_f12 = 4611U;
+    static constexpr uint32_t header_for_f13 = 4869U;
+    static constexpr uint32_t header_start_f13 = 16782085U;
+    static constexpr uint32_t header_end_f13   = 33559301U;
+    static constexpr uint32_t header_for_f14 = 5153U;
+    static constexpr uint32_t header_packed_start_f14 = 83891233U;
+    static constexpr uint32_t header_end_f14   = 100668449U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+    uint64_t header_f3 = 0;
+    uint64_t header_f4 = 0;
+    FPGA_Friendly_M27 shadow_f5;
+    uint64_t header_f6 = 0;
+    FPGA_Friendly_M28 shadow_f7;
+    uint64_t header_f8 = 0;
+    FPGA_Friendly_M29 shadow_f9;
+    uint64_t header_f10 = 0;
+    uint64_t header_f11 = 0;
+    uint64_t header_f12 = 0;
+    FPGA_Friendly_M30 shadow_f13;
+    std::vector<uint64_t> header_f14;
+
+    FPGA_Friendly_M26() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+        reserve_f3();
+        reserve_f4();
+        reserve_f5();
+        reserve_f6();
+        reserve_f7();
+        reserve_f8();
+        reserve_f9();
+        reserve_f10();
+        reserve_f11();
+        reserve_f12();
+        reserve_f13();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int32_t v) {
+        uint64_t h = header_f1;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, double v) {
+        uint64_t h = header_f2;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+    void reserve_f3() {
+        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
+        header_f3 = h;
+    }
+    inline void fill_f3(Cursor& c, int32_t v) {
+        uint64_t h = header_f3;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+    void reserve_f4() {
+        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
+        header_f4 = h;
+    }
+    inline void fill_f4(Cursor& c, int64_t v) {
+        uint64_t h = header_f4;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+    void reserve_f5() { /* Handled automatically */ }
+    inline void fill_start_f5(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f5, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_f5(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f5, 4);
+        c.ptr += 16;
+    }
+    void reserve_f6() {
+        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
+        header_f6 = h;
+    }
+    inline void fill_f6(Cursor& c, const std::string& s) {
+        uint64_t h = header_f6;
+        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+        c.ptr += 16;
+        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
+    }
+    void reserve_f7() { /* Handled automatically */ }
+    inline void fill_start_f7(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f7, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_f7(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f7, 4);
+        c.ptr += 16;
+    }
+    void reserve_f8() {
+        uint64_t h = 0; uint32_t id = header_for_f8; std::memcpy(&h, &id, 4);
+        header_f8 = h;
+    }
+    inline void fill_f8(Cursor& c, bool v) {
+        uint64_t h = header_f8;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 1);
+        c.ptr += 16;
+    }
+    void reserve_f9() { /* Handled automatically */ }
+    inline void fill_start_f9(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f9, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_f9(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f9, 4);
+        c.ptr += 16;
+    }
+    void reserve_f10() {
+        uint64_t h = 0; uint32_t id = header_for_f10; std::memcpy(&h, &id, 4);
+        header_f10 = h;
+    }
+    inline void fill_f10(Cursor& c, int32_t v) {
+        uint64_t h = header_f10;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+    void reserve_f11() {
+        uint64_t h = 0; uint32_t id = header_for_f11; std::memcpy(&h, &id, 4);
+        header_f11 = h;
+    }
+    inline void fill_f11(Cursor& c, int64_t v) {
+        uint64_t h = header_f11;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+    void reserve_f12() {
+        uint64_t h = 0; uint32_t id = header_for_f12; std::memcpy(&h, &id, 4);
+        header_f12 = h;
+    }
+    inline void fill_f12(Cursor& c, double v) {
+        uint64_t h = header_f12;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+    void reserve_f13() { /* Handled automatically */ }
+    inline void fill_start_f13(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f13, 4);
+        c.ptr += 16;
+    }
+    inline void fill_end_f13(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f13, 4);
+        c.ptr += 16;
+    }
+    void reserve_f14(size_t count) { /* Packed */ }
+    template <typename T>
+    inline void fill_packed_f14(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // 1. Packed Header (16B)
+        uint64_t h = 0; uint32_t id = header_packed_start_f14; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        c.ptr += 16;
+        // 2. Data Chunks [8B + 8B]
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+            c.ptr += 16;
+        }
+        if (i < arr.size()) { 
+            //std::memset(c.ptr, 0, 16);
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            c.ptr += 16;
+        }
+        // 3. End Marker (16B)
+        uint64_t end_h = 0; uint32_t end_id = header_end_f14; std::memcpy(&end_h, &end_id, 4);
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &end_h, 8);
+        c.ptr += 16;
+    }
+};
+class FPGA_Friendly_M4 {
+public:
+    static constexpr uint32_t header_for_f1 = 289U;
+    static constexpr uint32_t header_for_f2 = 529U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+
+    FPGA_Friendly_M4() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int32_t v) {
+        uint64_t h = header_f1;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+        c.ptr += 16;
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, uint64_t v) {
+        uint64_t h = header_f2;
+        //std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+        c.ptr += 16;
+    }
+};
 class FPGA_Friendly_M5 {
 public:
     static constexpr uint32_t header_for_f1 = 1313U;
-    static constexpr uint32_t header_packed_start_f1 = 16778543U;
-    static constexpr uint32_t header_end_f1   = 33555759U;
+    static constexpr uint32_t header_packed_start_f1 = 83887393U;
+    static constexpr uint32_t header_end_f1   = 100664609U;
     static constexpr uint32_t header_for_f2 = 1569U;
 
     std::vector<uint64_t> header_f1;
@@ -1423,896 +2424,6 @@ public:
         //std::memset(c.ptr, 0, 16);
         std::memcpy(c.ptr, &h, 8);
         std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M10 {
-public:
-    static constexpr uint32_t header_for_f1 = 353U;
-    static constexpr uint32_t header_for_f2 = 545U;
-    static constexpr uint32_t header_for_f3 = 801U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-    uint64_t header_f3 = 0;
-
-    FPGA_Friendly_M10() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-        reserve_f3();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, bool v) {
-        uint64_t h = header_f1;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 1);
-        c.ptr += 16;
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, int32_t v) {
-        uint64_t h = header_f2;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-    void reserve_f3() {
-        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
-        header_f3 = h;
-    }
-    inline void fill_f3(Cursor& c, int32_t v) {
-        uint64_t h = header_f3;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M9 {
-public:
-    static constexpr uint32_t header_for_f1 = 289U;
-    static constexpr uint32_t header_for_f2 = 773U;
-    static constexpr uint32_t header_for_f3 = 1057U;
-    static constexpr uint32_t header_packed_start_f3 = 16778287U;
-    static constexpr uint32_t header_end_f3   = 33555503U;
-    static constexpr uint32_t header_for_f4 = 1541U;
-    static constexpr uint32_t header_start_f4 = 16778757U;
-    static constexpr uint32_t header_end_f4   = 33555973U;
-    static constexpr uint32_t header_for_f5 = 2337U;
-    static constexpr uint32_t header_for_f6 = 2609U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-    std::vector<uint64_t> header_f3;
-    FPGA_Friendly_M10 shadow_f4;
-    uint64_t header_f5 = 0;
-    uint64_t header_f6 = 0;
-
-    FPGA_Friendly_M9() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-        reserve_f4();
-        reserve_f5();
-        reserve_f6();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, int32_t v) {
-        uint64_t h = header_f1;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, const std::string& s) {
-        uint64_t h = header_f2;
-        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-        c.ptr += 16;
-        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
-    }
-    void reserve_f3(size_t count) { /* Packed */ }
-    template <typename T>
-    inline void fill_packed_f3(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // 1. Packed Header (16B)
-        uint64_t h = 0; uint32_t id = header_packed_start_f3; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        c.ptr += 16;
-        // 2. Data Chunks [8B + 8B]
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-            c.ptr += 16;
-        }
-        if (i < arr.size()) { 
-            //std::memset(c.ptr, 0, 16);
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            c.ptr += 16;
-        }
-        // 3. End Marker (16B)
-        uint64_t end_h = 0; uint32_t end_id = header_end_f3; std::memcpy(&end_h, &end_id, 4);
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &end_h, 8);
-        c.ptr += 16;
-    }
-    void reserve_f4() { /* Handled automatically */ }
-    inline void fill_start_f4(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f4, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_f4(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f4, 4);
-        c.ptr += 16;
-    }
-    void reserve_f5() {
-        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
-        header_f5 = h;
-    }
-    inline void fill_f5(Cursor& c, int32_t v) {
-        uint64_t h = header_f5;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-    void reserve_f6() {
-        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
-        header_f6 = h;
-    }
-    inline void fill_f6(Cursor& c, int64_t v) {
-        uint64_t h = header_f6;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M21 {
-public:
-    static constexpr uint32_t header_for_f1 = 801U;
-    static constexpr uint32_t header_for_f2 = 1121U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-
-    FPGA_Friendly_M21() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, int32_t v) {
-        uint64_t h = header_f1;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, bool v) {
-        uint64_t h = header_f2;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 1);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M20 {
-public:
-    static constexpr uint32_t header_for_f1 = 817U;
-    static constexpr uint32_t header_for_f2 = 1283U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-
-    FPGA_Friendly_M20() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, int64_t v) {
-        uint64_t h = header_f1;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, uint64_t v) {
-        uint64_t h = header_f2;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M19 {
-public:
-    static constexpr uint32_t header_for_f1 = 267U;
-    static constexpr uint32_t header_for_f2 = 517U;
-    static constexpr uint32_t header_start_f2 = 16777733U;
-    static constexpr uint32_t header_end_f2   = 33554949U;
-    static constexpr uint32_t header_for_f3 = 1585U;
-    static constexpr uint32_t header_for_f4 = 1841U;
-    static constexpr uint32_t header_for_f5 = 2065U;
-    static constexpr uint32_t header_for_f6 = 2353U;
-    static constexpr uint32_t header_for_f7 = 3077U;
-    static constexpr uint32_t header_for_f8 = 3333U;
-    static constexpr uint32_t header_start_f8 = 16780549U;
-    static constexpr uint32_t header_end_f8   = 33557765U;
-
-    uint64_t header_f1 = 0;
-    FPGA_Friendly_M20 shadow_f2;
-    uint64_t header_f3 = 0;
-    uint64_t header_f4 = 0;
-    uint64_t header_f5 = 0;
-    uint64_t header_f6 = 0;
-    uint64_t header_f7 = 0;
-    FPGA_Friendly_M21 shadow_f8;
-
-    FPGA_Friendly_M19() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-        reserve_f3();
-        reserve_f4();
-        reserve_f5();
-        reserve_f6();
-        reserve_f7();
-        reserve_f8();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, uint32_t v) {
-        uint64_t h = header_f1;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-    void reserve_f2() { /* Handled automatically */ }
-    inline void fill_start_f2(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f2, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_f2(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f2, 4);
-        c.ptr += 16;
-    }
-    void reserve_f3() {
-        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
-        header_f3 = h;
-    }
-    inline void fill_f3(Cursor& c, int64_t v) {
-        uint64_t h = header_f3;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-    void reserve_f4() {
-        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
-        header_f4 = h;
-    }
-    inline void fill_f4(Cursor& c, int64_t v) {
-        uint64_t h = header_f4;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-    void reserve_f5() {
-        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
-        header_f5 = h;
-    }
-    inline void fill_f5(Cursor& c, uint64_t v) {
-        uint64_t h = header_f5;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-    void reserve_f6() {
-        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
-        header_f6 = h;
-    }
-    inline void fill_f6(Cursor& c, int64_t v) {
-        uint64_t h = header_f6;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-    void reserve_f7() {
-        uint64_t h = 0; uint32_t id = header_for_f7; std::memcpy(&h, &id, 4);
-        header_f7 = h;
-    }
-    inline void fill_f7(Cursor& c, const std::string& s) {
-        uint64_t h = header_f7;
-        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-        c.ptr += 16;
-        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
-    }
-    void reserve_f8() { /* Handled automatically */ }
-    inline void fill_start_f8(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f8, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_f8(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f8, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M15 {
-public:
-    static constexpr uint32_t header_for_f1 = 529U;
-    static constexpr uint32_t header_packed_start_f1 = 16777759U;
-    static constexpr uint32_t header_end_f1   = 33554975U;
-
-    std::vector<uint64_t> header_f1;
-
-    FPGA_Friendly_M15() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_f1(size_t count) { /* Packed */ }
-    template <typename T>
-    inline void fill_packed_f1(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // 1. Packed Header (16B)
-        uint64_t h = 0; uint32_t id = header_packed_start_f1; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        c.ptr += 16;
-        // 2. Data Chunks [8B + 8B]
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            uint64_t tmp_a = static_cast<uint64_t>(arr[i]);
-            uint64_t tmp_b = static_cast<uint64_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(uint64_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(uint64_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-            c.ptr += 16;
-        }
-        if (i < arr.size()) { 
-            //std::memset(c.ptr, 0, 16);
-            uint64_t val_a = 0;
-            uint64_t tmp_a = static_cast<uint64_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(uint64_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            c.ptr += 16;
-        }
-        // 3. End Marker (16B)
-        uint64_t end_h = 0; uint32_t end_id = header_end_f1; std::memcpy(&end_h, &end_id, 4);
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &end_h, 8);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M4 {
-public:
-    static constexpr uint32_t header_for_f1 = 289U;
-    static constexpr uint32_t header_for_f2 = 529U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-
-    FPGA_Friendly_M4() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, int32_t v) {
-        uint64_t h = header_f1;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, uint64_t v) {
-        uint64_t h = header_f2;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M18 {
-public:
-    static constexpr uint32_t header_for_f1 = 261U;
-    static constexpr uint32_t header_for_f2 = 561U;
-    static constexpr uint32_t header_for_f3 = 801U;
-    static constexpr uint32_t header_for_f4 = 1029U;
-    static constexpr uint32_t header_for_f5 = 1329U;
-    static constexpr uint32_t header_for_f6 = 1569U;
-    static constexpr uint32_t header_for_f7 = 1825U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-    uint64_t header_f3 = 0;
-    uint64_t header_f4 = 0;
-    uint64_t header_f5 = 0;
-    uint64_t header_f6 = 0;
-    uint64_t header_f7 = 0;
-
-    FPGA_Friendly_M18() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-        reserve_f3();
-        reserve_f4();
-        reserve_f5();
-        reserve_f6();
-        reserve_f7();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, const std::string& s) {
-        uint64_t h = header_f1;
-        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-        c.ptr += 16;
-        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, int64_t v) {
-        uint64_t h = header_f2;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-    void reserve_f3() {
-        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
-        header_f3 = h;
-    }
-    inline void fill_f3(Cursor& c, int32_t v) {
-        uint64_t h = header_f3;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-    void reserve_f4() {
-        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
-        header_f4 = h;
-    }
-    inline void fill_f4(Cursor& c, const std::string& s) {
-        uint64_t h = header_f4;
-        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-        c.ptr += 16;
-        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
-    }
-    void reserve_f5() {
-        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
-        header_f5 = h;
-    }
-    inline void fill_f5(Cursor& c, int64_t v) {
-        uint64_t h = header_f5;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-    void reserve_f6() {
-        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
-        header_f6 = h;
-    }
-    inline void fill_f6(Cursor& c, int32_t v) {
-        uint64_t h = header_f6;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-    void reserve_f7() {
-        uint64_t h = 0; uint32_t id = header_for_f7; std::memcpy(&h, &id, 4);
-        header_f7 = h;
-    }
-    inline void fill_f7(Cursor& c, int32_t v) {
-        uint64_t h = header_f7;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M17 {
-public:
-    static constexpr uint32_t header_for_f1 = 261U;
-    static constexpr uint32_t header_start_f1 = 16777477U;
-    static constexpr uint32_t header_end_f1   = 33554693U;
-    static constexpr uint32_t header_for_f2 = 1057U;
-    static constexpr uint32_t header_packed_start_f2 = 16778287U;
-    static constexpr uint32_t header_end_f2   = 33555503U;
-    static constexpr uint32_t header_for_f3 = 1585U;
-    static constexpr uint32_t header_for_f4 = 1795U;
-    static constexpr uint32_t header_for_f5 = 2565U;
-    static constexpr uint32_t header_for_f6 = 2865U;
-    static constexpr uint32_t header_for_f7 = 3077U;
-    static constexpr uint32_t header_for_f8 = 3617U;
-    static constexpr uint32_t header_packed_start_f8 = 16780847U;
-    static constexpr uint32_t header_end_f8   = 33558063U;
-    static constexpr uint32_t header_for_f9 = 4145U;
-    static constexpr uint32_t header_for_f10 = 4357U;
-    static constexpr uint32_t header_for_f11 = 4641U;
-    static constexpr uint32_t header_for_f12 = 5125U;
-
-    FPGA_Friendly_M18 shadow_f1;
-    std::vector<uint64_t> header_f2;
-    uint64_t header_f3 = 0;
-    uint64_t header_f4 = 0;
-    uint64_t header_f5 = 0;
-    uint64_t header_f6 = 0;
-    uint64_t header_f7 = 0;
-    std::vector<uint64_t> header_f8;
-    uint64_t header_f9 = 0;
-    uint64_t header_f10 = 0;
-    uint64_t header_f11 = 0;
-    uint64_t header_f12 = 0;
-
-    FPGA_Friendly_M17() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f3();
-        reserve_f4();
-        reserve_f5();
-        reserve_f6();
-        reserve_f7();
-        reserve_f9();
-        reserve_f10();
-        reserve_f11();
-        reserve_f12();
-    }
-
-    void reserve_f1() { /* Handled automatically */ }
-    inline void fill_start_f1(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f1, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_f1(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f1, 4);
-        c.ptr += 16;
-    }
-    void reserve_f2(size_t count) { /* Packed */ }
-    template <typename T>
-    inline void fill_packed_f2(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // 1. Packed Header (16B)
-        uint64_t h = 0; uint32_t id = header_packed_start_f2; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        c.ptr += 16;
-        // 2. Data Chunks [8B + 8B]
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-            c.ptr += 16;
-        }
-        if (i < arr.size()) { 
-            //std::memset(c.ptr, 0, 16);
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            c.ptr += 16;
-        }
-        // 3. End Marker (16B)
-        uint64_t end_h = 0; uint32_t end_id = header_end_f2; std::memcpy(&end_h, &end_id, 4);
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &end_h, 8);
-        c.ptr += 16;
-    }
-    void reserve_f3() {
-        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
-        header_f3 = h;
-    }
-    inline void fill_f3(Cursor& c, int64_t v) {
-        uint64_t h = header_f3;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-    void reserve_f4() {
-        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
-        header_f4 = h;
-    }
-    inline void fill_f4(Cursor& c, double v) {
-        uint64_t h = header_f4;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-    void reserve_f5() {
-        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
-        header_f5 = h;
-    }
-    inline void fill_f5(Cursor& c, const std::string& s) {
-        uint64_t h = header_f5;
-        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-        c.ptr += 16;
-        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
-    }
-    void reserve_f6() {
-        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
-        header_f6 = h;
-    }
-    inline void fill_f6(Cursor& c, int64_t v) {
-        uint64_t h = header_f6;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-    void reserve_f7() {
-        uint64_t h = 0; uint32_t id = header_for_f7; std::memcpy(&h, &id, 4);
-        header_f7 = h;
-    }
-    inline void fill_f7(Cursor& c, const std::string& s) {
-        uint64_t h = header_f7;
-        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-        c.ptr += 16;
-        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
-    }
-    void reserve_f8(size_t count) { /* Packed */ }
-    template <typename T>
-    inline void fill_packed_f8(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // 1. Packed Header (16B)
-        uint64_t h = 0; uint32_t id = header_packed_start_f8; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        c.ptr += 16;
-        // 2. Data Chunks [8B + 8B]
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-            c.ptr += 16;
-        }
-        if (i < arr.size()) { 
-            //std::memset(c.ptr, 0, 16);
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            c.ptr += 16;
-        }
-        // 3. End Marker (16B)
-        uint64_t end_h = 0; uint32_t end_id = header_end_f8; std::memcpy(&end_h, &end_id, 4);
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &end_h, 8);
-        c.ptr += 16;
-    }
-    void reserve_f9() {
-        uint64_t h = 0; uint32_t id = header_for_f9; std::memcpy(&h, &id, 4);
-        header_f9 = h;
-    }
-    inline void fill_f9(Cursor& c, int64_t v) {
-        uint64_t h = header_f9;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-    void reserve_f10() {
-        uint64_t h = 0; uint32_t id = header_for_f10; std::memcpy(&h, &id, 4);
-        header_f10 = h;
-    }
-    inline void fill_f10(Cursor& c, const std::string& s) {
-        uint64_t h = header_f10;
-        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-        c.ptr += 16;
-        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
-    }
-    void reserve_f11() {
-        uint64_t h = 0; uint32_t id = header_for_f11; std::memcpy(&h, &id, 4);
-        header_f11 = h;
-    }
-    inline void fill_f11(Cursor& c, int32_t v) {
-        uint64_t h = header_f11;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-    void reserve_f12() {
-        uint64_t h = 0; uint32_t id = header_for_f12; std::memcpy(&h, &id, 4);
-        header_f12 = h;
-    }
-    inline void fill_f12(Cursor& c, const std::string& s) {
-        uint64_t h = header_f12;
-        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-        c.ptr += 16;
-        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
-    }
-};
-class FPGA_Friendly_M6 {
-public:
-    static constexpr uint32_t header_for_f1 = 609U;
-    static constexpr uint32_t header_for_f2 = 865U;
-    static constexpr uint32_t header_for_f3 = 2609U;
-    static constexpr uint32_t header_for_f4 = 3105U;
-    static constexpr uint32_t header_for_f5 = 3345U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-    uint64_t header_f3 = 0;
-    uint64_t header_f4 = 0;
-    uint64_t header_f5 = 0;
-
-    FPGA_Friendly_M6() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-        reserve_f3();
-        reserve_f4();
-        reserve_f5();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, bool v) {
-        uint64_t h = header_f1;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 1);
-        c.ptr += 16;
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, bool v) {
-        uint64_t h = header_f2;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 1);
-        c.ptr += 16;
-    }
-    void reserve_f3() {
-        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
-        header_f3 = h;
-    }
-    inline void fill_f3(Cursor& c, int64_t v) {
-        uint64_t h = header_f3;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-        c.ptr += 16;
-    }
-    void reserve_f4() {
-        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
-        header_f4 = h;
-    }
-    inline void fill_f4(Cursor& c, int32_t v) {
-        uint64_t h = header_f4;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-        c.ptr += 16;
-    }
-    void reserve_f5() {
-        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
-        header_f5 = h;
-    }
-    inline void fill_f5(Cursor& c, uint64_t v) {
-        uint64_t h = header_f5;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
         c.ptr += 16;
     }
 };
@@ -2530,117 +2641,6 @@ public:
     inline void fill_end_f14(Cursor& c) {
         std::memset(c.ptr, 0, 16);
         std::memcpy(c.ptr, &header_end_f14, 4);
-        c.ptr += 16;
-    }
-};
-class FPGA_Friendly_M14 {
-public:
-    static constexpr uint32_t header_for_f1 = 261U;
-    static constexpr uint32_t header_start_f1 = 16777477U;
-    static constexpr uint32_t header_end_f1   = 33554693U;
-    static constexpr uint32_t header_for_f2 = 545U;
-    static constexpr uint32_t header_packed_start_f2 = 16777775U;
-    static constexpr uint32_t header_end_f2   = 33554991U;
-    static constexpr uint32_t header_for_f3 = 1029U;
-    static constexpr uint32_t header_start_f3 = 16778245U;
-    static constexpr uint32_t header_end_f3   = 33555461U;
-    static constexpr uint32_t header_for_f4 = 1285U;
-    static constexpr uint32_t header_for_f5 = 1841U;
-
-    FPGA_Friendly_M15 shadow_f1;
-    std::vector<uint64_t> header_f2;
-    FPGA_Friendly_M16 shadow_f3;
-    uint64_t header_f4 = 0;
-    uint64_t header_f5 = 0;
-
-    FPGA_Friendly_M14() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f3();
-        reserve_f4();
-        reserve_f5();
-    }
-
-    void reserve_f1() { /* Handled automatically */ }
-    inline void fill_start_f1(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f1, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_f1(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f1, 4);
-        c.ptr += 16;
-    }
-    void reserve_f2(size_t count) { /* Packed */ }
-    template <typename T>
-    inline void fill_packed_f2(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // 1. Packed Header (16B)
-        uint64_t h = 0; uint32_t id = header_packed_start_f2; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        c.ptr += 16;
-        // 2. Data Chunks [8B + 8B]
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-            c.ptr += 16;
-        }
-        if (i < arr.size()) { 
-            //std::memset(c.ptr, 0, 16);
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            c.ptr += 16;
-        }
-        // 3. End Marker (16B)
-        uint64_t end_h = 0; uint32_t end_id = header_end_f2; std::memcpy(&end_h, &end_id, 4);
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &end_h, 8);
-        c.ptr += 16;
-    }
-    void reserve_f3() { /* Handled automatically */ }
-    inline void fill_start_f3(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f3, 4);
-        c.ptr += 16;
-    }
-    inline void fill_end_f3(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f3, 4);
-        c.ptr += 16;
-    }
-    void reserve_f4() {
-        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
-        header_f4 = h;
-    }
-    inline void fill_f4(Cursor& c, const std::string& s) {
-        uint64_t h = header_f4;
-        size_t len = s.size(); size_t align = (len==0)?0:((len+15)/16)*16;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-        c.ptr += 16;
-        if (len > 0) { std::memcpy(c.ptr, s.data(), len); c.ptr += align; }
-    }
-    void reserve_f5() {
-        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
-        header_f5 = h;
-    }
-    inline void fill_f5(Cursor& c, int64_t v) {
-        uint64_t h = header_f5;
-        //std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
         c.ptr += 16;
     }
 };
