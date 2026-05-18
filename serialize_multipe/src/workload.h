@@ -85,30 +85,39 @@ Workload create_workload(
 
     // --- Verifier Logic (Unchanged) ---
     wd.verifier = [=](const std::vector<u8, aligned_allocator<u8>>& global_buf, size_t region_offset, size_t region_size) -> bool {
-        std::string g_path = "Golden_Reference/" + suite_name + "/" + suite_name + "_" + name + "_0.bin";
-        std::ifstream f(g_path, std::ios::binary | std::ios::ate);
-        if(!f) { 
-             std::cerr << "    [WARN] Golden missing: " << g_path << "\n"; 
-            return true; 
-        }
-        size_t g_sz = f.tellg(); 
-        std::vector<u8> g_data(g_sz);
-        f.seekg(0);
-        f.read((char*)g_data.data(), g_sz);
-
-        const u8* fpga_data_ptr = global_buf.data() + region_offset + 16; 
-        size_t valid_bytes = region_size - 16; 
-
-        size_t offset = 0;
-        int match_count = 0;
-        while(offset + g_sz <= valid_bytes) {
-            if(std::memcmp(fpga_data_ptr + offset, g_data.data(), g_sz) != 0) return false;
-            offset += g_sz;
-            match_count++;
-            if(match_count >= (int)msg_count) break;
-        }
-        std::cout << "    [PASS] " << name << ": Verified " <<  " msgs (" << g_path << ")\n";
+    std::string g_path = "Golden_Reference/" + suite_name + "/" + suite_name + "_" + name + "_0.bin";
+    std::ifstream f(g_path, std::ios::binary | std::ios::ate);
+    if(!f) {
+        std::cerr << "    [WARN] Golden missing: " << g_path << "\n";
         return true;
+    }
+    size_t g_sz = f.tellg();
+    std::vector<u8> g_data(g_sz);
+    f.seekg(0);
+    f.read((char*)g_data.data(), g_sz);
+
+    const u8* fpga_data_ptr = global_buf.data() + region_offset;
+    size_t valid_bytes = region_size;
+
+    if (valid_bytes < g_sz) {
+        std::cerr << "    [FAIL] " << name << ": Output size too small.\n";
+        return false;
+    }
+
+    if(std::memcmp(fpga_data_ptr, g_data.data(), g_sz) != 0) {
+        for (size_t i = 0; i < g_sz; ++i) {
+            if (fpga_data_ptr[i] != g_data[i]) {
+                std::cerr << "    [FAIL] " << name << ": Mismatch starting at byte offset " << i << " !!!\n";
+                std::cerr << "           Expected: 0x" << std::hex << (int)g_data[i]
+                          << ", Got: 0x" << (int)fpga_data_ptr[i] << std::dec << "\n";
+                break;
+            }
+        }
+            return false;
+    }
+
+    std::cout << "    [PASS] " << name << ": Verified successfully (" << g_path << ")\n";
+    return true;
     };
 
     // --- Saver Logic (Unchanged) ---

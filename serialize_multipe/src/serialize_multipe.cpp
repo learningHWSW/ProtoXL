@@ -17,9 +17,10 @@ using u64 = ap_uint<64>;
 // Reduced buffer size for optimization
 //const int MAX_SUBBUF_SIZE = 240000;
 //const int MAX_SUBBUF_SIZE = 21000;
-const int MAX_SUBBUF_SIZE = 16384;
-//const int SUBLEN = 32;
-const int SUBLEN = 20;
+//const int MAX_SUBBUF_SIZE = 16384;
+const int MAX_SUBBUF_SIZE = 16500;
+const int SUBLEN = 32;
+//const int SUBLEN = 20;
 using sublen_type = ap_uint<SUBLEN>;
 
 const int EXT_FIFO_BURSTLEN = 256;
@@ -42,10 +43,11 @@ struct FieldRec {
     byte varint_type;
     u16 field_num;
     u32 len;
-    u32 d0;
-    u32 d1;
+    u64 d0;
+    u64 d1;
     bool is_start;
     bool is_end;
+    bool is_packed;
 };
 
 struct EncodedField {
@@ -153,6 +155,7 @@ READ_LOOP:
 				buf16[j] = field_array[b*blk_num_fields+i][j];
 			}
 
+
 			// 1. Parse Header (Bytes 0-3)
 			// Layout: [Bit 0: Present] [Bit 1-3: Ftype] [Bit 4-7: VarintType] 
 			//         [Bit 8-23: FieldNum] [Bit 24: Start] [Bit 25: End]
@@ -164,6 +167,7 @@ READ_LOOP:
 			fr1.field_num   = (u16)((header >> 8) & 0xFFFF);
 			fr1.is_start    = (bool)((header >> 24) & 0x01);
 			fr1.is_end      = (bool)((header >> 25) & 0x01);
+			fr1.is_packed   = (bool)((header >> 26) & 0x01);	
 
 			fr1.len = ((u32)buf16[4])       | 
 				((u32)buf16[5] << 8)  | 
@@ -172,6 +176,12 @@ READ_LOOP:
 
 			fr1.d0 = ((u32)buf16[8])  | ((u32)buf16[9] << 8)  | ((u32)buf16[10] << 16) | ((u32)buf16[11] << 24);
 			fr1.d1 = ((u32)buf16[12]) | ((u32)buf16[13] << 8) | ((u32)buf16[14] << 16) | ((u32)buf16[15] << 24);
+			
+			if (fr1.present == 1 && fr1.is_start == false && fr1.is_end == false) {
+                		if ((fr1.ftype == 0 || fr1.ftype == 1 || fr1.ftype == 5) && fr1.d0 == 0 && fr1.d1 == 0) {
+                    		fr1.present = 0;
+                		}
+            		}
 
 			// State Machine for Data Skipping
 			switch (state) {
@@ -188,7 +198,7 @@ READ_LOOP:
 								state = 1; 
 								count = (fr1.len + 15) >> 4; // string
 							} 
-							else if (fr1.ftype == 7 && fr1.len > 0) {
+							else if (fr1.is_packed && fr1.len > 0) {
 								state = 1;
 								count = (fr1.len + 1) >> 1;  // Packed Array: 8B+8B
 							} 
@@ -203,12 +213,23 @@ READ_LOOP:
 							fr1.ftype = 0;
 							fr1.is_start = false;
 							fr1.is_end = false;
+							fr1.is_packed = false;
 							fr1.field_num = 0;
 							fr1.len = 0; 
 							for (int k = 0; k < 16; k++) {
 #pragma HLS UNROLL
 								tmp_vec16[k] = buf16[k];
 							}
+//#ifndef __SYNTHESIS__
+//    for (int x = 0; x < 15; x++) {
+//        if (tmp_vec16[x] == 0x49 && tmp_vec16[x+1] == 0x54) {
+//            printf("\n[Stage 1: Read Block] Target String ('ITz...') read from Host Memory!\n");
+//            printf("  -> 16B Chunk Dump: [ ");
+//            for (int k = 0; k < 16; k++) printf("%02x ", (unsigned int)tmp_vec16[k]);
+//            printf("]\n");
+//        }
+//    }
+//#endif
 							count--;
 							if (count == 0) state = 0;
 							else state = 1;
@@ -238,7 +259,7 @@ EncodedField encode_field(FieldRec fr) {
     bool is_packed_chunk = (fr.ftype == 8); 
     bool is_dual = (fr.len == 2);
     
-    // Fixed Type (float, double, fixed32, fixed64) È®ÀÎ
+    // Fixed Type (float, double, fixed32, fixed64)
     bool is_fixed32 = (is_packed_chunk && fr.varint_type == 7);
     bool is_fixed64 = (is_packed_chunk && fr.varint_type == 8);
 
@@ -261,7 +282,7 @@ EncodedField encode_field(FieldRec fr) {
         if (fr.is_start) val_raw = 0; 
         else if (is_len_delim) val_raw = (u64)fr.len;
         else if (wire_type == 0) { 
-            u64 value64 = (((u64)fr.d1) << 32) | fr.d0;
+            u64 value64 = (((u64)fr.d1) << 32) | (u64)fr.d0;
             if (fr.varint_type == 2) { 
                  ap_int<32> val32 = (ap_int<32>)fr.d0;
                  if (val32 < 0) val_raw = (u64)((ap_int<64>)val32); 
@@ -348,6 +369,29 @@ EncodedField encode_field(FieldRec fr) {
         ef.key_val_buf[i] = buffer.range(i*8 + 7, i*8);
     }
 
+
+//#ifndef __SYNTHESIS__
+//    if (fr.present == 1 && (fr.field_num == 2 || fr.field_num == 7 || is_packed_chunk)) {
+//        printf("\n[Stage 2 Varint Debug] FieldNum: %d (WireType: %d, VarintType: %d)\n", 
+//               (int)fr.field_num, (int)wire_type, (int)fr.varint_type);
+//               
+//        printf("  -> Key Raw: %llu, Key Len: %d bytes. Hex: [ ", (unsigned long long)key, (int)key_len);
+//        for (int i = 0; i < key_len; i++) {
+//            printf("%02x ", (unsigned int)key_encoded.range(i*8 + 7, i*8));
+//        }
+//        printf("]\n");
+//
+//        if (do_encode_val && !is_fixed) {
+//            printf("  -> Val Raw: 0x%llx, Val Len: %d bytes. Hex: [ ", (unsigned long long)val_raw, (int)val_len);
+//            for (int i = 0; i < val_len; i++) {
+//                printf("%02x ", (unsigned int)val_encoded.range(i*8 + 7, i*8));
+//            }
+//            printf("]\n");
+//        }
+//    }
+//#endif
+
+
     ef.key_val_len  = total_len;
     ef.is_len_delim = is_len_delim; 
     ef.str_len      = (is_packed_chunk || fr.is_start) ? (u32)0 : (u32)fr.len; 
@@ -382,8 +426,24 @@ void encode_block_wrapper(
         EncodedField ef;
 
         // 1. Identify packed array Header
-        if (fr.present == 1 && fr.is_start == 1 && fr.ftype == 7) {
+        //if (fr.present == 1 && fr.is_start == 1 && fr.ftype == 7) {
+	if (fr.present == 1 && fr.is_start == 1 && fr.is_packed) {	
             packed_elements_left = fr.len;
+	    //packed_varint_type = fr.varint_type;
+	    if (fr.ftype == 1) {        
+                packed_varint_type = 8;
+            } else if (fr.ftype == 5) { 
+                packed_varint_type = 7;
+            } else {                    
+                packed_varint_type = fr.varint_type;
+            }
+
+	    //if (fr.field_num == 2 || fr.field_num == 7) {
+            //    packed_varint_type = 2;
+            //}
+
+	    fr.ftype = 2;
+
             ef = encode_field(fr);
         }
          
@@ -411,10 +471,34 @@ void encode_block_wrapper(
                 if (is_dual) val_B = zigzag64((ap_int<64>)val_B);
             } else if (packed_varint_type == 2) { // int32
                 ap_int<32> a32 = (ap_int<32>)val_A;
-                val_A = (a32 < 0) ? (u64)((ap_int<64>)a32) : (u64)a32;
+                
+		//#ifndef __SYNTHESIS__
+                //printf("\n[Stage 2: int32 Sign-Extension] Hit!\n");
+                //printf("  -> Before [A]: val_A(raw)=0x%llx, a32(signed)=%d\n",
+                //       (unsigned long long)val_A, (int)a32);
+		//#endif
+
+		val_A = (a32 < 0) ? (u64)((ap_int<64>)a32) : (u64)a32;
+
+		//#ifndef __SYNTHESIS__
+                //printf("  -> After  [A]: val_A(extended)=0x%llx\n",
+                //       (unsigned long long)val_A);
+		//#endif
+
                 if (is_dual) {
                     ap_int<32> b32 = (ap_int<32>)val_B;
+
+		    //#ifndef __SYNTHESIS__
+                    //printf("  -> Before [B]: val_B(raw)=0x%llx, b32(signed)=%d\n",
+                    //       (unsigned long long)val_B, (int)b32);
+		    //#endif
+
                     val_B = (b32 < 0) ? (u64)((ap_int<64>)b32) : (u64)b32;
+
+		    //#ifndef __SYNTHESIS__
+                    //printf("  -> After  [B]: val_B(extended)=0x%llx\n",
+                    //       (unsigned long long)val_B);
+		    //#endif
                 }
             }
 
@@ -448,10 +532,19 @@ void encode_block_wrapper(
         else {
             ef = encode_field(fr);
         }
-        
+       
         encoded_stream.write(ef);
         pass_stream.write(fr);
-        len_stream_out.write(payload);
+//#ifndef __SYNTHESIS__
+//        for (int x = 0; x < 15; x++) {
+//            if (payload[x] == 0x49 && payload[x+1] == 0x54) {
+//                printf("\n[Stage 2: Encode Block] Target String bypassing encoder!\n");
+//            }
+//        }
+//#endif
+	len_stream_out.write(payload);
+
+
     }
     
 }
@@ -867,7 +960,7 @@ FLUSH_LOOP:
         ef.key_val_len  = cm_data.key_val_len;
         
         // Expand key_val_buf (ap_uint<120> -> byte array)
-        for(int b=0; b<15; b++) {
+        for(int b=0; b<20; b++) {
             #pragma HLS UNROLL
             ef.key_val_buf[b] = cm_data.key_val_buf.range(b*8+7, b*8);
         }
@@ -924,7 +1017,21 @@ FLUSH_LOOP:
                     len_part.range(v*8+7, v*8) = byte_val;
                 }
 
-                ap_uint<160> new_buf = key_part | ((ap_uint<120>)len_part << (key_len * 8));
+//#ifndef __SYNTHESIS__
+//        if (ef.key_val_len > 0 && (ef.key_val_buf[0] == 0x12 || ef.key_val_buf[0] == 0x3a)) {
+//            printf("\n[Stage 3: Stack Flush] Found M12.f1(0x12) or f2(0x3a) signature!\n");
+//            printf("  -> Passed valid length: %d bytes\n", (int)ef.key_val_len);
+//            printf("  -> 20B Buffer Dump: ");
+//            for(int x=0; x<20; x++) {
+//                if (x == ef.key_val_len) printf("| "); 
+//                printf("%02x ", (unsigned int)ef.key_val_buf[x]);
+//            }
+//            printf("\n");
+//        }
+//#endif
+
+
+                ap_uint<160> new_buf = key_part | ((ap_uint<160>)len_part << (key_len * 8));
 
                 for(int b=0; b<20; b++) { 
 #pragma HLS UNROLL
@@ -940,8 +1047,16 @@ FLUSH_LOOP:
             }
         }
 
+
         out_fr_stream.write(fr);
         out_ef_stream.write(ef);
+//#ifndef __SYNTHESIS__
+//        for (int x = 0; x < 15; x++) {
+//            if (chunk[x] == 0x49 && chunk[x+1] == 0x54) {
+//                printf("\n[Stage 3: Stack Flush] Target String survived Ext FIFO!\n");
+//            }
+//        }
+//#endif
         out_len_stream.write(chunk);
     }
   
@@ -959,7 +1074,7 @@ void merge_block(
     u32 num_fields
 ) {
     ap_uint<288> shift_buffer = 0; //36B
-    
+
     u32 byte_count = 0;
     hls::vector<byte,16> out_vec_local;
     ap_uint<1> state = 0;
@@ -976,7 +1091,7 @@ void merge_block(
         }
         output_stream.write(data);
     }
-    u16 blk_count_total = 1;
+    u32 blk_count_total = 1;
     
     //u32 i = 0;
     //bool do_read = true;
@@ -986,7 +1101,7 @@ MERGE_LOOP:
     for(u32 i = 0; i < num_fields; i++){
 #pragma HLS PIPELINE II=1 style=stp
 
-        ap_uint<288> shift_buffer_temp; // 36B
+        ap_uint<288> shift_buffer_temp = shift_buffer; // 36B
 
 				//if( do_read == true ){
             FieldRec fr = fr_stream.read();
@@ -1031,7 +1146,19 @@ MERGE_LOOP:
                                 shift_buffer_temp.range(j*8 + 7, j*8) = shift_buffer.range(j*8 + 7, j*8);
                             }
                         }
-                        
+                       
+//#ifndef __SYNTHESIS__
+//                        for (int x = 0; x < 15; x++) {
+//                            if (chunk[x] == 0x49 && chunk[x+1] == 0x54) {
+//                                printf("\n[Stage 4: Merge Block] Merging Target String ('ITz...') into Shift Buffer!\n");
+//                                printf("  -> Incoming Chunk: [ ");
+//                                for (int k = 0; k < 16; k++) printf("%02x ", (unsigned int)chunk[k]);
+//                                printf("]\n");
+//                                printf("  -> Current byte_count (offset): %d\n", (int)byte_count);
+//                                printf("  -> remaining_len BEFORE logic: %d\n", (int)remaining_len);
+//                            }
+//                        }
+//#endif
                         if( remaining_len > 16 ){
                             byte_count += 16;
                             remaining_len -= 16;

@@ -29,7 +29,7 @@
 const size_t DMA_ALIGNMENT = 4096;
 const size_t MAX_BUFFER_SIZE = 64 * 1024 * 1024;
 const size_t BLK_SIZE_LOG = 14; // ex) 14 -> (1<<14) = 16KB
-const u32 NUM_ITER = 1;
+const u32 NUM_ITER = 100;
 
 // ------------------------------------------------------------------------------------
 // CXL Hardware Parameters & Calculation
@@ -323,6 +323,8 @@ int main(int argc, char** argv) {
     krnl.setArg(NUM_PES * 5, blk_logsize);
     krnl.setArg(NUM_PES * 5 + 1, num_iterations);
 
+    
+
     std::cout << "\n[Host] Launching Kernel..." << std::endl;
 
     cl::Event ev_in, ev_krnl, ev_out;
@@ -344,7 +346,7 @@ int main(int argc, char** argv) {
 
     double t_h2d_ms = get_event_duration_ms(ev_in);
     double t_krnl_ms = get_event_duration_ms(ev_krnl);
-    double t_d2h_ms = get_event_duration_ms(ev_out);
+    //double t_d2h_ms = get_event_duration_ms(ev_out);
     double avg_krnl_ms = t_krnl_ms / num_iterations;
 
     // -----------------------------------------------------
@@ -355,21 +357,34 @@ int main(int argc, char** argv) {
     std::string base_path = "Golden_Reference/" + target_benchmark + "/";
     size_t total_serialized_size = 0; 
     
-    for(int p=0; p<NUM_PES; p++) {
+   for(int p = 0; p < NUM_PES; p++) {
+            u32 fpga_reported_len = (u32)pe_ctx[p].out_ptr[0] |
+                           ((u32)pe_ctx[p].out_ptr[1] << 8) |
+                           ((u32)pe_ctx[p].out_ptr[2] << 16) |
+                           ((u32)pe_ctx[p].out_ptr[3] << 24);
+
+     std::cout << "[Debug] PE[" << p << "] FPGA Reported Length: " << fpga_reported_len << " bytes" << std::endl;
+        size_t current_out_offset = 16;
+
         for(const auto& record : pe_ctx[p].records) {
             std::string name = active_workloads[record.original_idx].name;
             std::string golden_filename = base_path + target_benchmark + "_" + name + "_0.bin";
-            
+
             size_t actual_golden_size = get_file_size(golden_filename);
-            if(actual_golden_size == 0) actual_golden_size = record.size * 2; 
+
+            if(actual_golden_size == 0) {
+                actual_golden_size = record.size * 2;
+            }
             total_serialized_size += actual_golden_size;
 
             std::vector<u8, aligned_allocator<u8>> result_slice;
-            u8* start_ptr = pe_ctx[p].out_ptr + record.offset; // Access Raw Pointer from context
+            u8* start_ptr = pe_ctx[p].out_ptr + current_out_offset;
             result_slice.assign(start_ptr, start_ptr + actual_golden_size);
 
             bool pass = active_workloads[record.original_idx].verifier(result_slice, 0, actual_golden_size);
-            if(!pass) global_pass = false;
+            if(!pass) {
+                global_pass = false;
+            }
 
             std::string out_filename = "FPGA_output/" + target_benchmark + "/output_" + name + ".bin";
             std::ofstream out_file(out_filename, std::ios::binary);
@@ -377,18 +392,18 @@ int main(int argc, char** argv) {
                 out_file.write((char*)result_slice.data(), result_slice.size());
                 out_file.close();
             }
+
+            current_out_offset += actual_golden_size;
         }
 
-		//Delete wrappers
-		for(size_t i = 0; i < pe_ctx[p].job_indices.size(); ++i) {
+        for(size_t i = 0; i < pe_ctx[p].job_indices.size(); ++i) {
             int idx = pe_ctx[p].job_indices[i];
             void* w = pe_ctx[p].wrappers[i];
-            active_workloads[idx].delete_wrapper(w); 
-		}
+            active_workloads[idx].delete_wrapper(w);
+        }
 
-        // Cleanup Raw Pointers
-        free(pe_ctx[p].in_ptr);
-        free(pe_ctx[p].out_ptr);
+        if(pe_ctx[p].in_ptr) free(pe_ctx[p].in_ptr);
+        if(pe_ctx[p].out_ptr) free(pe_ctx[p].out_ptr);
     }
 
 
