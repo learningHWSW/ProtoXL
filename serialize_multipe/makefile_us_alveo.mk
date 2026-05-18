@@ -118,102 +118,61 @@ EMCONFIG_DIR = $(TEMP_DIR)
 ##DDR maaping
 VPP_LDFLAGS += --connectivity.nk serialize_multipe:1:serialize_multipe_1
 
-# PE 0 (Uses HBM 0, 1)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in0:HBM[0]
+# --- PE 0 ---
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.in0:HOST[0]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.out0:HBM[0]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read0:HBM[1]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write0:HBM[1]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.block_flags0:HOST[0]
 
-# PE 1 (Uses HBM 2, 3)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in1:HBM[2]
+# --- PE 1 ---
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.in1:HOST[0]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.out1:HBM[2]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read1:HBM[3]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write1:HBM[3]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.block_flags1:HOST[0]
 
-# PE 2 (Uses HBM 4, 5)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in2:HBM[4]
+# --- PE 2 ---
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.in2:HOST[0]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.out2:HBM[4]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read2:HBM[5]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write2:HBM[5]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.block_flags2:HOST[0]
 
-# PE 3 (Uses HBM 6, 7)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in3:HBM[6]
+# --- PE 3 ---
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.in3:HOST[0]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.out3:HBM[6]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read3:HBM[7]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write3:HBM[7]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.block_flags3:HOST[0]
 
-# PE 4 (Uses HBM 8, 9)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in4:HBM[8]
+# --- PE 4 ---
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.in4:HOST[0]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.out4:HBM[8]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read4:HBM[9]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write4:HBM[9]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.block_flags4:HOST[0]
 
-# PE 5 (Uses HBM 10, 11)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in5:HBM[10]
+# --- PE 5 ---
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.in5:HOST[0]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.out5:HBM[10]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read5:HBM[11]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write5:HBM[11]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.block_flags5:HOST[0]
 
-# PE 6 (Uses HBM 12, 13)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in6:HBM[12]
+# --- PE 6 ---
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.in6:HOST[0]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.out6:HBM[12]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read6:HBM[13]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write6:HBM[13]
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.block_flags6:HOST[0]
 
-# PE 7 (Uses HBM 14, 15)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in7:HBM[14]
+# --- PE 7 ---
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.in7:HOST[0]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.out7:HBM[14]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read7:HBM[15]
 VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write7:HBM[15]
-
-# PE 8 (Uses HBM 16, 17)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in8:HBM[16]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.out8:HBM[16]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read8:HBM[17]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write8:HBM[17]
-
-# PE 9 (Uses HBM 18, 19)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in9:HBM[18]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.out9:HBM[18]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read9:HBM[19]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write9:HBM[19]
-
-# PE 10 (Uses HBM 20, 21)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in10:HBM[20]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.out10:HBM[20]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read10:HBM[21]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write10:HBM[21]
-
-# PE 11 (Uses HBM 22, 23)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in11:HBM[22]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.out11:HBM[22]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read11:HBM[23]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write11:HBM[23]
-
-# PE 12 (Uses HBM 24, 25)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in12:HBM[24]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.out12:HBM[24]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read12:HBM[25]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write12:HBM[25]
-
-# PE 13 (Uses HBM 26, 27)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in13:HBM[26]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.out13:HBM[26]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read13:HBM[27]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write13:HBM[27]
-
-# PE 14 (Uses HBM 28, 29)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in14:HBM[28]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.out14:HBM[28]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read14:HBM[29]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write14:HBM[29]
-
-# PE 15 (Uses HBM 30, 31)
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.in15:HBM[30]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.out15:HBM[30]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_read15:HBM[31]
-VPP_FLAGS += --connectivity.sp serialize_multipe_1.ext_write15:HBM[31]
-
+VPP_FLAGS += --connectivity.sp serialize_multipe_1.block_flags7:HOST[0]
 
 
 ############################## Setting Targets ##############################
