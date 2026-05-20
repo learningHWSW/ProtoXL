@@ -12,6 +12,7 @@
 #include <numeric>
 #include <omp.h> 
 #include <cstdlib> 
+#include <thread>
 
 // Include modularized headers
 #include "workload.h"
@@ -86,7 +87,7 @@ struct PEContext {
     u8* in_ptr = nullptr;
     u8* out_ptr = nullptr;
     u8* ext_fifo_ptr = nullptr;
-    volatile u8* flag_ptr = nullptr; // [NEW] Shared flag buffer for streaming status
+    volatile u8* flag_ptr = nullptr; 
     
     size_t valid_size = 0; 
     double fill_ms = 0.0; 
@@ -190,14 +191,12 @@ int main(int argc, char** argv) {
     std::vector<cl::Buffer> cl_ext_bufs(NUM_PES);
     std::vector<cl::Buffer> cl_flag_bufs(NUM_PES);
 
-    // Calculate maximum possible blocks and flag buffer size
     size_t total_blocks = MAX_BUFFER_SIZE / BLOCK_SIZE;
-    size_t flag_buf_size = get_aligned_size(total_blocks + 1); // Extra padding
+    size_t flag_buf_size = get_aligned_size(total_blocks + 1); 
 
     for(int p = 0; p < NUM_PES; p++) {
         auto& ctx = pe_ctx[p];
 
-        // 1. Input Buffer (Host-Only Memory for CXL)
         cl_mem_ext_ptr_t in_ext = {0};
         in_ext.param = krnl.get();
         in_ext.flags = XCL_MEM_EXT_HOST_ONLY;
@@ -205,15 +204,15 @@ int main(int argc, char** argv) {
         ctx.in_ptr = (u8*)q.enqueueMapBuffer(cl_in_bufs[p], CL_TRUE, CL_MAP_WRITE, 0, MAX_BUFFER_SIZE, nullptr, nullptr, &err);
         std::memset(ctx.in_ptr, 0, MAX_BUFFER_SIZE);
 
-        // 2. Flag Buffer (Host-Only Memory for Status Polling)
+        
         cl_mem_ext_ptr_t flag_ext = {0};
         flag_ext.param = krnl.get();
         flag_ext.flags = XCL_MEM_EXT_HOST_ONLY;
         cl_flag_bufs[p] = cl::Buffer(context, CL_MEM_READ_WRITE | CL_MEM_EXT_PTR_XILINX, flag_buf_size, &flag_ext, &err);
         ctx.flag_ptr = (volatile u8*)q.enqueueMapBuffer(cl_flag_bufs[p], CL_TRUE, CL_MAP_WRITE, 0, flag_buf_size, nullptr, nullptr, &err);
         std::memset((void*)ctx.flag_ptr, 0, flag_buf_size);
+        
 
-        // 3. Output & Ext FIFO Allocation
         if (posix_memalign((void**)&ctx.out_ptr, DMA_ALIGNMENT, MAX_BUFFER_SIZE) != 0) exit(EXIT_FAILURE);
         if (posix_memalign((void**)&ctx.ext_fifo_ptr, DMA_ALIGNMENT, ext_fifo_bytes) != 0) exit(EXIT_FAILURE);
 
@@ -230,30 +229,31 @@ int main(int argc, char** argv) {
     // -----------------------------------------------------
     // 3. Set Kernel Arguments & Launch (Non-blocking)
     // -----------------------------------------------------
-    // IMPORTANT: To overlap smoothly, we set a fixed maximum 'num_fields' 
-    // to keep downstream kernel blocks satisfied. Zero-padding handles the rest.
-    u32 fixed_num_fields = MAX_BUFFER_SIZE / ALIGNMENT;
     u32 num_iterations = NUM_ITER;
     u32 blk_logsize = BLK_SIZE_LOG;
    
     for(int p = 0; p < NUM_PES; p++) {
-        // Kernel now takes 5 pointers per PE
         krnl.setArg(p*5 + 0, cl_in_bufs[p]);  
         krnl.setArg(p*5 + 1, cl_out_bufs[p]); 
         krnl.setArg(p*5 + 2, cl_ext_bufs[p]); 
         krnl.setArg(p*5 + 3, cl_ext_bufs[p]); 
-        krnl.setArg(p*5 + 4, cl_flag_bufs[p]); // [NEW] Added Flag Array
-
-        krnl.setArg(NUM_PES * 5 + p, fixed_num_fields);
+        krnl.setArg(p*5 + 4, cl_flag_bufs[p]); 
     }
-    krnl.setArg(NUM_PES * 6, blk_logsize);
-    krnl.setArg(NUM_PES * 6 + 1, num_iterations);
+    krnl.setArg(NUM_PES * 5, blk_logsize);
+    krnl.setArg(NUM_PES * 5 + 1, num_iterations);
 
+   /* 
+    std::cout << "[Host] Pre-migrating device buffers..." << std::endl;
+    std::vector<cl::Memory> init_objs;
+    for(int p = 0; p < NUM_PES; p++) {
+        init_objs.push_back(cl_out_bufs[p]);
+        init_objs.push_back(cl_ext_bufs[p]);
+    }
+    q.enqueueMigrateMemObjects(init_objs, 0);
+    q.finish();
+    */
     std::cout << "\n[Host] Launching Kernel early for Overlapping..." << std::endl;
-    
     cl::Event ev_krnl;
-    
-    // Fire the kernel immediately. It will poll block_flags indefinitely until ready.
     q.enqueueTask(krnl, nullptr, &ev_krnl); 
 
     // -----------------------------------------------------
@@ -261,6 +261,7 @@ int main(int argc, char** argv) {
     // -----------------------------------------------------
     std::cout << "[Host] Starting Concurrent Data Generation (PIR) and Signaling..." << std::endl;
 
+    
     auto t_fill_start = std::chrono::high_resolution_clock::now();
     
     #pragma omp parallel num_threads(NUM_PES)
@@ -279,40 +280,36 @@ int main(int argc, char** argv) {
             
             size_t start_offset = current_ptr - base_ptr;
 
-            // Generate PIR format into memory while FPGA kernel is actively checking
-            active_workloads[idx].exec_fill(w, raw_ptr, current_ptr); 
+            active_workloads[idx].exec_fill(w, raw_ptr, current_ptr, base_ptr, ctx.flag_ptr, current_block_idx); 
 
             size_t msg_size = (current_ptr - base_ptr) - start_offset;
             size_t align_pad = get_aligned_size(msg_size) - msg_size;
             current_ptr += align_pad; 
             
             ctx.records.push_back({idx, msg_size, start_offset});
-
-            // 1. SIGNAL READY (status = 1): Check if a block boundary was crossed
+            
             size_t filled_blocks = (current_ptr - base_ptr) / BLOCK_SIZE;
             while(current_block_idx < filled_blocks) {
-                ctx.flag_ptr[current_block_idx] = 1; // Unlocks the FPGA's polling loop
+                ctx.flag_ptr[current_block_idx] = 1;
                 current_block_idx++;
             }
         }
         
         ctx.valid_size = current_ptr - base_ptr; 
+        size_t bytes_in_current_block = ctx.valid_size % BLOCK_SIZE;
         
-        // 2. ZERO PADDING: To satisfy the kernel's fixed_num_fields expectation
-        size_t remaining_bytes = MAX_BUFFER_SIZE - ctx.valid_size;
-        if (remaining_bytes > 0) {
-            std::memset(current_ptr, 0, remaining_bytes); // Dummy tokens
-        }
-
-        // 3. Mark all padded blocks as ready
-        while (current_block_idx < total_blocks - 1) {
-            ctx.flag_ptr[current_block_idx] = 1;
+        if (bytes_in_current_block > 0) {
+            size_t pad_to_block = BLOCK_SIZE - bytes_in_current_block;
+            std::memset(current_ptr, 0, pad_to_block);
+            current_ptr += pad_to_block;
+            ctx.valid_size = current_ptr - base_ptr;
+            
+            ctx.flag_ptr[current_block_idx] = 1; 
             current_block_idx++;
         }
-
-        // 4. SIGNAL END OF STREAM (status = 2) for the last block
         ctx.flag_ptr[current_block_idx] = 2;
-    }
+    } 
+
 
     auto t_fill_end = std::chrono::high_resolution_clock::now();
     double total_fill_ms = std::chrono::duration<double, std::milli>(t_fill_end - t_fill_start).count();
@@ -321,12 +318,14 @@ int main(int argc, char** argv) {
     // 5. Wait for Execution Finish & Calculate Timing
     // -----------------------------------------------------
     q.finish(); 
+    
     double t_krnl_ms = get_event_duration_ms(ev_krnl);
     double avg_krnl_ms = t_krnl_ms / num_iterations;
     
     std::vector<cl::Memory> out_objs(cl_out_bufs.begin(), cl_out_bufs.end());
     q.enqueueMigrateMemObjects(out_objs, CL_MIGRATE_MEM_OBJECT_HOST);
     q.finish();
+    
     // -----------------------------------------------------
     // 6. Verification & Memory Cleanup
     // -----------------------------------------------------
