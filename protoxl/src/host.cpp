@@ -6,13 +6,19 @@
 #include <cstring>
 #include <fstream>
 #include <chrono> 
-#include "xcl2.hpp"
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <numeric>
 #include <omp.h> 
 #include <cstdlib> 
 #include <thread>
+#include <x86intrin.h>
+
+// XRT Native API headers
+#include "xrt/xrt_device.h"
+#include "xrt/xrt_kernel.h"
+#include "xrt/xrt_bo.h"
+#include "xcl2.hpp"  // for aligned_allocator used by workload.h
 
 // Include modularized headers
 #include "workload.h"
@@ -32,7 +38,7 @@ const size_t MAX_BUFFER_SIZE = 64 * 1024 * 1024;
 const size_t BLK_SIZE_LOG = 14; 
 
 // Default number of iterations
-u32 num_iterations = 1; 
+u32 num_iterations = 2;
 
 const size_t PAGE_SIZE_2MB = 2 * 1024 * 1024; 
 const size_t BLOCK_SIZE = 1 << BLK_SIZE_LOG;  
@@ -81,7 +87,6 @@ struct PEContext {
     u8* in_ptr = nullptr;
     u8* out_ptr = nullptr;
     u8* ext_fifo_ptr = nullptr;
-    volatile u8* flag_ptr = nullptr; 
     
     size_t valid_size = 0; 
 };
@@ -90,86 +95,13 @@ size_t get_aligned_size(size_t size) {
     return (size == 0) ? ALIGNMENT : (size + ALIGNMENT - 1) / ALIGNMENT * ALIGNMENT; 
 }
 
-double get_event_duration_ms(const cl::Event& event) {
-    cl_ulong start, end;
-    event.getProfilingInfo(CL_PROFILING_COMMAND_START, &start);
-    event.getProfilingInfo(CL_PROFILING_COMMAND_END, &end);
-    return (double)(end - start) * 1e-6;
-}
-
 size_t get_file_size(const std::string& filename) {
     std::ifstream file(filename, std::ios::binary | std::ios::ate);
     return file ? (size_t)file.tellg() : 0;
 }
 
-// Execution Modes (OVERLAP removed, changed to SEQUENTIAL)
+// Execution Modes
 enum ExecMode { MODE_SEQUENTIAL, MODE_PIR_ONLY};
-
-double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector<Workload>& active_workloads, 
-                               ScenarioLoader& loader, ExecMode mode) {
-    auto t_start = std::chrono::high_resolution_clock::now();
-
-    #pragma omp parallel num_threads(NUM_PES)
-    {
-        int p = omp_get_thread_num();
-        auto& ctx = pe_ctx[p]; 
-
-        u8* base_ptr = ctx.in_ptr;
-        u8* current_ptr = base_ptr; 
-        size_t current_block_idx = 0;
-
-        for(size_t i = 0; i < ctx.job_indices.size(); ++i) {
-            int idx = ctx.job_indices[i];
-            void* raw_ptr = loader.get_data_ptr(active_workloads[idx].name);
-            void* w = ctx.wrappers[i];
-            size_t start_offset = current_ptr - base_ptr;
-
-            while (ctx.flag_ptr[current_block_idx] != 0) {
-                std::this_thread::yield();
-            }
-
-            active_workloads[idx].exec_fill(w, raw_ptr, current_ptr, base_ptr, (volatile u8*)ctx.flag_ptr, current_block_idx); 
-
-            size_t msg_size = (current_ptr - base_ptr) - start_offset;
-            size_t align_pad = get_aligned_size(msg_size) - msg_size;
-            current_ptr += align_pad; 
-            
-            if (ctx.records.size() < ctx.job_indices.size()) {
-                ctx.records.push_back({idx, msg_size, start_offset});
-            }
-            
-            size_t filled_blocks = (current_ptr - base_ptr) / BLOCK_SIZE;
-            while(current_block_idx < filled_blocks) {
-                ctx.flag_ptr[current_block_idx] = 1;
-                current_block_idx++;
-            }
-        }
-        
-       
-        ctx.valid_size = current_ptr - base_ptr; 
-        size_t bytes_in_current_block = ctx.valid_size % BLOCK_SIZE;
-        
-        if (bytes_in_current_block > 0) {
-            size_t pad_to_block = BLOCK_SIZE - bytes_in_current_block;
-            
-            
-            while (ctx.flag_ptr[current_block_idx] != 0) { std::this_thread::yield(); }
-            
-            std::memset(current_ptr, 0, pad_to_block);
-            current_ptr += pad_to_block;
-            ctx.valid_size = current_ptr - base_ptr;
-            
-            ctx.flag_ptr[current_block_idx] = 1; 
-            current_block_idx++;
-        }
-        
-        while (ctx.flag_ptr[current_block_idx] != 0) { std::this_thread::yield(); }
-        ctx.flag_ptr[current_block_idx] = 2;
-    }
-    
-    auto t_end = std::chrono::high_resolution_clock::now();
-    return std::chrono::duration<double, std::milli>(t_end - t_start).count();
-}
 
 
 // ====================================================================================
@@ -225,174 +157,291 @@ int main(int argc, char** argv) {
         pe_ctx[i % NUM_PES].job_indices.push_back(i);
     }
     size_t ext_fifo_bytes = EXT_FIFO_SIZE * 64;
-    
-    // 2. OpenCL Setup
-    cl_int err;
-    auto devices = xcl::get_xil_devices();
-    if(devices.empty()) { return EXIT_FAILURE; }
 
-    cl::Device target_device;
-    for (const auto& d : devices) {
-        if (d.getInfo<CL_DEVICE_NAME>().find("u55c") != std::string::npos) {
-            target_device = d; break;
-        }
-    } 
-    
-    cl::Context context(target_device, nullptr, nullptr, nullptr, &err);
-    cl::CommandQueue q(context, target_device, CL_QUEUE_PROFILING_ENABLE, &err);
-    auto fileBuf = xcl::read_binary_file(xclbin);
-    cl::Program::Binaries bins{{fileBuf.data(), fileBuf.size()}};
-    cl::Program program(context, {target_device}, bins, nullptr, &err);
-    cl::Kernel krnl(program, "protoxl", &err);
+    // =================================================================
+    // 2. XRT Native API Setup
+    // =================================================================
+    std::cout << "[Host] Running xrt::kernel Overlap Mode (" << num_iterations << " iterations)...\n";
 
-    std::vector<cl::Buffer> cl_in_bufs(NUM_PES), cl_out_bufs(NUM_PES), cl_ext_bufs(NUM_PES), cl_flag_bufs(NUM_PES);
-    size_t flag_buf_size = (((MAX_BUFFER_SIZE / BLOCK_SIZE) + 1 + 63) / 64) * 64;
+    // --- xrt::device: Find u55c device ---
+    int dev_idx = -1;
+    for (int i = 0; i < 8; i++) {
+        try {
+            xrt::device tmp(i);
+            auto info = tmp.get_info<xrt::info::device::name>();
+            std::cout << "[Host] Device " << i << ": " << info << "\n";
+            if (info.find("u55c") != std::string::npos) {
+                dev_idx = i;
+                break;
+            }
+        } catch (...) { continue; }
+    }
+    if (dev_idx < 0) {
+        std::cerr << "[Host] ERROR: u55c device not found!\n";
+        return EXIT_FAILURE;
+    }
+    xrt::device xrt_dev(dev_idx);
 
-    for(int p = 0; p < NUM_PES; p++) {
+    // --- Load xclbin ---
+    std::cout << "[Host] Loading xclbin..." << std::endl;
+    auto xrt_uuid = xrt_dev.load_xclbin(xclbin);
+    std::cout << "[Host] Loaded xclbin successfully." << std::endl;
+
+    // --- xrt::kernel: Exclusive CU access ---
+    std::cout << "[Host] Creating xrt::kernel in exclusive mode..." << std::endl;
+    xrt::kernel xrt_krnl(xrt_dev, xrt_uuid, "protoxl");
+    std::cout << "[Host] Created xrt::kernel successfully." << std::endl;
+
+    // Allocate xrt::bo buffers
+    // Memory bank mapping from link_config.ini:
+    //   in[p]  → HOST[0] (slave bridge, host_only)  → group_id(p*4+0)
+    //   out[p] → HBM[2p]                            → group_id(p*4+1)
+    //   ext[p] → HBM[2p+1]                          → group_id(p*4+2)
+    std::vector<xrt::bo> xrt_in_bufs, xrt_out_bufs, xrt_ext_bufs, xrt_ctrl_bufs;
+    uint32_t* ctrl_maps[NUM_PES];
+    for (int p = 0; p < NUM_PES; p++) {
         auto& ctx = pe_ctx[p];
-        
-        // Input buffer
-        cl_mem_ext_ptr_t in_ext = {0}; in_ext.param = krnl.get(); in_ext.flags = XCL_MEM_EXT_HOST_ONLY;
-        cl_in_bufs[p] = cl::Buffer(context, CL_MEM_READ_ONLY | CL_MEM_EXT_PTR_XILINX, MAX_BUFFER_SIZE, &in_ext, &err);
-        ctx.in_ptr = (u8*)q.enqueueMapBuffer(cl_in_bufs[p], CL_TRUE, CL_MAP_WRITE, 0, MAX_BUFFER_SIZE, nullptr, nullptr, &err);
-        
-        // Flag buffer
-        cl_mem_ext_ptr_t flag_ext = {0}; flag_ext.param = krnl.get(); flag_ext.flags = XCL_MEM_EXT_HOST_ONLY;
-        cl_flag_bufs[p] = cl::Buffer(context, CL_MEM_READ_WRITE | CL_MEM_EXT_PTR_XILINX, flag_buf_size, &flag_ext, &err);
-        ctx.flag_ptr = (volatile u8*)q.enqueueMapBuffer(cl_flag_bufs[p], CL_TRUE, CL_MAP_READ | CL_MAP_WRITE, 0, flag_buf_size, nullptr, nullptr, &err);
-        
-        std::memset((void*)ctx.flag_ptr, 0, flag_buf_size);
 
-        if (posix_memalign((void**)&ctx.out_ptr, DMA_ALIGNMENT, MAX_BUFFER_SIZE) != 0) exit(EXIT_FAILURE);
-        if (posix_memalign((void**)&ctx.ext_fifo_ptr, DMA_ALIGNMENT, ext_fifo_bytes) != 0) exit(EXIT_FAILURE);
+        int in_grp  = xrt_krnl.group_id(p*4 + 0);
+        int out_grp = xrt_krnl.group_id(p*4 + 1);
+        int ext_grp = xrt_krnl.group_id(p*4 + 2);
+        int ctrl_grp = xrt_krnl.group_id(32 + p);
 
-        cl_out_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_WRITE_ONLY, MAX_BUFFER_SIZE, pe_ctx[p].out_ptr, &err);
-        cl_ext_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_WRITE, ext_fifo_bytes, pe_ctx[p].ext_fifo_ptr, &err);
-	  
-	for(int idx : ctx.job_indices) {
+        xrt::bo in_bo(xrt_dev, MAX_BUFFER_SIZE, xrt::bo::flags::host_only, in_grp);
+        xrt::bo out_bo(xrt_dev, MAX_BUFFER_SIZE, out_grp);
+        xrt::bo ext_bo(xrt_dev, ext_fifo_bytes, ext_grp);
+        xrt::bo ctrl_bo(xrt_dev, 4096, ctrl_grp); 
+
+        ctx.in_ptr = in_bo.map<u8*>();
+        ctx.out_ptr = out_bo.map<u8*>();
+        ctx.ext_fifo_ptr = ext_bo.map<u8*>();
+        ctrl_maps[p] = ctrl_bo.map<uint32_t*>();
+
+        // Initialize control variables: wp=0, eos=0, rp=0
+        ctrl_maps[p][0] = 0;
+        ctrl_maps[p][1] = 0;
+        ctrl_maps[p][2] = 0;
+        ctrl_bo.sync(XCL_BO_SYNC_BO_TO_DEVICE, 12, 0);
+
+        xrt_in_bufs.push_back(std::move(in_bo));
+        xrt_out_bufs.push_back(std::move(out_bo));
+        xrt_ext_bufs.push_back(std::move(ext_bo));
+        xrt_ctrl_bufs.push_back(std::move(ctrl_bo));
+
+        for(int idx : ctx.job_indices) {
             void* w = active_workloads[idx].create_wrapper();
             active_workloads[idx].exec_reserve(w);
             ctx.wrappers.push_back(w);
         }
     }
 
-    // Set Kernel Arguments
-    for(int p = 0; p < NUM_PES; p++) {
-        krnl.setArg(p*5 + 0, cl_in_bufs[p]);  
-        krnl.setArg(p*5 + 1, cl_out_bufs[p]); 
-        krnl.setArg(p*5 + 2, cl_ext_bufs[p]); 
-        krnl.setArg(p*5 + 3, cl_ext_bufs[p]); 
-        krnl.setArg(p*5 + 4, cl_flag_bufs[p]); 
+    // =================================================================
+    // 3. Execution — xrt::kernel Runtime Overlap
+    // =================================================================
+    // For Iteration 0, fill data BEFORE starting the kernel to avoid starving the hw_emu simulator
+    // with AXI read polling loops while the DMA transfer is simulated.
+    uint32_t wp_vals[NUM_PES] = {0};
+    auto t_fill_start = std::chrono::high_resolution_clock::now();
+
+    std::cout << "[Host] Pre-filling data for Iteration 0..." << std::endl;
+    #pragma omp parallel num_threads(NUM_PES)
+    {
+        int p = omp_get_thread_num();
+        auto& ctx = pe_ctx[p];
+        size_t current_block_idx = 0;
+        u8* current_ptr = ctx.in_ptr;
+        u8* base_ptr = ctx.in_ptr;
+
+        for(size_t i = 0; i < ctx.job_indices.size(); i++) {
+            int idx = ctx.job_indices[i];
+            void* raw_ptr = loader.get_data_ptr(active_workloads[idx].name);
+            void* w = ctx.wrappers[i];
+            size_t start_offset = current_ptr - base_ptr;
+
+            active_workloads[idx].exec_fill(w, raw_ptr, current_ptr, base_ptr, current_block_idx);
+
+            size_t msg_size = (current_ptr - base_ptr) - start_offset;
+            current_ptr += get_aligned_size(msg_size) - msg_size;
+
+            if (ctx.records.size() < ctx.job_indices.size()) {
+                ctx.records.push_back({idx, msg_size, start_offset});
+            }
+        }
+
+        ctx.valid_size = current_ptr - base_ptr;
+        if (ctx.valid_size % BLOCK_SIZE > 0) {
+            size_t pad = BLOCK_SIZE - (ctx.valid_size % BLOCK_SIZE);
+            std::memset(current_ptr, 0, pad);
+            current_ptr += pad;
+            ctx.valid_size = current_ptr - base_ptr;
+        }
+        wp_vals[p] = (uint32_t)(ctx.valid_size / BLOCK_SIZE);
     }
-    
-    krnl.setArg(NUM_PES * 5, (u32)BLK_SIZE_LOG);
-    krnl.setArg(NUM_PES * 5 + 1, num_iterations);
-    
 
-
-    std::vector<cl::Memory> initial_objs;
-    for(int p = 0; p < NUM_PES; p++) {
-        initial_objs.push_back(cl_out_bufs[p]);
-        initial_objs.push_back(cl_ext_bufs[p]);
+    // Sync input buffers and update m_axi control pointer wp
+    for (int p = 0; p < NUM_PES; p++) {
+        xrt_in_bufs[p].sync(XCL_BO_SYNC_BO_TO_DEVICE, pe_ctx[p].valid_size, 0);
+        ctrl_maps[p][0] = wp_vals[p];
+        xrt_ctrl_bufs[p].sync(XCL_BO_SYNC_BO_TO_DEVICE, 12, 0);
     }
-    q.enqueueMigrateMemObjects(initial_objs, CL_MIGRATE_MEM_OBJECT_CONTENT_UNDEFINED);
-    q.finish();
-
-    // -----------------------------------------------------
-    // 3. Execution (Sequential Iterations)
-    // -----------------------------------------------------
     double total_fill_ms = 0.0, total_krnl_ms = 0.0, total_e2e_ms = 0.0;
-    cl::Event ev_krnl;
+    total_fill_ms += std::chrono::duration<double, std::milli>(
+        std::chrono::high_resolution_clock::now() - t_fill_start).count();
 
-    std::cout << "[Host] Running Overlapped Mode (Producer-Consumer)...\n";
+    // Set memory pointers and start execution OVERLAP MODE
+    std::cout << "[Host] Starting xrt::kernel..." << std::endl;
+    auto xrt_run = xrt_krnl(
+        xrt_in_bufs[0], xrt_out_bufs[0], xrt_ext_bufs[0], xrt_ext_bufs[0],
+        xrt_in_bufs[1], xrt_out_bufs[1], xrt_ext_bufs[1], xrt_ext_bufs[1],
+        xrt_in_bufs[2], xrt_out_bufs[2], xrt_ext_bufs[2], xrt_ext_bufs[2],
+        xrt_in_bufs[3], xrt_out_bufs[3], xrt_ext_bufs[3], xrt_ext_bufs[3],
+        xrt_in_bufs[4], xrt_out_bufs[4], xrt_ext_bufs[4], xrt_ext_bufs[4],
+        xrt_in_bufs[5], xrt_out_bufs[5], xrt_ext_bufs[5], xrt_ext_bufs[5],
+        xrt_in_bufs[6], xrt_out_bufs[6], xrt_ext_bufs[6], xrt_ext_bufs[6],
+        xrt_in_bufs[7], xrt_out_bufs[7], xrt_ext_bufs[7], xrt_ext_bufs[7],
+        xrt_ctrl_bufs[0], xrt_ctrl_bufs[1], xrt_ctrl_bufs[2], xrt_ctrl_bufs[3],
+        xrt_ctrl_bufs[4], xrt_ctrl_bufs[5], xrt_ctrl_bufs[6], xrt_ctrl_bufs[7],
+        (u32)BLK_SIZE_LOG
+    );
 
-    std::chrono::high_resolution_clock::time_point t_start = std::chrono::high_resolution_clock::now();
+    auto t_start = std::chrono::high_resolution_clock::now();
 
-    q.enqueueTask(krnl, nullptr, &ev_krnl);
-
-    for (u32 iter = 0; iter < num_iterations; iter++) {
-        total_fill_ms += populate_pir_overlapped(pe_ctx, active_workloads, loader, mode);
+    for(int p = 0; p < NUM_PES; p++) {
+        pe_ctx[p].valid_size = 0;
     }
 
-    q.finish(); 
+    size_t prev_valid_size[NUM_PES] = {0};
 
-    total_krnl_ms = get_event_duration_ms(ev_krnl);
-    std::chrono::high_resolution_clock::time_point t_end = std::chrono::high_resolution_clock::now();
-    total_e2e_ms = std::chrono::duration<double, std::milli>(t_end - t_start).count();
+    // ★ Continuous Stream loop (Host-managed data feeding, NO polling) ★
+    for (u32 iter = 0; iter < num_iterations; iter++) {
+        std::cout << "[Host] Iteration " << iter << " start (PIR generation)" << std::endl;
 
-    // -----------------------------------------------------
-    // 4. Verification & Reporting
-    // -----------------------------------------------------
-    if (mode == MODE_SEQUENTIAL) {
-        std::cout << "[Host] Migrating results back to Host...\n";
-        std::vector<cl::Memory> out_objs(cl_out_bufs.begin(), cl_out_bufs.end());
-        q.enqueueMigrateMemObjects(out_objs, CL_MIGRATE_MEM_OBJECT_HOST);
-        q.finish();
+        t_fill_start = std::chrono::high_resolution_clock::now();
         
+        #pragma omp parallel num_threads(NUM_PES)
+        {
+            int p = omp_get_thread_num();
+            auto& ctx = pe_ctx[p];
+            size_t current_block_idx = 0;
+            u8* base_ptr = ctx.in_ptr;
+            u8* current_ptr = ctx.in_ptr + ctx.valid_size; // Append from where we left off
+
+            for(size_t i = 0; i < ctx.job_indices.size(); i++) {
+                int idx = ctx.job_indices[i];
+                void* raw_ptr = loader.get_data_ptr(active_workloads[idx].name);
+                void* w = ctx.wrappers[i];
+                size_t start_offset = current_ptr - base_ptr;
+
+                active_workloads[idx].exec_fill(w, raw_ptr, current_ptr, base_ptr, current_block_idx);
+
+                size_t msg_size = (current_ptr - base_ptr) - start_offset;
+                current_ptr += get_aligned_size(msg_size) - msg_size;
+            }
+
+            ctx.valid_size = current_ptr - base_ptr;
+            if (ctx.valid_size % BLOCK_SIZE > 0) {
+                size_t pad = BLOCK_SIZE - (ctx.valid_size % BLOCK_SIZE);
+                std::memset(current_ptr, 0, pad);
+                current_ptr += pad;
+                ctx.valid_size = current_ptr - base_ptr;
+            }
+            wp_vals[p] = (uint32_t)(ctx.valid_size / BLOCK_SIZE);
+
+            // Sync newly generated input buffers IMMEDIATELY per thread!
+            size_t new_size = ctx.valid_size - prev_valid_size[p];
+            if (new_size > 0) {
+                xrt_in_bufs[p].sync(XCL_BO_SYNC_BO_TO_DEVICE, new_size, prev_valid_size[p]);
+                prev_valid_size[p] = ctx.valid_size;
+            }
+            ctrl_maps[p][0] = wp_vals[p];
+            xrt_ctrl_bufs[p].sync(XCL_BO_SYNC_BO_TO_DEVICE, 12, 0);
+        }
+
+        total_fill_ms += std::chrono::duration<double, std::milli>(std::chrono::high_resolution_clock::now() - t_fill_start).count();
+
+    } // End of num_iterations loop
+
+    // Signal End of Stream for all iterations
+    std::cout << "[Host] All data generated. Sending End-of-Stream to kernel..." << std::endl;
+    #pragma omp parallel num_threads(NUM_PES)
+    {
+        int p = omp_get_thread_num();
+        ctrl_maps[p][1] = 1;
+        xrt_ctrl_bufs[p].sync(XCL_BO_SYNC_BO_TO_DEVICE, 12, 0);
+    }
+
+    // Wait for kernel to exit
+    xrt_run.wait();
+   
+    auto t_end = std::chrono::high_resolution_clock::now();
+    total_e2e_ms = std::chrono::duration<double, std::milli>(t_end - t_start).count();
+    total_krnl_ms = total_e2e_ms;
+
+    // Copy FPGA output buffers to Host memory
+    #pragma omp parallel num_threads(NUM_PES)
+    {
+        int p = omp_get_thread_num();
+        xrt_out_bufs[p].sync(XCL_BO_SYNC_BO_FROM_DEVICE);
+    }
+
+
+    // =================================================================
+    // 4. Verification & Reporting
+    // =================================================================
+    if (mode == MODE_SEQUENTIAL) {
         std::cout << "\n[Host] Verifying results...\n";
         bool global_pass = true;
         std::string base_path = "Golden_Reference/" + target_benchmark + "/";
         
         for(int p = 0; p < NUM_PES; p++) {
-            
-
             size_t current_out_offset = 16;
-            for(const auto& record : pe_ctx[p].records) {
-                std::string name = active_workloads[record.original_idx].name;
-                std::string golden_filename = base_path + target_benchmark + "_" + name + "_0.bin";
-                size_t actual_golden_size = get_file_size(golden_filename);
-                if(actual_golden_size == 0) actual_golden_size = record.size * 2;
+            for(u32 iter = 0; iter < num_iterations; iter++) {
+                for(const auto& record : pe_ctx[p].records) {
+                    std::string name = active_workloads[record.original_idx].name;
+                    std::string golden_filename = base_path + target_benchmark + "_" + name + "_0.bin";
+                    size_t actual_golden_size = get_file_size(golden_filename);
+                    if(actual_golden_size == 0) actual_golden_size = record.size * 2;
 
-                std::vector<u8, aligned_allocator<u8>> result_slice;
-                u8* start_ptr = pe_ctx[p].out_ptr + current_out_offset;
-                result_slice.assign(start_ptr, start_ptr + actual_golden_size);
+                    std::vector<u8, aligned_allocator<u8>> result_slice;
+                    u8* start_ptr = pe_ctx[p].out_ptr + current_out_offset;
+                    result_slice.assign(start_ptr, start_ptr + actual_golden_size);
 
-                if(!active_workloads[record.original_idx].verifier(result_slice, 0, actual_golden_size)) {
-                    global_pass = false;
+                    if(!active_workloads[record.original_idx].verifier(result_slice, 0, actual_golden_size)) {
+                        global_pass = false;
+                    }
+                    current_out_offset += actual_golden_size;
                 }
-                current_out_offset += actual_golden_size;
             }
         }
         
-        if (mode == MODE_SEQUENTIAL) {
-            size_t max_valid_size = 0, total_valid_size = 0;
-            for(int p = 0; p < NUM_PES; p++) {
-                max_valid_size = std::max(max_valid_size, pe_ctx[p].valid_size);
-                total_valid_size += pe_ctx[p].valid_size;
-            }
-            double cxl40_trans_ms = calc_cxl_transfer_ms(total_valid_size, max_valid_size, cxl40);
-            
-            // Calculate average times per iteration
-            double avg_krnl_ms = total_krnl_ms / num_iterations;
-            double avg_fill_ms = total_fill_ms / num_iterations; 
-            double avg_e2e_ms = total_e2e_ms / num_iterations;
-            double throughput_cxl40_gbps = (double)total_valid_size / (avg_e2e_ms * 1000000.0);
-
-            std::cout << "\n======================================================\n";
-            std::cout << "                 Performance Summary                      \n";
-            std::cout << std::left << std::setw(30) << "True End-to-End Latency (Avg): " << avg_e2e_ms << " ms\n";
-            std::cout << std::left << std::setw(30) << "PIR Population Time (Avg)" << ": " << avg_fill_ms << " ms\n";
-            //std::cout << std::left << std::setw(30) << "PIR Transfer Time (CXL 4.0)" << ": " <<  cxl40_trans_ms << " ms\n";
-            std::cout << std::left << std::setw(30) << "Serialization Kernel (Avg)" << ": " << avg_krnl_ms << " ms\n";
-            std::cout << std::left << std::setw(30) << "Sequential Throughput" << ": " << throughput_cxl40_gbps << " GB/s\n";
-            std::cout << "======================================================\n";
-        } else {
-            std::cout << "\n======================================================\n";
-            std::cout << " [Result] Pure Kernel Serialization Time (1 PE): " << total_krnl_ms / num_iterations << " ms (Avg)\n";
-            std::cout << "======================================================\n";
+        size_t max_valid_size = 0, total_valid_size = 0;
+        for(int p = 0; p < NUM_PES; p++) {
+            max_valid_size = std::max(max_valid_size, pe_ctx[p].valid_size);
+            total_valid_size += pe_ctx[p].valid_size;
         }
+        
+        double avg_krnl_ms = total_krnl_ms / num_iterations;
+        double avg_fill_ms = total_fill_ms / num_iterations; 
+        double avg_e2e_ms = total_e2e_ms / num_iterations;
+        double throughput_gbps = (double)total_valid_size / (total_e2e_ms * 1000000.0);
+
+        std::cout << "\n======================================================\n";
+        std::cout << "                 Performance Summary                      \n";
+        std::cout << std::left << std::setw(30) << "True End-to-End Latency (Avg): " << avg_e2e_ms << " ms\n";
+        std::cout << std::left << std::setw(30) << "PIR Population Time (Avg)" << ": " << avg_fill_ms << " ms\n";
+        std::cout << std::left << std::setw(30) << "Serialization Kernel (Avg)" << ": " << avg_krnl_ms << " ms\n";
+        std::cout << std::left << std::setw(30) << "Sequential Throughput" << ": " << throughput_gbps << " GB/s\n";
+        std::cout << "======================================================\n";
 
         if (global_pass) std::cout << "\n[TEST PASSED]\n";
         else std::cerr << "\n[TEST FAILED]\n";
     } 
 
-    // Memory Cleanup
+    // Memory Cleanup (wrappers only — xrt::bo handles buffer deallocation)
     for(int p = 0; p < NUM_PES; p++) {
         for(size_t i = 0; i < pe_ctx[p].job_indices.size(); ++i) {
             active_workloads[pe_ctx[p].job_indices[i]].delete_wrapper(pe_ctx[p].wrappers[i]);
         }
-        if(pe_ctx[p].out_ptr) free(pe_ctx[p].out_ptr);
-        if(pe_ctx[p].ext_fifo_ptr) free(pe_ctx[p].ext_fifo_ptr);
     }
     return 0;
 }

@@ -1,6 +1,10 @@
 #include <ap_int.h>
 #include <hls_stream.h>
 #include <hls_vector.h>
+
+#ifndef __SYNTHESIS__
+#include <thread>
+#endif
 #include <stdint.h>
 #include "serialize.h"
 
@@ -97,11 +101,11 @@ static ap_uint<5> get_varint_len(u64 val) {
 }
 
 // =========================================================
-// Stage 1: Read Block
+// Stage 1: Read Block (s_axilite write pointer protocol)
 // =========================================================
-void read_block(
+void pir_reader(
     hls::vector<byte,16>* field_array,
-    volatile byte* block_flags,  
+    volatile u32* ctrl_ptr,    // m_axi: control pointer [0: wp, 1: eos, 2: rp]
     hls::stream<FieldRec> &rec_stream,
     hls::stream<hls::vector<byte,16>> &len_stream_re,
     u32 blk_logsize
@@ -114,23 +118,23 @@ void read_block(
     u32 blk_num_fields_log = blk_logsize - 4;
     u32 blk_num_fields = 1 << blk_num_fields_log; 
 
-    u32 b = 0; 
+    u32 rp = 0;  // Internal read pointer
     bool end_of_stream = false;
 
     while (!end_of_stream) {
         
+        // m_axi-based polling: wait for host to fill blocks
         BREADY_LOOP:
         while (1) {
-            byte status = block_flags[b]; 
-            if (status != 0) {
-                if (status == 2) {
-                    end_of_stream = true; 
-                }
+            u32 current_wp = ctrl_ptr[0]; // WP
+            u32 current_eos = ctrl_ptr[1]; // EOS
+            if (rp < current_wp) break;
+            if (current_eos != (u32)0 && rp >= current_wp) {
+                end_of_stream = true;
                 break;
             }
         }
 
-        
         if (end_of_stream) {
             FieldRec dummy_fr;
             dummy_fr.present = 0;
@@ -140,7 +144,6 @@ void read_block(
 
             rec_stream.write(dummy_fr);
             len_stream_re.write(dummy_vec);
-            block_flags[b] = 0;
             break;
         }
 
@@ -153,7 +156,7 @@ void read_block(
 
             for (int j = 0; j < 16; j++) {
 #pragma HLS UNROLL
-                buf16[j] = field_array[b * blk_num_fields + i][j];
+                buf16[j] = field_array[rp * blk_num_fields + i][j];
             }
 
             u32 header = (u32)buf16[0] | ((u32)buf16[1] << 8) | ((u32)buf16[2] << 16) | ((u32)buf16[3] << 24);
@@ -207,8 +210,8 @@ void read_block(
             rec_stream.write(fr1);
             len_stream_re.write(tmp_vec16);
         }
-        block_flags[b] = 0;
-        b++;
+        rp++;
+        ctrl_ptr[2] = rp;  // Update m_axi read pointer for host
     }
 }
 
@@ -339,7 +342,7 @@ EncodedField encode_field(FieldRec fr) {
 // =========================================================
 // Stage 2: Encode Block Wrapper
 // =========================================================
-void encode_block_wrapper(
+void varint_encoder_wrapper(
     hls::stream<FieldRec> &rec_stream,
     hls::stream<EncodedField> &encoded_stream,
     hls::stream<FieldRec> &pass_stream,
@@ -432,7 +435,7 @@ void encode_block_wrapper(
 // =========================================================
 // Stage 3-1: Stack Process
 // =========================================================
-void stack_process(
+void length_resolver(
     hls::stream<FieldRec> &pass_stream,
     hls::stream<EncodedField> &encoded_stream,
     hls::stream<hls::vector<byte,16>> &len_stream, 
@@ -794,7 +797,7 @@ EXT_RFIFO_LOOP:
 // =========================================================
 // Stage 3-2: Stack Flush
 // =========================================================
-void stack_flush(
+void length_injector(
     hls::stream<CompactMergedData> &merged_stream,
     hls::stream<sublen_type> len_streams[LEN_STREAM_COUNT],
     hls::stream<FieldRec> &out_fr_stream,
@@ -907,7 +910,7 @@ FLUSH_LOOP:
 // =========================================================
 // Stage 4: Merge Block
 // =========================================================
-void merge_block(
+void output_packer(
     hls::stream<FieldRec> &fr_stream,
     hls::stream<EncodedField> &ef_stream,
     hls::stream<hls::vector<byte,16>> &len_stream, 
@@ -1017,7 +1020,7 @@ MERGE_LOOP:
 // =========================================================
 // Stage 5: Output Memory Write
 // =========================================================
-void output_write(
+void wire_format_writer(
     hls::stream<OutputData> & output_stream,
     hls::vector<byte,16>* out_array
 ) {
@@ -1026,7 +1029,7 @@ void output_write(
     int valid_num = 0;
 
     while (loop_end == false) {
-OUTPUT_WRITE_LOOP:
+WIRE_FORMAT_WRITER_LOOP:
         for (u32 i = 0; i < WRITE_BURSTLEN; i++) {
 #pragma HLS pipeline II = 1
             OutputData data = output_stream.read();
@@ -1059,7 +1062,7 @@ void serialize_single_iter(
     hls::vector<byte,16>* out_array, 
     ap_uint<512>* ext_read,
     ap_uint<512>* ext_write,
-    volatile byte* block_flags,  
+    volatile u32* ctrl_ptr,          // m_axi: control pointer
     u32 blk_logsize
 ) {
 #pragma HLS INLINE off
@@ -1108,111 +1111,145 @@ void serialize_single_iter(
     hls::stream<OutputData> output_stream;
 #pragma HLS STREAM variable=output_stream depth=WRITE_BUFFER_SIZE
 
-    read_block(in_array, block_flags, rec_stream, len_stream_read, blk_logsize);
-    encode_block_wrapper(rec_stream, enc_stream, pass_stream, len_stream_read, len_stream_enc);
-    stack_process(pass_stream, enc_stream, len_stream_enc, int_wstream, len_streams);
+    pir_reader(in_array, ctrl_ptr, rec_stream, len_stream_read, blk_logsize);
+    varint_encoder_wrapper(rec_stream, enc_stream, pass_stream, len_stream_read, len_stream_enc);
+    length_resolver(pass_stream, enc_stream, len_stream_enc, int_wstream, len_streams);
 
     int_wfifo(int_wstream, int_stream, type_stream, ext_wstream, ext_wfifo_done);
     int_rfifo(int_rstream, int_stream, type_stream, ext_rstream);
     ext_wfifo(ext_write, ext_wstream, ext_len, ext_wfifo_done);
     ext_rfifo(ext_read, ext_rstream, ext_len);
 
-    stack_flush(int_rstream, len_streams, fr_final, ef_final, len_final);
-    merge_block(fr_final, ef_final, len_final, output_stream);
+    length_injector(int_rstream, len_streams, fr_final, ef_final, len_final);
+    output_packer(fr_final, ef_final, len_final, output_stream);
       
-    output_write(output_stream, out_array);
+    wire_format_writer(output_stream, out_array);
 }
 
-// =========================================================
-// Kernel Top Iteration Loop 
-// =========================================================
+
 void serialize(
     hls::vector<byte,16>* in_array,  
     hls::vector<byte,16>* out_array, 
     ap_uint<512>* ext_read,
     ap_uint<512>* ext_write,
-    volatile byte* block_flags,
-    u32 blk_logsize,
-    u32 num_iterations
+    volatile u32* ctrl_ptr,
+    u32 blk_logsize
 ) {
-    for (u32 iter = 0; iter < num_iterations; iter++) {
-        serialize_single_iter(in_array, out_array, ext_read, ext_write, block_flags, blk_logsize);
-    }
+    ctrl_ptr[2] = 0;  // Reset read pointer
+    serialize_single_iter(in_array, out_array, ext_read, ext_write, ctrl_ptr, blk_logsize);
 }
 
 // =========================================================
 // Multi-PE Top-Level Hardware Kernel Entry Point
 // =========================================================
 extern "C" void protoxl(
-    hls::vector<byte,16>* in0,  hls::vector<byte,16>* out0,  ap_uint<512>* ext_read0,  ap_uint<512>* ext_write0, volatile byte* block_flags0,
-    hls::vector<byte,16>* in1,  hls::vector<byte,16>* out1,  ap_uint<512>* ext_read1,  ap_uint<512>* ext_write1, volatile byte* block_flags1,
-    hls::vector<byte,16>* in2,  hls::vector<byte,16>* out2,  ap_uint<512>* ext_read2,  ap_uint<512>* ext_write2, volatile byte* block_flags2,
-    hls::vector<byte,16>* in3,  hls::vector<byte,16>* out3,  ap_uint<512>* ext_read3,  ap_uint<512>* ext_write3, volatile byte* block_flags3,
-    hls::vector<byte,16>* in4,  hls::vector<byte,16>* out4,  ap_uint<512>* ext_read4,  ap_uint<512>* ext_write4, volatile byte* block_flags4,
-    hls::vector<byte,16>* in5,  hls::vector<byte,16>* out5,  ap_uint<512>* ext_read5,  ap_uint<512>* ext_write5, volatile byte* block_flags5,
-    hls::vector<byte,16>* in6,  hls::vector<byte,16>* out6,  ap_uint<512>* ext_read6,  ap_uint<512>* ext_write6, volatile byte* block_flags6,
-    hls::vector<byte,16>* in7,  hls::vector<byte,16>* out7,  ap_uint<512>* ext_read7,  ap_uint<512>* ext_write7, volatile byte* block_flags7,
+    // m_axi data ports (4 per PE, 8 PEs = 32 ports)
+    hls::vector<byte,16>* in0,  hls::vector<byte,16>* out0,  ap_uint<512>* ext_read0,  ap_uint<512>* ext_write0,
+    hls::vector<byte,16>* in1,  hls::vector<byte,16>* out1,  ap_uint<512>* ext_read1,  ap_uint<512>* ext_write1,
+    hls::vector<byte,16>* in2,  hls::vector<byte,16>* out2,  ap_uint<512>* ext_read2,  ap_uint<512>* ext_write2,
+    hls::vector<byte,16>* in3,  hls::vector<byte,16>* out3,  ap_uint<512>* ext_read3,  ap_uint<512>* ext_write3,
+    hls::vector<byte,16>* in4,  hls::vector<byte,16>* out4,  ap_uint<512>* ext_read4,  ap_uint<512>* ext_write4,
+    hls::vector<byte,16>* in5,  hls::vector<byte,16>* out5,  ap_uint<512>* ext_read5,  ap_uint<512>* ext_write5,
+    hls::vector<byte,16>* in6,  hls::vector<byte,16>* out6,  ap_uint<512>* ext_read6,  ap_uint<512>* ext_write6,
+    hls::vector<byte,16>* in7,  hls::vector<byte,16>* out7,  ap_uint<512>* ext_read7,  ap_uint<512>* ext_write7,
 
-    u32 blk_logsize, u32 num_iterations
+    // m_axi control pointers (1 per PE)
+    volatile u32* ctrl0,
+    volatile u32* ctrl1,
+    volatile u32* ctrl2,
+    volatile u32* ctrl3,
+    volatile u32* ctrl4,
+    volatile u32* ctrl5,
+    volatile u32* ctrl6,
+    volatile u32* ctrl7,
+
+    u32 blk_logsize
 ) {
-    // Port Mapping and Interconnect Bundling Directives
+    // ---- m_axi Port Mapping ----
     #pragma HLS INTERFACE m_axi port=in0  bundle=gmem_host0
     #pragma HLS INTERFACE m_axi port=out0 bundle=gmem_out0
     #pragma HLS INTERFACE m_axi port=ext_read0  bundle=gmem_ext0
     #pragma HLS INTERFACE m_axi port=ext_write0 bundle=gmem_ext0
-    #pragma HLS INTERFACE m_axi port=block_flags0 bundle=gmem_host0
 
     #pragma HLS INTERFACE m_axi port=in1  bundle=gmem_host1
     #pragma HLS INTERFACE m_axi port=out1 bundle=gmem_out1
     #pragma HLS INTERFACE m_axi port=ext_read1  bundle=gmem_ext1
     #pragma HLS INTERFACE m_axi port=ext_write1 bundle=gmem_ext1
-    #pragma HLS INTERFACE m_axi port=block_flags1 bundle=gmem_host1
 
     #pragma HLS INTERFACE m_axi port=in2  bundle=gmem_host2
     #pragma HLS INTERFACE m_axi port=out2 bundle=gmem_out2
     #pragma HLS INTERFACE m_axi port=ext_read2  bundle=gmem_ext2
     #pragma HLS INTERFACE m_axi port=ext_write2 bundle=gmem_ext2
-    #pragma HLS INTERFACE m_axi port=block_flags2 bundle=gmem_host2
 
     #pragma HLS INTERFACE m_axi port=in3  bundle=gmem_host3
     #pragma HLS INTERFACE m_axi port=out3 bundle=gmem_out3
     #pragma HLS INTERFACE m_axi port=ext_read3  bundle=gmem_ext3
     #pragma HLS INTERFACE m_axi port=ext_write3 bundle=gmem_ext3
-    #pragma HLS INTERFACE m_axi port=block_flags3 bundle=gmem_host3
 
     #pragma HLS INTERFACE m_axi port=in4  bundle=gmem_host4
     #pragma HLS INTERFACE m_axi port=out4 bundle=gmem_out4
     #pragma HLS INTERFACE m_axi port=ext_read4  bundle=gmem_ext4
     #pragma HLS INTERFACE m_axi port=ext_write4 bundle=gmem_ext4
-    #pragma HLS INTERFACE m_axi port=block_flags4 bundle=gmem_host4
 
     #pragma HLS INTERFACE m_axi port=in5  bundle=gmem_host5
     #pragma HLS INTERFACE m_axi port=out5 bundle=gmem_out5
     #pragma HLS INTERFACE m_axi port=ext_read5  bundle=gmem_ext5
     #pragma HLS INTERFACE m_axi port=ext_write5 bundle=gmem_ext5
-    #pragma HLS INTERFACE m_axi port=block_flags5 bundle=gmem_host5
 
     #pragma HLS INTERFACE m_axi port=in6  bundle=gmem_host6
     #pragma HLS INTERFACE m_axi port=out6 bundle=gmem_out6
     #pragma HLS INTERFACE m_axi port=ext_read6  bundle=gmem_ext6
     #pragma HLS INTERFACE m_axi port=ext_write6 bundle=gmem_ext6
-    #pragma HLS INTERFACE m_axi port=block_flags6 bundle=gmem_host6
 
     #pragma HLS INTERFACE m_axi port=in7  bundle=gmem_host7
     #pragma HLS INTERFACE m_axi port=out7 bundle=gmem_out7
     #pragma HLS INTERFACE m_axi port=ext_read7  bundle=gmem_ext7
     #pragma HLS INTERFACE m_axi port=ext_write7 bundle=gmem_ext7
-    #pragma HLS INTERFACE m_axi port=block_flags7 bundle=gmem_host7
+
+    // ---- m_axi Control Pointers ----
+    #pragma HLS INTERFACE m_axi port=ctrl0 bundle=gmem_ctrl0
+    #pragma HLS INTERFACE m_axi port=ctrl1 bundle=gmem_ctrl1
+    #pragma HLS INTERFACE m_axi port=ctrl2 bundle=gmem_ctrl2
+    #pragma HLS INTERFACE m_axi port=ctrl3 bundle=gmem_ctrl3
+    #pragma HLS INTERFACE m_axi port=ctrl4 bundle=gmem_ctrl4
+    #pragma HLS INTERFACE m_axi port=ctrl5 bundle=gmem_ctrl5
+    #pragma HLS INTERFACE m_axi port=ctrl6 bundle=gmem_ctrl6
+    #pragma HLS INTERFACE m_axi port=ctrl7 bundle=gmem_ctrl7
+
+    #pragma HLS INTERFACE s_axilite port=blk_logsize    bundle=control
+    #pragma HLS INTERFACE s_axilite port=return         bundle=control
 
     // Parallel PE execution using Hardware Dataflow
-    #pragma HLS DATAFLOW
-    serialize(in0,  out0,  ext_read0,  ext_write0,  block_flags0,  blk_logsize, num_iterations);
-    serialize(in1,  out1,  ext_read1,  ext_write1,  block_flags1,  blk_logsize, num_iterations);
-    serialize(in2,  out2,  ext_read2,  ext_write2,  block_flags2,  blk_logsize, num_iterations);
-    serialize(in3,  out3,  ext_read3,  ext_write3,  block_flags3,  blk_logsize, num_iterations);
-    serialize(in4,  out4,  ext_read4,  ext_write4,  block_flags4,  blk_logsize, num_iterations);
-    serialize(in5,  out5,  ext_read5,  ext_write5,  block_flags5,  blk_logsize, num_iterations);
-    serialize(in6,  out6,  ext_read6,  ext_write6,  block_flags6,  blk_logsize, num_iterations);
-    serialize(in7,  out7,  ext_read7,  ext_write7,  block_flags7,  blk_logsize, num_iterations);
+#ifndef __SYNTHESIS__
+    // For Software Emulation (sw_emu), HLS DATAFLOW does not automatically spawn threads 
+    // for completely independent function calls without streams, causing sequential execution deadlock.
+    // We explicitly spawn std::thread to emulate hardware parallelism in sw_emu.
+    std::thread t0(serialize, in0, out0, ext_read0, ext_write0, ctrl0, blk_logsize);
+    std::thread t1(serialize, in1, out1, ext_read1, ext_write1, ctrl1, blk_logsize);
+    std::thread t2(serialize, in2, out2, ext_read2, ext_write2, ctrl2, blk_logsize);
+    std::thread t3(serialize, in3, out3, ext_read3, ext_write3, ctrl3, blk_logsize);
+    std::thread t4(serialize, in4, out4, ext_read4, ext_write4, ctrl4, blk_logsize);
+    std::thread t5(serialize, in5, out5, ext_read5, ext_write5, ctrl5, blk_logsize);
+    std::thread t6(serialize, in6, out6, ext_read6, ext_write6, ctrl6, blk_logsize);
+    std::thread t7(serialize, in7, out7, ext_read7, ext_write7, ctrl7, blk_logsize);
 
+    t0.join();
+    t1.join();
+    t2.join();
+    t3.join();
+    t4.join();
+    t5.join();
+    t6.join();
+    t7.join();
+#else
+    #pragma HLS DATAFLOW
+    serialize(in0, out0, ext_read0, ext_write0, ctrl0, blk_logsize);
+    serialize(in1, out1, ext_read1, ext_write1, ctrl1, blk_logsize);
+    serialize(in2, out2, ext_read2, ext_write2, ctrl2, blk_logsize);
+    serialize(in3, out3, ext_read3, ext_write3, ctrl3, blk_logsize);
+    serialize(in4, out4, ext_read4, ext_write4, ctrl4, blk_logsize);
+    serialize(in5, out5, ext_read5, ext_write5, ctrl5, blk_logsize);
+    serialize(in6, out6, ext_read6, ext_write6, ctrl6, blk_logsize);
+    serialize(in7, out7, ext_read7, ext_write7, ctrl7, blk_logsize);
+#endif
 }

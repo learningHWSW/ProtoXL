@@ -57,24 +57,23 @@ BUILD_DIR := ./build_dir.$(TARGET).$(XSA)
 LINK_OUTPUT := $(BUILD_DIR)/protoxl.link.xclbin
 PACKAGE_OUT = ./package.$(TARGET)
 
-#Hyperprotobench
+#Option
 Benchmark ?= bench0
+Mode ?= sequential
 
 VPP_PFLAGS := 
 
 RS_XCLBIN := rapidstream/protoxl_xilinx_u55c_gen3x16_xdma_3_202210_1.xclbin
 
 ifeq ($(RS_FLOW), 1)
-CMD_ARGS = rapidstream/*.xclbin $(Benchmark)
+CMD_ARGS = rapidstream/*.xclbin $(Benchmark) $(Mode)
 else
-CMD_ARGS = $(BUILD_DIR)/protoxl.xclbin $(Benchmark)
+CMD_ARGS = $(BUILD_DIR)/protoxl.xclbin $(Benchmark) $(Mode)
 endif
 
-#include ./config.mk
 
 CXXFLAGS += -I$(XILINX_XRT)/include -I$(XILINX_VIVADO)/include -Wall -O3 -std=c++1y
-#CXXFLAGS += -g
-LDFLAGS += -L$(XILINX_XRT)/lib -pthread -lOpenCL
+LDFLAGS += -L$(XILINX_XRT)/lib -pthread -lOpenCL -lxrt_coreutil
 
 ########################## Checking if PLATFORM in allowlist #######################
 PLATFORM_BLOCKLIST += nodma 
@@ -112,80 +111,59 @@ endif
 # Kernel compiler global settings
 VPP_FLAGS += --save-temps 
 
-
 EXECUTABLE = ./serialize_$(Benchmark)
 EMCONFIG_DIR = $(TEMP_DIR)
 
-##DDR maaping
+#HOST, HBM maaping
 VPP_LDFLAGS += --connectivity.nk protoxl:1:protoxl_1
 
-# --- PE 0 ---
+# PE0
 VPP_FLAGS += --connectivity.sp protoxl_1.in0:HOST[0]
 VPP_FLAGS += --connectivity.sp protoxl_1.out0:HBM[0]
 VPP_FLAGS += --connectivity.sp protoxl_1.ext_read0:HBM[1]
 VPP_FLAGS += --connectivity.sp protoxl_1.ext_write0:HBM[1]
-VPP_FLAGS += --connectivity.sp protoxl_1.block_flags0:HOST[0]
 
-
-# --- PE 1 ---
+# PE1
 VPP_FLAGS += --connectivity.sp protoxl_1.in1:HOST[0]
 VPP_FLAGS += --connectivity.sp protoxl_1.out1:HBM[2]
 VPP_FLAGS += --connectivity.sp protoxl_1.ext_read1:HBM[3]
 VPP_FLAGS += --connectivity.sp protoxl_1.ext_write1:HBM[3]
-VPP_FLAGS += --connectivity.sp protoxl_1.block_flags1:HOST[0]
 
-
-# --- PE 2 ---
+# PE2
 VPP_FLAGS += --connectivity.sp protoxl_1.in2:HOST[0]
 VPP_FLAGS += --connectivity.sp protoxl_1.out2:HBM[4]
 VPP_FLAGS += --connectivity.sp protoxl_1.ext_read2:HBM[5]
 VPP_FLAGS += --connectivity.sp protoxl_1.ext_write2:HBM[5]
-VPP_FLAGS += --connectivity.sp protoxl_1.block_flags2:HOST[0]
 
-
-# --- PE 3 ---
+# PE3
 VPP_FLAGS += --connectivity.sp protoxl_1.in3:HOST[0]
 VPP_FLAGS += --connectivity.sp protoxl_1.out3:HBM[6]
 VPP_FLAGS += --connectivity.sp protoxl_1.ext_read3:HBM[7]
 VPP_FLAGS += --connectivity.sp protoxl_1.ext_write3:HBM[7]
-VPP_FLAGS += --connectivity.sp protoxl_1.block_flags3:HOST[0]
 
-
-# --- PE 4 ---
+# PE4
 VPP_FLAGS += --connectivity.sp protoxl_1.in4:HOST[0]
 VPP_FLAGS += --connectivity.sp protoxl_1.out4:HBM[8]
 VPP_FLAGS += --connectivity.sp protoxl_1.ext_read4:HBM[9]
 VPP_FLAGS += --connectivity.sp protoxl_1.ext_write4:HBM[9]
-VPP_FLAGS += --connectivity.sp protoxl_1.block_flags4:HOST[0]
 
-
-
-# --- PE 5 ---
+# PE5
 VPP_FLAGS += --connectivity.sp protoxl_1.in5:HOST[0]
 VPP_FLAGS += --connectivity.sp protoxl_1.out5:HBM[10]
 VPP_FLAGS += --connectivity.sp protoxl_1.ext_read5:HBM[11]
 VPP_FLAGS += --connectivity.sp protoxl_1.ext_write5:HBM[11]
-VPP_FLAGS += --connectivity.sp protoxl_1.block_flags5:HOST[0]
 
-
-
-# --- PE 6 ---
+# PE6
 VPP_FLAGS += --connectivity.sp protoxl_1.in6:HOST[0]
 VPP_FLAGS += --connectivity.sp protoxl_1.out6:HBM[12]
 VPP_FLAGS += --connectivity.sp protoxl_1.ext_read6:HBM[13]
 VPP_FLAGS += --connectivity.sp protoxl_1.ext_write6:HBM[13]
-VPP_FLAGS += --connectivity.sp protoxl_1.block_flags6:HOST[0]
 
-
-
-# --- PE 7 ---
+# PE7
 VPP_FLAGS += --connectivity.sp protoxl_1.in7:HOST[0]
 VPP_FLAGS += --connectivity.sp protoxl_1.out7:HBM[14]
 VPP_FLAGS += --connectivity.sp protoxl_1.ext_read7:HBM[15]
 VPP_FLAGS += --connectivity.sp protoxl_1.ext_write7:HBM[15]
-VPP_FLAGS += --connectivity.sp protoxl_1.block_flags7:HOST[0]
-
-
 
 ############################## Setting Targets ##############################
 .PHONY: all clean cleanall docs emconfig
@@ -255,6 +233,6 @@ cleanall: clean
 	-$(RMDIR) build_dir*
 	-$(RMDIR) package.*
 	-$(RMDIR) .run .ipcache *.protoinst serialize_*
-	-$(RMDIR) _x* *xclbin.run_summary qemu-memory-_* emulation _vimage pl* start_simulation.sh *.xclbin
+	-$(RMDIR) _x* *xclbin.run_summary qemu-memory-_* emulation _vimage pl* start_simulation.sh *.xclbin 
 	-$(RMDIR) rapidstream/
 	-$(RMDIR) logs/ xrt.run_summary
