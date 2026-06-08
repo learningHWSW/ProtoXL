@@ -13,23 +13,22 @@ using u8  = uint8_t;
 using u16 = uint16_t;
 using u32 = uint32_t;
 
-// [MODIFIED] Extend Cursor to support real-time flag signaling
+// [MODIFIED] Cursor for s_axilite write pointer protocol
+// Flag writing removed — block boundary tracking only.
+// The caller (populate_pir_overlapped) writes wp via s_axilite register.
 struct Cursor {
     uint8_t* ptr;
     uint8_t* base_ptr;              // Base address of the PE's buffer
-    volatile uint8_t* flag_ptr;     // Shared flag array mapped to FPGA
     size_t* current_block_idx_ptr;  // Pointer to track the current block index
 
-    // Writes 16 bytes to memory and checks the 16KB boundary instantly
+    // Writes 16 bytes to memory and tracks 16KB block boundaries
     inline void write_16b(const void* src) {
         std::memcpy(ptr, src, 16);
         ptr += 16;
 
-        // [CORE LOGIC] Check if we crossed the 16KB boundary during population
+        // Track block boundaries (caller updates s_axilite wp register)
         size_t filled_blocks = (ptr - base_ptr) / 16384; // BLOCK_SIZE = 16384
         while (*current_block_idx_ptr < filled_blocks) {
-            // Instantly notify the FPGA that a 16KB block is ready!
-            flag_ptr[*current_block_idx_ptr] = 1; 
             (*current_block_idx_ptr)++;
         }
     }
@@ -40,7 +39,7 @@ struct Workload {
     
     std::function<void*()> create_wrapper;
     std::function<void(void* wrapper)> exec_reserve;
-    std::function<void(void* wrapper, void* raw_data, u8*& output_ptr, u8* base_ptr, volatile u8* flag_ptr, size_t& current_block_idx)> exec_fill;
+    std::function<void(void* wrapper, void* raw_data, u8*& output_ptr, u8* base_ptr, size_t& current_block_idx)> exec_fill;
     std::function<void(void* wrapper)> delete_wrapper;
     std::function<bool(const std::vector<u8, aligned_allocator<u8>>&, size_t, size_t)> verifier;
     std::function<void(const std::vector<u8, aligned_allocator<u8>>&, size_t)> saver;
@@ -67,12 +66,12 @@ Workload create_workload(
         reserve_func(*w); 
     };
 
-    wd.exec_fill = [=](void* wrapper, void* raw_data, u8*& output_ptr, u8* base_ptr, volatile u8* flag_ptr, size_t& current_block_idx) {
+    wd.exec_fill = [=](void* wrapper, void* raw_data, u8*& output_ptr, u8* base_ptr, size_t& current_block_idx) {
         WrapT* w = static_cast<WrapT*>(wrapper);
         RawT* r = static_cast<RawT*>(raw_data);
         
         // Pass boundary tracking information to the Cursor
-        Cursor c { output_ptr, base_ptr, flag_ptr, &current_block_idx };
+        Cursor c { output_ptr, base_ptr, &current_block_idx };
         
         for(u32 i = 0; i < msg_count; i++) {
             fill_func(c, *w, *r);
