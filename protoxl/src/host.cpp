@@ -32,7 +32,7 @@ const size_t MAX_BUFFER_SIZE = 64 * 1024 * 1024;
 const size_t BLK_SIZE_LOG = 14; 
 
 // Default number of iterations
-u32 num_iterations = 1; 
+u32 num_iterations = 10; 
 
 const size_t PAGE_SIZE_2MB = 2 * 1024 * 1024; 
 const size_t BLOCK_SIZE = 1 << BLK_SIZE_LOG;  
@@ -84,6 +84,8 @@ struct PEContext {
     volatile u8* flag_ptr = nullptr; 
     
     size_t valid_size = 0; 
+    u8* current_ptr = nullptr;
+    size_t current_block_idx = 0;
 };
 
 size_t get_aligned_size(size_t size) { 
@@ -106,7 +108,7 @@ size_t get_file_size(const std::string& filename) {
 enum ExecMode { MODE_SEQUENTIAL, MODE_PIR_ONLY};
 
 double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector<Workload>& active_workloads, 
-                               ScenarioLoader& loader, ExecMode mode) {
+                               ScenarioLoader& loader, ExecMode mode, bool is_last_iter) {
     auto t_start = std::chrono::high_resolution_clock::now();
 
     #pragma omp parallel num_threads(NUM_PES)
@@ -115,8 +117,8 @@ double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector
         auto& ctx = pe_ctx[p]; 
 
         u8* base_ptr = ctx.in_ptr;
-        u8* current_ptr = base_ptr; 
-        size_t current_block_idx = 0;
+        u8* current_ptr = ctx.current_ptr; 
+        size_t current_block_idx = ctx.current_block_idx;
 
         for(size_t i = 0; i < ctx.job_indices.size(); ++i) {
             int idx = ctx.job_indices[i];
@@ -163,8 +165,13 @@ double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector
             current_block_idx++;
         }
         
-        while (ctx.flag_ptr[current_block_idx] != 0) { std::this_thread::yield(); }
-        ctx.flag_ptr[current_block_idx] = 2;
+        if (is_last_iter) {
+            while (ctx.flag_ptr[current_block_idx] != 0) { std::this_thread::yield(); }
+            ctx.flag_ptr[current_block_idx] = 2;
+        }
+
+        ctx.current_ptr = current_ptr;
+        ctx.current_block_idx = current_block_idx;
     }
     
     auto t_end = std::chrono::high_resolution_clock::now();
@@ -263,6 +270,9 @@ int main(int argc, char** argv) {
         
         std::memset((void*)ctx.flag_ptr, 0, flag_buf_size);
 
+        ctx.current_ptr = ctx.in_ptr;
+        ctx.current_block_idx = 0;
+
         if (posix_memalign((void**)&ctx.out_ptr, DMA_ALIGNMENT, MAX_BUFFER_SIZE) != 0) exit(EXIT_FAILURE);
         if (posix_memalign((void**)&ctx.ext_fifo_ptr, DMA_ALIGNMENT, ext_fifo_bytes) != 0) exit(EXIT_FAILURE);
 
@@ -311,7 +321,8 @@ int main(int argc, char** argv) {
     q.enqueueTask(krnl, nullptr, &ev_krnl);
 
     for (u32 iter = 0; iter < num_iterations; iter++) {
-        total_fill_ms += populate_pir_overlapped(pe_ctx, active_workloads, loader, mode);
+        bool is_last_iter = (iter == num_iterations - 1);
+        total_fill_ms += populate_pir_overlapped(pe_ctx, active_workloads, loader, mode, is_last_iter);
     }
 
     q.finish(); 

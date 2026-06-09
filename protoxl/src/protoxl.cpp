@@ -140,7 +140,6 @@ void read_block(
 
             rec_stream.write(dummy_fr);
             len_stream_re.write(dummy_vec);
-            block_flags[b] = 0;
             break;
         }
 
@@ -207,7 +206,6 @@ void read_block(
             rec_stream.write(fr1);
             len_stream_re.write(tmp_vec16);
         }
-        block_flags[b] = 0;
         b++;
     }
 }
@@ -1135,9 +1133,7 @@ void serialize(
     u32 blk_logsize,
     u32 num_iterations
 ) {
-    for (u32 iter = 0; iter < num_iterations; iter++) {
-        serialize_single_iter(in_array, out_array, ext_read, ext_write, block_flags, blk_logsize);
-    }
+    serialize_single_iter(in_array, out_array, ext_read, ext_write, block_flags, blk_logsize);
 }
 
 // =========================================================
