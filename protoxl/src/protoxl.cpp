@@ -123,13 +123,13 @@ void pir_reader(
 
     while (!end_of_stream) {
         
-        // m_axi-based polling: wait for host to fill blocks
+        // m_axi-based polling: wait for host to set flag for block `rp`
         BREADY_LOOP:
         while (1) {
-            u32 current_wp = ctrl_ptr[0]; // WP
-            u32 current_eos = ctrl_ptr[1]; // EOS
-            if (rp < current_wp) break;
-            if (current_eos != (u32)0 && rp >= current_wp) {
+            u32 current_flag = ctrl_ptr[rp];
+            if (current_flag == 1) {
+                break;
+            } else if (current_flag == 2) {
                 end_of_stream = true;
                 break;
             }
@@ -211,7 +211,6 @@ void pir_reader(
             len_stream_re.write(tmp_vec16);
         }
         rp++;
-        ctrl_ptr[2] = rp;  // Update m_axi read pointer for host
     }
 }
 
@@ -1135,7 +1134,6 @@ void serialize(
     volatile u32* ctrl_ptr,
     u32 blk_logsize
 ) {
-    ctrl_ptr[2] = 0;  // Reset read pointer
     serialize_single_iter(in_array, out_array, ext_read, ext_write, ctrl_ptr, blk_logsize);
 }
 

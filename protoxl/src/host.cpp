@@ -34,7 +34,7 @@
 
 // DMA Alignment and Buffer Sizes
 const size_t DMA_ALIGNMENT = 4096;
-const size_t MAX_BUFFER_SIZE = 64 * 1024 * 1024;
+const size_t MAX_BUFFER_SIZE = 256 * 1024 * 1024; // 256MB per PE (fits in 4GB total)
 const size_t BLK_SIZE_LOG = 14; 
 
 // Default number of iterations
@@ -210,18 +210,16 @@ int main(int argc, char** argv) {
         xrt::bo in_bo(xrt_dev, MAX_BUFFER_SIZE, xrt::bo::flags::host_only, in_grp);
         xrt::bo out_bo(xrt_dev, MAX_BUFFER_SIZE, out_grp);
         xrt::bo ext_bo(xrt_dev, ext_fifo_bytes, ext_grp);
-        xrt::bo ctrl_bo(xrt_dev, 4096, ctrl_grp); 
+        xrt::bo ctrl_bo(xrt_dev, 1024 * 1024, ctrl_grp); // 1MB for PIR flags
 
         ctx.in_ptr = in_bo.map<u8*>();
         ctx.out_ptr = out_bo.map<u8*>();
         ctx.ext_fifo_ptr = ext_bo.map<u8*>();
         ctrl_maps[p] = ctrl_bo.map<uint32_t*>();
 
-        // Initialize control variables: wp=0, eos=0, rp=0
-        ctrl_maps[p][0] = 0;
-        ctrl_maps[p][1] = 0;
-        ctrl_maps[p][2] = 0;
-        ctrl_bo.sync(XCL_BO_SYNC_BO_TO_DEVICE, 12, 0);
+        // Initialize control variables (PIR flags to 0)
+        std::memset(ctrl_maps[p], 0, 1024 * 1024);
+        ctrl_bo.sync(XCL_BO_SYNC_BO_TO_DEVICE, 1024 * 1024, 0);
 
         xrt_in_bufs.push_back(std::move(in_bo));
         xrt_out_bufs.push_back(std::move(out_bo));
@@ -278,11 +276,16 @@ int main(int argc, char** argv) {
         wp_vals[p] = (uint32_t)(ctx.valid_size / BLOCK_SIZE);
     }
 
-    // Sync input buffers and update m_axi control pointer wp
     for (int p = 0; p < NUM_PES; p++) {
         xrt_in_bufs[p].sync(XCL_BO_SYNC_BO_TO_DEVICE, pe_ctx[p].valid_size, 0);
-        ctrl_maps[p][0] = wp_vals[p];
-        xrt_ctrl_bufs[p].sync(XCL_BO_SYNC_BO_TO_DEVICE, 12, 0);
+        
+        u32 end_block = pe_ctx[p].valid_size / BLOCK_SIZE;
+        for (u32 b = 0; b < end_block; b++) {
+            ctrl_maps[p][b] = 1;
+        }
+        if (end_block > 0) {
+            xrt_ctrl_bufs[p].sync(XCL_BO_SYNC_BO_TO_DEVICE, end_block * sizeof(u32), 0);
+        }
     }
     double total_fill_ms = 0.0, total_krnl_ms = 0.0, total_e2e_ms = 0.0;
     total_fill_ms += std::chrono::duration<double, std::milli>(
@@ -351,10 +354,16 @@ int main(int argc, char** argv) {
             size_t new_size = ctx.valid_size - prev_valid_size[p];
             if (new_size > 0) {
                 xrt_in_bufs[p].sync(XCL_BO_SYNC_BO_TO_DEVICE, new_size, prev_valid_size[p]);
+                
+                u32 start_block = prev_valid_size[p] / BLOCK_SIZE;
+                u32 end_block = ctx.valid_size / BLOCK_SIZE;
+                for (u32 b = start_block; b < end_block; b++) {
+                    ctrl_maps[p][b] = 1;
+                }
+                xrt_ctrl_bufs[p].sync(XCL_BO_SYNC_BO_TO_DEVICE, (end_block - start_block) * sizeof(u32), start_block * sizeof(u32));
+
                 prev_valid_size[p] = ctx.valid_size;
             }
-            ctrl_maps[p][0] = wp_vals[p];
-            xrt_ctrl_bufs[p].sync(XCL_BO_SYNC_BO_TO_DEVICE, 12, 0);
         }
 
         total_fill_ms += std::chrono::duration<double, std::milli>(std::chrono::high_resolution_clock::now() - t_fill_start).count();
@@ -366,8 +375,9 @@ int main(int argc, char** argv) {
     #pragma omp parallel num_threads(NUM_PES)
     {
         int p = omp_get_thread_num();
-        ctrl_maps[p][1] = 1;
-        xrt_ctrl_bufs[p].sync(XCL_BO_SYNC_BO_TO_DEVICE, 12, 0);
+        u32 end_block = pe_ctx[p].valid_size / BLOCK_SIZE;
+        ctrl_maps[p][end_block] = 2; // 2 indicates EOS
+        xrt_ctrl_bufs[p].sync(XCL_BO_SYNC_BO_TO_DEVICE, sizeof(u32), end_block * sizeof(u32));
     }
 
     // Wait for kernel to exit
