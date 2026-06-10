@@ -13,6 +13,8 @@
 #include <omp.h> 
 #include <cstdlib> 
 #include <thread>
+#include <atomic>
+#include <immintrin.h>
 
 // Include modularized headers
 #include "workload.h"
@@ -32,7 +34,7 @@ const size_t MAX_BUFFER_SIZE = 64 * 1024 * 1024;
 const size_t BLK_SIZE_LOG = 14; 
 
 // Default number of iterations
-u32 num_iterations = 10; 
+u32 num_iterations = 100; 
 
 const size_t PAGE_SIZE_2MB = 2 * 1024 * 1024; 
 const size_t BLOCK_SIZE = 1 << BLK_SIZE_LOG;  
@@ -139,6 +141,9 @@ double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector
             if (ctx.records.size() < ctx.job_indices.size()) {
                 ctx.records.push_back({idx, msg_size, start_offset});
             }
+
+			std::atomic_thread_fence(std::memory_order_release);
+			_mm_sfence();
             
             size_t filled_blocks = (current_ptr - base_ptr) / BLOCK_SIZE;
             while(current_block_idx < filled_blocks) {
