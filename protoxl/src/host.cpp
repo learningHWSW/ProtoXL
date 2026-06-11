@@ -30,7 +30,7 @@
 
 // DMA Alignment and Buffer Sizes
 const size_t DMA_ALIGNMENT = 4096;
-const size_t MAX_BUFFER_SIZE = 64 * 1024 * 1024;
+const size_t MAX_BUFFER_SIZE = 128 * 1024 * 1024;
 const size_t BLK_SIZE_LOG = 14; 
 
 // Default number of iterations
@@ -110,7 +110,7 @@ size_t get_file_size(const std::string& filename) {
 enum ExecMode { MODE_SEQUENTIAL, MODE_PIR_ONLY};
 
 double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector<Workload>& active_workloads, 
-                               ScenarioLoader& loader, ExecMode mode, bool is_last_iter) {
+                               ScenarioLoader& loader, ExecMode mode, u32 num_iterations) {
     auto t_start = std::chrono::high_resolution_clock::now();
 
     #pragma omp parallel num_threads(NUM_PES)
@@ -122,57 +122,65 @@ double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector
         u8* current_ptr = ctx.current_ptr; 
         size_t current_block_idx = ctx.current_block_idx;
 
-        for(size_t i = 0; i < ctx.job_indices.size(); ++i) {
-            int idx = ctx.job_indices[i];
-            void* raw_ptr = loader.get_data_ptr(active_workloads[idx].name);
-            void* w = ctx.wrappers[i];
-            size_t start_offset = current_ptr - base_ptr;
+        for (u32 iter = 0; iter < num_iterations; iter++) {
+            bool is_last_iter = (iter == num_iterations - 1);
 
-            while (ctx.flag_ptr[current_block_idx] != 0) {
-                std::this_thread::yield();
+            for(size_t i = 0; i < ctx.job_indices.size(); ++i) {
+                int idx = ctx.job_indices[i];
+                void* raw_ptr = loader.get_data_ptr(active_workloads[idx].name);
+                void* w = ctx.wrappers[i];
+                size_t start_offset = current_ptr - base_ptr;
+
+                while (ctx.flag_ptr[current_block_idx] != 0) {
+                    std::this_thread::yield();
+                }
+
+                active_workloads[idx].exec_fill(w, raw_ptr, current_ptr, base_ptr, (volatile u8*)ctx.flag_ptr, current_block_idx); 
+
+                size_t msg_size = (current_ptr - base_ptr) - start_offset;
+                size_t align_pad = get_aligned_size(msg_size) - msg_size;
+                current_ptr += align_pad; 
+                
+                if (ctx.records.size() < ctx.job_indices.size()) {
+                    ctx.records.push_back({idx, msg_size, start_offset});
+                }
+
+                std::atomic_thread_fence(std::memory_order_release);
+                _mm_sfence();
+                
+                size_t filled_blocks = (current_ptr - base_ptr) / BLOCK_SIZE;
+                while(current_block_idx < filled_blocks) {
+                    ctx.flag_ptr[current_block_idx] = 1;
+                    current_block_idx++;
+                }
             }
-
-            active_workloads[idx].exec_fill(w, raw_ptr, current_ptr, base_ptr, (volatile u8*)ctx.flag_ptr, current_block_idx); 
-
-            size_t msg_size = (current_ptr - base_ptr) - start_offset;
-            size_t align_pad = get_aligned_size(msg_size) - msg_size;
-            current_ptr += align_pad; 
             
-            if (ctx.records.size() < ctx.job_indices.size()) {
-                ctx.records.push_back({idx, msg_size, start_offset});
-            }
-
-			std::atomic_thread_fence(std::memory_order_release);
-			_mm_sfence();
+           
+            ctx.valid_size = current_ptr - base_ptr; 
+            size_t bytes_in_current_block = ctx.valid_size % BLOCK_SIZE;
             
-            size_t filled_blocks = (current_ptr - base_ptr) / BLOCK_SIZE;
-            while(current_block_idx < filled_blocks) {
-                ctx.flag_ptr[current_block_idx] = 1;
+            if (bytes_in_current_block > 0) {
+                size_t pad_to_block = BLOCK_SIZE - bytes_in_current_block;
+                
+                
+                while (ctx.flag_ptr[current_block_idx] != 0) { std::this_thread::yield(); }
+                
+                std::memset(current_ptr, 0, pad_to_block);
+                current_ptr += pad_to_block;
+                ctx.valid_size = current_ptr - base_ptr;
+                
+                std::atomic_thread_fence(std::memory_order_release);
+                _mm_sfence();
+                ctx.flag_ptr[current_block_idx] = 1; 
                 current_block_idx++;
             }
-        }
-        
-       
-        ctx.valid_size = current_ptr - base_ptr; 
-        size_t bytes_in_current_block = ctx.valid_size % BLOCK_SIZE;
-        
-        if (bytes_in_current_block > 0) {
-            size_t pad_to_block = BLOCK_SIZE - bytes_in_current_block;
             
-            
-            while (ctx.flag_ptr[current_block_idx] != 0) { std::this_thread::yield(); }
-            
-            std::memset(current_ptr, 0, pad_to_block);
-            current_ptr += pad_to_block;
-            ctx.valid_size = current_ptr - base_ptr;
-            
-            ctx.flag_ptr[current_block_idx] = 1; 
-            current_block_idx++;
-        }
-        
-        if (is_last_iter) {
-            while (ctx.flag_ptr[current_block_idx] != 0) { std::this_thread::yield(); }
-            ctx.flag_ptr[current_block_idx] = 2;
+            if (is_last_iter) {
+                while (ctx.flag_ptr[current_block_idx] != 0) { std::this_thread::yield(); }
+                std::atomic_thread_fence(std::memory_order_release);
+                _mm_sfence();
+                ctx.flag_ptr[current_block_idx] = 2;
+            }
         }
 
         ctx.current_ptr = current_ptr;
@@ -325,10 +333,7 @@ int main(int argc, char** argv) {
 
     q.enqueueTask(krnl, nullptr, &ev_krnl);
 
-    for (u32 iter = 0; iter < num_iterations; iter++) {
-        bool is_last_iter = (iter == num_iterations - 1);
-        total_fill_ms += populate_pir_overlapped(pe_ctx, active_workloads, loader, mode, is_last_iter);
-    }
+    total_fill_ms = populate_pir_overlapped(pe_ctx, active_workloads, loader, mode, num_iterations);
 
     q.finish(); 
 
@@ -349,15 +354,28 @@ int main(int argc, char** argv) {
         bool global_pass = true;
         std::string base_path = "Golden_Reference/" + target_benchmark + "/";
         
-        for(int p = 0; p < NUM_PES; p++) {
-            
+        size_t total_input_bytes = 0;
+        size_t total_output_bytes = 0;
 
+        for(int p = 0; p < NUM_PES; p++) {
             size_t current_out_offset = 16;
             for(const auto& record : pe_ctx[p].records) {
                 std::string name = active_workloads[record.original_idx].name;
                 std::string golden_filename = base_path + target_benchmark + "_" + name + "_0.bin";
                 size_t actual_golden_size = get_file_size(golden_filename);
                 if(actual_golden_size == 0) actual_golden_size = record.size * 2;
+
+                // Byte -> MB
+                double input_mb = record.size / (1024.0 * 1024.0);
+                double output_mb = actual_golden_size / (1024.0 * 1024.0);
+
+                std::cout << "[PE " << p << "] Workload: " << std::left << std::setw(20) << name 
+                          << " | Input Size: " << std::fixed << std::setprecision(2) << std::setw(8) << input_mb << " MB"
+                          << " | Output Size: " << std::fixed << std::setprecision(2) << std::setw(8) << output_mb << " MB\n";
+
+                // 총합 누적
+                total_input_bytes += record.size;
+                total_output_bytes += actual_golden_size;
 
                 std::vector<u8, aligned_allocator<u8>> result_slice;
                 u8* start_ptr = pe_ctx[p].out_ptr + current_out_offset;
@@ -369,7 +387,16 @@ int main(int argc, char** argv) {
                 current_out_offset += actual_golden_size;
             }
         }
-        
+    
+        double total_input_mb = total_input_bytes / (1024.0 * 1024.0);
+        double total_output_mb = total_output_bytes / (1024.0 * 1024.0);
+
+        std::cout << "------------------------------------------------------\n";
+        std::cout << "[Total] All PEs Combined " 
+                  << "| Input Size: " << std::fixed << std::setprecision(2) << std::setw(8) << total_input_mb << " MB "
+                  << "| Output Size: " << std::fixed << std::setprecision(2) << std::setw(8) << total_output_mb << " MB\n";
+        std::cout << "------------------------------------------------------\n";
+
         if (mode == MODE_SEQUENTIAL) {
             size_t max_valid_size = 0, total_valid_size = 0;
             for(int p = 0; p < NUM_PES; p++) {
@@ -382,10 +409,13 @@ int main(int argc, char** argv) {
             double avg_krnl_ms = total_krnl_ms / num_iterations;
             double avg_fill_ms = total_fill_ms / num_iterations; 
             double avg_e2e_ms = total_e2e_ms / num_iterations;
-            double throughput_cxl40_gbps = (double)total_valid_size / (avg_e2e_ms * 1000000.0);
+            double avg_valid_size = (double)total_valid_size / num_iterations;
+            double throughput_cxl40_gbps = avg_valid_size / (avg_e2e_ms * 1000000.0);
 
             std::cout << "\n======================================================\n";
             std::cout << "                 Performance Summary                      \n";
+            std::cout << std::left << std::setw(30) << "Total Input Size" << ": " << std::fixed << std::setprecision(2) << total_input_mb << " MB\n";
+            std::cout << std::left << std::setw(30) << "Total Output Size" << ": " << std::fixed << std::setprecision(2) << total_output_mb << " MB\n";
             std::cout << std::left << std::setw(30) << "True End-to-End Latency (Avg): " << avg_e2e_ms << " ms\n";
             std::cout << std::left << std::setw(30) << "PIR Population Time (Avg)" << ": " << avg_fill_ms << " ms\n";
             //std::cout << std::left << std::setw(30) << "PIR Transfer Time (CXL 4.0)" << ": " <<  cxl40_trans_ms << " ms\n";
@@ -400,7 +430,7 @@ int main(int argc, char** argv) {
 
         if (global_pass) std::cout << "\n[TEST PASSED]\n";
         else std::cerr << "\n[TEST FAILED]\n";
-    } 
+    }
 
     // Memory Cleanup
     for(int p = 0; p < NUM_PES; p++) {
