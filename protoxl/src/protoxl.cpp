@@ -115,23 +115,19 @@ void read_block(
     u32 blk_num_fields = 1 << blk_num_fields_log; 
 
     u32 b = 0; 
-    bool end_of_stream = false;
+    byte status = 0;
 
-    while (!end_of_stream) {
+    while ( status != 2 ) {
         
         BREADY_LOOP:
         while (1) {
-            byte status = block_flags[b]; 
+            status = block_flags[b]; 
             if (status != 0) {
-                if (status == 2) {
-                    end_of_stream = true; 
-                }
                 break;
             }
         }
-
         
-        if (end_of_stream) {
+        if( status == 2 ) {
             FieldRec dummy_fr;
             dummy_fr.present = 0;
             dummy_fr.is_eos = true; 
@@ -140,8 +136,8 @@ void read_block(
 
             rec_stream.write(dummy_fr);
             len_stream_re.write(dummy_vec);
-            break;
         }
+        else if( status == 1 ) {
 
         READ_LOOP:
         for (u32 i = 0; i < blk_num_fields; ++i) {
@@ -207,6 +203,8 @@ void read_block(
             len_stream_re.write(tmp_vec16);
         }
         b++;
+
+        } // else if( status == 1 )
     }
 }
 
