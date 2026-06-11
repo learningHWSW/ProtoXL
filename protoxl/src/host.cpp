@@ -34,7 +34,7 @@ const size_t MAX_BUFFER_SIZE = 128 * 1024 * 1024;
 const size_t BLK_SIZE_LOG = 14; 
 
 // Default number of iterations
-u32 num_iterations = 100; 
+u32 num_iterations = 2; 
 
 const size_t PAGE_SIZE_2MB = 2 * 1024 * 1024; 
 const size_t BLOCK_SIZE = 1 << BLK_SIZE_LOG;  
@@ -84,6 +84,8 @@ struct PEContext {
     u8* out_ptr = nullptr;
     u8* ext_fifo_ptr = nullptr;
     volatile u8* flag_ptr = nullptr; 
+    std::vector<u8*> allocated_job_bufs;
+
     
     size_t valid_size = 0; 
     u8* current_ptr = nullptr;
@@ -110,7 +112,7 @@ size_t get_file_size(const std::string& filename) {
 enum ExecMode { MODE_SEQUENTIAL, MODE_PIR_ONLY};
 
 double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector<Workload>& active_workloads, 
-                               ScenarioLoader& loader, ExecMode mode, u32 num_iterations) {
+                               ScenarioLoader& loader, ExecMode mode, bool is_last_iter) {
     auto t_start = std::chrono::high_resolution_clock::now();
 
     #pragma omp parallel num_threads(NUM_PES)
@@ -122,65 +124,97 @@ double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector
         u8* current_ptr = ctx.current_ptr; 
         size_t current_block_idx = ctx.current_block_idx;
 
-        for (u32 iter = 0; iter < num_iterations; iter++) {
-            bool is_last_iter = (iter == num_iterations - 1);
+        for(size_t i = 0; i < ctx.job_indices.size(); ++i) {
+            int idx = ctx.job_indices[i];
+            void* raw_ptr = loader.get_data_ptr(active_workloads[idx].name);
+            void* w = ctx.wrappers[i];
+            
+            // Allocate new buffer per iteration as requested
+            u8* job_buf = nullptr;
+            if (posix_memalign((void**)&job_buf, DMA_ALIGNMENT, MAX_BUFFER_SIZE) != 0) exit(EXIT_FAILURE);
+            ctx.allocated_job_bufs.push_back(job_buf);
 
-            for(size_t i = 0; i < ctx.job_indices.size(); ++i) {
-                int idx = ctx.job_indices[i];
-                void* raw_ptr = loader.get_data_ptr(active_workloads[idx].name);
-                void* w = ctx.wrappers[i];
-                size_t start_offset = current_ptr - base_ptr;
+            size_t start_offset = current_ptr - base_ptr;
 
-                while (ctx.flag_ptr[current_block_idx] != 0) {
-                    std::this_thread::yield();
-                }
+            while (ctx.flag_ptr[current_block_idx] != 0) {
+                std::this_thread::yield();
+            }
 
-                active_workloads[idx].exec_fill(w, raw_ptr, current_ptr, base_ptr, (volatile u8*)ctx.flag_ptr, current_block_idx); 
+            // Generate PIR in isolated job buffer
+            u8* job_current_ptr = job_buf;
+            size_t dummy_block_idx = 0;
+            std::vector<u8> dummy_flags((MAX_BUFFER_SIZE / BLOCK_SIZE) + 1, 0);
 
-                size_t msg_size = (current_ptr - base_ptr) - start_offset;
-                size_t align_pad = get_aligned_size(msg_size) - msg_size;
-                current_ptr += align_pad; 
+            active_workloads[idx].exec_fill(w, raw_ptr, job_current_ptr, job_buf, (volatile u8*)dummy_flags.data(), dummy_block_idx); 
+
+            size_t msg_size = job_current_ptr - job_buf;
+            size_t align_pad = get_aligned_size(msg_size) - msg_size;
+            
+            // Chunk-by-chunk memcpy to overlap with FPGA
+            size_t bytes_to_copy = msg_size;
+            u8* src = job_buf;
+            u8* dst = current_ptr;
+
+            while (bytes_to_copy > 0) {
+                size_t offset_in_block = (dst - base_ptr) % BLOCK_SIZE;
+                size_t chunk_size = std::min(bytes_to_copy, BLOCK_SIZE - offset_in_block);
                 
-                if (ctx.records.size() < ctx.job_indices.size()) {
-                    ctx.records.push_back({idx, msg_size, start_offset});
-                }
+                std::memcpy(dst, src, chunk_size);
+                dst += chunk_size;
+                src += chunk_size;
+                bytes_to_copy -= chunk_size;
 
-                std::atomic_thread_fence(std::memory_order_release);
-                _mm_sfence();
-                
-                size_t filled_blocks = (current_ptr - base_ptr) / BLOCK_SIZE;
-                while(current_block_idx < filled_blocks) {
+                if (((dst - base_ptr) % BLOCK_SIZE) == 0) {
+                    std::atomic_thread_fence(std::memory_order_release);
+                    _mm_sfence();
                     ctx.flag_ptr[current_block_idx] = 1;
                     current_block_idx++;
+                    while (ctx.flag_ptr[current_block_idx] != 0) {
+                        std::this_thread::yield();
+                    }
                 }
             }
             
-           
-            ctx.valid_size = current_ptr - base_ptr; 
-            size_t bytes_in_current_block = ctx.valid_size % BLOCK_SIZE;
+            // Add alignment padding
+            std::memset(dst, 0, align_pad);
+            dst += align_pad;
+            current_ptr = dst;
             
-            if (bytes_in_current_block > 0) {
-                size_t pad_to_block = BLOCK_SIZE - bytes_in_current_block;
-                
-                
-                while (ctx.flag_ptr[current_block_idx] != 0) { std::this_thread::yield(); }
-                
-                std::memset(current_ptr, 0, pad_to_block);
-                current_ptr += pad_to_block;
-                ctx.valid_size = current_ptr - base_ptr;
-                
-                std::atomic_thread_fence(std::memory_order_release);
-                _mm_sfence();
-                ctx.flag_ptr[current_block_idx] = 1; 
+            if (ctx.records.size() < ctx.job_indices.size()) {
+                ctx.records.push_back({idx, msg_size, start_offset});
+            }
+
+			//std::atomic_thread_fence(std::memory_order_release);
+			_mm_sfence();
+            
+            size_t filled_blocks = (current_ptr - base_ptr) / BLOCK_SIZE;
+            while(current_block_idx < filled_blocks) {
+                ctx.flag_ptr[current_block_idx] = 1;
                 current_block_idx++;
             }
+        }
+        
+       
+        ctx.valid_size = current_ptr - base_ptr; 
+        size_t bytes_in_current_block = ctx.valid_size % BLOCK_SIZE;
+        
+        if (bytes_in_current_block > 0) {
+            size_t pad_to_block = BLOCK_SIZE - bytes_in_current_block;
             
-            if (is_last_iter) {
-                while (ctx.flag_ptr[current_block_idx] != 0) { std::this_thread::yield(); }
-                std::atomic_thread_fence(std::memory_order_release);
-                _mm_sfence();
-                ctx.flag_ptr[current_block_idx] = 2;
-            }
+            
+            while (ctx.flag_ptr[current_block_idx] != 0) { std::this_thread::yield(); }
+            
+            std::memset(current_ptr, 0, pad_to_block);
+            current_ptr += pad_to_block;
+            ctx.valid_size = current_ptr - base_ptr;
+            
+            ctx.flag_ptr[current_block_idx] = 1; 
+            current_block_idx++;
+        }
+        
+        if (is_last_iter) {
+            while (ctx.flag_ptr[current_block_idx] != 0) { std::this_thread::yield(); }
+            ctx.flag_ptr[current_block_idx] = 2;
         }
 
         ctx.current_ptr = current_ptr;
@@ -333,7 +367,10 @@ int main(int argc, char** argv) {
 
     q.enqueueTask(krnl, nullptr, &ev_krnl);
 
-    total_fill_ms = populate_pir_overlapped(pe_ctx, active_workloads, loader, mode, num_iterations);
+    for (u32 iter = 0; iter < num_iterations; iter++) {
+        bool is_last_iter = (iter == num_iterations - 1);
+        total_fill_ms += populate_pir_overlapped(pe_ctx, active_workloads, loader, mode, is_last_iter);
+    }
 
     q.finish(); 
 
@@ -436,6 +473,9 @@ int main(int argc, char** argv) {
     for(int p = 0; p < NUM_PES; p++) {
         for(size_t i = 0; i < pe_ctx[p].job_indices.size(); ++i) {
             active_workloads[pe_ctx[p].job_indices[i]].delete_wrapper(pe_ctx[p].wrappers[i]);
+        }
+        for(u8* buf : pe_ctx[p].allocated_job_bufs) {
+            free(buf);
         }
         if(pe_ctx[p].out_ptr) free(pe_ctx[p].out_ptr);
         if(pe_ctx[p].ext_fifo_ptr) free(pe_ctx[p].ext_fifo_ptr);
