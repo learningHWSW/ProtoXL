@@ -104,7 +104,9 @@ void read_block(
     volatile byte* block_flags,  
     hls::stream<FieldRec> &rec_stream,
     hls::stream<hls::vector<byte,16>> &len_stream_re,
-    u32 blk_logsize
+    u32 blk_logsize,
+    u32 flag_offset,
+	u32 iter
 ) {
     hls::vector<byte,16> tmp_vec16;
     u32 count = 0;
@@ -116,13 +118,15 @@ void read_block(
 
     u32 b = 0; 
     byte status = 0;
+	unsigned int iter_offset = flag_offset * iter;
 
     while ( status != 2 ) {
         
         BREADY_LOOP:
         while (1) {
-            status = block_flags[b]; 
-            if (status != 0) {
+			volatile unsigned int idx = iter_offset + b; //forces compiler to make memory access
+            status = ((volatile uint8_t*)block_flags)[idx];
+			if( status != 0 ){
                 break;
             }
         }
@@ -137,7 +141,7 @@ void read_block(
             rec_stream.write(dummy_fr);
             len_stream_re.write(dummy_vec);
         }
-        else if( status == 1 ) {
+        else {
 
         READ_LOOP:
         for (u32 i = 0; i < blk_num_fields; ++i) {
@@ -204,7 +208,7 @@ void read_block(
         }
         b++;
 
-        } // else if( status == 1 )
+        } // else 
     }
 }
 
@@ -1056,7 +1060,9 @@ void serialize_single_iter(
     ap_uint<512>* ext_read,
     ap_uint<512>* ext_write,
     volatile byte* block_flags,  
-    u32 blk_logsize
+    u32 blk_logsize,
+    u32 flag_offset,
+	u32 iter
 ) {
 #pragma HLS INLINE off
 #pragma HLS DATAFLOW
@@ -1104,7 +1110,7 @@ void serialize_single_iter(
     hls::stream<OutputData> output_stream;
 #pragma HLS STREAM variable=output_stream depth=WRITE_BUFFER_SIZE
 
-    read_block(in_array, block_flags, rec_stream, len_stream_read, blk_logsize);
+    read_block(in_array, block_flags, rec_stream, len_stream_read, blk_logsize, flag_offset, iter);
     encode_block_wrapper(rec_stream, enc_stream, pass_stream, len_stream_read, len_stream_enc);
     stack_process(pass_stream, enc_stream, len_stream_enc, int_wstream, len_streams);
 
@@ -1122,6 +1128,7 @@ void serialize_single_iter(
 // =========================================================
 // Kernel Top Iteration Loop 
 // =========================================================
+
 void serialize(
     hls::vector<byte,16>* in_array,  
     hls::vector<byte,16>* out_array, 
@@ -1129,9 +1136,12 @@ void serialize(
     ap_uint<512>* ext_write,
     volatile byte* block_flags,
     u32 blk_logsize,
+    u32 flag_offset,
     u32 num_iterations
 ) {
-    serialize_single_iter(in_array, out_array, ext_read, ext_write, block_flags, blk_logsize);
+    for (u32 iter = 0; iter < num_iterations; iter++) {
+        serialize_single_iter(in_array, out_array, ext_read, ext_write, block_flags, blk_logsize, flag_offset, iter);
+    }
 }
 
 // =========================================================
@@ -1147,7 +1157,9 @@ extern "C" void protoxl(
     hls::vector<byte,16>* in6,  hls::vector<byte,16>* out6,  ap_uint<512>* ext_read6,  ap_uint<512>* ext_write6, volatile byte* block_flags6,
     hls::vector<byte,16>* in7,  hls::vector<byte,16>* out7,  ap_uint<512>* ext_read7,  ap_uint<512>* ext_write7, volatile byte* block_flags7,
 
-    u32 blk_logsize, u32 num_iterations
+    u32 blk_logsize,
+    u32 flag_offset,
+    u32 num_iterations
 ) {
     // Port Mapping and Interconnect Bundling Directives
     #pragma HLS INTERFACE m_axi port=in0  bundle=gmem_host0
@@ -1200,13 +1212,13 @@ extern "C" void protoxl(
 
     // Parallel PE execution using Hardware Dataflow
     #pragma HLS DATAFLOW
-    serialize(in0,  out0,  ext_read0,  ext_write0,  block_flags0,  blk_logsize, num_iterations);
-    serialize(in1,  out1,  ext_read1,  ext_write1,  block_flags1,  blk_logsize, num_iterations);
-    serialize(in2,  out2,  ext_read2,  ext_write2,  block_flags2,  blk_logsize, num_iterations);
-    serialize(in3,  out3,  ext_read3,  ext_write3,  block_flags3,  blk_logsize, num_iterations);
-    serialize(in4,  out4,  ext_read4,  ext_write4,  block_flags4,  blk_logsize, num_iterations);
-    serialize(in5,  out5,  ext_read5,  ext_write5,  block_flags5,  blk_logsize, num_iterations);
-    serialize(in6,  out6,  ext_read6,  ext_write6,  block_flags6,  blk_logsize, num_iterations);
-    serialize(in7,  out7,  ext_read7,  ext_write7,  block_flags7,  blk_logsize, num_iterations);
+    serialize(in0,  out0,  ext_read0,  ext_write0,  block_flags0,  blk_logsize, flag_offset, num_iterations);
+    serialize(in1,  out1,  ext_read1,  ext_write1,  block_flags1,  blk_logsize, flag_offset, num_iterations);
+    serialize(in2,  out2,  ext_read2,  ext_write2,  block_flags2,  blk_logsize, flag_offset, num_iterations);
+    serialize(in3,  out3,  ext_read3,  ext_write3,  block_flags3,  blk_logsize, flag_offset, num_iterations);
+    serialize(in4,  out4,  ext_read4,  ext_write4,  block_flags4,  blk_logsize, flag_offset, num_iterations);
+    serialize(in5,  out5,  ext_read5,  ext_write5,  block_flags5,  blk_logsize, flag_offset, num_iterations);
+    serialize(in6,  out6,  ext_read6,  ext_write6,  block_flags6,  blk_logsize, flag_offset, num_iterations);
+    serialize(in7,  out7,  ext_read7,  ext_write7,  block_flags7,  blk_logsize, flag_offset, num_iterations);
 
 }
