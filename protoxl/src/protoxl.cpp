@@ -532,263 +532,245 @@ PROCESS_LOOP:
 // =========================================================
 // Stage 3-1: Internal Write FIFO
 // =========================================================
+
 void int_wfifo(
-    hls::stream<CompactMergedData> & int_wstream,
-    hls::stream<CompactMergedData> & int_stream,
-    hls::stream<ap_uint<1>> & type_stream,
-    hls::stream<CompactMergedDataExt> & ext_wstream,
-    hls::stream<ap_uint<1>> & ext_wfifo_done
-) {
-    ap_uint<2> state = 0; 
-    bool stream_data_valid = false;
-    CompactMergedData stream_data;
-    ap_uint<LEFBL> ext_num = 0;
-    bool eos_seen = false;
+	hls::stream<CompactMergedData> & int_wstream,
+	hls::stream<CompactMergedData> & int_stream,
+	hls::stream<ap_uint<1>> & type_stream,
+	hls::stream<CompactMergedDataExt> & ext_wstream,
+	hls::stream<ap_uint<1>> & ext_wfifo_done
+){
+	ap_uint<2> state = 0;
+	//0: int_fifo, 1: ext_fifo, 2: ext_fifo_zero_padding
+	bool stream_data_valid = false;
+	CompactMergedData stream_data;
+	bool int_stream_full = false;
+	ap_uint<LEFBL> ext_num = 0;
+
+	bool eos_seen = false;
+	bool loop_done = false;
 
 INT_WFIFO_LOOP:
-    while (true) {
+	while(loop_done== false){
 #pragma HLS PIPELINE II=1
-        
-        bool do_int_write = false;
-        CompactMergedData int_write_data;
+		
+		if( state == 2 || (state == 1 && stream_data_valid == true ) ){
+			if( stream_data_valid == true && stream_data.is_eos == true ){
+				eos_seen = true;
+			}
 
-        bool do_type_write = false;
-        ap_uint<1> type_write_data = 0;
+			CompactMergedDataExt stream_data_ext;
+			stream_data_ext.data = stream_data;
+			if( state == 1 && stream_data_valid == true ){
+				stream_data_ext.is_valid = 1;
+				type_stream.write(1);
+				stream_data_valid = false;
+			}
+			else{ // state == 2, or state == 1 without valid data
+				stream_data_ext.is_valid = 0;
+			}
+			ext_wstream.write(stream_data_ext);
+			ext_num++;
 
-        bool do_ext_write = false;
-        CompactMergedDataExt ext_write_data;
+			if( ext_num == EXT_FIFO_BURSTLEN ){
+				ext_num = 0;
+				state = 0;
+			}
+			else if( stream_data.is_end == true || stream_data.is_eos == true ){
+				state = 2;
+			}
+		}
+		//nothing happends when state == 1 && stream_data_valid == false
+		else if( state == 0 ){
+			if( eos_seen == true || ( stream_data_valid == true && stream_data.is_eos == true ) ){
+				if( stream_data_valid == true ){
+					// forwarding end-of-stream record if not already done so
+					int_stream.write(stream_data); 
+					type_stream.write(0);
+				}
+				loop_done = true;
+			}
+			else if( int_stream_full == true && stream_data_valid == true ){
+				ext_wfifo_done.write(0);
+				state = 1;
+			}
+			else if( stream_data_valid == true ){
+				int_stream.write(stream_data);
+				type_stream.write(0);
+				stream_data_valid = false;
+			}
+		}
 
-        bool do_done_write = false;
-        ap_uint<1> done_write_data = 0;
+		if( stream_data_valid == false && eos_seen == false ){
+			bool read_success = int_wstream.read_nb(stream_data);
+			if( read_success == true ){
+				stream_data_valid = true;
+			}
+		}
 
-        bool loop_break = false;
-
-        if (!eos_seen && !stream_data_valid) {
-            stream_data_valid = int_wstream.read_nb(stream_data);
-        }
-
-        if (stream_data_valid) {
-            if (stream_data.is_eos) {
-                eos_seen = true;
-                stream_data_valid = false; 
-            } 
-            else {
-                if (state == 0 && int_stream.full()) {
-                    do_done_write = true;
-                    done_write_data = 0;
-                    state = 1;
-                }
-                
-                if (state == 0) {
-                    do_int_write = true;
-                    int_write_data = stream_data;
-                    do_type_write = true;
-                    type_write_data = 0;
-                    stream_data_valid = false;
-                } 
-                else if (state == 1) {
-                    do_ext_write = true;
-                    ext_write_data.data = stream_data;
-                    ext_write_data.is_valid = 1;
-                    
-                    do_type_write = true;
-                    type_write_data = 1;
-                    
-                    ext_num++;
-                    stream_data_valid = false;
-
-                    if (ext_num == EXT_FIFO_BURSTLEN) {
-                        ext_num = 0;
-                        state = 0;
-                    }
-                    else if (stream_data.is_end == 1) { 
-                        state = 2; 
-                    }
-                }
-                else if (state == 2) {
-                    do_ext_write = true;
-                    ext_write_data.data = stream_data;
-                    ext_write_data.is_valid = 0;
-                    
-                    ext_num++;
-        
-
-                    if (ext_num == EXT_FIFO_BURSTLEN) {
-                        ext_num = 0;
-                        state = 0;
-                    }
-                }
-            }
-        } 
-        else if (eos_seen) {
-            if (state != 0) { 
-                do_ext_write = true;
-                ext_write_data.is_valid = 0;
-                ext_num++;
-                if (ext_num == EXT_FIFO_BURSTLEN) {
-                    ext_num = 0;
-                    state = 0;
-                }
-            } 
-            else {
-                do_int_write = true;
-                int_write_data.is_eos = 1;
-                
-                do_type_write = true;
-                type_write_data = 0;
-                
-                do_done_write = true;
-                done_write_data = 1;
-                
-                loop_break = true;
-            }
-        }
-
-        
-        if (do_int_write)   int_stream.write(int_write_data);
-        if (do_type_write)  type_stream.write(type_write_data);
-        if (do_ext_write)   ext_wstream.write(ext_write_data);
-        if (do_done_write)  ext_wfifo_done.write(done_write_data);
-
-        if (loop_break) break;
-    }
+		if( int_stream.full() ){
+			int_stream_full = true;
+		}
+		else{
+			int_stream_full = false;
+		}
+	}
+	ext_wfifo_done.write(1);
 }
 
 // =========================================================
 // Stage 3-1: Internal Read FIFO
 // =========================================================
+
 void int_rfifo(
-    hls::stream<CompactMergedData> & int_rstream,
-    hls::stream<CompactMergedData> & int_stream,
-    hls::stream<ap_uint<1>> & type_stream,
-    hls::stream<CompactMergedData> & ext_rstream
-) {
+	hls::stream<CompactMergedData> & int_rstream,
+	hls::stream<CompactMergedData> & int_stream,
+	hls::stream<ap_uint<1>> & type_stream,
+	hls::stream<CompactMergedData> & ext_rstream
+){
+	bool loop_done = false;
+
 INT_RFIFO_LOOP:
-    while (true) {
+	while(loop_done == false){
 #pragma HLS pipeline II=1
-        if (!type_stream.empty()) {
-            ap_uint<1> type = type_stream.read();
-            CompactMergedData stream_data;
+		if( !type_stream.empty() ){
+			ap_uint<1> type = type_stream.read();
+			CompactMergedData stream_data;
 
-            if (type == 0) stream_data = int_stream.read();
-            else stream_data = ext_rstream.read();
+			if( type == 0 ){
+				stream_data = int_stream.read();
+			}
+			else{
+				stream_data = ext_rstream.read();
+			}
+			int_rstream.write(stream_data);
+			// EOS is forwarded downstream too
 
-            int_rstream.write(stream_data);
-            if (stream_data.is_eos) break;
-        }
-    }
+			if( stream_data.is_eos == 1 ){
+				loop_done = true;
+			}
+		}
+	}
 }
 
 // =========================================================
 // Stage 3-1: External Write FIFO
 // =========================================================
-void ext_wfifo(
-    ap_uint<512>* ext_write,
-    hls::stream<CompactMergedDataExt> & ext_wstream,
-    hls::stream<ap_uint<LEFBL>> & ext_len,
-    hls::stream<ap_uint<1>> & ext_wfifo_done
-) {
-    ap_uint<LEFBN> wptr = 0;
-    bool loop_done = false;
 
-    while (loop_done == false) {
-        ap_uint<1> loop_done_temp = false;
-        if (ext_wfifo_done.read_nb(loop_done_temp)) {
-            if (loop_done_temp == 1) {
-                loop_done = true;
-            }
-            else {
-                ap_uint<LEFBL> valid_num = 0;
+void ext_wfifo(
+	ap_uint<512>* ext_write,
+	hls::stream<CompactMergedDataExt> & ext_wstream,
+	hls::stream<ap_uint<LEFBL>> & ext_len,
+	hls::stream<ap_uint<1>> & ext_wfifo_done
+){
+	ap_uint<LEFBN> wptr = 0;
+
+	bool loop_done = false;
+	while(loop_done == false){
+		ap_uint<1> loop_done_temp = false;
+		bool loop_done_valid = ext_wfifo_done.read_nb(loop_done_temp);
+		if( loop_done_valid == true ){
+			if( loop_done_temp == 1 ){
+				loop_done = true;
+			}
+			else{
+				ap_uint<LEFBL> valid_num = 0;
 EXT_WFIFO_LOOP:
-                for (int i = 0; i < EXT_FIFO_BURSTLEN; i++) {
+				for( int i = 0; i < EXT_FIFO_BURSTLEN; i++ ){
 #pragma HLS pipeline II=1
-                    CompactMergedDataExt stream_data = ext_wstream.read();
-	
-                    ap_uint<512> ext_data = (
-                        ap_uint<181>(0),       
-                        stream_data.data.chunk[15], stream_data.data.chunk[14], stream_data.data.chunk[13], stream_data.data.chunk[12],
-                        stream_data.data.chunk[11], stream_data.data.chunk[10], stream_data.data.chunk[9],  stream_data.data.chunk[8],
-                        stream_data.data.chunk[7],  stream_data.data.chunk[6],  stream_data.data.chunk[5],  stream_data.data.chunk[4],
-                        stream_data.data.chunk[3],  stream_data.data.chunk[2],  stream_data.data.chunk[1],  stream_data.data.chunk[0],
-                        stream_data.data.key_val_buf,   
-                        stream_data.data.key_val_len,   
-                        stream_data.data.len,           
-                        stream_data.data.is_len_delim,  
-                        stream_data.data.is_end,        
-                        stream_data.data.is_start,      
-                        stream_data.data.ftype,         
-                        stream_data.data.present        
-                    );
-                    ext_write[EXT_FIFO_BURSTLEN*wptr+i] = ext_data;
-		
-                    if (stream_data.is_valid == 1) {
-                        valid_num++;
-                    }
-                }
-                ext_len.write(valid_num);
-                wptr++;
-            }
-        }
-    }
-    ext_len.write(0);
+					CompactMergedDataExt stream_data = ext_wstream.read();
+
+					ap_uint<512> ext_data = (
+						ap_uint<180>(0),       // Zero-padding
+						stream_data.data.is_eos,        // 1 bit
+						// 16*8 = 128 bits
+						stream_data.data.chunk[15], stream_data.data.chunk[14], stream_data.data.chunk[13], stream_data.data.chunk[12],
+						stream_data.data.chunk[11], stream_data.data.chunk[10], stream_data.data.chunk[9],  stream_data.data.chunk[8],
+						stream_data.data.chunk[7],  stream_data.data.chunk[6],  stream_data.data.chunk[5],  stream_data.data.chunk[4],
+						stream_data.data.chunk[3],  stream_data.data.chunk[2],  stream_data.data.chunk[1],  stream_data.data.chunk[0],
+						stream_data.data.key_val_buf,   // 160 bits
+						stream_data.data.key_val_len,   // 4 bits
+						stream_data.data.len,           // 32 bits
+						stream_data.data.is_len_delim,  // 1 bit
+						stream_data.data.is_end,        // 1 bit
+						stream_data.data.is_start,      // 1 bit
+						stream_data.data.ftype,         // 3 bits
+						stream_data.data.present        // 1 bit
+					);
+					ext_write[EXT_FIFO_BURSTLEN*wptr+i] = ext_data;
+
+					if( stream_data.is_valid == 1 ){
+						valid_num++;
+					}
+				}
+				ext_len.write(valid_num);
+				wptr++;
+			}
+		}
+	}
+	ext_len.write(0); //loop_done
 }
 
 // =========================================================
 // Stage 3-1: External Read FIFO
 // =========================================================
+
 void ext_rfifo(
-    ap_uint<512>* ext_read,
-    hls::stream<CompactMergedData> & ext_rstream,
-    hls::stream<ap_uint<LEFBL>> & ext_len
-) {
-    ap_uint<LEFBN> rptr = 0;
-    bool loop_done = false;
+	ap_uint<512>* ext_read,
+	hls::stream<CompactMergedData> & ext_rstream,
+	hls::stream<ap_uint<LEFBL>> & ext_len
+){
+	ap_uint<LEFBN> rptr = 0;
 
-    while (loop_done == false) {
-        ap_uint<LEFBL> valid_num;
-        if (ext_len.read_nb(valid_num)) {
-            if (valid_num == 0) loop_done = true;
-            else {
+	bool loop_done = false;
+	while(loop_done == false){
+		ap_uint<LEFBL> valid_num;
+		bool ext_len_valid = ext_len.read_nb(valid_num);
+		if( ext_len_valid == true ){
+			if( valid_num == 0 ){
+				loop_done = true;
+			}
+			else{
 EXT_RFIFO_LOOP:
-                for (int i = 0; i < EXT_FIFO_BURSTLEN; i++) {
+				for( int i = 0; i < EXT_FIFO_BURSTLEN; i++ ){
 #pragma HLS pipeline II=1
-                    ap_uint<512> ext_data = ext_read[EXT_FIFO_BURSTLEN*rptr+i];
+					ap_uint<512> ext_data = ext_read[EXT_FIFO_BURSTLEN*rptr+i];
 
-                    CompactMergedData stream_data;
-                    stream_data.present      = ext_data(0, 0);
-                    stream_data.ftype        = ext_data(3, 1);
-                    stream_data.is_start     = ext_data(4, 4);
-                    stream_data.is_end       = ext_data(5, 5);
-                    stream_data.is_len_delim = ext_data(6, 6);
-                    stream_data.len          = ext_data(38, 7);
-                    stream_data.key_val_len  = ext_data(43, 39);
-                    stream_data.key_val_buf  = ext_data(203, 44);
-                    stream_data.chunk[0]     = ext_data(211, 204);
-                    stream_data.chunk[1]     = ext_data(219, 212);
-                    stream_data.chunk[2]     = ext_data(227, 220);
-                    stream_data.chunk[3]     = ext_data(235, 228);
-                    stream_data.chunk[4]     = ext_data(243, 236);
-                    stream_data.chunk[5]     = ext_data(251, 244);
-                    stream_data.chunk[6]     = ext_data(259, 252);
-                    stream_data.chunk[7]     = ext_data(267, 260);
-                    stream_data.chunk[8]     = ext_data(275, 268);
-                    stream_data.chunk[9]     = ext_data(283, 276);
-                    stream_data.chunk[10]    = ext_data(291, 284);
-                    stream_data.chunk[11]    = ext_data(299, 292);
-                    stream_data.chunk[12]    = ext_data(307, 300);
-                    stream_data.chunk[13]    = ext_data(315, 308);
-                    stream_data.chunk[14]    = ext_data(323, 316);
-                    stream_data.chunk[15]    = ext_data(331, 324);
-                    stream_data.is_eos       = 0;
+					CompactMergedData stream_data;
+					stream_data.present      = ext_data(0, 0);
+					stream_data.ftype        = ext_data(3, 1);
+					stream_data.is_start     = ext_data(4, 4);
+					stream_data.is_end       = ext_data(5, 5);
+					stream_data.is_len_delim = ext_data(6, 6);
+					stream_data.len          = ext_data(38, 7);
+					stream_data.key_val_len  = ext_data(43, 39);
+					stream_data.key_val_buf  = ext_data(203, 44);
+					stream_data.chunk[0]     = ext_data(211, 204);
+					stream_data.chunk[1]     = ext_data(219, 212);
+					stream_data.chunk[2]     = ext_data(227, 220);
+					stream_data.chunk[3]     = ext_data(235, 228);
+					stream_data.chunk[4]     = ext_data(243, 236);
+					stream_data.chunk[5]     = ext_data(251, 244);
+					stream_data.chunk[6]     = ext_data(259, 252);
+					stream_data.chunk[7]     = ext_data(267, 260);
+					stream_data.chunk[8]     = ext_data(275, 268);
+					stream_data.chunk[9]     = ext_data(283, 276);
+					stream_data.chunk[10]    = ext_data(291, 284);
+					stream_data.chunk[11]    = ext_data(299, 292);
+					stream_data.chunk[12]    = ext_data(307, 300);
+					stream_data.chunk[13]    = ext_data(315, 308);
+					stream_data.chunk[14]    = ext_data(323, 316);
+					stream_data.chunk[15]    = ext_data(331, 324);
+					stream_data.is_eos       = ext_data(332, 332);
 
-                    if (i < valid_num) {
-                        ext_rstream.write(stream_data);
-                    }
-                }
-                rptr++;
-            }
-        }
-    }
+					if( i < valid_num ){
+						ext_rstream.write(stream_data);
+					}
+				}
+				rptr++;
+			}
+		}
+	}
 }
 
 // =========================================================
