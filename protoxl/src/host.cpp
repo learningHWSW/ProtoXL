@@ -32,19 +32,21 @@ std::mutex cout_mutex;
 #define ALIGNMENT 16      
 
 // Default number of iterations
-const u32 NUM_ITER = 100; 
+const u32 NUM_ITER = 50; 
 
 // DMA Alignment and Buffer Sizes
 const size_t DMA_ALIGNMENT = 4096;
-const size_t MAX_PIR_SIZE = 64 * 1024 * 1024; //64MB
-const size_t MAX_BUFFER_SIZE = MAX_PIR_SIZE/NUM_PES;
+const size_t MAX_PIR_SIZE = 64 * 1024 * 1024; //32MB
+//const size_t MAX_BUFFER_SIZE = MAX_PIR_SIZE/NUM_PES;
+const size_t PIR_SIZE_PER_ITER = MAX_PIR_SIZE/NUM_PES;
 const size_t BLK_SIZE_LOG = 14; 
 
 const size_t PAGE_SIZE_2MB = 2 * 1024 * 1024; 
 const size_t BLOCK_SIZE = 1 << BLK_SIZE_LOG;  
 
 //const u32 FLAG_BUF_PER_ITER = ((((MAX_BUFFER_SIZE / BLOCK_SIZE) + 1 + 63) / 64) * 64);
-const u32 FLAG_BUF_PER_ITER = (MAX_BUFFER_SIZE / BLOCK_SIZE)*2;
+//const u32 FLAG_BUF_PER_ITER = (MAX_BUFFER_SIZE / BLOCK_SIZE)*2;
+const u32 FLAG_BUF_PER_ITER = (PIR_SIZE_PER_ITER / BLOCK_SIZE)*2;
 const size_t flag_buf_size = (size_t)FLAG_BUF_PER_ITER * NUM_ITER ;
 
 // ====================================================================================
@@ -119,6 +121,7 @@ size_t get_file_size(const std::string& filename) {
 inline void publish_flag(volatile u8* flags, size_t idx, u8 val) {
     _mm_sfence();
     flags[idx] = val;
+    _mm_sfence();
 }
 
 // Execution Modes (OVERLAP removed, changed to SEQUENTIAL)
@@ -133,8 +136,10 @@ double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector
         int p = omp_get_thread_num();
         auto& ctx = pe_ctx[p]; 
 
-        u8* base_ptr = ctx.in_ptr;
-        u8* current_ptr = ctx.current_ptr; 
+        //u8* base_ptr = ctx.in_ptr;
+        u8* base_ptr = ctx.in_ptr + PIR_SIZE_PER_ITER * iter;
+        //u8* current_ptr = ctx.current_ptr; 
+        u8* current_ptr = base_ptr; 
         //size_t current_block_idx = ctx.current_block_idx;
         size_t current_block_idx = FLAG_BUF_PER_ITER * iter;
 
@@ -271,25 +276,25 @@ int main(int argc, char** argv) {
         
         // Input buffer
         cl_mem_ext_ptr_t in_ext = {0}; in_ext.param = krnl.get(); in_ext.flags = XCL_MEM_EXT_HOST_ONLY;
-        cl_in_bufs[p] = cl::Buffer(context, CL_MEM_READ_ONLY | CL_MEM_EXT_PTR_XILINX, MAX_BUFFER_SIZE, &in_ext, &err);
-        ctx.in_ptr = (u8*)q.enqueueMapBuffer(cl_in_bufs[p], CL_TRUE, CL_MAP_WRITE, 0, MAX_BUFFER_SIZE, nullptr, nullptr, &err);
+        cl_in_bufs[p] = cl::Buffer(context, CL_MEM_READ_ONLY | CL_MEM_EXT_PTR_XILINX, PIR_SIZE_PER_ITER*NUM_ITER, &in_ext, &err);
+        ctx.in_ptr = (u8*)q.enqueueMapBuffer(cl_in_bufs[p], CL_TRUE, CL_MAP_WRITE, 0, PIR_SIZE_PER_ITER*NUM_ITER, nullptr, nullptr, &err);
         
         // Flag buffer
         cl_mem_ext_ptr_t flag_ext = {0}; flag_ext.param = krnl.get(); flag_ext.flags = XCL_MEM_EXT_HOST_ONLY;
         cl_flag_bufs[p] = cl::Buffer(context, CL_MEM_READ_WRITE | CL_MEM_EXT_PTR_XILINX, flag_buf_size, &flag_ext, &err);
         ctx.flag_ptr = (volatile u8*)q.enqueueMapBuffer(cl_flag_bufs[p], CL_TRUE, CL_MAP_READ | CL_MAP_WRITE, 0, flag_buf_size, nullptr, nullptr, &err);
         
-        //std::memset((void*)ctx.in_ptr, 0, MAX_BUFFER_SIZE);
+        //std::memset((void*)ctx.in_ptr, 0, PIR_SIZE_PER_ITER*NUM_ITER);
         std::memset((void*)ctx.flag_ptr, 0, flag_buf_size);
         _mm_sfence();
 
         ctx.current_ptr = ctx.in_ptr;
         ctx.current_block_idx = 0;
 
-        if (posix_memalign((void**)&ctx.out_ptr, DMA_ALIGNMENT, MAX_BUFFER_SIZE) != 0) exit(EXIT_FAILURE);
+        if (posix_memalign((void**)&ctx.out_ptr, DMA_ALIGNMENT, PIR_SIZE_PER_ITER*NUM_ITER) != 0) exit(EXIT_FAILURE);
         if (posix_memalign((void**)&ctx.ext_fifo_ptr, DMA_ALIGNMENT, ext_fifo_bytes) != 0) exit(EXIT_FAILURE);
 
-        cl_out_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_WRITE_ONLY, MAX_BUFFER_SIZE, pe_ctx[p].out_ptr, &err);
+        cl_out_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_WRITE_ONLY, PIR_SIZE_PER_ITER*NUM_ITER, pe_ctx[p].out_ptr, &err);
         cl_ext_bufs[p] = cl::Buffer(context, CL_MEM_USE_HOST_PTR | CL_MEM_READ_WRITE, ext_fifo_bytes, pe_ctx[p].ext_fifo_ptr, &err);
 	  
 	for(int idx : ctx.job_indices) {
@@ -368,7 +373,7 @@ int main(int argc, char** argv) {
                 size_t actual_golden_size = get_file_size(golden_filename);
                 if(actual_golden_size == 0) actual_golden_size = record.size * 2;
                 	
-                if (current_out_offset + actual_golden_size > MAX_BUFFER_SIZE) {
+                if (current_out_offset + actual_golden_size > PIR_SIZE_PER_ITER*NUM_ITER) {
                     std::cerr << "[ERROR] PE " << p << ": verify offset out of range.\n";
 					break;
                 }
