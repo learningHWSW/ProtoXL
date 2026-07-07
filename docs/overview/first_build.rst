@@ -19,21 +19,14 @@ To verify that the schema compiler and the serialization baseline compile correc
 .. code-block:: bash
 
    # Clean, generate OMP templates, compile with Bazel, and run
-   make
+   make all
 
-3. Customize run options:
-
-.. code-block:: bash
-
-   # Run with 8 threads and working set size of 2000 messages
-   make run THREADS=8 SIZE=2000
-
-The binary will generate dummy Protobuf objects, serialize/deserialize them using OpenMP threads, and save serialized outputs to the ``results/`` directory.
+The binary will serialize/deserialize messages using OpenMP threads, and save serialized outputs to the ``results/`` directory.
 
 FPGA Software Emulation Build & Run
 -----------------------------------
 
-Software Emulation (``sw_emu``) compiles the C++ host application and the FPGA C++ OpenCL kernels to run entirely on the CPU. It is extremely useful for verifying behavioral correctness before generating FPGA bitstreams.
+Software Emulation (``sw_emu``) compiles the C++ host application and the FPGA C++ OpenCL kernels to run entirely on the CPU. It is useful for verifying behavioral correctness before generating FPGA bitstreams.
 
 1. Navigate to the ``protoxl`` accelerator directory:
 
@@ -64,6 +57,4 @@ The execution log should print out benchmark details, the hardware setup (e.g. 8
    [INFO] Found 8 Processing Elements
    [INFO] Processing bench0...
    ...
-   [TEST PASSED] (All serialized outputs verified successfully!)
-   PIR Population Time (Avg): xx ms
-   FPGA Kernel Time (Avg)   : xx ms
+   [TEST PASSED]

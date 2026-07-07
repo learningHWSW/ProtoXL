@@ -8,12 +8,16 @@ What is ProtoXL?
 
 Protocol Buffers (Protobuf) is a widely used serialization library for structured data. However, the serialization process is highly CPU-intensive, involving extensive pointer-chasing and hierarchical message parsing.
 
-Offloading serialization to traditional PCIe-based FPGAs has historically been impractical due to two key issues:
+Offloading serialization to traditional PCIe-based FPGAs has been impractical due to two key issues:
+
 1. **Coherence Overhead**: Traversing nested, pointer-rich objects across the host-device boundary requires frequent coherent pointer-chasing, causing high latency.
+
 2. **Dynamic Serialization Pipelines**: Standard FPGAs lack efficient support for dynamic memory allocations and variable-length field processing.
 
 ProtoXL addresses these challenges by introducing a software-hardware co-design:
+
 - **Pre-serialization Intermediate Representation (PIR)**: A host-constructed, contiguous, hardware-friendly stream representation that linearizes pointer-rich structures.
+
 - **Streaming FPGA Serializer**: A high-throughput, pipelined hardware architecture that handles forward length dependencies and packs variable-width output.
 
 Key Features
@@ -34,8 +38,7 @@ The ProtoXL framework is split into two layers:
    - Populates field data directly into the contiguous **PIR** buffer at runtime.
    - Orchestrates multi-PE execution via OpenCL and Xilinx Runtime (XRT).
 
+
 2. **FPGA-Side (Vitis HLS & OpenCL Kernel)**:
    - Standard processing blocks read the PIR stream.
-   - Specialized **Field Queues** hold values temporarily.
-   - **Stack Processors** resolve nested message lengths and perform actual serialization.
    - Writes the completed binary stream back to memory.
