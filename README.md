@@ -2,7 +2,7 @@
 
 ProtoXL is a general-purpose FPGA framework for Protobuf serialization in a CXL Type-2 environment. It introduces a host-constructed Pre-serialization Intermediate Representation (PIR) that linearizes pointer-rich Protobuf objects into a contiguous hardware-friendly stream, allowing the FPGA to avoid fine-grained coherent pointer chasing across the host-device boundary.
 
-For detailed instructions, see the [User Guide](https://protoxl.readthedocs.io/en/latest/).
+For detailed instructions, see the [User Guide](https://protoxl.readthedocs.io/en/latest/index.html).
 
 ---
 
