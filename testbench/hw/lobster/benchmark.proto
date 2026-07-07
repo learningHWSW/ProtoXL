@@ -1,0 +1,292 @@
+syntax = "proto3";
+
+package GOOG_message_1_bench;
+
+
+message M1 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M2 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M3 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M4 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M5 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M6 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M7 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M8 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M9 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M10 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M11 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M12 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M13 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M14 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M15 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M16 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M17 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M18 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M19 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M20 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M21 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M22 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M23 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M24 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M25 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M26 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M27 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M28 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M29 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M30 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M31 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}
+
+message M32 {
+  repeated uint64 time_ns = 1;
+  repeated uint32 event_type = 2;
+  repeated uint32 order_id = 3;
+  repeated uint32 size = 4;
+  repeated uint32 price = 5;
+  repeated uint32 side = 6;
+}

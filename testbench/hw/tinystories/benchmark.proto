@@ -1,0 +1,165 @@
+syntax = "proto3";
+
+package Tinystorybench;
+
+
+
+message M1 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M2 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M3 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M4 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M5 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M6 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M7 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M8 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M9 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M10 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M11 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M12 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M13 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M14 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M15 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M16 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M17 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M18 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M19 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M20 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M21 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M22 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M23 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M24 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M25 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M26 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M27 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M28 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M29 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M30 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M31 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}
+
+message M32 {
+  uint32 sequence_id = 1;
+  repeated uint32 token_ids = 2;
+}

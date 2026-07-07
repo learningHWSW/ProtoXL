@@ -1,0 +1,324 @@
+syntax = "proto3";
+
+package GOOG_message_1_bench;
+
+
+message M1 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M2 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M3 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M4 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M5 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M6 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M7 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M8 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M9 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M10 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M11 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M12 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M13 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M14 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M15 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M16 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M17 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M18 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M19 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M20 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M21 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M22 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M23 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M24 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M25 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M26 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M27 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M28 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M29 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M30 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M31 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}
+
+message M32 {
+  repeated int64 question_id = 1;
+  repeated string title = 2;
+  repeated string body = 3;
+  repeated string tags = 4;
+  repeated string programming_language = 5;
+  repeated string creation_date = 6;
+  repeated int32 score = 7;
+}

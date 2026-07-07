@@ -1,0 +1,4439 @@
+// Copyright 2021 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+syntax = "proto3";
+
+package hyperprotobench;
+
+message M1 {
+  enum E1 {
+    E1_UNSPECIFIED = 0;
+    E1_CONST_1 = 84;
+    E1_CONST_2 = 20;
+    E1_CONST_3 = 85;
+    E1_CONST_4 = 118;
+    E1_CONST_5 = 119;
+  }
+   E1 f1 = 2;
+  message M2 {
+     int64 f1 = 1;
+    repeated uint32 f2 = 3;
+  }
+   M2 f2 = 3;
+   bool f3 = 4;
+   int64 f4 = 5;
+  message M3 {
+     uint32 f1 = 3;
+    message M4 {
+      message M5 {
+        message M6 {
+           int32 f1 = 1;
+        }
+         M6 f1 = 1;
+         int32 f2 = 4;
+         int32 f3 = 5;
+      }
+       M5 f1 = 2;
+      message M7 {
+         bool f1 = 1;
+      }
+       M7 f2 = 3;
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 98;
+        E1_CONST_2 = 77;
+        E1_CONST_3 = 53;
+        E1_CONST_4 = 119;
+        E1_CONST_5 = 124;
+      }
+       E1 f3 = 5;
+    }
+     M4 f2 = 4;
+    message M8 {
+       int32 f1 = 1;
+      message M9 {
+         string f1 = 4;
+         bool f2 = 6;
+         int32 f3 = 8;
+      }
+       M9 f2 = 2;
+    }
+     M8 f3 = 5;
+  }
+   M3 f5 = 11;
+  message M10 {
+    message M11 {
+       int64 f1 = 8;
+       uint32 f2 = 10;
+       uint32 f3 = 11;
+    }
+     M11 f1 = 1;
+     int32 f2 = 2;
+     int32 f3 = 5;
+    message M12 {
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 8;
+        E1_CONST_2 = 104;
+        E1_CONST_3 = 108;
+        E1_CONST_4 = 110;
+        E1_CONST_5 = 123;
+      }
+       E1 f1 = 4;
+      message M13 {
+         int64 f1 = 2;
+         string f2 = 5;
+        enum E1 {
+    E1_UNSPECIFIED = 0;
+          E1_CONST_1 = 98;
+          E1_CONST_2 = 68;
+          E1_CONST_3 = 106;
+          E1_CONST_4 = 13;
+          E1_CONST_5 = 28;
+        }
+         E1 f3 = 6;
+      }
+       M13 f2 = 5;
+    }
+     M12 f4 = 6;
+     uint32 f5 = 7;
+     uint32 f6 = 8;
+     int32 f7 = 9;
+    message M14 {
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 73;
+        E1_CONST_2 = 9;
+        E1_CONST_3 = 110;
+        E1_CONST_4 = 51;
+        E1_CONST_5 = 21;
+      }
+       E1 f1 = 1;
+    }
+     M14 f8 = 10;
+     int64 f9 = 12;
+     int32 f10 = 13;
+     int64 f11 = 14;
+  }
+   M10 f6 = 12;
+   float f7 = 14;
+  message M15 {
+    message M16 {
+      message M17 {
+         int32 f1 = 1;
+        message M18 {
+           bool f1 = 1;
+           int32 f2 = 4;
+           int32 f3 = 6;
+           int64 f4 = 7;
+           int64 f5 = 8;
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 38;
+            E1_CONST_2 = 72;
+            E1_CONST_3 = 9;
+            E1_CONST_4 = 76;
+            E1_CONST_5 = 47;
+          }
+           E1 f6 = 9;
+          enum E2 {
+    E2_UNSPECIFIED = 0;
+            E2_CONST_1 = 96;
+            E2_CONST_2 = 67;
+            E2_CONST_3 = 42;
+            E2_CONST_4 = 44;
+            E2_CONST_5 = 120;
+          }
+           E2 f7 = 10;
+          message M19 {
+            enum E1 {
+    E1_UNSPECIFIED = 0;
+              E1_CONST_1 = 36;
+              E1_CONST_2 = 4;
+              E1_CONST_3 = 78;
+              E1_CONST_4 = 79;
+              E1_CONST_5 = 83;
+            }
+             E1 f1 = 3;
+             float f2 = 4;
+             int32 f3 = 5;
+            message M20 {
+               int32 f1 = 2;
+               int32 f2 = 3;
+               int32 f3 = 6;
+               string f4 = 7;
+               uint32 f5 = 8;
+               int64 f6 = 9;
+              enum E1 {
+    E1_UNSPECIFIED = 0;
+                E1_CONST_1 = 43;
+                E1_CONST_2 = 46;
+                E1_CONST_3 = 21;
+                E1_CONST_4 = 55;
+                E1_CONST_5 = 29;
+              }
+               E1 f7 = 10;
+            }
+             M20 f4 = 8;
+            message M21 {
+              enum E1 {
+    E1_UNSPECIFIED = 0;
+                E1_CONST_1 = 32;
+                E1_CONST_2 = 51;
+                E1_CONST_3 = 21;
+                E1_CONST_4 = 57;
+                E1_CONST_5 = 95;
+              }
+               E1 f1 = 1;
+            }
+             M21 f5 = 9;
+            enum E2 {
+    E2_UNSPECIFIED = 0;
+              E2_CONST_1 = 67;
+              E2_CONST_2 = 103;
+              E2_CONST_3 = 109;
+              E2_CONST_4 = 83;
+              E2_CONST_5 = 88;
+            }
+             E2 f6 = 14;
+             uint32 f7 = 15;
+             int32 f8 = 16;
+             int32 f9 = 18;
+            enum E3 {
+    E3_UNSPECIFIED = 0;
+              E3_CONST_1 = 100;
+              E3_CONST_2 = 39;
+              E3_CONST_3 = 108;
+              E3_CONST_4 = 109;
+              E3_CONST_5 = 86;
+            }
+             E3 f10 = 19;
+             string f11 = 20;
+             int64 f12 = 21;
+          }
+           M19 f8 = 11;
+           uint32 f9 = 12;
+           int32 f10 = 13;
+           int32 f11 = 14;
+        }
+         M18 f2 = 3;
+        message M22 {
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 1;
+            E1_CONST_2 = 35;
+            E1_CONST_3 = 101;
+            E1_CONST_4 = 43;
+            E1_CONST_5 = 108;
+          }
+           E1 f1 = 1;
+          message M23 {
+             uint32 f1 = 1;
+             int64 f2 = 2;
+            message M24 {
+              enum E1 {
+    E1_UNSPECIFIED = 0;
+                E1_CONST_1 = 99;
+                E1_CONST_2 = 40;
+                E1_CONST_3 = 104;
+                E1_CONST_4 = 19;
+                E1_CONST_5 = 93;
+              }
+               E1 f1 = 2;
+              enum E2 {
+    E2_UNSPECIFIED = 0;
+                E2_CONST_1 = 74;
+                E2_CONST_2 = 45;
+                E2_CONST_3 = 14;
+                E2_CONST_4 = 15;
+                E2_CONST_5 = 55;
+              }
+               E2 f2 = 3;
+              message M25 {
+                message M26 {
+                  enum E1 {
+    E1_UNSPECIFIED = 0;
+                    E1_CONST_1 = 101;
+                    E1_CONST_2 = 71;
+                    E1_CONST_3 = 40;
+                    E1_CONST_4 = 113;
+                    E1_CONST_5 = 21;
+                  }
+                   E1 f1 = 2;
+                  message M27 {
+                     bool f1 = 1;
+                     bool f2 = 2;
+                     bool f3 = 3;
+                    message M28 {
+                       float f1 = 1;
+                      message M29 {
+                        message M30 {
+                          enum E1 {
+    E1_UNSPECIFIED = 0;
+                            E1_CONST_1 = 74;
+                            E1_CONST_2 = 107;
+                            E1_CONST_3 = 108;
+                            E1_CONST_4 = 118;
+                            E1_CONST_5 = 22;
+                          }
+                           E1 f1 = 1;
+                          message M31 {
+                             int32 f1 = 2;
+                          }
+                           M31 f2 = 2;
+                          message M32 {
+                             int32 f1 = 3;
+                             bool f2 = 4;
+                             int64 f3 = 5;
+                            enum E1 {
+    E1_UNSPECIFIED = 0;
+                              E1_CONST_1 = 3;
+                              E1_CONST_2 = 103;
+                              E1_CONST_3 = 49;
+                              E1_CONST_4 = 113;
+                              E1_CONST_5 = 83;
+                            }
+                             E1 f4 = 6;
+                             int32 f5 = 7;
+                            enum E2 {
+    E2_UNSPECIFIED = 0;
+                              E2_CONST_1 = 4;
+                              E2_CONST_2 = 38;
+                              E2_CONST_3 = 6;
+                              E2_CONST_4 = 9;
+                              E2_CONST_5 = 23;
+                            }
+                             E2 f6 = 10;
+                             int32 f7 = 11;
+                             int32 f8 = 12;
+                             int64 f9 = 14;
+                          }
+                           M32 f3 = 3;
+                        }
+                         M30 f1 = 2;
+                        message M33 {
+                           float f1 = 1;
+                        }
+                         M33 f2 = 3;
+                        enum E1 {
+    E1_UNSPECIFIED = 0;
+                          E1_CONST_1 = 41;
+                          E1_CONST_2 = 13;
+                          E1_CONST_3 = 15;
+                          E1_CONST_4 = 115;
+                          E1_CONST_5 = 25;
+                        }
+                         E1 f3 = 5;
+                         int64 f4 = 6;
+                      }
+                       M29 f2 = 2;
+                      enum E1 {
+    E1_UNSPECIFIED = 0;
+                        E1_CONST_1 = 3;
+                        E1_CONST_2 = 70;
+                        E1_CONST_3 = 39;
+                        E1_CONST_4 = 11;
+                        E1_CONST_5 = 93;
+                      }
+                       E1 f3 = 4;
+                       float f4 = 6;
+                       string f5 = 7;
+                      enum E2 {
+    E2_UNSPECIFIED = 0;
+                        E2_CONST_1 = 69;
+                        E2_CONST_2 = 43;
+                        E2_CONST_3 = 47;
+                        E2_CONST_4 = 81;
+                        E2_CONST_5 = 60;
+                      }
+                       E2 f6 = 8;
+                       float f7 = 10;
+                      enum E3 {
+    E3_UNSPECIFIED = 0;
+                        E3_CONST_1 = 102;
+                        E3_CONST_2 = 114;
+                        E3_CONST_3 = 21;
+                        E3_CONST_4 = 122;
+                        E3_CONST_5 = 63;
+                      }
+                       E3 f8 = 13;
+                      repeated float f9 = 14;
+                       string f10 = 18;
+                       float f11 = 19;
+                    }
+                     M28 f4 = 5;
+                     uint32 f5 = 6;
+                     uint32 f6 = 9;
+                     int32 f7 = 11;
+                     bool f8 = 12;
+                    enum E1 {
+                      E1_CONST_1 = 0;
+                      E1_CONST_2 = 64;
+                      E1_CONST_3 = 66;
+                      E1_CONST_4 = 102;
+                      E1_CONST_5 = 118;
+                    }
+                     E1 f9 = 13;
+                    enum E2 {
+    E2_UNSPECIFIED = 0;
+                      E2_CONST_1 = 97;
+                      E2_CONST_2 = 34;
+                      E2_CONST_3 = 84;
+                      E2_CONST_4 = 88;
+                      E2_CONST_5 = 123;
+                    }
+                     E2 f10 = 14;
+                    enum E3 {
+    E3_UNSPECIFIED = 0;
+                      E3_CONST_1 = 96;
+                      E3_CONST_2 = 75;
+                      E3_CONST_3 = 112;
+                      E3_CONST_4 = 91;
+                      E3_CONST_5 = 126;
+                    }
+                     E3 f11 = 15;
+                  }
+                   M27 f2 = 3;
+                   float f3 = 5;
+                }
+                 M26 f1 = 1;
+                enum E1 {
+    E1_UNSPECIFIED = 0;
+                  E1_CONST_1 = 67;
+                  E1_CONST_2 = 79;
+                  E1_CONST_3 = 18;
+                  E1_CONST_4 = 116;
+                  E1_CONST_5 = 2362;
+                }
+                 E1 f2 = 2;
+                 int32 f3 = 4;
+                 bool f4 = 6;
+              }
+               M25 f3 = 4;
+              repeated string f4 = 5;
+            }
+             M24 f3 = 3;
+          }
+           M23 f2 = 2;
+           bool f3 = 3;
+           int32 f4 = 5;
+          enum E2 {
+    E2_UNSPECIFIED = 0;
+            E2_CONST_1 = 43;
+            E2_CONST_2 = 81;
+            E2_CONST_3 = 55;
+            E2_CONST_4 = 26;
+            E2_CONST_5 = 30;
+          }
+           E2 f5 = 9;
+           uint32 f6 = 11;
+          enum E3 {
+    E3_UNSPECIFIED = 0;
+            E3_CONST_1 = 14;
+            E3_CONST_2 = 56;
+            E3_CONST_3 = 91;
+            E3_CONST_4 = 125;
+            E3_CONST_5 = 94;
+          }
+           E3 f7 = 13;
+           int32 f8 = 16;
+           int64 f9 = 17;
+        }
+         M22 f3 = 4;
+         float f4 = 5;
+      }
+       M17 f1 = 5;
+       int32 f2 = 6;
+    }
+     M16 f1 = 1;
+    message M34 {
+       int64 f1 = 1;
+       int32 f2 = 2;
+       int32 f3 = 5;
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 97;
+        E1_CONST_2 = 99;
+        E1_CONST_3 = 4;
+        E1_CONST_4 = 17;
+        E1_CONST_5 = 116;
+      }
+       E1 f4 = 7;
+      enum E2 {
+    E2_UNSPECIFIED = 0;
+        E2_CONST_1 = 70;
+        E2_CONST_2 = 73;
+        E2_CONST_3 = 109;
+        E2_CONST_4 = 87;
+        E2_CONST_5 = 26;
+      }
+       E2 f5 = 8;
+    }
+     M34 f2 = 2;
+     int64 f3 = 3;
+     int32 f4 = 4;
+     bool f5 = 9;
+  }
+   M15 f8 = 15;
+   bool f9 = 16;
+   float f10 = 18;
+   float f11 = 19;
+   int32 f12 = 20;
+  enum E2 {
+    E2_UNSPECIFIED = 0;
+    E2_CONST_1 = 69;
+    E2_CONST_2 = 76;
+    E2_CONST_3 = 80;
+    E2_CONST_4 = 115;
+    E2_CONST_5 = 27;
+  }
+   E2 f13 = 21;
+   int32 f14 = 22;
+}
+
+message M35 {
+   uint32 f1 = 1;
+  message M36 {
+    enum E1 {
+    E1_UNSPECIFIED = 0;
+      E1_CONST_1 = 49;
+      E1_CONST_2 = 51;
+      E1_CONST_3 = 56;
+      E1_CONST_4 = 25;
+      E1_CONST_5 = 123;
+    }
+     E1 f1 = 2;
+    message M37 {
+      message M38 {
+        enum E1 {
+    E1_UNSPECIFIED = 0;
+          E1_CONST_1 = 38;
+          E1_CONST_2 = 104;
+          E1_CONST_3 = 43;
+          E1_CONST_4 = 11;
+          E1_CONST_5 = 113;
+        }
+         E1 f1 = 2;
+         uint64 f2 = 3;
+         uint32 f3 = 10;
+        message M39 {
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 9;
+            E1_CONST_2 = 41;
+            E1_CONST_3 = 43;
+            E1_CONST_4 = 18;
+            E1_CONST_5 = 31;
+          }
+           E1 f1 = 2;
+           int32 f2 = 3;
+        }
+         M39 f4 = 11;
+        message M40 {
+           int32 f1 = 1;
+           string f2 = 2;
+           bytes f3 = 3;
+          message M41 {
+            enum E1 {
+    E1_UNSPECIFIED = 0;
+              E1_CONST_1 = 75;
+              E1_CONST_2 = 107;
+              E1_CONST_3 = 121;
+              E1_CONST_4 = 60;
+              E1_CONST_5 = 25;
+            }
+             E1 f1 = 5;
+             int32 f2 = 6;
+            enum E2 {
+    E2_UNSPECIFIED = 0;
+              E2_CONST_1 = 42;
+              E2_CONST_2 = 82;
+              E2_CONST_3 = 84;
+              E2_CONST_4 = 87;
+              E2_CONST_5 = 59;
+            }
+             E2 f3 = 7;
+            message M42 {
+              enum E1 {
+    E1_UNSPECIFIED = 0;
+                E1_CONST_1 = 99;
+                E1_CONST_2 = 44;
+                E1_CONST_3 = 45;
+                E1_CONST_4 = 92;
+                E1_CONST_5 = 93;
+              }
+               E1 f1 = 2;
+            }
+             M42 f4 = 8;
+             int64 f5 = 9;
+             float f6 = 11;
+            enum E3 {
+    E3_UNSPECIFIED = 0;
+              E3_CONST_1 = 67;
+              E3_CONST_2 = 106;
+              E3_CONST_3 = 56;
+              E3_CONST_4 = 25;
+              E3_CONST_5 = 90;
+            }
+             E3 f7 = 13;
+             uint32 f8 = 14;
+            enum E4 {
+    E4_UNSPECIFIED = 0;
+              E4_CONST_1 = 8;
+              E4_CONST_2 = 9;
+              E4_CONST_3 = 52;
+              E4_CONST_4 = 57;
+              E4_CONST_5 = 25;
+            }
+             E4 f9 = 15;
+             string f10 = 16;
+          }
+           M41 f4 = 5;
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 64;
+            E1_CONST_2 = 4;
+            E1_CONST_3 = 41;
+            E1_CONST_4 = 22;
+            E1_CONST_5 = 88;
+          }
+           E1 f5 = 7;
+          enum E2 {
+    E2_UNSPECIFIED = 0;
+            E2_CONST_1 = 43;
+            E2_CONST_2 = 23;
+            E2_CONST_3 = 89;
+            E2_CONST_4 = 122;
+            E2_CONST_5 = 124;
+          }
+           E2 f6 = 13;
+          enum E3 {
+    E3_UNSPECIFIED = 0;
+            E3_CONST_1 = 11;
+            E3_CONST_2 = 77;
+            E3_CONST_3 = 23;
+            E3_CONST_4 = 56;
+            E3_CONST_5 = 121;
+          }
+           E3 f7 = 14;
+        }
+         M40 f5 = 12;
+         uint32 f6 = 13;
+         uint32 f7 = 14;
+        enum E2 {
+    E2_UNSPECIFIED = 0;
+          E2_CONST_1 = 69;
+          E2_CONST_2 = 42;
+          E2_CONST_3 = 76;
+          E2_CONST_4 = 44;
+          E2_CONST_5 = 118;
+        }
+         E2 f8 = 16;
+        enum E3 {
+    E3_UNSPECIFIED = 0;
+          E3_CONST_1 = 106;
+          E3_CONST_2 = 49;
+          E3_CONST_3 = 85;
+          E3_CONST_4 = 117;
+          E3_CONST_5 = 122;
+        }
+         E3 f9 = 18;
+      }
+       M38 f1 = 1;
+       int32 f2 = 3;
+       bool f3 = 4;
+    }
+     M37 f2 = 3;
+    message M43 {
+      message M44 {
+         int64 f1 = 3;
+         int32 f2 = 5;
+         bool f3 = 8;
+         float f4 = 9;
+        enum E1 {
+    E1_UNSPECIFIED = 0;
+          E1_CONST_1 = 5;
+          E1_CONST_2 = 49;
+          E1_CONST_3 = 90;
+          E1_CONST_4 = 92;
+          E1_CONST_5 = 125;
+        }
+         E1 f5 = 13;
+      }
+       M44 f1 = 1;
+       int64 f2 = 2;
+    }
+     M43 f3 = 4;
+    message M45 {
+       int32 f1 = 2;
+    }
+     M45 f4 = 5;
+     int64 f5 = 6;
+     bool f6 = 7;
+    message M46 {
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 3;
+        E1_CONST_2 = 39;
+        E1_CONST_3 = 73;
+        E1_CONST_4 = 113;
+        E1_CONST_5 = 52;
+      }
+       E1 f1 = 1;
+      message M47 {
+        message M48 {
+           int32 f1 = 2;
+           float f2 = 3;
+        }
+         M48 f1 = 1;
+        message M49 {
+          message M50 {
+             int32 f1 = 1;
+             uint64 f2 = 2;
+             int64 f3 = 3;
+             int64 f4 = 5;
+          }
+           M50 f1 = 6;
+           float f2 = 8;
+          message M51 {
+            message M52 {
+              enum E1 {
+                E1_CONST_1 = 0;
+                E1_CONST_2 = 66;
+                E1_CONST_3 = 67;
+                E1_CONST_4 = 72;
+                E1_CONST_5 = 85;
+              }
+               E1 f1 = 2;
+              enum E2 {
+    E2_UNSPECIFIED = 0;
+                E2_CONST_1 = 68;
+                E2_CONST_2 = 9;
+                E2_CONST_3 = 16;
+                E2_CONST_4 = 17;
+                E2_CONST_5 = 89;
+              }
+               E2 f2 = 3;
+               string f3 = 4;
+               float f4 = 5;
+              enum E3 {
+    E3_UNSPECIFIED = 0;
+                E3_CONST_1 = 97;
+                E3_CONST_2 = 17;
+                E3_CONST_3 = 114;
+                E3_CONST_4 = 51;
+                E3_CONST_5 = 118;
+              }
+               E3 f5 = 6;
+               int32 f6 = 7;
+              repeated string f7 = 8;
+               bool f8 = 12;
+            }
+             M52 f1 = 6;
+             uint32 f2 = 7;
+            message M53 {
+               int32 f1 = 1;
+              message M54 {
+                enum E1 {
+    E1_UNSPECIFIED = 0;
+                  E1_CONST_1 = 104;
+                  E1_CONST_2 = 41;
+                  E1_CONST_3 = 53;
+                  E1_CONST_4 = 85;
+                  E1_CONST_5 = 93;
+                }
+                 E1 f1 = 1;
+                 int32 f2 = 2;
+                 int32 f3 = 6;
+                 int32 f4 = 7;
+                 uint32 f5 = 8;
+                enum E2 {
+    E2_UNSPECIFIED = 0;
+                  E2_CONST_1 = 32;
+                  E2_CONST_2 = 99;
+                  E2_CONST_3 = 116;
+                  E2_CONST_4 = 90;
+                  E2_CONST_5 = 28;
+                }
+                 E2 f6 = 9;
+                repeated float f7 = 10;
+                message M55 {
+                  enum E1 {
+    E1_UNSPECIFIED = 0;
+                    E1_CONST_1 = 75;
+                    E1_CONST_2 = 78;
+                    E1_CONST_3 = 115;
+                    E1_CONST_4 = 19;
+                    E1_CONST_5 = 55;
+                  }
+                   E1 f1 = 2;
+                   int32 f2 = 3;
+                   uint32 f3 = 7;
+                }
+                 M55 f8 = 11;
+                enum E3 {
+                  E3_CONST_1 = 0;
+                  E3_CONST_2 = 97;
+                  E3_CONST_3 = 40;
+                  E3_CONST_4 = 116;
+                  E3_CONST_5 = 84;
+                }
+                 E3 f9 = 12;
+                message M56 {
+                   uint32 f1 = 1;
+                  message M57 {
+                     float f1 = 3;
+                    message M58 {
+                       int32 f1 = 1;
+                      message M59 {
+                         string f1 = 1;
+                         int32 f2 = 2;
+                        message M60 {
+                           bool f1 = 1;
+                           float f2 = 2;
+                          enum E1 {
+    E1_UNSPECIFIED = 0;
+                            E1_CONST_1 = 101;
+                            E1_CONST_2 = 71;
+                            E1_CONST_3 = 15;
+                            E1_CONST_4 = 55;
+                            E1_CONST_5 = 56;
+                          }
+                           E1 f3 = 4;
+                           uint32 f4 = 8;
+                           uint32 f5 = 9;
+                           fixed32 f6 = 10;
+                           float f7 = 11;
+                           bool f8 = 12;
+                           float f9 = 13;
+                           string f10 = 15;
+                          message M61 {
+                             uint32 f1 = 4;
+                             uint32 f2 = 5;
+                             int64 f3 = 6;
+                            enum E1 {
+    E1_UNSPECIFIED = 0;
+                              E1_CONST_1 = 33;
+                              E1_CONST_2 = 40;
+                              E1_CONST_3 = 86;
+                              E1_CONST_4 = 23;
+                              E1_CONST_5 = 92;
+                            }
+                             E1 f4 = 8;
+                            repeated string f5 = 10;
+                            repeated string f6 = 11;
+                            enum E2 {
+    E2_UNSPECIFIED = 0;
+                              E2_CONST_1 = 106;
+                              E2_CONST_2 = 77;
+                              E2_CONST_3 = 85;
+                              E2_CONST_4 = 118;
+                              E2_CONST_5 = 92;
+                            }
+                             E2 f7 = 13;
+                             bool f8 = 14;
+                          }
+                           M61 f11 = 16;
+                        }
+                         M60 f3 = 3;
+                      }
+                       M59 f2 = 2;
+                       uint32 f3 = 4;
+                    }
+                     M58 f2 = 4;
+                  }
+                   M57 f2 = 2;
+                }
+                 M56 f10 = 13;
+                 int64 f11 = 14;
+                 bool f12 = 16;
+              }
+               M54 f2 = 2;
+               int64 f3 = 4;
+            }
+             M53 f3 = 8;
+          }
+           M51 f3 = 9;
+        }
+         M49 f2 = 2;
+        message M62 {
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 1;
+            E1_CONST_2 = 72;
+            E1_CONST_3 = 118;
+            E1_CONST_4 = 119;
+            E1_CONST_5 = 95;
+          }
+           E1 f1 = 1;
+        }
+         M62 f3 = 8;
+         uint32 f4 = 9;
+      }
+       M47 f2 = 2;
+       bool f3 = 4;
+       bytes f4 = 12;
+    }
+     M46 f7 = 8;
+  }
+   M36 f2 = 3;
+  message M63 {
+    message M64 {
+       int32 f1 = 1;
+    }
+     M64 f1 = 1;
+     string f2 = 2;
+     int64 f3 = 3;
+  }
+   M63 f3 = 7;
+  message M65 {
+     int32 f1 = 1;
+     float f2 = 2;
+    enum E1 {
+    E1_UNSPECIFIED = 0;
+      E1_CONST_1 = 4;
+      E1_CONST_2 = 46;
+      E1_CONST_3 = 15;
+      E1_CONST_4 = 122;
+      E1_CONST_5 = 94;
+    }
+     E1 f3 = 3;
+     int32 f4 = 4;
+    enum E2 {
+    E2_UNSPECIFIED = 0;
+      E2_CONST_1 = 12;
+      E2_CONST_2 = 51;
+      E2_CONST_3 = 119;
+      E2_CONST_4 = 85;
+      E2_CONST_5 = 55;
+    }
+     E2 f5 = 5;
+     float f6 = 6;
+  }
+   M65 f4 = 8;
+   int32 f5 = 10;
+   float f6 = 11;
+   uint64 f7 = 12;
+  enum E1 {
+    E1_UNSPECIFIED = 0;
+    E1_CONST_1 = 4;
+    E1_CONST_2 = 42;
+    E1_CONST_3 = 14;
+    E1_CONST_4 = 50;
+    E1_CONST_5 = 91;
+  }
+   E1 f8 = 13;
+  enum E2 {
+    E2_UNSPECIFIED = 0;
+    E2_CONST_1 = 37;
+    E2_CONST_2 = 10;
+    E2_CONST_3 = 76;
+    E2_CONST_4 = 60;
+    E2_CONST_5 = 124;
+  }
+   E2 f9 = 14;
+   int32 f10 = 18;
+   int32 f11 = 20;
+   int32 f12 = 22;
+  message M66 {
+    message M67 {
+      repeated string f1 = 1;
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 7;
+        E1_CONST_2 = 81;
+        E1_CONST_3 = 50;
+        E1_CONST_4 = 85;
+        E1_CONST_5 = 3103;
+      }
+       E1 f2 = 2;
+       int64 f3 = 4;
+       bool f4 = 7;
+       uint32 f5 = 8;
+      enum E2 {
+    E2_UNSPECIFIED = 0;
+        E2_CONST_1 = 44;
+        E2_CONST_2 = 78;
+        E2_CONST_3 = 15;
+        E2_CONST_4 = 84;
+        E2_CONST_5 = 60;
+      }
+       E2 f6 = 9;
+    }
+     M67 f1 = 4;
+     bool f2 = 5;
+     int32 f3 = 6;
+  }
+   M66 f13 = 23;
+   uint32 f14 = 24;
+}
+
+message M68 {
+   float f1 = 1;
+  enum E1 {
+    E1_UNSPECIFIED = 0;
+    E1_CONST_1 = 35;
+    E1_CONST_2 = 43;
+    E1_CONST_3 = 81;
+    E1_CONST_4 = 113;
+    E1_CONST_5 = 83;
+  }
+   E1 f2 = 2;
+   int64 f3 = 3;
+   int32 f4 = 5;
+   int32 f5 = 13;
+  message M69 {
+     float f1 = 1;
+     uint32 f2 = 2;
+     int32 f3 = 4;
+     float f4 = 5;
+    repeated string f5 = 6;
+     int64 f6 = 7;
+  }
+   M69 f6 = 15;
+   bool f7 = 16;
+  enum E2 {
+    E2_UNSPECIFIED = 0;
+    E2_CONST_1 = 90;
+    E2_CONST_2 = 16;
+    E2_CONST_3 = 116;
+    E2_CONST_4 = 24;
+    E2_CONST_5 = 122;
+  }
+   E2 f8 = 17;
+  message M70 {
+     int32 f1 = 2;
+     uint64 f2 = 5;
+    enum E1 {
+    E1_UNSPECIFIED = 0;
+      E1_CONST_1 = 98;
+      E1_CONST_2 = 99;
+      E1_CONST_3 = 102;
+      E1_CONST_4 = 109;
+      E1_CONST_5 = 79;
+    }
+     E1 f3 = 9;
+    message M71 {
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 103;
+        E1_CONST_2 = 10;
+        E1_CONST_3 = 44;
+        E1_CONST_4 = 90;
+        E1_CONST_5 = 28;
+      }
+       E1 f1 = 4;
+      enum E2 {
+    E2_UNSPECIFIED = 0;
+        E2_CONST_1 = 33;
+        E2_CONST_2 = 11;
+        E2_CONST_3 = 109;
+        E2_CONST_4 = 82;
+        E2_CONST_5 = 20;
+      }
+       E2 f2 = 5;
+    }
+     M71 f4 = 10;
+  }
+   M70 f9 = 18;
+   string f10 = 19;
+  message M72 {
+     int32 f1 = 1;
+    message M73 {
+       int64 f1 = 2;
+      message M74 {
+        message M75 {
+           int64 f1 = 1;
+        }
+         M75 f1 = 1;
+         int32 f2 = 3;
+         int32 f3 = 7;
+        repeated int64 f4 = 8;
+      }
+       M74 f2 = 3;
+    }
+     M73 f2 = 2;
+    message M76 {
+      message M77 {
+         float f1 = 9;
+      }
+       M77 f1 = 1;
+       float f2 = 7;
+      message M78 {
+        message M79 {
+          message M80 {
+             int64 f1 = 1;
+            message M81 {
+               string f1 = 1;
+               bool f2 = 2;
+              enum E1 {
+    E1_UNSPECIFIED = 0;
+                E1_CONST_1 = 65;
+                E1_CONST_2 = 103;
+                E1_CONST_3 = 48;
+                E1_CONST_4 = 19;
+                E1_CONST_5 = 116;
+              }
+               E1 f3 = 3;
+              message M82 {
+                enum E1 {
+    E1_UNSPECIFIED = 0;
+                  E1_CONST_1 = 3;
+                  E1_CONST_2 = 4;
+                  E1_CONST_3 = 102;
+                  E1_CONST_4 = 119;
+                  E1_CONST_5 = 124;
+                }
+                 E1 f1 = 1;
+                enum E2 {
+    E2_UNSPECIFIED = 0;
+                  E2_CONST_1 = 5;
+                  E2_CONST_2 = 8;
+                  E2_CONST_3 = 107;
+                  E2_CONST_4 = 25;
+                  E2_CONST_5 = 26;
+                }
+                 E2 f2 = 2;
+                 string f3 = 4;
+              }
+               M82 f4 = 4;
+              message M83 {
+                message M84 {
+                   bool f1 = 1;
+                   int32 f2 = 2;
+                  enum E1 {
+    E1_UNSPECIFIED = 0;
+                    E1_CONST_1 = 101;
+                    E1_CONST_2 = 70;
+                    E1_CONST_3 = 10;
+                    E1_CONST_4 = 49;
+                    E1_CONST_5 = 63;
+                  }
+                   E1 f3 = 4;
+                   int32 f4 = 5;
+                   float f5 = 6;
+                  enum E2 {
+    E2_UNSPECIFIED = 0;
+                    E2_CONST_1 = 67;
+                    E2_CONST_2 = 70;
+                    E2_CONST_3 = 10;
+                    E2_CONST_4 = 106;
+                    E2_CONST_5 = 55;
+                  }
+                   E2 f6 = 7;
+                  message M85 {
+                    message M86 {
+                      enum E1 {
+    E1_UNSPECIFIED = 0;
+                        E1_CONST_1 = 37;
+                        E1_CONST_2 = 74;
+                        E1_CONST_3 = 75;
+                        E1_CONST_4 = 13;
+                        E1_CONST_5 = 55;
+                      }
+                       E1 f1 = 1;
+                      message M87 {
+                         float f1 = 1;
+                         int64 f2 = 2;
+                        message M88 {
+                          message M89 {
+                            enum E1 {
+    E1_UNSPECIFIED = 0;
+                              E1_CONST_1 = 72;
+                              E1_CONST_2 = 115;
+                              E1_CONST_3 = 53;
+                              E1_CONST_4 = 93;
+                              E1_CONST_5 = 126;
+                            }
+                             E1 f1 = 2;
+                             int64 f2 = 3;
+                             bool f3 = 4;
+                          }
+                           M89 f1 = 1;
+                           float f2 = 2;
+                        }
+                         M88 f3 = 4;
+                         float f4 = 5;
+                         string f5 = 6;
+                        message M90 {
+                           uint32 f1 = 3;
+                        }
+                         M90 f6 = 7;
+                        enum E1 {
+    E1_UNSPECIFIED = 0;
+                          E1_CONST_1 = 67;
+                          E1_CONST_2 = 75;
+                          E1_CONST_3 = 50;
+                          E1_CONST_4 = 27;
+                          E1_CONST_5 = 61;
+                        }
+                         E1 f7 = 14;
+                      }
+                       M87 f2 = 2;
+                      enum E2 {
+    E2_UNSPECIFIED = 0;
+                        E2_CONST_1 = 2;
+                        E2_CONST_2 = 67;
+                        E2_CONST_3 = 14;
+                        E2_CONST_4 = 80;
+                        E2_CONST_5 = 92;
+                      }
+                       E2 f3 = 3;
+                    }
+                     M86 f1 = 1;
+                     bool f2 = 2;
+                  }
+                   M85 f7 = 10;
+                }
+                 M84 f1 = 3;
+                 int64 f2 = 4;
+                 float f3 = 7;
+              }
+               M83 f5 = 5;
+               uint32 f6 = 6;
+              repeated string f7 = 9;
+            }
+             M81 f2 = 2;
+          }
+           M80 f1 = 4;
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 33;
+            E1_CONST_2 = 6;
+            E1_CONST_3 = 52;
+            E1_CONST_4 = 118;
+            E1_CONST_5 = 25;
+          }
+           E1 f2 = 5;
+           int32 f3 = 6;
+        }
+         M79 f1 = 2;
+        message M91 {
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 1;
+            E1_CONST_2 = 5;
+            E1_CONST_3 = 69;
+            E1_CONST_4 = 75;
+            E1_CONST_5 = 115;
+          }
+           E1 f1 = 3;
+          enum E2 {
+    E2_UNSPECIFIED = 0;
+            E2_CONST_1 = 4;
+            E2_CONST_2 = 103;
+            E2_CONST_3 = 74;
+            E2_CONST_4 = 27;
+            E2_CONST_5 = 92;
+          }
+           E2 f2 = 4;
+        }
+         M91 f2 = 11;
+        message M92 {
+          message M93 {
+             int32 f1 = 1;
+             int32 f2 = 2;
+          }
+           M93 f1 = 2;
+           uint32 f2 = 3;
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 1;
+            E1_CONST_2 = 66;
+            E1_CONST_3 = 102;
+            E1_CONST_4 = 40;
+            E1_CONST_5 = 89;
+          }
+           E1 f3 = 4;
+        }
+         M92 f3 = 12;
+         float f4 = 13;
+         uint32 f5 = 14;
+        message M94 {
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 46;
+            E1_CONST_2 = 111;
+            E1_CONST_3 = 114;
+            E1_CONST_4 = 2198;
+            E1_CONST_5 = 126;
+          }
+           E1 f1 = 3;
+          message M95 {
+            enum E1 {
+              E1_CONST_1 = 0;
+              E1_CONST_2 = 33;
+              E1_CONST_3 = 54;
+              E1_CONST_4 = 25;
+              E1_CONST_5 = 122;
+            }
+             E1 f1 = 1;
+            message M96 {
+               int32 f1 = 1;
+            }
+             M96 f2 = 3;
+            enum E2 {
+    E2_UNSPECIFIED = 0;
+              E2_CONST_1 = 66;
+              E2_CONST_2 = 84;
+              E2_CONST_3 = 121;
+              E2_CONST_4 = 28;
+              E2_CONST_5 = 95;
+            }
+             E2 f3 = 4;
+            repeated string f4 = 5;
+             bool f5 = 8;
+             int32 f6 = 13;
+            enum E3 {
+    E3_UNSPECIFIED = 0;
+              E3_CONST_1 = 97;
+              E3_CONST_2 = 1;
+              E3_CONST_3 = 46;
+              E3_CONST_4 = 117;
+              E3_CONST_5 = 90;
+            }
+             E3 f7 = 14;
+            enum E4 {
+    E4_UNSPECIFIED = 0;
+              E4_CONST_1 = 4;
+              E4_CONST_2 = 105;
+              E4_CONST_3 = 10;
+              E4_CONST_4 = 17;
+              E4_CONST_5 = 121;
+            }
+             E4 f8 = 15;
+             float f9 = 19;
+             uint32 f10 = 20;
+             int32 f11 = 21;
+          }
+           M95 f2 = 4;
+        }
+         M94 f6 = 15;
+        message M97 {
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 106;
+            E1_CONST_2 = 80;
+            E1_CONST_3 = 114;
+            E1_CONST_4 = 62;
+            E1_CONST_5 = 126;
+          }
+           E1 f1 = 1;
+          message M98 {
+             int64 f1 = 1;
+            enum E1 {
+    E1_UNSPECIFIED = 0;
+              E1_CONST_1 = 36;
+              E1_CONST_2 = 102;
+              E1_CONST_3 = 73;
+              E1_CONST_4 = 45;
+              E1_CONST_5 = 14;
+            }
+             E1 f2 = 6;
+          }
+           M98 f2 = 2;
+           int32 f3 = 3;
+           uint64 f4 = 7;
+        }
+         M97 f7 = 18;
+      }
+       M78 f3 = 8;
+      message M99 {
+         int32 f1 = 1;
+        enum E1 {
+    E1_UNSPECIFIED = 0;
+          E1_CONST_1 = 53;
+          E1_CONST_2 = 86;
+          E1_CONST_3 = 89;
+          E1_CONST_4 = 124;
+          E1_CONST_5 = 29;
+        }
+         E1 f2 = 2;
+         int32 f3 = 3;
+        enum E2 {
+    E2_UNSPECIFIED = 0;
+          E2_CONST_1 = 64;
+          E2_CONST_2 = 1;
+          E2_CONST_3 = 102;
+          E2_CONST_4 = 74;
+          E2_CONST_5 = 17;
+        }
+         E2 f4 = 4;
+         bool f5 = 12;
+      }
+       M99 f4 = 9;
+    }
+     M76 f3 = 3;
+  }
+   M72 f11 = 20;
+  message M100 {
+     bool f1 = 11;
+    message M101 {
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 96;
+        E1_CONST_2 = 2;
+        E1_CONST_3 = 46;
+        E1_CONST_4 = 20;
+        E1_CONST_5 = 57;
+      }
+       E1 f1 = 1;
+      message M102 {
+        repeated int64 f1 = 1;
+        enum E1 {
+    E1_UNSPECIFIED = 0;
+          E1_CONST_1 = 4;
+          E1_CONST_2 = 104;
+          E1_CONST_3 = 107;
+          E1_CONST_4 = 14;
+          E1_CONST_5 = 85;
+        }
+         E1 f2 = 2;
+      }
+       M102 f2 = 2;
+       uint32 f3 = 6;
+       int32 f4 = 7;
+       float f5 = 9;
+       float f6 = 11;
+       uint32 f7 = 13;
+    }
+     M101 f2 = 12;
+     uint32 f3 = 13;
+  }
+   M100 f12 = 22;
+  message M103 {
+     uint64 f1 = 2;
+  }
+   M103 f13 = 23;
+  repeated float f14 = 25;
+  enum E3 {
+    E3_UNSPECIFIED = 0;
+    E3_CONST_1 = 2;
+    E3_CONST_2 = 101;
+    E3_CONST_3 = 74;
+    E3_CONST_4 = 77;
+    E3_CONST_5 = 110;
+  }
+   E3 f15 = 27;
+}
+
+message M104 {
+   int32 f1 = 1;
+  message M105 {
+    enum E1 {
+    E1_UNSPECIFIED = 0;
+      E1_CONST_1 = 35;
+      E1_CONST_2 = 102;
+      E1_CONST_3 = 104;
+      E1_CONST_4 = 53;
+      E1_CONST_5 = 89;
+    }
+     E1 f1 = 1;
+     int32 f2 = 4;
+    repeated string f3 = 14;
+    enum E2 {
+    E2_UNSPECIFIED = 0;
+      E2_CONST_1 = 1;
+      E2_CONST_2 = 67;
+      E2_CONST_3 = 74;
+      E2_CONST_4 = 109;
+      E2_CONST_5 = 47;
+    }
+     E2 f4 = 15;
+    message M106 {
+       uint32 f1 = 1;
+      message M107 {
+        message M108 {
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 12;
+            E1_CONST_2 = 114;
+            E1_CONST_3 = 56;
+            E1_CONST_4 = 89;
+            E1_CONST_5 = 126;
+          }
+           E1 f1 = 1;
+          message M109 {
+             float f1 = 6;
+             int32 f2 = 7;
+             float f3 = 8;
+            message M110 {
+              enum E1 {
+    E1_UNSPECIFIED = 0;
+                E1_CONST_1 = 42;
+                E1_CONST_2 = 106;
+                E1_CONST_3 = 79;
+                E1_CONST_4 = 51;
+                E1_CONST_5 = 121;
+              }
+               E1 f1 = 2;
+               float f2 = 4;
+               int32 f3 = 5;
+               bool f4 = 6;
+            }
+             M110 f4 = 9;
+            enum E1 {
+    E1_UNSPECIFIED = 0;
+              E1_CONST_1 = 106;
+              E1_CONST_2 = 44;
+              E1_CONST_3 = 78;
+              E1_CONST_4 = 58;
+              E1_CONST_5 = 124;
+            }
+             E1 f5 = 10;
+          }
+           M109 f2 = 2;
+        }
+         M108 f1 = 2;
+         uint32 f2 = 3;
+         int32 f3 = 4;
+        message M111 {
+           int32 f1 = 1;
+          message M112 {
+            message M113 {
+              message M114 {
+                 int32 f1 = 1;
+                message M115 {
+                  message M116 {
+                    message M117 {
+                      enum E1 {
+    E1_UNSPECIFIED = 0;
+                        E1_CONST_1 = 67;
+                        E1_CONST_2 = 72;
+                        E1_CONST_3 = 51;
+                        E1_CONST_4 = 117;
+                        E1_CONST_5 = 93;
+                      }
+                       E1 f1 = 1;
+                      message M118 {
+                         string f1 = 1;
+                        message M119 {
+                           int64 f1 = 1;
+                          enum E1 {
+    E1_UNSPECIFIED = 0;
+                            E1_CONST_1 = 70;
+                            E1_CONST_2 = 42;
+                            E1_CONST_3 = 76;
+                            E1_CONST_4 = 117;
+                            E1_CONST_5 = 119;
+                          }
+                           E1 f2 = 3;
+                           int64 f3 = 7;
+                           float f4 = 9;
+                           uint32 f5 = 10;
+                          message M120 {
+                            repeated string f1 = 1;
+                            repeated string f2 = 2;
+                             float f3 = 3;
+                          }
+                           M120 f6 = 15;
+                           uint32 f7 = 16;
+                        }
+                         M119 f2 = 2;
+                      }
+                       M118 f2 = 2;
+                    }
+                     M117 f1 = 1;
+                    enum E1 {
+    E1_UNSPECIFIED = 0;
+                      E1_CONST_1 = 98;
+                      E1_CONST_2 = 102;
+                      E1_CONST_3 = 105;
+                      E1_CONST_4 = 118;
+                      E1_CONST_5 = 56;
+                    }
+                     E1 f2 = 2;
+                  }
+                   M116 f1 = 1;
+                   uint32 f2 = 2;
+                }
+                 M115 f2 = 3;
+                 int32 f3 = 5;
+              }
+               M114 f1 = 1;
+              enum E1 {
+    E1_UNSPECIFIED = 0;
+                E1_CONST_1 = 39;
+                E1_CONST_2 = 42;
+                E1_CONST_3 = 112;
+                E1_CONST_4 = 116;
+                E1_CONST_5 = 126;
+              }
+               E1 f2 = 2;
+            }
+             M113 f1 = 1;
+             float f2 = 2;
+            message M121 {
+               float f1 = 2;
+            }
+             M121 f3 = 3;
+          }
+           M112 f2 = 2;
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 99;
+            E1_CONST_2 = 40;
+            E1_CONST_3 = 47;
+            E1_CONST_4 = 82;
+            E1_CONST_5 = 60;
+          }
+           E1 f3 = 5;
+           int32 f4 = 6;
+          enum E2 {
+    E2_UNSPECIFIED = 0;
+            E2_CONST_1 = 3;
+            E2_CONST_2 = 100;
+            E2_CONST_3 = 103;
+            E2_CONST_4 = 4367;
+            E2_CONST_5 = 81;
+          }
+           E2 f5 = 7;
+           string f6 = 8;
+          enum E3 {
+    E3_UNSPECIFIED = 0;
+            E3_CONST_1 = 7;
+            E3_CONST_2 = 10;
+            E3_CONST_3 = 92;
+            E3_CONST_4 = 24;
+            E3_CONST_5 = 28;
+          }
+           E3 f7 = 10;
+        }
+         M111 f4 = 6;
+         int32 f5 = 7;
+         float f6 = 8;
+      }
+       M107 f2 = 2;
+      message M122 {
+         int32 f1 = 2;
+         uint32 f2 = 3;
+         string f3 = 6;
+      }
+       M122 f3 = 3;
+       float f4 = 4;
+    }
+     M106 f5 = 17;
+     int64 f6 = 19;
+    enum E3 {
+    E3_UNSPECIFIED = 0;
+      E3_CONST_1 = 35;
+      E3_CONST_2 = 37;
+      E3_CONST_3 = 113;
+      E3_CONST_4 = 60;
+      E3_CONST_5 = 94;
+    }
+     E3 f7 = 20;
+  }
+   M105 f2 = 2;
+   uint32 f3 = 4;
+  message M123 {
+     uint32 f1 = 1;
+    message M124 {
+       float f1 = 1;
+      message M125 {
+        message M126 {
+           uint32 f1 = 1;
+           int32 f2 = 3;
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 69;
+            E1_CONST_2 = 41;
+            E1_CONST_3 = 11;
+            E1_CONST_4 = 111;
+            E1_CONST_5 = 24;
+          }
+           E1 f3 = 4;
+        }
+         M126 f1 = 1;
+         int32 f2 = 4;
+      }
+       M125 f2 = 2;
+      message M127 {
+         int32 f1 = 1;
+        message M128 {
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 3;
+            E1_CONST_2 = 48;
+            E1_CONST_3 = 58;
+            E1_CONST_4 = 29;
+            E1_CONST_5 = 94;
+          }
+           E1 f1 = 3;
+        }
+         M128 f2 = 7;
+      }
+       M127 f3 = 4;
+       bool f4 = 5;
+       bool f5 = 7;
+      enum E1 {
+        E1_CONST_1 = 0;
+        E1_CONST_2 = 2;
+        E1_CONST_3 = 71;
+        E1_CONST_4 = 104;
+        E1_CONST_5 = 18;
+      }
+       E1 f6 = 10;
+    }
+     M124 f2 = 2;
+  }
+   M123 f4 = 6;
+   int64 f5 = 8;
+  repeated int32 f6 = 15;
+   string f7 = 18;
+  enum E1 {
+    E1_UNSPECIFIED = 0;
+    E1_CONST_1 = 3;
+    E1_CONST_2 = 107;
+    E1_CONST_3 = 47;
+    E1_CONST_4 = 118;
+    E1_CONST_5 = 90;
+  }
+   E1 f8 = 19;
+  enum E2 {
+    E2_UNSPECIFIED = 0;
+    E2_CONST_1 = 96;
+    E2_CONST_2 = 41;
+    E2_CONST_3 = 107;
+    E2_CONST_4 = 57;
+    E2_CONST_5 = 124;
+  }
+   E2 f9 = 20;
+}
+
+message M129 {
+  message M130 {
+    enum E1 {
+    E1_UNSPECIFIED = 0;
+      E1_CONST_1 = 2;
+      E1_CONST_2 = 67;
+      E1_CONST_3 = 71;
+      E1_CONST_4 = 104;
+      E1_CONST_5 = 88;
+    }
+     E1 f1 = 1;
+     int32 f2 = 2;
+    enum E2 {
+    E2_UNSPECIFIED = 0;
+      E2_CONST_1 = 101;
+      E2_CONST_2 = 14;
+      E2_CONST_3 = 117;
+      E2_CONST_4 = 86;
+      E2_CONST_5 = 126;
+    }
+     E2 f3 = 4;
+     bool f4 = 5;
+  }
+   M130 f1 = 1;
+   float f2 = 5;
+   float f3 = 7;
+   string f4 = 10;
+   int32 f5 = 12;
+  enum E1 {
+    E1_UNSPECIFIED = 0;
+    E1_CONST_1 = 34;
+    E1_CONST_2 = 4;
+    E1_CONST_3 = 48;
+    E1_CONST_4 = 113;
+    E1_CONST_5 = 25;
+  }
+   E1 f6 = 15;
+  message M131 {
+     uint64 f1 = 1;
+     uint32 f2 = 3;
+     float f3 = 5;
+    message M132 {
+      message M133 {
+        enum E1 {
+    E1_UNSPECIFIED = 0;
+          E1_CONST_1 = 101;
+          E1_CONST_2 = 104;
+          E1_CONST_3 = 106;
+          E1_CONST_4 = 77;
+          E1_CONST_5 = 91;
+        }
+         E1 f1 = 1;
+         float f2 = 3;
+         bool f3 = 4;
+         float f4 = 13;
+        message M134 {
+           int32 f1 = 2;
+          message M135 {
+             bool f1 = 1;
+            enum E1 {
+    E1_UNSPECIFIED = 0;
+              E1_CONST_1 = 10;
+              E1_CONST_2 = 107;
+              E1_CONST_3 = 47;
+              E1_CONST_4 = 83;
+              E1_CONST_5 = 59;
+            }
+             E1 f2 = 3;
+            enum E2 {
+    E2_UNSPECIFIED = 0;
+              E2_CONST_1 = 32;
+              E2_CONST_2 = 122;
+              E2_CONST_3 = 73;
+              E2_CONST_4 = 89;
+              E2_CONST_5 = 26;
+            }
+             E2 f3 = 4;
+             string f4 = 6;
+            enum E3 {
+    E3_UNSPECIFIED = 0;
+              E3_CONST_1 = 40;
+              E3_CONST_2 = 79;
+              E3_CONST_3 = 81;
+              E3_CONST_4 = 25;
+              E3_CONST_5 = 29;
+            }
+             E3 f5 = 7;
+             int32 f6 = 8;
+             uint32 f7 = 12;
+            enum E4 {
+    E4_UNSPECIFIED = 0;
+              E4_CONST_1 = 75;
+              E4_CONST_2 = 112;
+              E4_CONST_3 = 87;
+              E4_CONST_4 = 119;
+              E4_CONST_5 = 90;
+            }
+             E4 f8 = 13;
+          }
+           M135 f2 = 3;
+           float f3 = 4;
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 33;
+            E1_CONST_2 = 41;
+            E1_CONST_3 = 47;
+            E1_CONST_4 = 124;
+            E1_CONST_5 = 93;
+          }
+           E1 f4 = 5;
+        }
+         M134 f5 = 14;
+         string f6 = 16;
+      }
+       M133 f1 = 1;
+      message M136 {
+        message M137 {
+           bool f1 = 1;
+           int64 f2 = 2;
+          message M138 {
+            enum E1 {
+    E1_UNSPECIFIED = 0;
+              E1_CONST_1 = 99;
+              E1_CONST_2 = 77;
+              E1_CONST_3 = 17;
+              E1_CONST_4 = 115;
+              E1_CONST_5 = 22;
+            }
+             E1 f1 = 1;
+             uint32 f2 = 3;
+          }
+           M138 f3 = 3;
+          message M139 {
+            enum E1 {
+    E1_UNSPECIFIED = 0;
+              E1_CONST_1 = 99;
+              E1_CONST_2 = 38;
+              E1_CONST_3 = 16;
+              E1_CONST_4 = 86;
+              E1_CONST_5 = 120;
+            }
+             E1 f1 = 1;
+            message M140 {
+              enum E1 {
+    E1_UNSPECIFIED = 0;
+                E1_CONST_1 = 100;
+                E1_CONST_2 = 107;
+                E1_CONST_3 = 49;
+                E1_CONST_4 = 92;
+                E1_CONST_5 = 94;
+              }
+               E1 f1 = 1;
+              message M141 {
+                 uint32 f1 = 2;
+                message M142 {
+                   int32 f1 = 1;
+                  message M143 {
+                     int32 f1 = 1;
+                    message M144 {
+                      enum E1 {
+    E1_UNSPECIFIED = 0;
+                        E1_CONST_1 = 97;
+                        E1_CONST_2 = 2;
+                        E1_CONST_3 = 45;
+                        E1_CONST_4 = 113;
+                        E1_CONST_5 = 49;
+                      }
+                       E1 f1 = 2;
+                      enum E2 {
+    E2_UNSPECIFIED = 0;
+                        E2_CONST_1 = 103;
+                        E2_CONST_2 = 105;
+                        E2_CONST_3 = 79;
+                        E2_CONST_4 = 15;
+                        E2_CONST_5 = 86;
+                      }
+                       E2 f2 = 3;
+                      enum E3 {
+    E3_UNSPECIFIED = 0;
+                        E3_CONST_1 = 65;
+                        E3_CONST_2 = 109;
+                        E3_CONST_3 = 114;
+                        E3_CONST_4 = 60;
+                        E3_CONST_5 = 61;
+                      }
+                       E3 f3 = 7;
+                      enum E4 {
+    E4_UNSPECIFIED = 0;
+                        E4_CONST_1 = 64;
+                        E4_CONST_2 = 79;
+                        E4_CONST_3 = 114;
+                        E4_CONST_4 = 24;
+                        E4_CONST_5 = 56;
+                      }
+                       E4 f4 = 8;
+                       bool f5 = 9;
+                      enum E5 {
+    E5_UNSPECIFIED = 0;
+                        E5_CONST_1 = 104;
+                        E5_CONST_2 = 46;
+                        E5_CONST_3 = 51;
+                        E5_CONST_4 = 126;
+                        E5_CONST_5 = 63;
+                      }
+                       E5 f6 = 10;
+                      message M145 {
+                        message M146 {
+                          enum E1 {
+    E1_UNSPECIFIED = 0;
+                            E1_CONST_1 = 2;
+                            E1_CONST_2 = 6;
+                            E1_CONST_3 = 87;
+                            E1_CONST_4 = 56;
+                            E1_CONST_5 = 89;
+                          }
+                           E1 f1 = 1;
+                        }
+                         M146 f1 = 1;
+                        enum E1 {
+    E1_UNSPECIFIED = 0;
+                          E1_CONST_1 = 68;
+                          E1_CONST_2 = 41;
+                          E1_CONST_3 = 17;
+                          E1_CONST_4 = 119;
+                          E1_CONST_5 = 30;
+                        }
+                         E1 f2 = 3;
+                      }
+                       M145 f7 = 11;
+                       float f8 = 12;
+                       bool f9 = 13;
+                       int32 f10 = 14;
+                      enum E6 {
+    E6_UNSPECIFIED = 0;
+                        E6_CONST_1 = 102;
+                        E6_CONST_2 = 109;
+                        E6_CONST_3 = 50;
+                        E6_CONST_4 = 115;
+                        E6_CONST_5 = 54;
+                      }
+                       E6 f11 = 15;
+                    }
+                     M144 f2 = 2;
+                     int32 f3 = 3;
+                    enum E1 {
+    E1_UNSPECIFIED = 0;
+                      E1_CONST_1 = 100;
+                      E1_CONST_2 = 5;
+                      E1_CONST_3 = 80;
+                      E1_CONST_4 = 81;
+                      E1_CONST_5 = 20;
+                    }
+                     E1 f4 = 4;
+                    enum E2 {
+    E2_UNSPECIFIED = 0;
+                      E2_CONST_1 = 64;
+                      E2_CONST_2 = 86;
+                      E2_CONST_3 = 124;
+                      E2_CONST_4 = 30;
+                      E2_CONST_5 = 95;
+                    }
+                    repeated E2 f5 = 6;
+                    enum E3 {
+    E3_UNSPECIFIED = 0;
+                      E3_CONST_1 = 97;
+                      E3_CONST_2 = 6;
+                      E3_CONST_3 = 109;
+                      E3_CONST_4 = 17;
+                      E3_CONST_5 = 114;
+                    }
+                     E3 f6 = 7;
+                     float f7 = 8;
+                     float f8 = 9;
+                     string f9 = 10;
+                     bool f10 = 12;
+                     uint32 f11 = 13;
+                    message M147 {
+                      enum E1 {
+    E1_UNSPECIFIED = 0;
+                        E1_CONST_1 = 32;
+                        E1_CONST_2 = 70;
+                        E1_CONST_3 = 12;
+                        E1_CONST_4 = 48;
+                        E1_CONST_5 = 123;
+                      }
+                       E1 f1 = 8;
+                      message M148 {
+                        message M149 {
+                          message M150 {
+                             float f1 = 1;
+                            enum E1 {
+    E1_UNSPECIFIED = 0;
+                              E1_CONST_1 = 28;
+                              E1_CONST_2 = 46;
+                              E1_CONST_3 = 116;
+                              E1_CONST_4 = 59;
+                              E1_CONST_5 = 60;
+                            }
+                             E1 f2 = 2;
+                            enum E2 {
+    E2_UNSPECIFIED = 0;
+                              E2_CONST_1 = 2;
+                              E2_CONST_2 = 4;
+                              E2_CONST_3 = 9;
+                              E2_CONST_4 = 108;
+                              E2_CONST_5 = 109;
+                            }
+                             E2 f3 = 5;
+                          }
+                           M150 f1 = 1;
+                           int64 f2 = 2;
+                        }
+                         M149 f1 = 2;
+                         bool f2 = 3;
+                        enum E1 {
+    E1_UNSPECIFIED = 0;
+                          E1_CONST_1 = 34;
+                          E1_CONST_2 = 110;
+                          E1_CONST_3 = 14;
+                          E1_CONST_4 = 113;
+                          E1_CONST_5 = 114;
+                        }
+                         E1 f3 = 4;
+                      }
+                       M148 f2 = 9;
+                    }
+                     M147 f12 = 15;
+                  }
+                   M143 f2 = 4;
+                   fixed64 f3 = 7;
+                }
+                 M142 f2 = 3;
+              }
+               M141 f2 = 3;
+              repeated float f3 = 4;
+              message M151 {
+                 bool f1 = 1;
+              }
+               M151 f4 = 6;
+               string f5 = 7;
+              enum E2 {
+    E2_UNSPECIFIED = 0;
+                E2_CONST_1 = 109;
+                E2_CONST_2 = 110;
+                E2_CONST_3 = 118;
+                E2_CONST_4 = 22;
+                E2_CONST_5 = 89;
+              }
+               E2 f6 = 11;
+              message M152 {
+                enum E1 {
+    E1_UNSPECIFIED = 0;
+                  E1_CONST_1 = 72;
+                  E1_CONST_2 = 9;
+                  E1_CONST_3 = 78;
+                  E1_CONST_4 = 48;
+                  E1_CONST_5 = 119;
+                }
+                 E1 f1 = 1;
+              }
+               M152 f7 = 12;
+               int64 f8 = 13;
+            }
+             M140 f2 = 3;
+            message M153 {
+              enum E1 {
+    E1_UNSPECIFIED = 0;
+                E1_CONST_1 = 34;
+                E1_CONST_2 = 35;
+                E1_CONST_3 = 77;
+                E1_CONST_4 = 111;
+                E1_CONST_5 = 91;
+              }
+               E1 f1 = 2;
+            }
+             M153 f3 = 5;
+             int32 f4 = 6;
+            enum E2 {
+    E2_UNSPECIFIED = 0;
+              E2_CONST_1 = 98;
+              E2_CONST_2 = 4;
+              E2_CONST_3 = 45;
+              E2_CONST_4 = 21;
+              E2_CONST_5 = 23;
+            }
+             E2 f5 = 8;
+            enum E3 {
+    E3_UNSPECIFIED = 0;
+              E3_CONST_1 = 70;
+              E3_CONST_2 = 10;
+              E3_CONST_3 = 11;
+              E3_CONST_4 = 123;
+              E3_CONST_5 = 93;
+            }
+             E3 f6 = 9;
+          }
+           M139 f4 = 4;
+        }
+         M137 f1 = 1;
+         uint32 f2 = 2;
+         uint32 f3 = 4;
+         int32 f4 = 5;
+         uint32 f5 = 6;
+        message M154 {
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 13;
+            E1_CONST_2 = 80;
+            E1_CONST_3 = 114;
+            E1_CONST_4 = 119;
+            E1_CONST_5 = 60;
+          }
+           E1 f1 = 2;
+           float f2 = 5;
+           bool f3 = 6;
+        }
+         M154 f6 = 7;
+        message M155 {
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 98;
+            E1_CONST_2 = 7;
+            E1_CONST_3 = 10;
+            E1_CONST_4 = 113;
+            E1_CONST_5 = 56;
+          }
+           E1 f1 = 1;
+        }
+         M155 f7 = 11;
+         float f8 = 12;
+         float f9 = 13;
+        message M156 {
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 38;
+            E1_CONST_2 = 77;
+            E1_CONST_3 = 49;
+            E1_CONST_4 = 22;
+            E1_CONST_5 = 23;
+          }
+           E1 f1 = 4;
+          enum E2 {
+    E2_UNSPECIFIED = 0;
+            E2_CONST_1 = 97;
+            E2_CONST_2 = 9;
+            E2_CONST_3 = 14;
+            E2_CONST_4 = 51;
+            E2_CONST_5 = 85;
+          }
+           E2 f2 = 6;
+           int64 f3 = 7;
+           uint32 f4 = 10;
+           float f5 = 11;
+        }
+         M156 f10 = 29;
+        enum E1 {
+    E1_UNSPECIFIED = 0;
+          E1_CONST_1 = 65;
+          E1_CONST_2 = 2;
+          E1_CONST_3 = 121;
+          E1_CONST_4 = 126;
+          E1_CONST_5 = 95;
+        }
+         E1 f11 = 30;
+      }
+       M136 f2 = 2;
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 77;
+        E1_CONST_2 = 109;
+        E1_CONST_3 = 110;
+        E1_CONST_4 = 92;
+        E1_CONST_5 = 29;
+      }
+       E1 f3 = 5;
+    }
+     M132 f4 = 7;
+  }
+   M131 f7 = 17;
+  message M157 {
+    enum E1 {
+    E1_UNSPECIFIED = 0;
+      E1_CONST_1 = 38;
+      E1_CONST_2 = 13;
+      E1_CONST_3 = 113;
+      E1_CONST_4 = 56;
+      E1_CONST_5 = 126;
+    }
+     E1 f1 = 1;
+    message M158 {
+       int32 f1 = 1;
+       float f2 = 3;
+    }
+     M158 f2 = 7;
+     uint32 f3 = 8;
+    message M159 {
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 10;
+        E1_CONST_2 = 78;
+        E1_CONST_3 = 80;
+        E1_CONST_4 = 86;
+        E1_CONST_5 = 58;
+      }
+       E1 f1 = 1;
+    }
+     M159 f4 = 10;
+  }
+   M157 f8 = 20;
+   uint32 f9 = 21;
+   float f10 = 22;
+   float f11 = 23;
+  message M160 {
+    message M161 {
+       int32 f1 = 1;
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 71;
+        E1_CONST_2 = 8;
+        E1_CONST_3 = 9;
+        E1_CONST_4 = 14;
+        E1_CONST_5 = 30;
+      }
+       E1 f2 = 2;
+       int64 f3 = 3;
+       int32 f4 = 7;
+       int32 f5 = 8;
+       bool f6 = 10;
+    }
+     M161 f1 = 1;
+     int32 f2 = 4;
+    message M162 {
+       int32 f1 = 1;
+    }
+     M162 f3 = 5;
+     float f4 = 6;
+  }
+   M160 f12 = 24;
+   uint32 f13 = 25;
+   int32 f14 = 26;
+}
+
+message M163 {
+  enum E1 {
+    E1_UNSPECIFIED = 0;
+    E1_CONST_1 = 34;
+    E1_CONST_2 = 45;
+    E1_CONST_3 = 110;
+    E1_CONST_4 = 116;
+    E1_CONST_5 = 53;
+  }
+   E1 f1 = 3;
+   int64 f2 = 6;
+   float f3 = 10;
+  message M164 {
+    message M165 {
+      message M166 {
+        enum E1 {
+    E1_UNSPECIFIED = 0;
+          E1_CONST_1 = 96;
+          E1_CONST_2 = 77;
+          E1_CONST_3 = 53;
+          E1_CONST_4 = 118;
+          E1_CONST_5 = 22;
+        }
+         E1 f1 = 1;
+        message M167 {
+           float f1 = 2;
+          message M168 {
+             uint32 f1 = 7;
+            message M169 {
+               int64 f1 = 2;
+               float f2 = 7;
+              message M170 {
+                 uint32 f1 = 2;
+              }
+               M170 f3 = 10;
+               int64 f4 = 11;
+              message M171 {
+                 int32 f1 = 1;
+              }
+               M171 f5 = 12;
+               float f6 = 13;
+               uint32 f7 = 14;
+              enum E1 {
+    E1_UNSPECIFIED = 0;
+                E1_CONST_1 = 96;
+                E1_CONST_2 = 71;
+                E1_CONST_3 = 10;
+                E1_CONST_4 = 17;
+                E1_CONST_5 = 115;
+              }
+               E1 f8 = 19;
+              message M172 {
+                enum E1 {
+    E1_UNSPECIFIED = 0;
+                  E1_CONST_1 = 33;
+                  E1_CONST_2 = 66;
+                  E1_CONST_3 = 80;
+                  E1_CONST_4 = 113;
+                  E1_CONST_5 = 89;
+                }
+                 E1 f1 = 1;
+                 string f2 = 2;
+                 int32 f3 = 3;
+                message M173 {
+                  enum E1 {
+    E1_UNSPECIFIED = 0;
+                    E1_CONST_1 = 103;
+                    E1_CONST_2 = 43;
+                    E1_CONST_3 = 118;
+                    E1_CONST_4 = 87;
+                    E1_CONST_5 = 120;
+                  }
+                   E1 f1 = 1;
+                }
+                 M173 f4 = 8;
+                message M174 {
+                  enum E1 {
+    E1_UNSPECIFIED = 0;
+                    E1_CONST_1 = 72;
+                    E1_CONST_2 = 105;
+                    E1_CONST_3 = 108;
+                    E1_CONST_4 = 6838;
+                    E1_CONST_5 = 124;
+                  }
+                   E1 f1 = 1;
+                  message M175 {
+                    message M176 {
+                      enum E1 {
+    E1_UNSPECIFIED = 0;
+                        E1_CONST_1 = 68;
+                        E1_CONST_2 = 71;
+                        E1_CONST_3 = 8;
+                        E1_CONST_4 = 44;
+                        E1_CONST_5 = 29;
+                      }
+                       E1 f1 = 3;
+                       float f2 = 5;
+                       string f3 = 6;
+                      message M177 {
+                         float f1 = 1;
+                         float f2 = 3;
+                      }
+                       M177 f4 = 7;
+                      message M178 {
+                        message M179 {
+                           int32 f1 = 1;
+                          message M180 {
+                             uint32 f1 = 1;
+                          }
+                           M180 f2 = 2;
+                           string f3 = 3;
+                           int32 f4 = 4;
+                           int32 f5 = 6;
+                           string f6 = 7;
+                           float f7 = 8;
+                           int32 f8 = 9;
+                           float f9 = 12;
+                          enum E1 {
+    E1_UNSPECIFIED = 0;
+                            E1_CONST_1 = 34;
+                            E1_CONST_2 = 72;
+                            E1_CONST_3 = 77;
+                            E1_CONST_4 = 48;
+                            E1_CONST_5 = 117;
+                          }
+                           E1 f10 = 13;
+                           int32 f11 = 15;
+                          message M181 {
+                            repeated string f1 = 1;
+                          }
+                           M181 f12 = 16;
+                        }
+                         M179 f1 = 2;
+                         string f2 = 3;
+                      }
+                       M178 f5 = 8;
+                      enum E2 {
+    E2_UNSPECIFIED = 0;
+                        E2_CONST_1 = 98;
+                        E2_CONST_2 = 113;
+                        E2_CONST_3 = 85;
+                        E2_CONST_4 = 54;
+                        E2_CONST_5 = 120;
+                      }
+                       E2 f6 = 9;
+                      enum E3 {
+    E3_UNSPECIFIED = 0;
+                        E3_CONST_1 = 70;
+                        E3_CONST_2 = 72;
+                        E3_CONST_3 = 105;
+                        E3_CONST_4 = 20;
+                        E3_CONST_5 = 123;
+                      }
+                       E3 f7 = 11;
+                      enum E4 {
+    E4_UNSPECIFIED = 0;
+                        E4_CONST_1 = 11;
+                        E4_CONST_2 = 17;
+                        E4_CONST_3 = 118;
+                        E4_CONST_4 = 55;
+                        E4_CONST_5 = 122;
+                      }
+                       E4 f8 = 15;
+                    }
+                     M176 f1 = 1;
+                     int32 f2 = 2;
+                  }
+                   M175 f2 = 2;
+                }
+                 M174 f5 = 9;
+                 int32 f6 = 12;
+                 int32 f7 = 14;
+                enum E2 {
+    E2_UNSPECIFIED = 0;
+                  E2_CONST_1 = 97;
+                  E2_CONST_2 = 69;
+                  E2_CONST_3 = 9;
+                  E2_CONST_4 = 10;
+                  E2_CONST_5 = 49;
+                }
+                 E2 f8 = 15;
+              }
+               M172 f9 = 20;
+               uint32 f10 = 22;
+            }
+             M169 f2 = 8;
+             bool f3 = 9;
+          }
+           M168 f2 = 3;
+          message M182 {
+             uint32 f1 = 1;
+             float f2 = 5;
+            enum E1 {
+    E1_UNSPECIFIED = 0;
+              E1_CONST_1 = 98;
+              E1_CONST_2 = 19;
+              E1_CONST_3 = 116;
+              E1_CONST_4 = 85;
+              E1_CONST_5 = 55;
+            }
+             E1 f3 = 6;
+             int64 f4 = 7;
+            enum E2 {
+              E2_CONST_1 = 0;
+              E2_CONST_2 = 113;
+              E2_CONST_3 = 83;
+              E2_CONST_4 = 27;
+              E2_CONST_5 = 62;
+            }
+             E2 f5 = 10;
+            enum E3 {
+    E3_UNSPECIFIED = 0;
+              E3_CONST_1 = 99;
+              E3_CONST_2 = 70;
+              E3_CONST_3 = 80;
+              E3_CONST_4 = 54;
+              E3_CONST_5 = 61;
+            }
+             E3 f6 = 11;
+             int32 f7 = 17;
+             float f8 = 25;
+            enum E4 {
+    E4_UNSPECIFIED = 0;
+              E4_CONST_1 = 102;
+              E4_CONST_2 = 72;
+              E4_CONST_3 = 44;
+              E4_CONST_4 = 45;
+              E4_CONST_5 = 83;
+            }
+             E4 f9 = 30;
+             uint32 f10 = 31;
+          }
+           M182 f3 = 4;
+        }
+         M167 f2 = 2;
+        repeated float f3 = 3;
+      }
+       M166 f1 = 10;
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 69;
+        E1_CONST_2 = 75;
+        E1_CONST_3 = 94;
+        E1_CONST_4 = 29;
+        E1_CONST_5 = 62;
+      }
+       E1 f2 = 13;
+    }
+     M165 f1 = 1;
+    enum E1 {
+      E1_CONST_1 = 0;
+      E1_CONST_2 = 69;
+      E1_CONST_3 = 102;
+      E1_CONST_4 = 40;
+      E1_CONST_5 = 80;
+    }
+     E1 f2 = 3;
+    enum E2 {
+    E2_UNSPECIFIED = 0;
+      E2_CONST_1 = 4;
+      E2_CONST_2 = 38;
+      E2_CONST_3 = 8;
+      E2_CONST_4 = 54;
+      E2_CONST_5 = 31;
+    }
+     E2 f3 = 5;
+     uint32 f4 = 7;
+     int32 f5 = 10;
+    message M183 {
+      message M184 {
+        enum E1 {
+          E1_CONST_1 = 0;
+          E1_CONST_2 = 115;
+          E1_CONST_3 = 85;
+          E1_CONST_4 = 54;
+          E1_CONST_5 = 63;
+        }
+         E1 f1 = 1;
+         string f2 = 2;
+         int32 f3 = 8;
+      }
+       M184 f1 = 1;
+      message M185 {
+         float f1 = 1;
+         float f2 = 7;
+      }
+       M185 f2 = 3;
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 96;
+        E1_CONST_2 = 73;
+        E1_CONST_3 = 74;
+        E1_CONST_4 = 12;
+        E1_CONST_5 = 57;
+      }
+       E1 f3 = 6;
+       int32 f4 = 7;
+      message M186 {
+        enum E1 {
+    E1_UNSPECIFIED = 0;
+          E1_CONST_1 = 33;
+          E1_CONST_2 = 106;
+          E1_CONST_3 = 80;
+          E1_CONST_4 = 55;
+          E1_CONST_5 = 59;
+        }
+         E1 f1 = 2;
+      }
+       M186 f5 = 8;
+      repeated float f6 = 9;
+    }
+     M183 f6 = 11;
+  }
+   M164 f4 = 11;
+  message M187 {
+    enum E1 {
+    E1_UNSPECIFIED = 0;
+      E1_CONST_1 = 66;
+      E1_CONST_2 = 40;
+      E1_CONST_3 = 10;
+      E1_CONST_4 = 44;
+      E1_CONST_5 = 93;
+    }
+     E1 f1 = 1;
+    message M188 {
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 65;
+        E1_CONST_2 = 108;
+        E1_CONST_3 = 116;
+        E1_CONST_4 = 25;
+        E1_CONST_5 = 31;
+      }
+       E1 f1 = 1;
+    }
+     M188 f2 = 7;
+     float f3 = 10;
+    message M189 {
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 5;
+        E1_CONST_2 = 60;
+        E1_CONST_3 = 86;
+        E1_CONST_4 = 89;
+        E1_CONST_5 = 92;
+      }
+       E1 f1 = 5;
+      message M190 {
+        enum E1 {
+    E1_UNSPECIFIED = 0;
+          E1_CONST_1 = 96;
+          E1_CONST_2 = 65;
+          E1_CONST_3 = 112;
+          E1_CONST_4 = 50;
+          E1_CONST_5 = 89;
+        }
+         E1 f1 = 1;
+        message M191 {
+           float f1 = 1;
+           float f2 = 2;
+           int64 f3 = 3;
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 65;
+            E1_CONST_2 = 66;
+            E1_CONST_3 = 68;
+            E1_CONST_4 = 76;
+            E1_CONST_5 = 78;
+          }
+           E1 f4 = 7;
+          message M192 {
+             int32 f1 = 1;
+             bool f2 = 2;
+            enum E1 {
+    E1_UNSPECIFIED = 0;
+              E1_CONST_1 = 8;
+              E1_CONST_2 = 105;
+              E1_CONST_3 = 74;
+              E1_CONST_4 = 44;
+              E1_CONST_5 = 88;
+            }
+             E1 f3 = 4;
+          }
+           M192 f5 = 8;
+          enum E2 {
+    E2_UNSPECIFIED = 0;
+            E2_CONST_1 = 83;
+            E2_CONST_2 = 20;
+            E2_CONST_3 = 27;
+            E2_CONST_4 = 125;
+            E2_CONST_5 = 94;
+          }
+           E2 f6 = 9;
+           int32 f7 = 15;
+          enum E3 {
+    E3_UNSPECIFIED = 0;
+            E3_CONST_1 = 104;
+            E3_CONST_2 = 47;
+            E3_CONST_3 = 115;
+            E3_CONST_4 = 51;
+            E3_CONST_5 = 54;
+          }
+           E3 f8 = 17;
+          enum E4 {
+    E4_UNSPECIFIED = 0;
+            E4_CONST_1 = 64;
+            E4_CONST_2 = 35;
+            E4_CONST_3 = 13;
+            E4_CONST_4 = 112;
+            E4_CONST_5 = 49;
+          }
+           E4 f9 = 20;
+           float f10 = 24;
+          enum E5 {
+    E5_UNSPECIFIED = 0;
+            E5_CONST_1 = 101;
+            E5_CONST_2 = 111;
+            E5_CONST_3 = 81;
+            E5_CONST_4 = 20;
+            E5_CONST_5 = 89;
+          }
+           E5 f11 = 26;
+        }
+         M191 f2 = 2;
+        enum E2 {
+    E2_UNSPECIFIED = 0;
+          E2_CONST_1 = 73;
+          E2_CONST_2 = 15;
+          E2_CONST_3 = 18;
+          E2_CONST_4 = 91;
+          E2_CONST_5 = 30;
+        }
+         E2 f3 = 3;
+         float f4 = 6;
+         uint32 f5 = 8;
+      }
+       M190 f2 = 6;
+       int32 f3 = 7;
+       int32 f4 = 8;
+       int64 f5 = 9;
+       int32 f6 = 10;
+    }
+     M189 f4 = 11;
+     int64 f5 = 12;
+     uint32 f6 = 16;
+     int32 f7 = 19;
+     uint32 f8 = 20;
+    enum E2 {
+    E2_UNSPECIFIED = 0;
+      E2_CONST_1 = 66;
+      E2_CONST_2 = 79;
+      E2_CONST_3 = 9524;
+      E2_CONST_4 = 20;
+      E2_CONST_5 = 122;
+    }
+     E2 f9 = 25;
+  }
+   M187 f5 = 12;
+   float f6 = 13;
+   bool f7 = 15;
+  repeated int32 f8 = 16;
+   uint32 f9 = 17;
+  enum E2 {
+    E2_UNSPECIFIED = 0;
+    E2_CONST_1 = 2;
+    E2_CONST_2 = 104;
+    E2_CONST_3 = 9;
+    E2_CONST_4 = 119;
+    E2_CONST_5 = 90;
+  }
+   E2 f10 = 18;
+   int32 f11 = 19;
+   float f12 = 21;
+}
+
+message M193 {
+   int64 f1 = 1;
+   uint32 f2 = 5;
+   string f3 = 6;
+   uint32 f4 = 7;
+   int32 f5 = 8;
+   int32 f6 = 10;
+   bool f7 = 13;
+  message M194 {
+    message M195 {
+       int32 f1 = 1;
+    }
+     M195 f1 = 1;
+     bool f2 = 2;
+     uint32 f3 = 3;
+  }
+   M194 f8 = 14;
+   uint32 f9 = 15;
+   float f10 = 16;
+  message M196 {
+     float f1 = 1;
+    message M197 {
+       uint32 f1 = 2;
+       bytes f2 = 4;
+      message M198 {
+         string f1 = 5;
+        message M199 {
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 96;
+            E1_CONST_2 = 97;
+            E1_CONST_3 = 66;
+            E1_CONST_4 = 39;
+            E1_CONST_5 = 125;
+          }
+           E1 f1 = 1;
+           uint32 f2 = 2;
+           int32 f3 = 3;
+        }
+         M199 f2 = 8;
+      }
+       M198 f3 = 8;
+      message M200 {
+         int32 f1 = 5;
+         int64 f2 = 7;
+        message M201 {
+           uint32 f1 = 1;
+          repeated string f2 = 3;
+        }
+         M201 f3 = 8;
+      }
+       M200 f4 = 9;
+      message M202 {
+         int32 f1 = 1;
+         uint32 f2 = 2;
+      }
+       M202 f5 = 11;
+      message M203 {
+        message M204 {
+          message M205 {
+             int32 f1 = 1;
+             int64 f2 = 2;
+             int64 f3 = 3;
+             int64 f4 = 4;
+            enum E1 {
+    E1_UNSPECIFIED = 0;
+              E1_CONST_1 = 116;
+              E1_CONST_2 = 85;
+              E1_CONST_3 = 55;
+              E1_CONST_4 = 120;
+              E1_CONST_5 = 58;
+            }
+             E1 f5 = 6;
+          }
+           M205 f1 = 1;
+           uint32 f2 = 2;
+          repeated string f3 = 3;
+           uint32 f4 = 4;
+           float f5 = 5;
+          message M206 {
+             uint32 f1 = 2;
+             int32 f2 = 3;
+            message M207 {
+              message M208 {
+                enum E1 {
+    E1_UNSPECIFIED = 0;
+                  E1_CONST_1 = 7;
+                  E1_CONST_2 = 14;
+                  E1_CONST_3 = 85;
+                  E1_CONST_4 = 57;
+                  E1_CONST_5 = 63;
+                }
+                 E1 f1 = 1;
+                 int32 f2 = 2;
+                 int32 f3 = 3;
+                message M209 {
+                  enum E1 {
+    E1_UNSPECIFIED = 0;
+                    E1_CONST_1 = 39;
+                    E1_CONST_2 = 109;
+                    E1_CONST_3 = 114;
+                    E1_CONST_4 = 51;
+                    E1_CONST_5 = 91;
+                  }
+                   E1 f1 = 1;
+                  message M210 {
+                    message M211 {
+                      enum E1 {
+    E1_UNSPECIFIED = 0;
+                        E1_CONST_1 = 2;
+                        E1_CONST_2 = 101;
+                        E1_CONST_3 = 13;
+                        E1_CONST_4 = 118;
+                        E1_CONST_5 = 24;
+                      }
+                       E1 f1 = 1;
+                      enum E2 {
+    E2_UNSPECIFIED = 0;
+                        E2_CONST_1 = 67;
+                        E2_CONST_2 = 40;
+                        E2_CONST_3 = 9;
+                        E2_CONST_4 = 111;
+                        E2_CONST_5 = 126;
+                      }
+                       E2 f2 = 2;
+                      message M212 {
+                         uint32 f1 = 10;
+                         string f2 = 11;
+                        message M213 {
+                          message M214 {
+                             int64 f1 = 1;
+                             string f2 = 2;
+                          }
+                           M214 f1 = 3;
+                           bool f2 = 9;
+                           uint32 f3 = 10;
+                        }
+                         M213 f3 = 13;
+                      }
+                       M212 f3 = 3;
+                      enum E3 {
+    E3_UNSPECIFIED = 0;
+                        E3_CONST_1 = 100;
+                        E3_CONST_2 = 109;
+                        E3_CONST_3 = 27;
+                        E3_CONST_4 = 60;
+                        E3_CONST_5 = 62;
+                      }
+                       E3 f4 = 5;
+                      enum E4 {
+    E4_UNSPECIFIED = 0;
+                        E4_CONST_1 = 32;
+                        E4_CONST_2 = 37;
+                        E4_CONST_3 = 46;
+                        E4_CONST_4 = 18;
+                        E4_CONST_5 = 27;
+                      }
+                       E4 f5 = 6;
+                    }
+                     M211 f1 = 2;
+                     bool f2 = 3;
+                    enum E1 {
+    E1_UNSPECIFIED = 0;
+                      E1_CONST_1 = 3;
+                      E1_CONST_2 = 35;
+                      E1_CONST_3 = 39;
+                      E1_CONST_4 = 114;
+                      E1_CONST_5 = 29;
+                    }
+                     E1 f3 = 10;
+                  }
+                   M210 f2 = 9;
+                   uint32 f3 = 10;
+                   int32 f4 = 16;
+                   bool f5 = 17;
+                }
+                 M209 f4 = 6;
+                enum E2 {
+    E2_UNSPECIFIED = 0;
+                  E2_CONST_1 = 8;
+                  E2_CONST_2 = 111;
+                  E2_CONST_3 = 86;
+                  E2_CONST_4 = 123;
+                  E2_CONST_5 = 63;
+                }
+                 E2 f5 = 7;
+                 int32 f6 = 8;
+              }
+               M208 f1 = 3;
+              enum E1 {
+    E1_UNSPECIFIED = 0;
+                E1_CONST_1 = 66;
+                E1_CONST_2 = 4;
+                E1_CONST_3 = 17;
+                E1_CONST_4 = 125;
+                E1_CONST_5 = 62;
+              }
+               E1 f2 = 5;
+              enum E2 {
+    E2_UNSPECIFIED = 0;
+                E2_CONST_1 = 103;
+                E2_CONST_2 = 104;
+                E2_CONST_3 = 114;
+                E2_CONST_4 = 118;
+                E2_CONST_5 = 55;
+              }
+               E2 f3 = 7;
+            }
+             M207 f3 = 6;
+            message M215 {
+               float f1 = 1;
+               bool f2 = 2;
+               string f3 = 5;
+               float f4 = 7;
+              enum E1 {
+    E1_UNSPECIFIED = 0;
+                E1_CONST_1 = 64;
+                E1_CONST_2 = 35;
+                E1_CONST_3 = 68;
+                E1_CONST_4 = 58;
+                E1_CONST_5 = 29;
+              }
+               E1 f5 = 8;
+               uint32 f6 = 11;
+               bytes f7 = 12;
+               int32 f8 = 13;
+               int64 f9 = 15;
+               int32 f10 = 17;
+            }
+             M215 f4 = 7;
+            enum E1 {
+    E1_UNSPECIFIED = 0;
+              E1_CONST_1 = 34;
+              E1_CONST_2 = 38;
+              E1_CONST_3 = 103;
+              E1_CONST_4 = 105;
+              E1_CONST_5 = 20;
+            }
+             E1 f5 = 10;
+          }
+           M206 f6 = 6;
+           float f7 = 7;
+           int32 f8 = 15;
+        }
+         M204 f1 = 1;
+         bool f2 = 4;
+      }
+       M203 f6 = 12;
+    }
+     M197 f2 = 2;
+  }
+   M196 f11 = 19;
+  message M216 {
+    message M217 {
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 5;
+        E1_CONST_2 = 80;
+        E1_CONST_3 = 82;
+        E1_CONST_4 = 114;
+        E1_CONST_5 = 119;
+      }
+       E1 f1 = 2;
+    }
+     M217 f1 = 1;
+    message M218 {
+       uint32 f1 = 1;
+       float f2 = 2;
+    }
+     M218 f2 = 2;
+    message M219 {
+       float f1 = 1;
+    }
+     M219 f3 = 5;
+     float f4 = 7;
+    message M220 {
+      message M221 {
+         string f1 = 2;
+        enum E1 {
+    E1_UNSPECIFIED = 0;
+          E1_CONST_1 = 69;
+          E1_CONST_2 = 80;
+          E1_CONST_3 = 81;
+          E1_CONST_4 = 19;
+          E1_CONST_5 = 122;
+        }
+         E1 f2 = 3;
+         uint32 f3 = 4;
+         uint32 f4 = 6;
+         int32 f5 = 7;
+      }
+       M221 f1 = 1;
+       bool f2 = 3;
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 105;
+        E1_CONST_2 = 10;
+        E1_CONST_3 = 76;
+        E1_CONST_4 = 61;
+        E1_CONST_5 = 62;
+      }
+       E1 f3 = 4;
+    }
+     M220 f5 = 8;
+  }
+   M216 f12 = 20;
+  enum E1 {
+    E1_UNSPECIFIED = 0;
+    E1_CONST_1 = 67;
+    E1_CONST_2 = 16;
+    E1_CONST_3 = 84;
+    E1_CONST_4 = 86;
+    E1_CONST_5 = 58;
+  }
+   E1 f13 = 21;
+  message M222 {
+     uint32 f1 = 1;
+    enum E1 {
+    E1_UNSPECIFIED = 0;
+      E1_CONST_1 = 65;
+      E1_CONST_2 = 67;
+      E1_CONST_3 = 26;
+      E1_CONST_4 = 28;
+      E1_CONST_5 = 29;
+    }
+     E1 f2 = 2;
+     int64 f3 = 3;
+    enum E2 {
+    E2_UNSPECIFIED = 0;
+      E2_CONST_1 = 36;
+      E2_CONST_2 = 15;
+      E2_CONST_3 = 115;
+      E2_CONST_4 = 119;
+      E2_CONST_5 = 31;
+    }
+     E2 f4 = 4;
+     uint32 f5 = 6;
+     string f6 = 7;
+     int64 f7 = 8;
+    enum E3 {
+    E3_UNSPECIFIED = 0;
+      E3_CONST_1 = 7;
+      E3_CONST_2 = 43;
+      E3_CONST_3 = 109;
+      E3_CONST_4 = 115;
+      E3_CONST_5 = 29;
+    }
+     E3 f8 = 9;
+  }
+   M222 f14 = 22;
+}
+
+message M223 {
+  enum E1 {
+    E1_UNSPECIFIED = 0;
+    E1_CONST_1 = 59;
+    E1_CONST_2 = 79;
+    E1_CONST_3 = 116;
+    E1_CONST_4 = 123;
+    E1_CONST_5 = 124;
+  }
+   E1 f1 = 2;
+  enum E2 {
+    E2_UNSPECIFIED = 0;
+    E2_CONST_1 = 79;
+    E2_CONST_2 = 125;
+    E2_CONST_3 = 89;
+    E2_CONST_4 = 122;
+    E2_CONST_5 = 93;
+  }
+   E2 f2 = 3;
+  message M224 {
+    message M225 {
+      message M226 {
+        repeated string f1 = 3;
+        message M227 {
+           float f1 = 1;
+           int32 f2 = 2;
+           float f3 = 5;
+           int32 f4 = 6;
+          message M228 {
+             float f1 = 1;
+             bool f2 = 2;
+             float f3 = 4;
+             bool f4 = 6;
+             float f5 = 7;
+          }
+           M228 f5 = 7;
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 42;
+            E1_CONST_2 = 82;
+            E1_CONST_3 = 121;
+            E1_CONST_4 = 58;
+            E1_CONST_5 = 95;
+          }
+           E1 f6 = 8;
+          enum E2 {
+    E2_UNSPECIFIED = 0;
+            E2_CONST_1 = 68;
+            E2_CONST_2 = 8;
+            E2_CONST_3 = 17;
+            E2_CONST_4 = 21;
+            E2_CONST_5 = 62;
+          }
+           E2 f7 = 12;
+          message M229 {
+             bool f1 = 2;
+             double f2 = 3;
+          }
+           M229 f8 = 13;
+        }
+         M227 f2 = 4;
+         float f3 = 5;
+         int32 f4 = 7;
+         uint64 f5 = 8;
+      }
+       M226 f1 = 1;
+       float f2 = 2;
+    }
+     M225 f1 = 1;
+     int32 f2 = 2;
+    enum E1 {
+    E1_UNSPECIFIED = 0;
+      E1_CONST_1 = 48;
+      E1_CONST_2 = 81;
+      E1_CONST_3 = 82;
+      E1_CONST_4 = 119;
+      E1_CONST_5 = 55;
+    }
+     E1 f3 = 4;
+  }
+   M224 f3 = 7;
+   string f4 = 8;
+   string f5 = 11;
+  enum E3 {
+    E3_CONST_1 = 0;
+    E3_CONST_2 = 18;
+    E3_CONST_3 = 56;
+    E3_CONST_4 = 57;
+    E3_CONST_5 = 125;
+  }
+   E3 f6 = 12;
+   uint32 f7 = 16;
+  enum E4 {
+    E4_UNSPECIFIED = 0;
+    E4_CONST_1 = 38;
+    E4_CONST_2 = 6;
+    E4_CONST_3 = 108;
+    E4_CONST_4 = 82;
+    E4_CONST_5 = 119;
+  }
+   E4 f8 = 18;
+   uint32 f9 = 22;
+  message M230 {
+     bool f1 = 1;
+  }
+   M230 f10 = 24;
+  message M231 {
+     double f1 = 1;
+  }
+   M231 f11 = 25;
+  message M232 {
+    message M233 {
+       float f1 = 3;
+    }
+     M233 f1 = 2;
+    message M234 {
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 107;
+        E1_CONST_2 = 50;
+        E1_CONST_3 = 52;
+        E1_CONST_4 = 84;
+        E1_CONST_5 = 126;
+      }
+       E1 f1 = 1;
+      enum E2 {
+    E2_UNSPECIFIED = 0;
+        E2_CONST_1 = 72;
+        E2_CONST_2 = 49;
+        E2_CONST_3 = 87;
+        E2_CONST_4 = 120;
+        E2_CONST_5 = 58;
+      }
+       E2 f2 = 3;
+      repeated string f3 = 11;
+      message M235 {
+        repeated float f1 = 1;
+        message M236 {
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 13;
+            E1_CONST_2 = 78;
+            E1_CONST_3 = 113;
+            E1_CONST_4 = 57;
+            E1_CONST_5 = 30;
+          }
+           E1 f1 = 1;
+          enum E2 {
+    E2_UNSPECIFIED = 0;
+            E2_CONST_1 = 36;
+            E2_CONST_2 = 69;
+            E2_CONST_3 = 103;
+            E2_CONST_4 = 115;
+            E2_CONST_5 = 92;
+          }
+           E2 f2 = 2;
+           float f3 = 4;
+           int32 f4 = 5;
+          message M237 {
+            message M238 {
+               float f1 = 2;
+               int32 f2 = 3;
+               int32 f3 = 4;
+              message M239 {
+                 string f1 = 2;
+                enum E1 {
+    E1_UNSPECIFIED = 0;
+                  E1_CONST_1 = 58;
+                  E1_CONST_2 = 69;
+                  E1_CONST_3 = 16;
+                  E1_CONST_4 = 25;
+                  E1_CONST_5 = 26;
+                }
+                 E1 f2 = 3;
+              }
+               M239 f4 = 6;
+              message M240 {
+                 int64 f1 = 1;
+                message M241 {
+                   float f1 = 1;
+                  message M242 {
+                    message M243 {
+                       uint32 f1 = 4;
+                       float f2 = 6;
+                       uint32 f3 = 9;
+                      message M244 {
+                         int32 f1 = 5;
+                        enum E1 {
+    E1_UNSPECIFIED = 0;
+                          E1_CONST_1 = 38;
+                          E1_CONST_2 = 40;
+                          E1_CONST_3 = 19;
+                          E1_CONST_4 = 116;
+                          E1_CONST_5 = 25;
+                        }
+                         E1 f2 = 7;
+                        enum E2 {
+    E2_UNSPECIFIED = 0;
+                          E2_CONST_1 = 70;
+                          E2_CONST_2 = 9;
+                          E2_CONST_3 = 74;
+                          E2_CONST_4 = 52;
+                          E2_CONST_5 = 61;
+                        }
+                         E2 f3 = 8;
+                        message M245 {
+                          message M246 {
+                            enum E1 {
+    E1_UNSPECIFIED = 0;
+                              E1_CONST_1 = 42;
+                              E1_CONST_2 = 76;
+                              E1_CONST_3 = 78;
+                              E1_CONST_4 = 16;
+                              E1_CONST_5 = 92;
+                            }
+                             E1 f1 = 1;
+                             int64 f2 = 3;
+                             int32 f3 = 4;
+                             int32 f4 = 8;
+                             int32 f5 = 19;
+                            enum E2 {
+    E2_UNSPECIFIED = 0;
+                              E2_CONST_1 = 3;
+                              E2_CONST_2 = 41;
+                              E2_CONST_3 = 10;
+                              E2_CONST_4 = 109;
+                              E2_CONST_5 = 84;
+                            }
+                             E2 f6 = 21;
+                          }
+                           M246 f1 = 1;
+                           fixed32 f2 = 3;
+                           float f3 = 5;
+                           string f4 = 6;
+                        }
+                         M245 f4 = 14;
+                         string f5 = 15;
+                      }
+                       M244 f4 = 10;
+                       int32 f5 = 11;
+                    }
+                     M243 f1 = 6;
+                     uint32 f2 = 9;
+                  }
+                   M242 f2 = 2;
+                }
+                 M241 f2 = 2;
+                message M247 {
+                   int64 f1 = 1;
+                   uint32 f2 = 2;
+                  repeated int32 f3 = 3;
+                }
+                 M247 f3 = 3;
+                 uint32 f4 = 4;
+              }
+               M240 f5 = 7;
+               int32 f6 = 10;
+               string f7 = 12;
+               uint32 f8 = 16;
+               uint32 f9 = 17;
+              enum E1 {
+    E1_UNSPECIFIED = 0;
+                E1_CONST_1 = 33;
+                E1_CONST_2 = 43;
+                E1_CONST_3 = 110;
+                E1_CONST_4 = 48;
+                E1_CONST_5 = 17;
+              }
+               E1 f10 = 25;
+               int32 f11 = 26;
+               string f12 = 27;
+            }
+             M238 f1 = 1;
+            enum E1 {
+    E1_UNSPECIFIED = 0;
+              E1_CONST_1 = 99;
+              E1_CONST_2 = 48;
+              E1_CONST_3 = 115;
+              E1_CONST_4 = 60;
+              E1_CONST_5 = 125;
+            }
+             E1 f2 = 2;
+          }
+           M237 f5 = 8;
+           int32 f6 = 10;
+          enum E3 {
+    E3_UNSPECIFIED = 0;
+            E3_CONST_1 = 6;
+            E3_CONST_2 = 18;
+            E3_CONST_3 = 89;
+            E3_CONST_4 = 60;
+            E3_CONST_5 = 57;
+          }
+           E3 f7 = 11;
+          enum E4 {
+    E4_UNSPECIFIED = 0;
+            E4_CONST_1 = 37;
+            E4_CONST_2 = 43;
+            E4_CONST_3 = 77;
+            E4_CONST_4 = 15;
+            E4_CONST_5 = 48;
+          }
+           E4 f8 = 12;
+           bool f9 = 13;
+           float f10 = 14;
+        }
+         M236 f2 = 3;
+        enum E1 {
+    E1_UNSPECIFIED = 0;
+          E1_CONST_1 = 36;
+          E1_CONST_2 = 105;
+          E1_CONST_3 = 17;
+          E1_CONST_4 = 84;
+          E1_CONST_5 = 27;
+        }
+         E1 f3 = 4;
+      }
+       M235 f4 = 12;
+       bool f5 = 13;
+      message M248 {
+         int32 f1 = 4;
+         float f2 = 5;
+      }
+       M248 f6 = 14;
+      enum E3 {
+    E3_UNSPECIFIED = 0;
+        E3_CONST_1 = 1;
+        E3_CONST_2 = 41;
+        E3_CONST_3 = 79;
+        E3_CONST_4 = 24;
+        E3_CONST_5 = 93;
+      }
+       E3 f7 = 15;
+    }
+     M234 f2 = 4;
+     bool f3 = 5;
+    message M249 {
+       float f1 = 1;
+      message M250 {
+        enum E1 {
+    E1_UNSPECIFIED = 0;
+          E1_CONST_1 = 37;
+          E1_CONST_2 = 41;
+          E1_CONST_3 = 10;
+          E1_CONST_4 = 23;
+          E1_CONST_5 = 94;
+        }
+         E1 f1 = 1;
+         uint32 f2 = 2;
+         int32 f3 = 6;
+         int32 f4 = 7;
+      }
+       M250 f2 = 2;
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 66;
+        E1_CONST_2 = 70;
+        E1_CONST_3 = 118;
+        E1_CONST_4 = 88;
+        E1_CONST_5 = 91;
+      }
+       E1 f3 = 3;
+    }
+     M249 f4 = 6;
+     int64 f5 = 9;
+  }
+   M232 f12 = 26;
+  message M251 {
+     int64 f1 = 7;
+    enum E1 {
+    E1_UNSPECIFIED = 0;
+      E1_CONST_1 = 76;
+      E1_CONST_2 = 46;
+      E1_CONST_3 = 57;
+      E1_CONST_4 = 126;
+      E1_CONST_5 = 62;
+    }
+     E1 f2 = 9;
+    enum E2 {
+    E2_UNSPECIFIED = 0;
+      E2_CONST_1 = 41;
+      E2_CONST_2 = 76;
+      E2_CONST_3 = 84;
+      E2_CONST_4 = 87;
+      E2_CONST_5 = 28;
+    }
+     E2 f3 = 10;
+     float f4 = 11;
+  }
+   M251 f13 = 27;
+   bool f14 = 28;
+   string f15 = 29;
+}
+
+message M252 {
+   int32 f1 = 2;
+   bool f2 = 3;
+  enum E1 {
+    E1_UNSPECIFIED = 0;
+    E1_CONST_1 = 32;
+    E1_CONST_2 = 7;
+    E1_CONST_3 = 9;
+    E1_CONST_4 = 50;
+    E1_CONST_5 = 122;
+  }
+   E1 f3 = 4;
+   string f4 = 5;
+   int32 f5 = 6;
+   fixed32 f6 = 7;
+  message M253 {
+    message M254 {
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 34;
+        E1_CONST_2 = 10;
+        E1_CONST_3 = 109;
+        E1_CONST_4 = 18;
+        E1_CONST_5 = 30;
+      }
+       E1 f1 = 4;
+      message M255 {
+         float f1 = 1;
+        enum E1 {
+          E1_CONST_1 = 0;
+          E1_CONST_2 = 36;
+          E1_CONST_3 = 8;
+          E1_CONST_4 = 81;
+          E1_CONST_5 = 53;
+        }
+         E1 f2 = 2;
+        enum E2 {
+    E2_UNSPECIFIED = 0;
+          E2_CONST_1 = 78;
+          E2_CONST_2 = 46;
+          E2_CONST_3 = 80;
+          E2_CONST_4 = 51;
+          E2_CONST_5 = 86;
+        }
+         E2 f3 = 3;
+         float f4 = 4;
+         float f5 = 6;
+         uint32 f6 = 7;
+         int64 f7 = 8;
+         bool f8 = 9;
+         uint32 f9 = 10;
+        enum E3 {
+    E3_UNSPECIFIED = 0;
+          E3_CONST_1 = 96;
+          E3_CONST_2 = 104;
+          E3_CONST_3 = 78;
+          E3_CONST_4 = 110;
+          E3_CONST_5 = 88;
+        }
+         E3 f10 = 11;
+      }
+       M255 f2 = 5;
+       int64 f3 = 6;
+    }
+     M254 f1 = 1;
+    enum E1 {
+    E1_UNSPECIFIED = 0;
+      E1_CONST_1 = 71;
+      E1_CONST_2 = 16312;
+      E1_CONST_3 = 56;
+      E1_CONST_4 = 62;
+      E1_CONST_5 = 63;
+    }
+     E1 f2 = 3;
+     bool f3 = 4;
+  }
+   M253 f7 = 9;
+  message M256 {
+    enum E1 {
+      E1_CONST_1 = 0;
+      E1_CONST_2 = 70;
+      E1_CONST_3 = 7;
+      E1_CONST_4 = 83;
+      E1_CONST_5 = 95;
+    }
+     E1 f1 = 1;
+     bool f2 = 2;
+     float f3 = 3;
+     int32 f4 = 4;
+     string f5 = 7;
+    enum E2 {
+    E2_UNSPECIFIED = 0;
+      E2_CONST_1 = 65;
+      E2_CONST_2 = 100;
+      E2_CONST_3 = 19;
+      E2_CONST_4 = 117;
+      E2_CONST_5 = 95;
+    }
+    repeated E2 f6 = 8;
+    message M257 {
+       int32 f1 = 1;
+      repeated int32 f2 = 2;
+       uint32 f3 = 4;
+    }
+     M257 f7 = 9;
+  }
+   M256 f8 = 10;
+   float f9 = 11;
+  message M258 {
+     uint32 f1 = 2;
+    message M259 {
+       int64 f1 = 1;
+      message M260 {
+         fixed64 f1 = 3;
+        message M261 {
+          message M262 {
+            enum E1 {
+    E1_UNSPECIFIED = 0;
+              E1_CONST_1 = 64;
+              E1_CONST_2 = 35;
+              E1_CONST_3 = 74;
+              E1_CONST_4 = 50;
+              E1_CONST_5 = 89;
+            }
+             E1 f1 = 1;
+             float f2 = 2;
+            enum E2 {
+    E2_UNSPECIFIED = 0;
+              E2_CONST_1 = 64;
+              E2_CONST_2 = 10;
+              E2_CONST_3 = 75;
+              E2_CONST_4 = 84;
+              E2_CONST_5 = 86;
+            }
+             E2 f3 = 3;
+          }
+           M262 f1 = 1;
+           int32 f2 = 2;
+           int32 f3 = 3;
+           uint32 f4 = 4;
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 39;
+            E1_CONST_2 = 104;
+            E1_CONST_3 = 12;
+            E1_CONST_4 = 115;
+            E1_CONST_5 = 94;
+          }
+           E1 f5 = 5;
+        }
+         M261 f2 = 4;
+         int32 f3 = 5;
+        enum E1 {
+    E1_UNSPECIFIED = 0;
+          E1_CONST_1 = 109;
+          E1_CONST_2 = 15;
+          E1_CONST_3 = 81;
+          E1_CONST_4 = 118;
+          E1_CONST_5 = 91;
+        }
+         E1 f4 = 6;
+         int32 f5 = 10;
+         int32 f6 = 11;
+         float f7 = 12;
+         float f8 = 13;
+        message M263 {
+           float f1 = 1;
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 98;
+            E1_CONST_2 = 44;
+            E1_CONST_3 = 79;
+            E1_CONST_4 = 49;
+            E1_CONST_5 = 24;
+          }
+           E1 f2 = 2;
+           uint32 f3 = 3;
+           bool f4 = 5;
+           uint32 f5 = 6;
+          message M264 {
+            message M265 {
+              enum E1 {
+    E1_UNSPECIFIED = 0;
+                E1_CONST_1 = 3;
+                E1_CONST_2 = 4165;
+                E1_CONST_3 = 28;
+                E1_CONST_4 = 112;
+                E1_CONST_5 = 92;
+              }
+               E1 f1 = 1;
+               bool f2 = 2;
+              enum E2 {
+                E2_CONST_1 = 0;
+                E2_CONST_2 = 64;
+                E2_CONST_3 = 5;
+                E2_CONST_4 = 89;
+                E2_CONST_5 = 30;
+              }
+               E2 f3 = 7;
+              message M266 {
+                 int32 f1 = 1;
+              }
+               M266 f4 = 10;
+            }
+             M265 f1 = 7;
+             uint32 f2 = 8;
+             float f3 = 9;
+          }
+           M264 f6 = 8;
+           uint32 f7 = 9;
+          message M267 {
+            message M268 {
+               fixed64 f1 = 1;
+              message M269 {
+                 uint32 f1 = 2;
+                message M270 {
+                   uint32 f1 = 1;
+                  enum E1 {
+    E1_UNSPECIFIED = 0;
+                    E1_CONST_1 = 101;
+                    E1_CONST_2 = 73;
+                    E1_CONST_3 = 10;
+                    E1_CONST_4 = 79;
+                    E1_CONST_5 = 47;
+                  }
+                   E1 f2 = 5;
+                }
+                 M270 f2 = 4;
+                enum E1 {
+    E1_UNSPECIFIED = 0;
+                  E1_CONST_1 = 97;
+                  E1_CONST_2 = 35;
+                  E1_CONST_3 = 54;
+                  E1_CONST_4 = 90;
+                  E1_CONST_5 = 29;
+                }
+                 E1 f3 = 5;
+                 fixed32 f4 = 13;
+                message M271 {
+                   int32 f1 = 2;
+                  message M272 {
+                     float f1 = 2;
+                    enum E1 {
+    E1_UNSPECIFIED = 0;
+                      E1_CONST_1 = 97;
+                      E1_CONST_2 = 67;
+                      E1_CONST_3 = 39;
+                      E1_CONST_4 = 89;
+                      E1_CONST_5 = 90;
+                    }
+                     E1 f2 = 3;
+                    message M273 {
+                       float f1 = 4;
+                       bool f2 = 10;
+                      enum E1 {
+    E1_UNSPECIFIED = 0;
+                        E1_CONST_1 = 32;
+                        E1_CONST_2 = 64;
+                        E1_CONST_3 = 69;
+                        E1_CONST_4 = 48;
+                        E1_CONST_5 = 51;
+                      }
+                       E1 f3 = 11;
+                      enum E2 {
+    E2_UNSPECIFIED = 0;
+                        E2_CONST_1 = 7;
+                        E2_CONST_2 = 42;
+                        E2_CONST_3 = 25;
+                        E2_CONST_4 = 126;
+                        E2_CONST_5 = 94;
+                      }
+                       E2 f4 = 13;
+                       int32 f5 = 15;
+                      message M274 {
+                        repeated string f1 = 7;
+                        message M275 {
+                          enum E1 {
+    E1_UNSPECIFIED = 0;
+                            E1_CONST_1 = 66;
+                            E1_CONST_2 = 37;
+                            E1_CONST_3 = 70;
+                            E1_CONST_4 = 43;
+                            E1_CONST_5 = 86;
+                          }
+                          repeated E1 f1 = 1;
+                          enum E2 {
+    E2_UNSPECIFIED = 0;
+                            E2_CONST_1 = 7;
+                            E2_CONST_2 = 108;
+                            E2_CONST_3 = 13;
+                            E2_CONST_4 = 110;
+                            E2_CONST_5 = 51;
+                          }
+                           E2 f2 = 2;
+                          message M276 {
+                             uint32 f1 = 1;
+                            enum E1 {
+    E1_UNSPECIFIED = 0;
+                              E1_CONST_1 = 100;
+                              E1_CONST_2 = 115;
+                              E1_CONST_3 = 55;
+                              E1_CONST_4 = 120;
+                              E1_CONST_5 = 63;
+                            }
+                             E1 f2 = 6;
+                            enum E2 {
+    E2_UNSPECIFIED = 0;
+                              E2_CONST_1 = 66;
+                              E2_CONST_2 = 99;
+                              E2_CONST_3 = 100;
+                              E2_CONST_4 = 41;
+                              E2_CONST_5 = 23;
+                            }
+                             E2 f3 = 7;
+                             float f4 = 8;
+                            enum E3 {
+                              E3_CONST_1 = 0;
+                              E3_CONST_2 = 11;
+                              E3_CONST_3 = 12;
+                              E3_CONST_4 = 117;
+                              E3_CONST_5 = 95;
+                            }
+                             E3 f5 = 9;
+                             bool f6 = 10;
+                             int32 f7 = 11;
+                             string f8 = 12;
+                            enum E4 {
+                              E4_CONST_1 = 0;
+                              E4_CONST_2 = 12;
+                              E4_CONST_3 = 119;
+                              E4_CONST_4 = 55;
+                              E4_CONST_5 = 27;
+                            }
+                             E4 f9 = 13;
+                             int64 f10 = 15;
+                          }
+                           M276 f3 = 3;
+                           bool f4 = 4;
+                           float f5 = 5;
+                          enum E3 {
+                            E3_CONST_1 = 0;
+                            E3_CONST_2 = 2;
+                            E3_CONST_3 = 70;
+                            E3_CONST_4 = 72;
+                            E3_CONST_5 = 92;
+                          }
+                           E3 f6 = 6;
+                          enum E4 {
+    E4_UNSPECIFIED = 0;
+                            E4_CONST_1 = 5;
+                            E4_CONST_2 = 43;
+                            E4_CONST_3 = 108;
+                            E4_CONST_4 = 16;
+                            E4_CONST_5 = 29;
+                          }
+                           E4 f7 = 7;
+                           bool f8 = 8;
+                           float f9 = 10;
+                           int32 f10 = 11;
+                           int32 f11 = 16;
+                        }
+                         M275 f2 = 9;
+                         int32 f3 = 10;
+                      }
+                       M274 f6 = 16;
+                       float f7 = 18;
+                    }
+                     M273 f3 = 4;
+                     float f4 = 9;
+                  }
+                   M272 f2 = 3;
+                }
+                 M271 f5 = 14;
+              }
+               M269 f2 = 2;
+               int32 f3 = 3;
+            }
+             M268 f1 = 1;
+            message M277 {
+               uint32 f1 = 1;
+               bool f2 = 3;
+               uint32 f3 = 4;
+               bool f4 = 5;
+            }
+             M277 f2 = 3;
+             float f3 = 4;
+          }
+           M267 f8 = 10;
+           int32 f9 = 13;
+          message M278 {
+            enum E1 {
+    E1_UNSPECIFIED = 0;
+              E1_CONST_1 = 68;
+              E1_CONST_2 = 9;
+              E1_CONST_3 = 110;
+              E1_CONST_4 = 14;
+              E1_CONST_5 = 60;
+            }
+             E1 f1 = 1;
+          }
+           M278 f10 = 14;
+          enum E2 {
+    E2_UNSPECIFIED = 0;
+            E2_CONST_1 = 96;
+            E2_CONST_2 = 67;
+            E2_CONST_3 = 50;
+            E2_CONST_4 = 23;
+            E2_CONST_5 = 120;
+          }
+           E2 f11 = 15;
+           uint32 f12 = 16;
+          enum E3 {
+    E3_UNSPECIFIED = 0;
+            E3_CONST_1 = 64;
+            E3_CONST_2 = 35;
+            E3_CONST_3 = 116;
+            E3_CONST_4 = 122;
+            E3_CONST_5 = 59;
+          }
+           E3 f13 = 18;
+        }
+         M263 f9 = 14;
+      }
+       M260 f2 = 2;
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 38;
+        E1_CONST_2 = 105;
+        E1_CONST_3 = 45;
+        E1_CONST_4 = 48;
+        E1_CONST_5 = 119;
+      }
+       E1 f3 = 5;
+       bool f4 = 8;
+       float f5 = 9;
+    }
+     M259 f2 = 3;
+    enum E1 {
+    E1_UNSPECIFIED = 0;
+      E1_CONST_1 = 35;
+      E1_CONST_2 = 5;
+      E1_CONST_3 = 9;
+      E1_CONST_4 = 114;
+      E1_CONST_5 = 124;
+    }
+     E1 f3 = 4;
+    message M279 {
+       int32 f1 = 1;
+    }
+     M279 f4 = 5;
+  }
+   M258 f10 = 12;
+   int32 f11 = 13;
+   bool f12 = 14;
+  message M280 {
+     string f1 = 1;
+    enum E1 {
+    E1_UNSPECIFIED = 0;
+      E1_CONST_1 = 35;
+      E1_CONST_2 = 5;
+      E1_CONST_3 = 73;
+      E1_CONST_4 = 75;
+      E1_CONST_5 = 15;
+    }
+     E1 f2 = 2;
+     float f3 = 5;
+  }
+   M280 f13 = 17;
+  enum E2 {
+    E2_UNSPECIFIED = 0;
+    E2_CONST_1 = 37;
+    E2_CONST_2 = 75;
+    E2_CONST_3 = 12;
+    E2_CONST_4 = 54;
+    E2_CONST_5 = 124;
+  }
+   E2 f14 = 18;
+}
+
+message M281 {
+  message M282 {
+    message M283 {
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 110;
+        E1_CONST_2 = 47;
+        E1_CONST_3 = 113;
+        E1_CONST_4 = 116;
+        E1_CONST_5 = 29;
+      }
+       E1 f1 = 2;
+      message M284 {
+         uint32 f1 = 1;
+        enum E1 {
+    E1_UNSPECIFIED = 0;
+          E1_CONST_1 = 34;
+          E1_CONST_2 = 13;
+          E1_CONST_3 = 55;
+          E1_CONST_4 = 123;
+          E1_CONST_5 = 28;
+        }
+         E1 f2 = 6;
+         int32 f3 = 13;
+         int64 f4 = 15;
+        enum E2 {
+    E2_UNSPECIFIED = 0;
+          E2_CONST_1 = 65;
+          E2_CONST_2 = 40;
+          E2_CONST_3 = 9;
+          E2_CONST_4 = 46;
+          E2_CONST_5 = 123;
+        }
+         E2 f5 = 16;
+        enum E3 {
+    E3_UNSPECIFIED = 0;
+          E3_CONST_1 = 71;
+          E3_CONST_2 = 73;
+          E3_CONST_3 = 77;
+          E3_CONST_4 = 115;
+          E3_CONST_5 = 28;
+        }
+         E3 f6 = 23;
+        enum E4 {
+    E4_UNSPECIFIED = 0;
+          E4_CONST_1 = 73;
+          E4_CONST_2 = 79;
+          E4_CONST_3 = 112;
+          E4_CONST_4 = 57;
+          E4_CONST_5 = 93;
+        }
+         E4 f7 = 24;
+      }
+       M284 f2 = 3;
+    }
+     M283 f1 = 3;
+     uint32 f2 = 4;
+     string f3 = 6;
+    enum E1 {
+    E1_UNSPECIFIED = 0;
+      E1_CONST_1 = 101;
+      E1_CONST_2 = 44;
+      E1_CONST_3 = 78;
+      E1_CONST_4 = 56;
+      E1_CONST_5 = 29;
+    }
+     E1 f4 = 7;
+    enum E2 {
+    E2_UNSPECIFIED = 0;
+      E2_CONST_1 = 99;
+      E2_CONST_2 = 40;
+      E2_CONST_3 = 44;
+      E2_CONST_4 = 20;
+      E2_CONST_5 = 93;
+    }
+     E2 f5 = 8;
+    message M285 {
+       uint64 f1 = 1;
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 7;
+        E1_CONST_2 = 51;
+        E1_CONST_3 = 57;
+        E1_CONST_4 = 122;
+        E1_CONST_5 = 59;
+      }
+       E1 f2 = 2;
+      repeated string f3 = 3;
+      message M286 {
+        message M287 {
+           int32 f1 = 1;
+           float f2 = 3;
+          message M288 {
+             bool f1 = 1;
+            enum E1 {
+    E1_UNSPECIFIED = 0;
+              E1_CONST_1 = 12;
+              E1_CONST_2 = 76;
+              E1_CONST_3 = 46;
+              E1_CONST_4 = 117;
+              E1_CONST_5 = 124;
+            }
+             E1 f2 = 6;
+             float f3 = 8;
+            enum E2 {
+    E2_UNSPECIFIED = 0;
+              E2_CONST_1 = 11;
+              E2_CONST_2 = 55;
+              E2_CONST_3 = 24;
+              E2_CONST_4 = 122;
+              E2_CONST_5 = 31;
+            }
+             E2 f4 = 11;
+             int64 f5 = 13;
+            enum E3 {
+    E3_UNSPECIFIED = 0;
+              E3_CONST_1 = 5;
+              E3_CONST_2 = 39;
+              E3_CONST_3 = 42;
+              E3_CONST_4 = 109;
+              E3_CONST_5 = 124;
+            }
+             E3 f6 = 15;
+            enum E4 {
+    E4_UNSPECIFIED = 0;
+              E4_CONST_1 = 69;
+              E4_CONST_2 = 83;
+              E4_CONST_3 = 86;
+              E4_CONST_4 = 24;
+              E4_CONST_5 = 89;
+            }
+             E4 f7 = 16;
+            enum E5 {
+    E5_UNSPECIFIED = 0;
+              E5_CONST_1 = 67;
+              E5_CONST_2 = 75;
+              E5_CONST_3 = 81;
+              E5_CONST_4 = 122;
+              E5_CONST_5 = 31;
+            }
+             E5 f8 = 17;
+             float f9 = 20;
+             bool f10 = 21;
+          }
+           M288 f3 = 4;
+           uint32 f4 = 5;
+           int32 f5 = 6;
+        }
+         M287 f1 = 2;
+        message M289 {
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 11;
+            E1_CONST_2 = 76;
+            E1_CONST_3 = 47;
+            E1_CONST_4 = 51;
+            E1_CONST_5 = 63;
+          }
+           E1 f1 = 1;
+        }
+         M289 f2 = 3;
+         bool f3 = 4;
+      }
+       M286 f4 = 4;
+    }
+     M285 f6 = 9;
+  }
+   M282 f1 = 2;
+   int32 f2 = 3;
+   int32 f3 = 4;
+   int32 f4 = 5;
+   int32 f5 = 6;
+  message M290 {
+     bool f1 = 1;
+     int32 f2 = 2;
+     int64 f3 = 3;
+     bool f4 = 4;
+     int64 f5 = 5;
+     bool f6 = 6;
+     float f7 = 7;
+    enum E1 {
+    E1_UNSPECIFIED = 0;
+      E1_CONST_1 = 2;
+      E1_CONST_2 = 100;
+      E1_CONST_3 = 15;
+      E1_CONST_4 = 83;
+      E1_CONST_5 = 89;
+    }
+     E1 f8 = 8;
+    message M291 {
+       uint32 f1 = 1;
+      enum E1 {
+    E1_UNSPECIFIED = 0;
+        E1_CONST_1 = 73;
+        E1_CONST_2 = 46;
+        E1_CONST_3 = 81;
+        E1_CONST_4 = 29;
+        E1_CONST_5 = 95;
+      }
+       E1 f2 = 2;
+       uint64 f3 = 3;
+       int32 f4 = 4;
+       float f5 = 5;
+      repeated string f6 = 6;
+      enum E2 {
+    E2_UNSPECIFIED = 0;
+        E2_CONST_1 = 38;
+        E2_CONST_2 = 39;
+        E2_CONST_3 = 19;
+        E2_CONST_4 = 88;
+        E2_CONST_5 = 90;
+      }
+       E2 f7 = 7;
+      enum E3 {
+    E3_UNSPECIFIED = 0;
+        E3_CONST_1 = 33;
+        E3_CONST_2 = 16;
+        E3_CONST_3 = 82;
+        E3_CONST_4 = 115;
+        E3_CONST_5 = 87;
+      }
+       E3 f8 = 8;
+       float f9 = 11;
+    }
+     M291 f9 = 10;
+  }
+   M290 f6 = 7;
+   string f7 = 9;
+   int32 f8 = 10;
+   bool f9 = 11;
+  message M292 {
+    message M293 {
+       int64 f1 = 1;
+      message M294 {
+         int64 f1 = 1;
+         uint32 f2 = 2;
+      }
+       M294 f2 = 5;
+      message M295 {
+        enum E1 {
+    E1_UNSPECIFIED = 0;
+          E1_CONST_1 = 67;
+          E1_CONST_2 = 8;
+          E1_CONST_3 = 77;
+          E1_CONST_4 = 46;
+          E1_CONST_5 = 123;
+        }
+         E1 f1 = 1;
+        repeated float f2 = 2;
+        message M296 {
+           uint32 f1 = 1;
+          enum E1 {
+    E1_UNSPECIFIED = 0;
+            E1_CONST_1 = 75;
+            E1_CONST_2 = 107;
+            E1_CONST_3 = 113;
+            E1_CONST_4 = 118;
+            E1_CONST_5 = 92;
+          }
+           E1 f2 = 2;
+        }
+         M296 f3 = 5;
+        message M297 {
+           float f1 = 1;
+           fixed64 f2 = 2;
+           int64 f3 = 3;
+          message M298 {
+            message M299 {
+               uint32 f1 = 1;
+              repeated string f2 = 2;
+            }
+             M299 f1 = 1;
+            repeated int64 f2 = 2;
+            enum E1 {
+    E1_UNSPECIFIED = 0;
+              E1_CONST_1 = 102;
+              E1_CONST_2 = 105;
+              E1_CONST_3 = 74;
+              E1_CONST_4 = 14;
+              E1_CONST_5 = 122;
+            }
+             E1 f3 = 6;
+          }
+           M298 f4 = 4;
+           bool f5 = 5;
+          message M300 {
+            repeated float f1 = 2;
+          }
+           M300 f6 = 6;
+           int32 f7 = 7;
+           int64 f8 = 8;
+          message M301 {
+            repeated float f1 = 1;
+             bool f2 = 2;
+            message M302 {
+               float f1 = 3;
+               bytes f2 = 9;
+              repeated uint32 f3 = 10;
+              enum E1 {
+    E1_UNSPECIFIED = 0;
+                E1_CONST_1 = 36;
+                E1_CONST_2 = 37;
+                E1_CONST_3 = 81;
+                E1_CONST_4 = 22;
+                E1_CONST_5 = 29;
+              }
+               E1 f4 = 11;
+               string f5 = 15;
+              message M303 {
+                message M304 {
+                  message M305 {
+                    message M306 {
+                      enum E1 {
+    E1_UNSPECIFIED = 0;
+                        E1_CONST_1 = 35;
+                        E1_CONST_2 = 37;
+                        E1_CONST_3 = 114;
+                        E1_CONST_4 = 83;
+                        E1_CONST_5 = 59;
+                      }
+                       E1 f1 = 1;
+                       float f2 = 2;
+                      message M307 {
+                        message M308 {
+                          message M309 {
+                             int32 f1 = 2;
+                          }
+                           M309 f1 = 1;
+                          message M310 {
+                            enum E1 {
+    E1_UNSPECIFIED = 0;
+                              E1_CONST_1 = 5;
+                              E1_CONST_2 = 42;
+                              E1_CONST_3 = 76;
+                              E1_CONST_4 = 20;
+                              E1_CONST_5 = 53;
+                            }
+                             E1 f1 = 1;
+                             float f2 = 2;
+                             float f3 = 3;
+                             float f4 = 5;
+                             int64 f5 = 6;
+                             int32 f6 = 7;
+                            enum E2 {
+                              E2_CONST_1 = 0;
+                              E2_CONST_2 = 79;
+                              E2_CONST_3 = 16;
+                              E2_CONST_4 = 91;
+                              E2_CONST_5 = 125;
+                            }
+                             E2 f7 = 8;
+                             float f8 = 12;
+                             int32 f9 = 13;
+                          }
+                           M310 f2 = 2;
+                           int64 f3 = 3;
+                          enum E1 {
+    E1_UNSPECIFIED = 0;
+                            E1_CONST_1 = 2;
+                            E1_CONST_2 = 76;
+                            E1_CONST_3 = 111;
+                            E1_CONST_4 = 88;
+                            E1_CONST_5 = 26;
+                          }
+                           E1 f4 = 4;
+                        }
+                         M308 f1 = 1;
+                        enum E1 {
+    E1_UNSPECIFIED = 0;
+                          E1_CONST_1 = 10;
+                          E1_CONST_2 = 77;
+                          E1_CONST_3 = 53;
+                          E1_CONST_4 = 24;
+                          E1_CONST_5 = 90;
+                        }
+                         E1 f2 = 2;
+                        enum E2 {
+    E2_UNSPECIFIED = 0;
+                          E2_CONST_1 = 96;
+                          E2_CONST_2 = 35;
+                          E2_CONST_3 = 11;
+                          E2_CONST_4 = 45;
+                          E2_CONST_5 = 23;
+                        }
+                         E2 f3 = 4;
+                      }
+                       M307 f3 = 3;
+                    }
+                     M306 f1 = 1;
+                     int32 f2 = 2;
+                  }
+                   M305 f1 = 1;
+                   int32 f2 = 2;
+                  enum E1 {
+    E1_UNSPECIFIED = 0;
+                    E1_CONST_1 = 4;
+                    E1_CONST_2 = 71;
+                    E1_CONST_3 = 51;
+                    E1_CONST_4 = 91;
+                    E1_CONST_5 = 92;
+                  }
+                   E1 f3 = 3;
+                  enum E2 {
+    E2_UNSPECIFIED = 0;
+                    E2_CONST_1 = 43;
+                    E2_CONST_2 = 79;
+                    E2_CONST_3 = 115;
+                    E2_CONST_4 = 86;
+                    E2_CONST_5 = 123;
+                  }
+                   E2 f4 = 4;
+                   int32 f5 = 5;
+                  enum E3 {
+    E3_UNSPECIFIED = 0;
+                    E3_CONST_1 = 68;
+                    E3_CONST_2 = 36;
+                    E3_CONST_3 = 112;
+                    E3_CONST_4 = 84;
+                    E3_CONST_5 = 92;
+                  }
+                   E3 f6 = 6;
+                   int32 f7 = 8;
+                }
+                 M304 f1 = 1;
+                enum E1 {
+    E1_UNSPECIFIED = 0;
+                  E1_CONST_1 = 65;
+                  E1_CONST_2 = 40;
+                  E1_CONST_3 = 16;
+                  E1_CONST_4 = 113;
+                  E1_CONST_5 = 86;
+                }
+                 E1 f2 = 8;
+                enum E2 {
+    E2_UNSPECIFIED = 0;
+                  E2_CONST_1 = 97;
+                  E2_CONST_2 = 102;
+                  E2_CONST_3 = 91;
+                  E2_CONST_4 = 107;
+                  E2_CONST_5 = 27;
+                }
+                 E2 f3 = 14;
+                 float f4 = 15;
+                 int32 f5 = 16;
+              }
+               M303 f6 = 18;
+              enum E2 {
+    E2_UNSPECIFIED = 0;
+                E2_CONST_1 = 98;
+                E2_CONST_2 = 36;
+                E2_CONST_3 = 107;
+                E2_CONST_4 = 120;
+                E2_CONST_5 = 63;
+              }
+               E2 f7 = 19;
+            }
+             M302 f3 = 6;
+             int32 f4 = 7;
+          }
+           M301 f9 = 17;
+           int64 f10 = 18;
+        }
+         M297 f4 = 6;
+        enum E2 {
+    E2_UNSPECIFIED = 0;
+          E2_CONST_1 = 106;
+          E2_CONST_2 = 49;
+          E2_CONST_3 = 23;
+          E2_CONST_4 = 28;
+          E2_CONST_5 = 94;
+        }
+         E2 f5 = 7;
+      }
+       M295 f3 = 6;
+    }
+     M293 f1 = 1;
+     float f2 = 4;
+  }
+   M292 f10 = 12;
+   float f11 = 14;
+   float f12 = 15;
+   float f13 = 17;
+}

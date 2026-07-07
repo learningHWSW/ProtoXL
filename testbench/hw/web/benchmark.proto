@@ -1,0 +1,228 @@
+syntax = "proto3";
+
+package GOOG_message_1_bench;
+
+
+message M1 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M2 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M3 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M4 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M5 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M6 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M7 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M8 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M9 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M10 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M11 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M12 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M13 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M14 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M15 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M16 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M17 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M18 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M19 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M20 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M21 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M22 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M23 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M24 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M25 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M26 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M27 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M28 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M29 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M30 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M31 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
+
+message M32 {
+  repeated string ip = 1;
+  repeated string time = 2;
+  repeated string url = 3;
+  repeated int32 response_status = 4;
+}
