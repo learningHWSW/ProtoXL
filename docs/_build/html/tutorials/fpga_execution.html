@@ -1,0 +1,183 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab 2: FPGA Execution &mdash; serialization 0.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="prev" title="Lab 1: PIR Generation" href="pir_generation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            serialization
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Overview</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../overview/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/first_build.html">First Build and Run</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How ProtoXL Works</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_protoxl_works/programming_model.html">The Programming Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_protoxl_works/compile_pipeline.html">The Compile Pipeline</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-To Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_to_guides/migration_schema.html">Migration Schema for PIR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to_guides/sim_and_emulation.html">Software Sim and Hardware Emulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to_guides/build_run_board.html">Build &amp; Run on Board</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="learning_path.html">Learning Path</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pir_generation.html">Lab 1: PIR Generation</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Lab 2: FPGA Execution</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#prerequisites">Prerequisites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#step-1-build-for-emulation">Step 1: Build for Emulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#step-2-run-and-capture-trace">Step 2: Run and Capture Trace</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#step-3-analyze-performance-statistics">Step 3: Analyze performance statistics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#analyzing-the-steps">Analyzing the Steps</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">serialization</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Lab 2: FPGA Execution</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorials/fpga_execution.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="lab-2-fpga-execution">
+<h1>Lab 2: FPGA Execution<a class="headerlink" href="#lab-2-fpga-execution" title="Link to this heading"></a></h1>
+<p>In this lab, you will run the ProtoXL accelerator in software emulation, analyze execution reports, and understand how the multi-PE architecture operates on the FPGA.</p>
+<section id="prerequisites">
+<h2>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Completed <a class="reference internal" href="pir_generation.html"><span class="doc">Lab 1: PIR Generation</span></a> (Lab 1).</p></li>
+<li><p>Sourced Vitis and XRT environment variables.</p></li>
+</ul>
+</section>
+<section id="step-1-build-for-emulation">
+<h2>Step 1: Build for Emulation<a class="headerlink" href="#step-1-build-for-emulation" title="Link to this heading"></a></h2>
+<p>Navigate to the <code class="docutils literal notranslate"><span class="pre">protoxl/</span></code> directory and build the software emulation target:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>protoxl
+make<span class="w"> </span>build<span class="w"> </span><span class="nv">TARGET</span><span class="o">=</span>sw_emu<span class="w"> </span><span class="nv">BENCHMARK</span><span class="o">=</span>bench0
+</pre></div>
+</div>
+<p>This compiles both the host C++ code (incorporating the generated headers from Lab 1) and the Vitis HLS hardware kernel (<code class="docutils literal notranslate"><span class="pre">protoxl.cpp</span></code>).</p>
+</section>
+<section id="step-2-run-and-capture-trace">
+<h2>Step 2: Run and Capture Trace<a class="headerlink" href="#step-2-run-and-capture-trace" title="Link to this heading"></a></h2>
+<p>Run the simulation:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>run<span class="w"> </span><span class="nv">TARGET</span><span class="o">=</span>sw_emu<span class="w"> </span><span class="nv">BENCHMARK</span><span class="o">=</span>bench0
+</pre></div>
+</div>
+</section>
+<section id="step-3-analyze-performance-statistics">
+<h2>Step 3: Analyze performance statistics<a class="headerlink" href="#step-3-analyze-performance-statistics" title="Link to this heading"></a></h2>
+<p>After a successful run, inspect the output in the console. You will see performance summaries like:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>========================================
+ProtoXL Performance Summary
+========================================
+Processing Elements (PEs) : 8
+Total Iterations          : 1
+PIR Population Time (Avg) : 0.124 ms
+FPGA Kernel Time (Avg)    : 0.849 ms
+Total Serialized Bytes    : 1048576 bytes
+Estimated Throughput      : 1.23 GB/s
+[TEST PASSED] (All serialized outputs verified successfully!)
+</pre></div>
+</div>
+<section id="analyzing-the-steps">
+<h3>Analyzing the Steps<a class="headerlink" href="#analyzing-the-steps" title="Link to this heading"></a></h3>
+<ol class="arabic simple">
+<li><p><strong>PIR Population</strong>: This is the host-side step where OpenMP threads populated the flat PIR buffer. In this example, it took only <strong>0.124 ms</strong>.</p></li>
+<li><p><strong>FPGA Kernel Execution</strong>: The FPGA read the PIR stream via AXI interfaces, parsed the headers in pipeline, computed length offsets using hardware stacks, and packed the serialized bytes. It processed the entire workload in <strong>0.849 ms</strong>.</p></li>
+<li><p><strong>Verification</strong>: The host validated the FPGA-generated output byte-by-byte against standard Protobuf libraries to confirm correctness.</p></li>
+</ol>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="pir_generation.html" class="btn btn-neutral float-left" title="Lab 1: PIR Generation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Jinsuk-Lee.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

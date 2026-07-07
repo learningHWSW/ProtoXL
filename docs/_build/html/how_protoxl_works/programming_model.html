@@ -1,0 +1,172 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Programming Model &mdash; serialization 0.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="The Compile Pipeline" href="compile_pipeline.html" />
+    <link rel="prev" title="First Build and Run" href="../overview/first_build.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            serialization
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Overview</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../overview/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/first_build.html">First Build and Run</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How ProtoXL Works</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">The Programming Model</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#pre-serialization-intermediate-representation-pir">Pre-serialization Intermediate Representation (PIR)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pir-layout">PIR Layout</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#multi-pe-architecture">Multi-PE Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#block-level-overlapped-execution">Block-Level Overlapped Execution</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="compile_pipeline.html">The Compile Pipeline</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-To Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_to_guides/migration_schema.html">Migration Schema for PIR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to_guides/sim_and_emulation.html">Software Sim and Hardware Emulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to_guides/build_run_board.html">Build &amp; Run on Board</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/learning_path.html">Learning Path</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/pir_generation.html">Lab 1: PIR Generation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/fpga_execution.html">Lab 2: FPGA Execution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">serialization</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">The Programming Model</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/how_protoxl_works/programming_model.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="the-programming-model">
+<h1>The Programming Model<a class="headerlink" href="#the-programming-model" title="Link to this heading"></a></h1>
+<p>This page explains the core architectural concepts of ProtoXL, including the Pre-serialization Intermediate Representation (PIR), the hardware Processing Element (PE) model, and the overlapped pipeline design.</p>
+<section id="pre-serialization-intermediate-representation-pir">
+<h2>Pre-serialization Intermediate Representation (PIR)<a class="headerlink" href="#pre-serialization-intermediate-representation-pir" title="Link to this heading"></a></h2>
+<p>Standard Protobuf objects are pointer-heavy and stored non-contiguously in memory due to dynamic allocations (especially in nested sub-messages and repeated structures). If an FPGA tries to serialize this structure directly, it faces a major bottleneck: traversing pointers across the host-FPGA boundary requires frequent host-memory reads, causing massive latency over PCIe or even coherent links.</p>
+<p>ProtoXL solves this by introducing <strong>PIR</strong>, a host-constructed, intermediate representation:</p>
+<ul class="simple">
+<li><p><strong>Linear Buffer</strong>: PIR transforms the hierarchical, pointer-based Protobuf tree into a contiguous linear byte stream.</p></li>
+<li><p><strong>Pre-computed Fields</strong>: Field headers (wire type and field number) and field value boundaries are pre-allocated in software prior to serialization.</p></li>
+<li><p><strong>Hardware Friendly</strong>: The FPGA can read the PIR buffer in a pure sequential streaming manner using maximum AXI burst lengths, without traversing pointers.</p></li>
+</ul>
+<section id="pir-layout">
+<h3>PIR Layout<a class="headerlink" href="#pir-layout" title="Link to this heading"></a></h3>
+<p>PIR consists of a sequence of structured words containing:
+1. <strong>PIR Header Word</strong>: Encodes the field type, field number, length of the field, and nesting information.
+2. <strong>Value Bytes</strong>: Immediately follows the header word, representing primitive values (integers, strings, sub-messages).</p>
+</section>
+</section>
+<section id="multi-pe-architecture">
+<h2>Multi-PE Architecture<a class="headerlink" href="#multi-pe-architecture" title="Link to this heading"></a></h2>
+<p>ProtoXL replicates the core serialization logic into multiple <strong>Processing Elements (PEs)</strong> on the FPGA:</p>
+<ul class="simple">
+<li><p><strong>PE Parallelism</strong>: Multiple PEs can read separate chunks of the PIR buffer and serialize independent message packets concurrently.</p></li>
+<li><p><strong>HBM (High Bandwidth Memory)</strong>: Each PE is mapped to its own HBM channels or memory ports to avoid bandwidth contention.</p></li>
+<li><p><strong>Configurable Scale</strong>: The number of PEs (e.g., 8, 16) is a parameterized value configured during hardware synthesis, matching the available hardware resources.</p></li>
+</ul>
+</section>
+<section id="block-level-overlapped-execution">
+<h2>Block-Level Overlapped Execution<a class="headerlink" href="#block-level-overlapped-execution" title="Link to this heading"></a></h2>
+<p>To completely hide the host-side PIR population latency, ProtoXL implements a double-buffered, overlapped execution model:</p>
+<ul class="simple">
+<li><p><strong>Streaming Blocks</strong>: The host divides the total workload into multiple block-level sub-buffers.</p></li>
+<li><p><strong>Synchronization Flags</strong>: At the end of each PIR block, the host writes a synchronization flag (using volatile memory writes or polling offsets).</p></li>
+<li><p><strong>Pipelined Flow</strong>: While the FPGA PE is busy serializing Block $N$, the host CPU threads are concurrently generating the PIR layout for Block $N+1$ in a separate buffer.</p></li>
+<li><p><strong>Zero Overhead</strong>: This overlapping eliminates the serialization start-up delay and ensures both the host CPU and the FPGA are active at the same time.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../overview/first_build.html" class="btn btn-neutral float-left" title="First Build and Run" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="compile_pipeline.html" class="btn btn-neutral float-right" title="The Compile Pipeline" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Jinsuk-Lee.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

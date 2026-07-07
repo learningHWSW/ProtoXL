@@ -1,0 +1,191 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build &amp; Run on Board &mdash; serialization 0.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Learning Path" href="../tutorials/learning_path.html" />
+    <link rel="prev" title="Software Sim and Hardware Emulation" href="sim_and_emulation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            serialization
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Overview</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../overview/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/first_build.html">First Build and Run</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How ProtoXL Works</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_protoxl_works/programming_model.html">The Programming Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_protoxl_works/compile_pipeline.html">The Compile Pipeline</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-To Guides</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="migration_schema.html">Migration Schema for PIR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sim_and_emulation.html">Software Sim and Hardware Emulation</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Build &amp; Run on Board</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#fpga-board-synthesis-target-hw">FPGA Board Synthesis (TARGET=hw)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#timing-and-frequency-optimization">Timing and Frequency Optimization</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#running-on-the-board">Running on the Board</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#verification-and-performance-reports">Verification and Performance Reports</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/learning_path.html">Learning Path</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/pir_generation.html">Lab 1: PIR Generation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/fpga_execution.html">Lab 2: FPGA Execution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">serialization</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Build &amp; Run on Board</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/how_to_guides/build_run_board.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="build-run-on-board">
+<h1>Build &amp; Run on Board<a class="headerlink" href="#build-run-on-board" title="Link to this heading"></a></h1>
+<p>This guide describes how to synthesize the ProtoXL design into a hardware bitstream and execute it on an actual AMD Alveo U55C board.</p>
+<section id="fpga-board-synthesis-target-hw">
+<h2>FPGA Board Synthesis (TARGET=hw)<a class="headerlink" href="#fpga-board-synthesis-target-hw" title="Link to this heading"></a></h2>
+<p>Compiling the design for real hardware requires running full synthesis and place-and-route. This process typically takes several hours.</p>
+<ol class="arabic simple">
+<li><p>Navigate to the <code class="docutils literal notranslate"><span class="pre">protoxl</span></code> directory:</p></li>
+</ol>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>protoxl
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>Trigger the hardware build for a specific benchmark (e.g. <code class="docutils literal notranslate"><span class="pre">bench0</span></code>):</p></li>
+</ol>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>build<span class="w"> </span><span class="nv">TARGET</span><span class="o">=</span>hw<span class="w"> </span><span class="nv">BENCHMARK</span><span class="o">=</span>bench0
+</pre></div>
+</div>
+<p>This command generates the hardware container file (<code class="docutils literal notranslate"><span class="pre">.xclbin</span></code>) inside the <code class="docutils literal notranslate"><span class="pre">build_dir.hw.xilinx_u55c_gen3x16_xdma_3_202210_1/</span></code> directory.</p>
+<section id="timing-and-frequency-optimization">
+<h3>Timing and Frequency Optimization<a class="headerlink" href="#timing-and-frequency-optimization" title="Link to this heading"></a></h3>
+<p>The build parameters inside <code class="docutils literal notranslate"><span class="pre">makefile_us_alveo.mk</span></code> specify a target kernel clock frequency of 300MHz:</p>
+<div class="highlight-make notranslate"><div class="highlight"><pre><span></span><span class="nv">VPP_LDFLAGS</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span>--kernel_frequency<span class="w"> </span><span class="m">300</span>
+<span class="nv">VPP_LDFLAGS</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span>--vivado.prop<span class="w"> </span>run.impl_1.strategy<span class="o">=</span>Congestion_SpreadLogic_high
+</pre></div>
+</div>
+<p>If the compilation fails to close timing, you can adjust these properties in <code class="docutils literal notranslate"><span class="pre">makefile_us_alveo.mk</span></code> or tune the parameters in <code class="docutils literal notranslate"><span class="pre">hw_config.json</span></code>.</p>
+</section>
+</section>
+<section id="running-on-the-board">
+<h2>Running on the Board<a class="headerlink" href="#running-on-the-board" title="Link to this heading"></a></h2>
+<p>Once the build is complete (or if you are using a pre-built bitstream):</p>
+<ol class="arabic simple">
+<li><p>Program the board and run the host application:</p></li>
+</ol>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>run<span class="w"> </span><span class="nv">TARGET</span><span class="o">=</span>hw<span class="w"> </span><span class="nv">BENCHMARK</span><span class="o">=</span>bench0
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>Run All Benchmarks:</p></li>
+</ol>
+<p>To evaluate the accelerator performance across all predefined workloads, run:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>run<span class="w"> </span><span class="nv">TARGET</span><span class="o">=</span>hw<span class="w"> </span><span class="nv">BENCHMARK</span><span class="o">=</span>all
+</pre></div>
+</div>
+</section>
+<section id="verification-and-performance-reports">
+<h2>Verification and Performance Reports<a class="headerlink" href="#verification-and-performance-reports" title="Link to this heading"></a></h2>
+<p>The run logs will be output to <code class="docutils literal notranslate"><span class="pre">summary.csv</span></code> and console stdout. Verify that the output prints:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[TEST PASSED] (All serialized outputs verified successfully!)
+</pre></div>
+</div>
+<p>You can inspect:
+* <strong>Throughput (GB/s)</strong>: Total serialized bytes divided by the FPGA kernel run time.
+* <strong>PIR Population Time</strong>: The host CPU overhead.
+* <strong>FPGA Kernel Time</strong>: The actual processing time on the Alveo U55C card.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="sim_and_emulation.html" class="btn btn-neutral float-left" title="Software Sim and Hardware Emulation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../tutorials/learning_path.html" class="btn btn-neutral float-right" title="Learning Path" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Jinsuk-Lee.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
