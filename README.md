@@ -1,91 +1,77 @@
-## FPGA Protobuf Accelerator
+### ProtoXL: A CXL-Based FPGA Framework for Protobuf Serialization
 
-> A high-performance Protocol Buffers serialization engine running on FPGA.
+ProtoXL is a general-purpose FPGA framework for Protobuf serialization in a CXL Type-2 environment. It introduces a host-constructed Pre-serialization Intermediate Representation (PIR) that linearizes pointer-rich Protobuf objects into a contiguous hardware-friendly stream, allowing the FPGA to avoid fine-grained coherent pointer chasing across the host-device boundary. 
 
-## Introduction
-To offload CPU, achieve deterministic latency, or increase throughput with CXL Type 2, we research and develop FPGA accelerator. 
+
++ General-Purpose CXL FPGA Acceleration: ProtoXL is proposed as the first general-purpose Protobuf serialization accelerator for commodity CXL Type-2 FPGA platforms.
++ End-to-End Latency Reduction: End-to-end latency is reduced by combining ahead-of-time preparation with lightweight runtime field value population and block-level host-FPGA overlap.
++ High-Throughput Streaming Serializer: A high-throughput streaming FPGA serializer is developed to resolve the forward length dependencies of embedded messages and pack variable-width output while sustaining pipelined execution.
++ Pre-serialization Intermediate Representation (PIR): PIR is designed as a cross-device intermediate representation that regularizes pointer-rich and hierarchically nested Protobuf objects into a contiguous hardware-friendly stream.
++ Workload Characterization: The workload in which coherent FPGA offloading is beneficial is characterized.
+
+For detailed instructions, see our [User Guide](https://protoxl.readthedocs.io/en/latest/).
+---
+### Quick Start
+## Prerequisites
++ OS: Ubuntu 22.04 LTS 
++ Python 3.13 or later
++ Git
++ Bazel or Bazelisk: latest
++ Vitis HLS: 2023.2
++ FPGA Board: AMD Alveo U55C
++ Host Machine: x86_64 CPU, at least 32GB RAM
+
+
+---
+## Installation
+
+The steps below install the open-source ProtoXL framework locally from source.
+
+```
+# Install dependencies (Ubuntu example)
+sudo apt-get install g++ git python3
+
+# Install Bazelisk
+wget https://github.com/bazelbuild/bazelisk/releases/download/v1.27.0/bazelisk-linux-amd64
+chmod +x bazelisk-linux-amd64
+mv bazelisk-linux-amd64 ~/.local/bin/bazelisk
+export PATH=$PATH:~/.local/bin
+
+git clone https://github.com/learningHWSW/ProtoXL.git
+cd protoxl
+```
 
 ---
 
-## Prerequisites & Installation
-Hardware Requirements
-FPGA Board: Xilinx Alveo U50
+## Compilation and Execution
 
-Host Machine: x86_64 CPU, 32GB RAM
-
-Interface: PCIe Gen3 x16
-
----
-
-## Software Dependencies
-
-OS: Ubuntu 22.04.4 LTS
-
-FPGA Tools: Vitis [2023.2], Vivado [2023.2], XRT (Xilinx Runtime)
-
-Compiler: GCC / G++ (C++14 or higher)
-
-Libraries: Protobuf v3.2, Bazelisk
-
----
-
-## Usage
-1. Generating RTL (HLS Synthesis)
-Run the HLS script to generate the hardware kernel.
 ```
-    cd serialize
-    make build TARGET=hw Benchmark=bench0
-```
-2. Running the Accelerator
-Execute the host binary with the generated bitstream (.xclbin).
-```
-    cd serialize
-    make run TARGET=hw Benchmark=bench0
+# Software simulation
+make build TARGET=sw_emu BENCHMARK=bench0
+make run TARGET=sw_emu BENCHMARK=bench0
+
+# Hardware emulation
+make build TARGET=hw_emu BENCHMARK=bench0
+make run TARGET=hw_emu BENCHMARK=bench0
+
+# Hardware compilation
+make build TARGET=hw BENCHMARK=bench0
+make run TARGET=hw BENCHMARK=bench0
 ```
 ---
-
-## Test Hyperprotobench
-1. We can test all Hyperprotobench(serialization)
-
+## Test all Benchmark
 ```
-    make run TARGET=hw Benchmark=bench0 ~ bench5
+make run TARGET=hw BENCHMARK=all
 
 ```
 ---
-
----
-
-## Test gnutella, lobster, tinystories
-
-```
-    make run TARGET=hw Benchmark=gnutella or loster or tinystories
-
-```
----
-
----
-
-## Hyperprotobench (SW)
-1. Modified version(Bazel)
-
-```
-    under construction
-
-```
----
-
 ## References
-1. Google Protocol Buffers Documentation
-
-2. Xilinx Vitis HLS User Guide
-
-Project Paper or Article Link
+1. [Google Protocol Buffers Documentation](https://protobuf.dev/).
 
 ---
 
 ## Authors
-Jinsuklee - Main Developer - GitHub Profile
-
+Jinsuklee - 1st author
 ykc - Principal Investigator
 
 ## License
