@@ -26,7 +26,7 @@ Key Features
 - **General-Purpose CXL Offloading**: The first general-purpose Protobuf serialization accelerator targeted at commodity CXL Type-2 FPGA platforms.
 - **End-to-End Latency Reduction**: Combines ahead-of-time (AOT) schema compilation with dynamic runtime field population, achieving massive latency improvements.
 - **High-Throughput Serialization**: A multi-Processing Element (PE) pipeline sustaining gigabytes-per-second serialization throughput.
-- **Double-Buffered Overlap**: Overlaps the host-side PIR population and FPGA-side serialization execution using block-level synchronization flags.
+- **PIR**: A cross-device intermediate representation that regularizes pointer-rich and hierarchically nested Protobuf objects into a contiguous hardware-friendly stream.
 
 System Architecture
 -------------------
@@ -34,11 +34,16 @@ System Architecture
 The ProtoXL framework is split into two layers:
 
 1. **Host-Side (C++ & OpenMP)**:
-   - Compiles a standard `.proto` schema into optimized layout tables.
-   - Populates field data directly into the contiguous **PIR** buffer at runtime.
-   - Orchestrates multi-PE execution via OpenCL and Xilinx Runtime (XRT).
+
+- Compiles a standard `.proto` schema into optimized layout tables.
+
+- Populates field data directly into the contiguous **PIR** buffer at runtime.
+
+- Orchestrates multi-PE execution via OpenCL and Xilinx Runtime (XRT).
 
 
 2. **FPGA-Side (Vitis HLS & OpenCL Kernel)**:
-   - Standard processing blocks read the PIR stream.
-   - Writes the completed binary stream back to memory.
+
+- Standard processing blocks read the PIR stream.
+
+- Writes the completed binary stream back to memory.
