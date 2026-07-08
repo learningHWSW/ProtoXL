@@ -23,7 +23,8 @@ Welcome to the documentation! Use the navigation menu below or on the side to le
    :caption: How ProtoXL Works
 
    how_protoxl_works/programming_model
-   how_protoxl_works/compile_pipeline
+   how_protoxl_works/compile_and_run_time_phase
+   how_protoxl_works/hw_configuration
 
 .. toctree::
    :maxdepth: 2
