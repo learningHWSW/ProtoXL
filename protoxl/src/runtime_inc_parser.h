@@ -18,6 +18,107 @@ public:
     // -----------------------------------------------------------------------
     // Public entry point
     // -----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
+    // Pre-reserve: scan _Reserve_F1 and call vector::reserve() on each field
+    // before parse_and_set() fills data. Eliminates realloc during push_back.
+    // -----------------------------------------------------------------------
+    static void parse_and_reserve(
+        const std::string& filepath,
+        const std::string& reserve_func,
+        void* base_obj,
+        const std::vector<FieldEntry>& table)
+    {
+        std::ifstream file(filepath);
+        if (!file.is_open()) return;  // no-op if _Reserve_F1 is not defined
+
+        std::string line;
+        bool in_func    = false;
+        int  brace_depth = 0;
+        std::map<std::string, std::string> vars;
+        vars["message"] = "";
+
+        while (std::getline(file, line)) {
+            // Trim leading whitespace
+            size_t s0 = line.find_first_not_of(" \t");
+            if (s0 == std::string::npos) continue;
+            line = line.substr(s0);
+
+            // Strip line comments
+            size_t cp = std::string::npos;
+            bool in_str = false;
+            for (size_t i = 0; i < line.size(); ++i) {
+                if (line[i] == '"' && (i == 0 || line[i-1] != '\\')) in_str = !in_str;
+                if (!in_str && line[i] == '/' && i+1 < line.size() && line[i+1] == '/') {
+                    cp = i; break;
+                }
+            }
+            if (cp != std::string::npos) line = line.substr(0, cp);
+            if (line.empty()) continue;
+
+            if (!in_func) {
+                if (line.find("int " + reserve_func + "(") != std::string::npos) {
+                    in_func    = true;
+                    brace_depth = count_char(line, '{') - count_char(line, '}');
+                }
+                continue;
+            }
+
+            brace_depth += count_unquoted_char(line, '{') - count_unquoted_char(line, '}');
+            if (brace_depth <= 0) break;
+
+            // Pattern A: message->mutable_FIELD()->Reserve(N);
+            size_t mut_pos = line.find("->mutable_");
+            size_t res_pos = line.find("->Reserve(");
+            if (mut_pos != std::string::npos && res_pos != std::string::npos && mut_pos < res_pos) {
+                size_t fs = mut_pos + 10;
+                size_t pp = line.find('(', fs);
+                if (pp == std::string::npos || pp >= res_pos) continue;
+                std::string field_name = line.substr(fs, pp - fs);
+                trim(field_name);
+
+                // parent variable
+                std::string parent_obj = line.substr(0, mut_pos);
+                trim_trailing(parent_obj);
+                std::string fqn = vars.count(parent_obj) ? vars[parent_obj] + field_name : field_name;
+
+                size_t res_pp = res_pos + 10;
+                size_t res_ep = line.find(')', res_pp);
+                if (res_ep == std::string::npos) continue;
+                std::string count_str = line.substr(res_pp, res_ep - res_pp);
+                trim(count_str);
+                if (count_str.empty()) continue;
+
+                try {
+                    size_t count = (size_t)std::stoull(count_str);
+                    const FieldEntry* e = find_entry(table, fqn);
+                    if (e) {
+                        void* fp = static_cast<uint8_t*>(base_obj) + e->offset;
+                        reserve_field(fp, *e, count);
+                    }
+                } catch (...) {}
+                continue;
+            }
+
+            // Pattern B: mutable_ navigation (track var→fqn for nested submsg)
+            if (mut_pos != std::string::npos && line.find("=") != std::string::npos) {
+                size_t eq_pos = line.find("=");
+                std::string lhs = line.substr(0, eq_pos);
+                trim_trailing(lhs);
+                size_t last_sp = lhs.find_last_of(" *");
+                std::string var_name = lhs.substr(last_sp + 1);
+                size_t fs = mut_pos + 10;
+                size_t pp = line.find('(', fs);
+                std::string field_name = line.substr(fs, pp - fs);
+                std::string parent_str = line.substr(eq_pos + 1);
+                trim(parent_str);
+                size_t ap = parent_str.find("->mutable_");
+                std::string parent_obj = parent_str.substr(0, ap);
+                trim_trailing(parent_obj);
+                vars[var_name] = vars[parent_obj] + field_name + ".";
+            }
+        }
+    }
+
     static void parse_and_set(
         const std::string& filepath,
         const std::string& target_func,
@@ -483,6 +584,31 @@ private:
         for (char ch : str) if (ch == c) n++;
         return n;
     }
+
+    // -----------------------------------------------------------------------
+    // reserve_field: calls vector::reserve(count) for repeated/packed fields
+    // -----------------------------------------------------------------------
+    static void reserve_field(void* field_ptr, const FieldEntry& entry, size_t count) {
+        switch (entry.type) {
+            case FT_INT32_PACKED: case FT_UINT32_PACKED:
+            case FT_SINT32_PACKED: case FT_FIXED32_PACKED:
+            case FT_SFIXED32_PACKED: case FT_FLOAT_PACKED:
+                static_cast<std::vector<uint32_t>*>(field_ptr)->reserve(count); break;
+            case FT_INT64_PACKED: case FT_UINT64_PACKED:
+            case FT_SINT64_PACKED: case FT_FIXED64_PACKED:
+            case FT_SFIXED64_PACKED: case FT_DOUBLE_PACKED:
+                static_cast<std::vector<uint64_t>*>(field_ptr)->reserve(count); break;
+            case FT_REPEATED_STRING: case FT_REPEATED_BYTES:
+                static_cast<std::vector<std::string>*>(field_ptr)->reserve(count); break;
+            case FT_BOOL_PACKED:
+                static_cast<std::vector<bool>*>(field_ptr)->reserve(count); break;
+            case FT_ENUM_PACKED:
+                static_cast<std::vector<int32_t>*>(field_ptr)->reserve(count); break;
+            default: break;  // scalar/submsg fields: no reserve needed
+        }
+    }
+
+
 
     static size_t find_unquoted_char(const std::string& str, char c, size_t pos = 0) {
         bool in_quotes = false;

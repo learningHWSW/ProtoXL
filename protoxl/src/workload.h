@@ -122,8 +122,7 @@ Workload create_workload(
     std::string target_func,
     std::function<void(WrapT&)> reserve_func,
     void (*fill_func)(Cursor&, WrapT&, const RawT&),
-    std::function<void(std::vector<FieldEntry>&)> build_table_func = nullptr,
-    std::function<void(RawT&)> raw_loader_func = nullptr
+    std::function<void(std::vector<FieldEntry>&)> build_table_func = nullptr
 ) {
     Workload wd;
     wd.name = name;
@@ -143,15 +142,19 @@ Workload create_workload(
     }
 
     RawT* r = new RawT();
-    // Data population priority:
-    //   1. raw_loader_func  — direct loader (e.g. scenario_loader.h Load_MXX_Set_F1)
-    //      Used when benchmark data is a struct array that cannot be parsed from .inc generically.
-    //   2. build_table_func — RuntimeIncParser reads the .inc file (e.g. gnutella packed arrays)
-    //   3. neither          — fill_func populates RawT internally (bench0 etc.)
-    if (raw_loader_func) {
-        raw_loader_func(*r);
-    } else if (build_table_func) {
-        std::string inc_path = "../testbench/hw/" + suite_name + "/benchmark.inc";
+    // Data population:
+    //   - build_table_func: RuntimeIncParser reads the .inc file (e.g. gnutella packed arrays)
+    //   - neither:          fill_func populates RawT internally (bench0 etc.)
+    if (build_table_func) {
+        std::string inc_path = "../../testbench/hw/" + suite_name + "/benchmark.inc";
+        // Derive reserve function name: _Set_F1 -> _Reserve_F1
+        std::string reserve_func = target_func;
+        size_t set_pos = reserve_func.find("_Set_");
+        if (set_pos != std::string::npos)
+            reserve_func.replace(set_pos, 5, "_Reserve_");
+        // Step 1: Pre-allocate vector capacity by scanning Reserve() calls in .inc
+        RuntimeIncParser::parse_and_reserve(inc_path, reserve_func, r, *table_ptr);
+        // Step 2: Parse and populate data (capacity already reserved, no realloc)
         RuntimeIncParser::parse_and_set(inc_path, target_func, r, *table_ptr);
     }
     wd.raw_data = r;
@@ -181,7 +184,7 @@ Workload create_workload(
     };
 
     wd.verifier = [=](const std::vector<u8, aligned_allocator<u8>>& global_buf, size_t region_offset, size_t region_size) -> bool {
-        std::string g_path = "../testbench/sw/" + suite_name + "/results/" + suite_name + "_" + name + "_0.bin";
+        std::string g_path = "../../testbench/sw/" + suite_name + "/results/" + suite_name + "_" + name + "_0.bin";
         std::ifstream f(g_path, std::ios::binary | std::ios::ate);
         if(!f) {
             std::cerr << "    [FAIL] " << name << ": Cannot open golden file " << g_path << "\n";
