@@ -146,7 +146,7 @@ Workload create_workload(
     //   - build_table_func: RuntimeIncParser reads the .inc file (e.g. gnutella packed arrays)
     //   - neither:          fill_func populates RawT internally (bench0 etc.)
     if (build_table_func) {
-        std::string inc_path = "../../testbench/hw/" + suite_name + "/benchmark.inc";
+        std::string inc_path = "../testbench/hw/" + suite_name + "/benchmark.inc";
         // Derive reserve function name: _Set_F1 -> _Reserve_F1
         std::string reserve_func = target_func;
         size_t set_pos = reserve_func.find("_Set_");
@@ -184,7 +184,7 @@ Workload create_workload(
     };
 
     wd.verifier = [=](const std::vector<u8, aligned_allocator<u8>>& global_buf, size_t region_offset, size_t region_size) -> bool {
-        std::string g_path = "../../testbench/sw/" + suite_name + "/results/" + suite_name + "_" + name + "_0.bin";
+        std::string g_path = "../testbench/sw/" + suite_name + "/results/" + suite_name + "_" + name + "_0.bin";
         std::ifstream f(g_path, std::ios::binary | std::ios::ate);
         if(!f) {
             std::cerr << "    [FAIL] " << name << ": Cannot open golden file " << g_path << "\n";
