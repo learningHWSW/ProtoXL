@@ -257,7 +257,8 @@ double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector
 
         u8* base_ptr = ctx.in_ptr + PIR_SIZE_PER_ITER * iter;
         u8* current_ptr = base_ptr; 
-        size_t current_block_idx = FLAG_BUF_PER_ITER * iter;
+        size_t current_block_idx = 0; // Relative to current iteration
+        volatile u8* iter_flag_ptr = ctx.flag_ptr + FLAG_BUF_PER_ITER * iter;
 
         for(size_t i = 0; i < ctx.job_indices.size(); ++i) {{
             int idx = ctx.job_indices[i];
@@ -266,7 +267,7 @@ double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector
 
             size_t start_offset = current_ptr - base_ptr;
 
-			active_workloads[idx].exec_fill(w, raw_ptr, current_ptr, base_ptr, ctx.flag_ptr, current_block_idx);
+			active_workloads[idx].exec_fill(w, raw_ptr, current_ptr, base_ptr, iter_flag_ptr, current_block_idx);
 
             //processes half-filled blocks
             size_t msg_size  = (current_ptr - base_ptr) - start_offset;
@@ -277,7 +278,7 @@ double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector
             current_ptr += align_pad;
             size_t new_idx_align = (current_ptr - base_ptr) >> BLK_SIZE_LOG;
             if (prev_idx_align != new_idx_align) {{
-                publish_flag(ctx.flag_ptr, current_block_idx, 1);
+                publish_flag(iter_flag_ptr, current_block_idx, 1);
                 current_block_idx++;
             }}
                    
@@ -298,7 +299,7 @@ double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector
             size_t new_idx = (current_ptr - base_ptr) >> BLK_SIZE_LOG;
             
             if (prev_idx != new_idx) {{
-                publish_flag(ctx.flag_ptr, current_block_idx, 1);
+                publish_flag(iter_flag_ptr, current_block_idx, 1);
                 current_block_idx++;
             }}
             
@@ -306,7 +307,7 @@ double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector
         }}
 		
    
-        publish_flag(ctx.flag_ptr, current_block_idx, 2);
+        publish_flag(iter_flag_ptr, current_block_idx, 2);
     }}
     
     auto t_end = std::chrono::high_resolution_clock::now();
