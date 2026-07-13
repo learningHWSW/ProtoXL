@@ -36,6 +36,10 @@ int M10_Serialize_F1(M10* message, M10* other_message, std::string* serialized) 
   return 0;
 }
 
+int M10_Reserve_F1(M10* message, M10* other_message, std::string* serialized) {
+  return 0;
+}
+
 int M10_Set_F1(M10* message, M10* other_message, std::string* serialized) {
   message->set_f1(0xd3fU);
   message->set_f8(382);
@@ -84,6 +88,11 @@ int M15_Get_F1(M15* message, M15* other_message, std::string* serialized) {
 int M15_Serialize_F1(M15* message, M15* other_message, std::string* serialized) {
   message->SerializeToString(serialized);
   // SERIALIZEHOOK(benchmark, M15, message);
+  return 0;
+}
+
+int M15_Reserve_F1(M15* message, M15* other_message, std::string* serialized) {
+  message->mutable_f9()->mutable_f3()->Reserve(1);
   return 0;
 }
 
@@ -139,6 +148,11 @@ int M1_Get_F1(M1* message, M1* other_message, std::string* serialized) {
 int M1_Serialize_F1(M1* message, M1* other_message, std::string* serialized) {
   message->SerializeToString(serialized);
   // SERIALIZEHOOK(benchmark, M1, message);
+  return 0;
+}
+
+int M1_Reserve_F1(M1* message, M1* other_message, std::string* serialized) {
+  message->mutable_f17()->mutable_f2()->mutable_f3()->Reserve(1);
   return 0;
 }
 
@@ -215,6 +229,12 @@ int M21_Serialize_F1(M21* message, M21* other_message, std::string* serialized) 
   return 0;
 }
 
+int M21_Reserve_F1(M21* message, M21* other_message, std::string* serialized) {
+  message->mutable_f13()->Reserve(1);
+  message->mutable_f5()->mutable_f8()->Reserve(3);
+  return 0;
+}
+
 int M21_Set_F1(M21* message, M21* other_message, std::string* serialized) {
   M21::M22* v15 = message->mutable_f5();
   v15->set_f11(0xefad92bcdd370bU);
@@ -285,6 +305,10 @@ int M25_Serialize_F1(M25* message, M25* other_message, std::string* serialized) 
   return 0;
 }
 
+int M25_Reserve_F1(M25* message, M25* other_message, std::string* serialized) {
+  return 0;
+}
+
 int M25_Set_F1(M25* message, M25* other_message, std::string* serialized) {
   message->set_f2(18);
   message->set_f13(M25::E1_CONST_2);
@@ -348,6 +372,12 @@ int M30_Serialize_F1(M30* message, M30* other_message, std::string* serialized) 
   return 0;
 }
 
+int M30_Reserve_F1(M30* message, M30* other_message, std::string* serialized) {
+  message->mutable_f14()->mutable_f4()->Reserve(1);
+  message->mutable_f7()->Reserve(1);
+  return 0;
+}
+
 int M30_Set_F1(M30* message, M30* other_message, std::string* serialized) {
   M30::M34* v2 = message->mutable_f3();
   v2->set_f1(326);
@@ -405,6 +435,10 @@ int M36_Get_F1(M36* message, M36* other_message, std::string* serialized) {
 int M36_Serialize_F1(M36* message, M36* other_message, std::string* serialized) {
   message->SerializeToString(serialized);
   // SERIALIZEHOOK(benchmark, M36, message);
+  return 0;
+}
+
+int M36_Reserve_F1(M36* message, M36* other_message, std::string* serialized) {
   return 0;
 }
 
@@ -472,6 +506,11 @@ int M42_Get_F1(M42* message, M42* other_message, std::string* serialized) {
 int M42_Serialize_F1(M42* message, M42* other_message, std::string* serialized) {
   message->SerializeToString(serialized);
   // SERIALIZEHOOK(benchmark, M42, message);
+  return 0;
+}
+
+int M42_Reserve_F1(M42* message, M42* other_message, std::string* serialized) {
+  message->mutable_f7()->mutable_f4()->Reserve(1);
   return 0;
 }
 
@@ -545,6 +584,11 @@ int M48_Serialize_F1(M48* message, M48* other_message, std::string* serialized) 
   return 0;
 }
 
+int M48_Reserve_F1(M48* message, M48* other_message, std::string* serialized) {
+  message->mutable_f6()->mutable_f5()->Reserve(1);
+  return 0;
+}
+
 int M48_Set_F1(M48* message, M48* other_message, std::string* serialized) {
   M48::M50* v7 = message->mutable_f6();
   v7->set_f2(289);
@@ -586,6 +630,10 @@ int M52_Get_F1(M52* message, M52* other_message, std::string* serialized) {
 int M52_Serialize_F1(M52* message, M52* other_message, std::string* serialized) {
   message->SerializeToString(serialized);
   // SERIALIZEHOOK(benchmark, M52, message);
+  return 0;
+}
+
+int M52_Reserve_F1(M52* message, M52* other_message, std::string* serialized) {
   return 0;
 }
 

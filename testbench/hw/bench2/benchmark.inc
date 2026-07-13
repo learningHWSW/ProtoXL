@@ -36,6 +36,14 @@ int M104_Serialize_F1(M104* message, M104* other_message, std::string* serialize
   return 0;
 }
 
+int M104_Reserve_F1(M104* message, M104* other_message, std::string* serialized) {
+  message->mutable_f2()->mutable_f3()->Reserve(1);
+  message->mutable_f2()->mutable_f5()->mutable_f2()->mutable_f4()->mutable_f2()->mutable_f1()->mutable_f1()->mutable_f2()->mutable_f1()->mutable_f1()->mutable_f2()->mutable_f2()->mutable_f6()->mutable_f1()->Reserve(1);
+  message->mutable_f2()->mutable_f5()->mutable_f2()->mutable_f4()->mutable_f2()->mutable_f1()->mutable_f1()->mutable_f2()->mutable_f1()->mutable_f1()->mutable_f2()->mutable_f2()->mutable_f6()->mutable_f2()->Reserve(3);
+  message->mutable_f6()->Reserve(62);
+  return 0;
+}
+
 int M104_Set_F1(M104* message, M104* other_message, std::string* serialized) {
   message->set_f9(M104::E2_CONST_1);
   message->set_f7("mqYcJiMFFOUSdhIdjTrwBklRrkjfjZOaqmusIhAchbRAtGaxdJ");
@@ -214,6 +222,12 @@ int M129_Get_F1(M129* message, M129* other_message, std::string* serialized) {
 int M129_Serialize_F1(M129* message, M129* other_message, std::string* serialized) {
   message->SerializeToString(serialized);
   // SERIALIZEHOOK(benchmark, M129, message);
+  return 0;
+}
+
+int M129_Reserve_F1(M129* message, M129* other_message, std::string* serialized) {
+  message->mutable_f7()->mutable_f4()->mutable_f2()->mutable_f1()->mutable_f4()->mutable_f2()->mutable_f2()->mutable_f2()->mutable_f2()->mutable_f5()->Reserve(2);
+  message->mutable_f7()->mutable_f4()->mutable_f2()->mutable_f1()->mutable_f4()->mutable_f2()->mutable_f3()->Reserve(128);
   return 0;
 }
 
@@ -518,6 +532,14 @@ int M163_Serialize_F1(M163* message, M163* other_message, std::string* serialize
   return 0;
 }
 
+int M163_Reserve_F1(M163* message, M163* other_message, std::string* serialized) {
+  message->mutable_f4()->mutable_f1()->mutable_f1()->mutable_f2()->mutable_f2()->mutable_f2()->mutable_f9()->mutable_f5()->mutable_f2()->mutable_f1()->mutable_f5()->mutable_f1()->mutable_f12()->mutable_f1()->Reserve(14);
+  message->mutable_f4()->mutable_f1()->mutable_f1()->mutable_f3()->Reserve(1);
+  message->mutable_f4()->mutable_f6()->mutable_f6()->Reserve(4);
+  message->mutable_f8()->Reserve(29);
+  return 0;
+}
+
 int M163_Set_F1(M163* message, M163* other_message, std::string* serialized) {
   message->set_f12(0.795);
   message->set_f1(M163::E1_CONST_3);
@@ -727,6 +749,12 @@ int M193_Serialize_F1(M193* message, M193* other_message, std::string* serialize
   return 0;
 }
 
+int M193_Reserve_F1(M193* message, M193* other_message, std::string* serialized) {
+  message->mutable_f11()->mutable_f2()->mutable_f4()->mutable_f3()->mutable_f2()->Reserve(1);
+  message->mutable_f11()->mutable_f2()->mutable_f6()->mutable_f1()->mutable_f3()->Reserve(1);
+  return 0;
+}
+
 int M193_Set_F1(M193* message, M193* other_message, std::string* serialized) {
   message->set_f7(true);
   M193::M196* v3 = message->mutable_f11();
@@ -875,6 +903,13 @@ int M1_Get_F1(M1* message, M1* other_message, std::string* serialized) {
 int M1_Serialize_F1(M1* message, M1* other_message, std::string* serialized) {
   message->SerializeToString(serialized);
   // SERIALIZEHOOK(benchmark, M1, message);
+  return 0;
+}
+
+int M1_Reserve_F1(M1* message, M1* other_message, std::string* serialized) {
+  message->mutable_f2()->mutable_f2()->Reserve(4);
+  message->mutable_f8()->mutable_f1()->mutable_f1()->mutable_f3()->mutable_f2()->mutable_f3()->mutable_f3()->mutable_f1()->mutable_f2()->mutable_f4()->mutable_f9()->Reserve(3);
+  message->mutable_f8()->mutable_f1()->mutable_f1()->mutable_f3()->mutable_f2()->mutable_f3()->mutable_f4()->Reserve(5);
   return 0;
 }
 
@@ -1074,6 +1109,14 @@ int M223_Get_F1(M223* message, M223* other_message, std::string* serialized) {
 int M223_Serialize_F1(M223* message, M223* other_message, std::string* serialized) {
   message->SerializeToString(serialized);
   // SERIALIZEHOOK(benchmark, M223, message);
+  return 0;
+}
+
+int M223_Reserve_F1(M223* message, M223* other_message, std::string* serialized) {
+  message->mutable_f12()->mutable_f2()->mutable_f3()->Reserve(22);
+  message->mutable_f12()->mutable_f2()->mutable_f4()->mutable_f1()->Reserve(4);
+  message->mutable_f12()->mutable_f2()->mutable_f4()->mutable_f2()->mutable_f5()->mutable_f1()->mutable_f5()->mutable_f3()->mutable_f3()->Reserve(54);
+  message->mutable_f3()->mutable_f1()->mutable_f1()->mutable_f1()->Reserve(1);
   return 0;
 }
 
@@ -1307,6 +1350,14 @@ int M252_Get_F1(M252* message, M252* other_message, std::string* serialized) {
 int M252_Serialize_F1(M252* message, M252* other_message, std::string* serialized) {
   message->SerializeToString(serialized);
   // SERIALIZEHOOK(benchmark, M252, message);
+  return 0;
+}
+
+int M252_Reserve_F1(M252* message, M252* other_message, std::string* serialized) {
+  message->mutable_f10()->mutable_f2()->mutable_f2()->mutable_f9()->mutable_f8()->mutable_f1()->mutable_f2()->mutable_f5()->mutable_f2()->mutable_f3()->mutable_f6()->mutable_f1()->Reserve(1);
+  message->mutable_f10()->mutable_f2()->mutable_f2()->mutable_f9()->mutable_f8()->mutable_f1()->mutable_f2()->mutable_f5()->mutable_f2()->mutable_f3()->mutable_f6()->mutable_f2()->mutable_f1()->Reserve(1);
+  message->mutable_f8()->mutable_f6()->Reserve(1);
+  message->mutable_f8()->mutable_f7()->mutable_f2()->Reserve(63);
   return 0;
 }
 
@@ -1546,6 +1597,18 @@ int M281_Serialize_F1(M281* message, M281* other_message, std::string* serialize
   return 0;
 }
 
+int M281_Reserve_F1(M281* message, M281* other_message, std::string* serialized) {
+  message->mutable_f1()->mutable_f6()->mutable_f3()->Reserve(1);
+  message->mutable_f10()->mutable_f1()->mutable_f3()->mutable_f2()->Reserve(4);
+  message->mutable_f10()->mutable_f1()->mutable_f3()->mutable_f4()->mutable_f4()->mutable_f1()->mutable_f2()->Reserve(1);
+  message->mutable_f10()->mutable_f1()->mutable_f3()->mutable_f4()->mutable_f4()->mutable_f2()->Reserve(1);
+  message->mutable_f10()->mutable_f1()->mutable_f3()->mutable_f4()->mutable_f6()->mutable_f1()->Reserve(4);
+  message->mutable_f10()->mutable_f1()->mutable_f3()->mutable_f4()->mutable_f9()->mutable_f1()->Reserve(3);
+  message->mutable_f10()->mutable_f1()->mutable_f3()->mutable_f4()->mutable_f9()->mutable_f3()->mutable_f3()->Reserve(3);
+  message->mutable_f6()->mutable_f9()->mutable_f6()->Reserve(2);
+  return 0;
+}
+
 int M281_Set_F1(M281* message, M281* other_message, std::string* serialized) {
   message->set_f11(0.034);
   message->set_f4(0x3e7edffU);
@@ -1726,6 +1789,15 @@ int M35_Get_F1(M35* message, M35* other_message, std::string* serialized) {
 int M35_Serialize_F1(M35* message, M35* other_message, std::string* serialized) {
   message->SerializeToString(serialized);
   // SERIALIZEHOOK(benchmark, M35, message);
+  return 0;
+}
+
+int M35_Reserve_F1(M35* message, M35* other_message, std::string* serialized) {
+  message->mutable_f13()->mutable_f1()->mutable_f1()->Reserve(10);
+  message->mutable_f2()->mutable_f7()->mutable_f2()->mutable_f2()->mutable_f3()->mutable_f1()->mutable_f7()->Reserve(5);
+  message->mutable_f2()->mutable_f7()->mutable_f2()->mutable_f2()->mutable_f3()->mutable_f3()->mutable_f2()->mutable_f10()->mutable_f2()->mutable_f2()->mutable_f2()->mutable_f3()->mutable_f11()->mutable_f5()->Reserve(1);
+  message->mutable_f2()->mutable_f7()->mutable_f2()->mutable_f2()->mutable_f3()->mutable_f3()->mutable_f2()->mutable_f10()->mutable_f2()->mutable_f2()->mutable_f2()->mutable_f3()->mutable_f11()->mutable_f6()->Reserve(1);
+  message->mutable_f2()->mutable_f7()->mutable_f2()->mutable_f2()->mutable_f3()->mutable_f3()->mutable_f2()->mutable_f7()->Reserve(4);
   return 0;
 }
 
@@ -1926,6 +1998,16 @@ int M68_Get_F1(M68* message, M68* other_message, std::string* serialized) {
 int M68_Serialize_F1(M68* message, M68* other_message, std::string* serialized) {
   message->SerializeToString(serialized);
   // SERIALIZEHOOK(benchmark, M68, message);
+  return 0;
+}
+
+int M68_Reserve_F1(M68* message, M68* other_message, std::string* serialized) {
+  message->mutable_f11()->mutable_f2()->mutable_f2()->mutable_f4()->Reserve(1);
+  message->mutable_f11()->mutable_f3()->mutable_f3()->mutable_f1()->mutable_f1()->mutable_f2()->mutable_f7()->Reserve(1);
+  message->mutable_f11()->mutable_f3()->mutable_f3()->mutable_f6()->mutable_f2()->mutable_f4()->Reserve(1);
+  message->mutable_f12()->mutable_f2()->mutable_f2()->mutable_f1()->Reserve(3);
+  message->mutable_f14()->Reserve(4);
+  message->mutable_f6()->mutable_f5()->Reserve(2);
   return 0;
 }
 
