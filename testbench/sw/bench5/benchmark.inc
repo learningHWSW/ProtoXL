@@ -36,6 +36,10 @@ int M12_Serialize_F1(M12* message, M12* other_message, std::string* serialized) 
   return 0;
 }
 
+int M12_Reserve_F1(M12* message, M12* other_message, std::string* serialized) {
+  return 0;
+}
+
 int M12_Set_F1(M12* message, M12* other_message, std::string* serialized) {
   message->set_f2("nOfqNGavsuwpu");
   message->set_f11(350);
@@ -107,6 +111,10 @@ int M1_Serialize_F1(M1* message, M1* other_message, std::string* serialized) {
   return 0;
 }
 
+int M1_Reserve_F1(M1* message, M1* other_message, std::string* serialized) {
+  return 0;
+}
+
 int M1_Set_F1(M1* message, M1* other_message, std::string* serialized) {
   message->set_f10(689);
   M1::M2* v18 = message->mutable_f3();
@@ -170,6 +178,11 @@ int M23_Get_F1(M23* message, M23* other_message, std::string* serialized) {
 int M23_Serialize_F1(M23* message, M23* other_message, std::string* serialized) {
   message->SerializeToString(serialized);
   // SERIALIZEHOOK(benchmark, M23, message);
+  return 0;
+}
+
+int M23_Reserve_F1(M23* message, M23* other_message, std::string* serialized) {
+  message->mutable_f2()->mutable_f4()->mutable_f1()->Reserve(10);
   return 0;
 }
 
@@ -251,6 +264,11 @@ int M34_Serialize_F1(M34* message, M34* other_message, std::string* serialized) 
   return 0;
 }
 
+int M34_Reserve_F1(M34* message, M34* other_message, std::string* serialized) {
+  message->mutable_f11()->mutable_f3()->mutable_f1()->mutable_f2()->mutable_f2()->mutable_f8()->Reserve(1);
+  return 0;
+}
+
 int M34_Set_F1(M34* message, M34* other_message, std::string* serialized) {
   message->set_f1(M34::E1_CONST_1);
   message->set_f8(0x2afd06422U);
@@ -323,6 +341,12 @@ int M43_Get_F1(M43* message, M43* other_message, std::string* serialized) {
 int M43_Serialize_F1(M43* message, M43* other_message, std::string* serialized) {
   message->SerializeToString(serialized);
   // SERIALIZEHOOK(benchmark, M43, message);
+  return 0;
+}
+
+int M43_Reserve_F1(M43* message, M43* other_message, std::string* serialized) {
+  message->mutable_f12()->mutable_f10()->mutable_f1()->mutable_f11()->Reserve(2);
+  message->mutable_f3()->mutable_f3()->mutable_f2()->Reserve(1);
   return 0;
 }
 
@@ -408,6 +432,13 @@ int M54_Serialize_F1(M54* message, M54* other_message, std::string* serialized) 
   return 0;
 }
 
+int M54_Reserve_F1(M54* message, M54* other_message, std::string* serialized) {
+  message->mutable_f1()->Reserve(1);
+  message->mutable_f6()->Reserve(1);
+  message->mutable_f7()->mutable_f2()->Reserve(4);
+  return 0;
+}
+
 int M54_Set_F1(M54* message, M54* other_message, std::string* serialized) {
   M54::M55* v14 = message->mutable_f2();
   M54::M55::M56* v12 = v14->mutable_f3();
@@ -466,6 +497,11 @@ int M64_Get_F1(M64* message, M64* other_message, std::string* serialized) {
 int M64_Serialize_F1(M64* message, M64* other_message, std::string* serialized) {
   message->SerializeToString(serialized);
   // SERIALIZEHOOK(benchmark, M64, message);
+  return 0;
+}
+
+int M64_Reserve_F1(M64* message, M64* other_message, std::string* serialized) {
+  message->mutable_f7()->mutable_f1()->mutable_f4()->mutable_f2()->mutable_f2()->Reserve(226);
   return 0;
 }
 
@@ -744,6 +780,11 @@ int M72_Serialize_F1(M72* message, M72* other_message, std::string* serialized) 
   return 0;
 }
 
+int M72_Reserve_F1(M72* message, M72* other_message, std::string* serialized) {
+  message->mutable_f1()->Reserve(1);
+  return 0;
+}
+
 int M72_Set_F1(M72* message, M72* other_message, std::string* serialized) {
   M72::M77* v3 = message->mutable_f4();
   v3->set_f1(M72::M77::E1_CONST_5);
@@ -798,6 +839,11 @@ int M82_Get_F1(M82* message, M82* other_message, std::string* serialized) {
 int M82_Serialize_F1(M82* message, M82* other_message, std::string* serialized) {
   message->SerializeToString(serialized);
   // SERIALIZEHOOK(benchmark, M82, message);
+  return 0;
+}
+
+int M82_Reserve_F1(M82* message, M82* other_message, std::string* serialized) {
+  message->mutable_f8()->mutable_f3()->Reserve(10);
   return 0;
 }
 
@@ -871,6 +917,10 @@ int M92_Get_F1(M92* message, M92* other_message, std::string* serialized) {
 int M92_Serialize_F1(M92* message, M92* other_message, std::string* serialized) {
   message->SerializeToString(serialized);
   // SERIALIZEHOOK(benchmark, M92, message);
+  return 0;
+}
+
+int M92_Reserve_F1(M92* message, M92* other_message, std::string* serialized) {
   return 0;
 }
 
