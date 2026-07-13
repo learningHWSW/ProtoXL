@@ -53,7 +53,7 @@ Navigate to the benchmark directory:
 
 .. code-block:: bash
 
-   cd testbench/hw/bench0
+   cd testbench/hw/custom_benchmark
 
 Open ``benchmark.proto``. You will see a schema like this:
 
@@ -78,7 +78,7 @@ Here, message ``M1`` contains a nested message ``M2`` (field 2). In standard Pro
 Step 2: Generate Layout Tables
 --------------------------------
 
-Run the Makefile in the ``bench0`` directory to trigger all Python generator scripts:
+Run the Makefile in the ``custom_benchmark`` directory to trigger all Python generator scripts:
 
 .. code-block:: bash
 
