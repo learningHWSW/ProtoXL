@@ -1000,20 +1000,20 @@ void serialize_single_iter(
 #pragma HLS INLINE off
 #pragma HLS DATAFLOW
 
-    hls::stream<FieldRec> rec_stream("rec_stream");
-#pragma HLS STREAM variable=rec_stream depth=2
+      hls::stream<FieldRec> rec_stream("rec_stream");
+#pragma HLS STREAM variable=rec_stream depth=REC_STREAM_DEPTH
     hls::stream<hls::vector<byte,16>> len_stream_read("len_stream_read");
-#pragma HLS STREAM variable=len_stream_read depth=2
+#pragma HLS STREAM variable=len_stream_read depth=REC_STREAM_DEPTH
 
     hls::stream<FieldRec> pass_stream("pass_stream");
-#pragma HLS STREAM variable=pass_stream depth=8
+#pragma HLS STREAM variable=pass_stream depth=PASS_STREAM_DEPTH
     hls::stream<EncodedField> enc_stream("enc_stream");
-#pragma HLS STREAM variable=enc_stream depth=8
+#pragma HLS STREAM variable=enc_stream depth=ENC_STREAM_DEPTH
     hls::stream<hls::vector<byte,16>> len_stream_enc("len_stream_enc"); 
-#pragma HLS STREAM variable=len_stream_enc depth=8
+#pragma HLS STREAM variable=len_stream_enc depth=ENC_STREAM_DEPTH
 
     hls::stream<sublen_type> len_streams[LEN_STREAM_COUNT];
-#pragma HLS STREAM variable=len_streams depth=512
+#pragma HLS STREAM variable=len_streams depth=LEN_STREAMS_DEPTH
 
     hls::stream<CompactMergedData> int_stream;
 #pragma HLS STREAM variable=int_stream depth=MAX_SUBBUF_SIZE
