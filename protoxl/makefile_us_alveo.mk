@@ -309,13 +309,13 @@ run:
 else
 ifeq ($(TARGET),$(filter $(TARGET),sw_emu hw_emu))
 run: all emconfig
-#	$(MAKE) -C ../testbench/sw/$(Benchmark) all
+	$(MAKE) -C ../testbench/sw/$(Benchmark) all
 	cp -rf $(EMCONFIG_DIR)/emconfig.json .
 	@mkdir -p reports/$(Benchmark)/$(TARGET)
 	@if [ -f "$(BUILD_DIR)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from $(BUILD_DIR)/protoxl.xclbin"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) $(BUILD_DIR)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "$(RS_XCLBIN)" ]; then 		echo "INFO: Using bitstream from $(RS_XCLBIN)"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) $(RS_XCLBIN) $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "pre-built-bitstream/$(TARGET)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from pre-built-bitstream/$(TARGET)/protoxl.xclbin"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) pre-built-bitstream/$(TARGET)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	else 		echo "WARNING: protoxl.xclbin not found in build or pre-built-bitstream/$(TARGET)."; 	fi
 else
 run: all
-#	$(MAKE) -C ../testbench/sw/$(Benchmark) all
+	$(MAKE) -C ../testbench/sw/$(Benchmark) all
 	@mkdir -p reports/$(Benchmark)/$(TARGET)
 	@if [ -f "$(BUILD_DIR)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from $(BUILD_DIR)/protoxl.xclbin"; 		$(EXECUTABLE) $(BUILD_DIR)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "$(RS_XCLBIN)" ]; then 		echo "INFO: Using bitstream from $(RS_XCLBIN)"; 		$(EXECUTABLE) $(RS_XCLBIN) $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "pre-built-bitstream/$(TARGET)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from pre-built-bitstream/$(TARGET)/protoxl.xclbin"; 		$(EXECUTABLE) pre-built-bitstream/$(TARGET)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	else 		echo "WARNING: protoxl.xclbin not found in build or pre-built-bitstream/$(TARGET)."; 	fi
 endif
