@@ -93,8 +93,8 @@ After a successful run, inspect the output in the console. You will see performa
 Analyzing the Steps
 -------------------
 
-1. **PIR Population**: This is the host-side step where OpenMP threads populated the flat PIR buffer. In this example, it took only **0.124 ms**.
-2. **FPGA Kernel Execution**: The FPGA read the PIR stream via AXI interfaces, parsed the headers in pipeline, computed length offsets using hardware stacks, and packed the serialized bytes. It processed the entire workload in **0.849 ms**.
+1. **PIR Population**: This is the host-side step where OpenMP threads populated the flat PIR buffer.
+2. **FPGA Kernel Execution**: The FPGA read the PIR stream via AXI interfaces, parsed the headers in pipeline, computed length offsets using hardware stacks, and packed the serialized bytes.
 3. **Verification**: The host validated the FPGA-generated output byte-by-byte against standard Protobuf libraries to confirm correctness.
 
 ----
