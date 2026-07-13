@@ -36,8 +36,8 @@ def ADVANCE_PTR(offset_str):
         {{
             c.ptr += {offset_str};
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {{
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }}
         }}"""
@@ -211,12 +211,7 @@ def gen_wrapper_class(msg_name, fields, known_messages, syntax):
                     f'            copy_with_flags(c, s.data(), len);',
                     f'            size_t align = ((len+15)/16)*16;',
                     f'            size_t pad = align - len;',
-                    f'            if (pad > 0) {{ c.ptr += pad; }}',
-                    f'            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {{',
-                    f'                size_t blk = (c.ptr - c.base_ptr) >> 14;',
-                    f'                publish_flag(c.flags_ptr, c.current_block_idx++, 1);',
-                    f'                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;',
-                    f'            }}',
+                    f'            if (pad > 0) {ADVANCE_PTR("pad")}',
                     f'        }}',
                     f'    }}'
                 ])

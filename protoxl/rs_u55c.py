@@ -42,10 +42,6 @@ rs.assign_port_to_region("ap_rst_n", "SLOT_X0Y0:SLOT_X0Y0")
 rs.assign_port_to_region("interrupt", "SLOT_X0Y0:SLOT_X0Y0")
 rs.assign_port_to_region(".*s_axi_control_.*", "SLOT_X0Y0:SLOT_X0Y0")
 
-rs.assign_port_to_region(".*m_axi_gmem_host.*", "SLOT_X0Y0:SLOT_X0Y0")
-rs.assign_port_to_region(".*m_axi_gmem_out.*", "SLOT_X0Y0:SLOT_X0Y0")
-rs.assign_port_to_region(".*m_axi_gmem_ext.*", "SLOT_X0Y0:SLOT_X0Y0")
-
 # Start the RapidStream optimization process:
 rs.run_dse(max_workers=2)
 

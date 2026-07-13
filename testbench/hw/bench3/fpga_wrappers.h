@@ -19,600 +19,6 @@
     #define FORCE_INLINE inline
 #endif
 
-class FPGA_Friendly_M18 {
-public:
-    static constexpr uint32_t header_for_f1 = 261U;
-    static constexpr uint32_t header_for_f2 = 561U;
-    static constexpr uint32_t header_for_f3 = 801U;
-    static constexpr uint32_t header_for_f4 = 1029U;
-    static constexpr uint32_t header_for_f5 = 1329U;
-    static constexpr uint32_t header_for_f6 = 1569U;
-    static constexpr uint32_t header_for_f7 = 1825U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-    uint64_t header_f3 = 0;
-    uint64_t header_f4 = 0;
-    uint64_t header_f5 = 0;
-    uint64_t header_f6 = 0;
-    uint64_t header_f7 = 0;
-
-    FPGA_Friendly_M18() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-        reserve_f3();
-        reserve_f4();
-        reserve_f5();
-        reserve_f6();
-        reserve_f7();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, const std::string& s) {
-        uint64_t h = header_f1;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, int64_t v) {
-        uint64_t h = header_f2;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f3() {
-        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
-        header_f3 = h;
-    }
-    inline void fill_f3(Cursor& c, int32_t v) {
-        uint64_t h = header_f3;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f4() {
-        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
-        header_f4 = h;
-    }
-    inline void fill_f4(Cursor& c, const std::string& s) {
-        uint64_t h = header_f4;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_f5() {
-        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
-        header_f5 = h;
-    }
-    inline void fill_f5(Cursor& c, int64_t v) {
-        uint64_t h = header_f5;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f6() {
-        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
-        header_f6 = h;
-    }
-    inline void fill_f6(Cursor& c, int32_t v) {
-        uint64_t h = header_f6;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f7() {
-        uint64_t h = 0; uint32_t id = header_for_f7; std::memcpy(&h, &id, 4);
-        header_f7 = h;
-    }
-    inline void fill_f7(Cursor& c, int32_t v) {
-        uint64_t h = header_f7;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M17 {
-public:
-    static constexpr uint32_t header_for_f1 = 261U;
-    static constexpr uint32_t header_start_f1 = 16777477U;
-    static constexpr uint32_t header_end_f1   = 33554693U;
-    static constexpr uint32_t header_for_f2 = 1057U;
-    static constexpr uint32_t header_packed_start_f2 = 83887137U;
-    static constexpr uint32_t header_end_f2   = 100664353U;
-    static constexpr uint32_t header_for_f3 = 1585U;
-    static constexpr uint32_t header_for_f4 = 1795U;
-    static constexpr uint32_t header_for_f5 = 2565U;
-    static constexpr uint32_t header_for_f6 = 2865U;
-    static constexpr uint32_t header_for_f7 = 3077U;
-    static constexpr uint32_t header_for_f8 = 3617U;
-    static constexpr uint32_t header_packed_start_f8 = 83889697U;
-    static constexpr uint32_t header_end_f8   = 100666913U;
-    static constexpr uint32_t header_for_f9 = 4145U;
-    static constexpr uint32_t header_for_f10 = 4357U;
-    static constexpr uint32_t header_for_f11 = 4641U;
-    static constexpr uint32_t header_for_f12 = 5125U;
-
-    FPGA_Friendly_M18 shadow_f1;
-    std::vector<uint64_t> header_f2;
-    uint64_t header_f3 = 0;
-    uint64_t header_f4 = 0;
-    uint64_t header_f5 = 0;
-    uint64_t header_f6 = 0;
-    uint64_t header_f7 = 0;
-    std::vector<uint64_t> header_f8;
-    uint64_t header_f9 = 0;
-    uint64_t header_f10 = 0;
-    uint64_t header_f11 = 0;
-    uint64_t header_f12 = 0;
-
-    FPGA_Friendly_M17() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f3();
-        reserve_f4();
-        reserve_f5();
-        reserve_f6();
-        reserve_f7();
-        reserve_f9();
-        reserve_f10();
-        reserve_f11();
-        reserve_f12();
-    }
-
-    void reserve_f1() { /* Handled automatically */ }
-    inline void fill_start_f1(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f1, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    inline void fill_end_f1(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f1, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f2(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_f2(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_f2; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_f2; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f3() {
-        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
-        header_f3 = h;
-    }
-    inline void fill_f3(Cursor& c, int64_t v) {
-        uint64_t h = header_f3;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f4() {
-        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
-        header_f4 = h;
-    }
-    inline void fill_f4(Cursor& c, double v) {
-        uint64_t h = header_f4;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f5() {
-        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
-        header_f5 = h;
-    }
-    inline void fill_f5(Cursor& c, const std::string& s) {
-        uint64_t h = header_f5;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_f6() {
-        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
-        header_f6 = h;
-    }
-    inline void fill_f6(Cursor& c, int64_t v) {
-        uint64_t h = header_f6;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f7() {
-        uint64_t h = 0; uint32_t id = header_for_f7; std::memcpy(&h, &id, 4);
-        header_f7 = h;
-    }
-    inline void fill_f7(Cursor& c, const std::string& s) {
-        uint64_t h = header_f7;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_f8(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_f8(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_f8; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_f8; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f9() {
-        uint64_t h = 0; uint32_t id = header_for_f9; std::memcpy(&h, &id, 4);
-        header_f9 = h;
-    }
-    inline void fill_f9(Cursor& c, int64_t v) {
-        uint64_t h = header_f9;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f10() {
-        uint64_t h = 0; uint32_t id = header_for_f10; std::memcpy(&h, &id, 4);
-        header_f10 = h;
-    }
-    inline void fill_f10(Cursor& c, const std::string& s) {
-        uint64_t h = header_f10;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_f11() {
-        uint64_t h = 0; uint32_t id = header_for_f11; std::memcpy(&h, &id, 4);
-        header_f11 = h;
-    }
-    inline void fill_f11(Cursor& c, int32_t v) {
-        uint64_t h = header_f11;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f12() {
-        uint64_t h = 0; uint32_t id = header_for_f12; std::memcpy(&h, &id, 4);
-        header_f12 = h;
-    }
-    inline void fill_f12(Cursor& c, const std::string& s) {
-        uint64_t h = header_f12;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
 class FPGA_Friendly_M8 {
 public:
     static constexpr uint32_t header_for_f1 = 305U;
@@ -638,10 +44,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -656,87 +62,180 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
 };
-class FPGA_Friendly_M15 {
+class FPGA_Friendly_M7 {
 public:
-    static constexpr uint32_t header_for_f1 = 529U;
-    static constexpr uint32_t header_packed_start_f1 = 83886609U;
-    static constexpr uint32_t header_end_f1   = 100663825U;
+    static constexpr uint32_t header_for_f1 = 261U;
+    static constexpr uint32_t header_for_f2 = 779U;
+    static constexpr uint32_t header_for_f3 = 1029U;
+    static constexpr uint32_t header_start_f3 = 16778245U;
+    static constexpr uint32_t header_end_f3   = 33555461U;
 
-    std::vector<uint64_t> header_f1;
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+    FPGA_Friendly_M8 shadow_f3;
 
-    FPGA_Friendly_M15() { reserve_static_fields(); }
+    FPGA_Friendly_M7() { reserve_static_fields(); }
     void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+        reserve_f3();
     }
 
-    void reserve_f1(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_f1(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_f1; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, const std::string& s) {
+        uint64_t h = header_f1;
+        size_t len = s.size();
         std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            uint64_t tmp_a = static_cast<uint64_t>(arr[i]);
-            uint64_t tmp_b = static_cast<uint64_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(uint64_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(uint64_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
         {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
         }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            uint64_t tmp_a = static_cast<uint64_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(uint64_t));
-            std::memcpy(c.ptr, &val_a, 8);
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, uint32_t v) {
+        uint64_t h = header_f2;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_f1; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
+    }
+    void reserve_f3() { /* Handled automatically */ }
+    inline void fill_start_f3(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f3, 4);
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    inline void fill_end_f3(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f3, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M10 {
+public:
+    static constexpr uint32_t header_for_f1 = 353U;
+    static constexpr uint32_t header_for_f2 = 545U;
+    static constexpr uint32_t header_for_f3 = 801U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+    uint64_t header_f3 = 0;
+
+    FPGA_Friendly_M10() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+        reserve_f3();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, bool v) {
+        uint64_t h = header_f1;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 1);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, int32_t v) {
+        uint64_t h = header_f2;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f3() {
+        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
+        header_f3 = h;
+    }
+    inline void fill_f3(Cursor& c, int32_t v) {
+        uint64_t h = header_f3;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -766,10 +265,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -784,61 +283,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M16 {
-public:
-    static constexpr uint32_t header_for_f1 = 1569U;
-    static constexpr uint32_t header_for_f2 = 1795U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-
-    FPGA_Friendly_M16() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, int32_t v) {
-        uint64_t h = header_f1;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, double v) {
-        uint64_t h = header_f2;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -868,10 +316,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -886,10 +334,61 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M20 {
+public:
+    static constexpr uint32_t header_for_f1 = 817U;
+    static constexpr uint32_t header_for_f2 = 1283U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+
+    FPGA_Friendly_M20() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int64_t v) {
+        uint64_t h = header_f1;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, uint64_t v) {
+        uint64_t h = header_f2;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -934,10 +433,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -953,22 +452,25 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
         if (len > 0) {
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
                 size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_f3() {
@@ -982,10 +484,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -1001,22 +503,25 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
         if (len > 0) {
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
                 size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_f5() {
@@ -1031,22 +536,25 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
         if (len > 0) {
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
                 size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_f6() {
@@ -1061,22 +569,25 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
         if (len > 0) {
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
                 size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_f7() {
@@ -1091,988 +602,25 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
         if (len > 0) {
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
                 size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
-    }
-};
-class FPGA_Friendly_M10 {
-public:
-    static constexpr uint32_t header_for_f1 = 353U;
-    static constexpr uint32_t header_for_f2 = 545U;
-    static constexpr uint32_t header_for_f3 = 801U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-    uint64_t header_f3 = 0;
-
-    FPGA_Friendly_M10() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-        reserve_f3();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, bool v) {
-        uint64_t h = header_f1;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 1);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, int32_t v) {
-        uint64_t h = header_f2;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f3() {
-        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
-        header_f3 = h;
-    }
-    inline void fill_f3(Cursor& c, int32_t v) {
-        uint64_t h = header_f3;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M9 {
-public:
-    static constexpr uint32_t header_for_f1 = 289U;
-    static constexpr uint32_t header_for_f2 = 773U;
-    static constexpr uint32_t header_for_f3 = 1057U;
-    static constexpr uint32_t header_packed_start_f3 = 83887137U;
-    static constexpr uint32_t header_end_f3   = 100664353U;
-    static constexpr uint32_t header_for_f4 = 1541U;
-    static constexpr uint32_t header_start_f4 = 16778757U;
-    static constexpr uint32_t header_end_f4   = 33555973U;
-    static constexpr uint32_t header_for_f5 = 2337U;
-    static constexpr uint32_t header_for_f6 = 2609U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-    std::vector<uint64_t> header_f3;
-    FPGA_Friendly_M10 shadow_f4;
-    uint64_t header_f5 = 0;
-    uint64_t header_f6 = 0;
-
-    FPGA_Friendly_M9() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-        reserve_f4();
-        reserve_f5();
-        reserve_f6();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, int32_t v) {
-        uint64_t h = header_f1;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, const std::string& s) {
-        uint64_t h = header_f2;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_f3(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_f3(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_f3; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_f3; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f4() { /* Handled automatically */ }
-    inline void fill_start_f4(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f4, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    inline void fill_end_f4(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f4, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f5() {
-        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
-        header_f5 = h;
-    }
-    inline void fill_f5(Cursor& c, int32_t v) {
-        uint64_t h = header_f5;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f6() {
-        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
-        header_f6 = h;
-    }
-    inline void fill_f6(Cursor& c, int64_t v) {
-        uint64_t h = header_f6;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M28 {
-public:
-    static constexpr uint32_t header_for_f1 = 515U;
-
-    uint64_t header_f1 = 0;
-
-    FPGA_Friendly_M28() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, uint64_t v) {
-        uint64_t h = header_f1;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M1 {
-public:
-    static constexpr uint32_t header_for_f1 = 1029U;
-    static constexpr uint32_t header_for_f2 = 1377U;
-    static constexpr uint32_t header_for_f3 = 1541U;
-    static constexpr uint32_t header_for_f4 = 1889U;
-    static constexpr uint32_t header_for_f5 = 2053U;
-    static constexpr uint32_t header_for_f6 = 2337U;
-    static constexpr uint32_t header_for_f7 = 2821U;
-    static constexpr uint32_t header_start_f7 = 16780037U;
-    static constexpr uint32_t header_end_f7   = 33557253U;
-    static constexpr uint32_t header_for_f8 = 3105U;
-    static constexpr uint32_t header_for_f9 = 3329U;
-    static constexpr uint32_t header_for_f10 = 4101U;
-    static constexpr uint32_t header_for_f11 = 4657U;
-    static constexpr uint32_t header_for_f12 = 5893U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-    uint64_t header_f3 = 0;
-    uint64_t header_f4 = 0;
-    uint64_t header_f5 = 0;
-    uint64_t header_f6 = 0;
-    FPGA_Friendly_M2 shadow_f7;
-    uint64_t header_f8 = 0;
-    uint64_t header_f9 = 0;
-    uint64_t header_f10 = 0;
-    uint64_t header_f11 = 0;
-    uint64_t header_f12 = 0;
-
-    FPGA_Friendly_M1() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-        reserve_f3();
-        reserve_f4();
-        reserve_f5();
-        reserve_f6();
-        reserve_f7();
-        reserve_f8();
-        reserve_f9();
-        reserve_f10();
-        reserve_f11();
-        reserve_f12();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, const std::string& s) {
-        uint64_t h = header_f1;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, bool v) {
-        uint64_t h = header_f2;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 1);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f3() {
-        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
-        header_f3 = h;
-    }
-    inline void fill_f3(Cursor& c, const std::string& s) {
-        uint64_t h = header_f3;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_f4() {
-        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
-        header_f4 = h;
-    }
-    inline void fill_f4(Cursor& c, bool v) {
-        uint64_t h = header_f4;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 1);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f5() {
-        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
-        header_f5 = h;
-    }
-    inline void fill_f5(Cursor& c, const std::string& s) {
-        uint64_t h = header_f5;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_f6() {
-        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
-        header_f6 = h;
-    }
-    inline void fill_f6(Cursor& c, int32_t v) {
-        uint64_t h = header_f6;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f7() { /* Handled automatically */ }
-    inline void fill_start_f7(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f7, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    inline void fill_end_f7(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f7, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f8() {
-        uint64_t h = 0; uint32_t id = header_for_f8; std::memcpy(&h, &id, 4);
-        header_f8 = h;
-    }
-    inline void fill_f8(Cursor& c, int32_t v) {
-        uint64_t h = header_f8;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f9() {
-        uint64_t h = 0; uint32_t id = header_for_f9; std::memcpy(&h, &id, 4);
-        header_f9 = h;
-    }
-    inline void fill_f9(Cursor& c, int32_t v) {
-        uint64_t h = header_f9;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f10() {
-        uint64_t h = 0; uint32_t id = header_for_f10; std::memcpy(&h, &id, 4);
-        header_f10 = h;
-    }
-    inline void fill_f10(Cursor& c, const std::string& s) {
-        uint64_t h = header_f10;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_f11() {
-        uint64_t h = 0; uint32_t id = header_for_f11; std::memcpy(&h, &id, 4);
-        header_f11 = h;
-    }
-    inline void fill_f11(Cursor& c, int64_t v) {
-        uint64_t h = header_f11;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f12() {
-        uint64_t h = 0; uint32_t id = header_for_f12; std::memcpy(&h, &id, 4);
-        header_f12 = h;
-    }
-    inline void fill_f12(Cursor& c, const std::string& s) {
-        uint64_t h = header_f12;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M14 {
-public:
-    static constexpr uint32_t header_for_f1 = 261U;
-    static constexpr uint32_t header_start_f1 = 16777477U;
-    static constexpr uint32_t header_end_f1   = 33554693U;
-    static constexpr uint32_t header_for_f2 = 545U;
-    static constexpr uint32_t header_packed_start_f2 = 83886625U;
-    static constexpr uint32_t header_end_f2   = 100663841U;
-    static constexpr uint32_t header_for_f3 = 1029U;
-    static constexpr uint32_t header_start_f3 = 16778245U;
-    static constexpr uint32_t header_end_f3   = 33555461U;
-    static constexpr uint32_t header_for_f4 = 1285U;
-    static constexpr uint32_t header_for_f5 = 1841U;
-
-    FPGA_Friendly_M15 shadow_f1;
-    std::vector<uint64_t> header_f2;
-    FPGA_Friendly_M16 shadow_f3;
-    uint64_t header_f4 = 0;
-    uint64_t header_f5 = 0;
-
-    FPGA_Friendly_M14() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f3();
-        reserve_f4();
-        reserve_f5();
-    }
-
-    void reserve_f1() { /* Handled automatically */ }
-    inline void fill_start_f1(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f1, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    inline void fill_end_f1(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f1, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f2(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_f2(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_f2; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_f2; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f3() { /* Handled automatically */ }
-    inline void fill_start_f3(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f3, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    inline void fill_end_f3(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f3, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f4() {
-        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
-        header_f4 = h;
-    }
-    inline void fill_f4(Cursor& c, const std::string& s) {
-        uint64_t h = header_f4;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_f5() {
-        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
-        header_f5 = h;
-    }
-    inline void fill_f5(Cursor& c, int64_t v) {
-        uint64_t h = header_f5;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M30 {
-public:
-    static constexpr uint32_t header_for_f1 = 1073U;
-
-    uint64_t header_f1 = 0;
-
-    FPGA_Friendly_M30() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, int64_t v) {
-        uint64_t h = header_f1;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M24 {
-public:
-    static constexpr uint32_t header_for_f1 = 259U;
-
-    uint64_t header_f1 = 0;
-
-    FPGA_Friendly_M24() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, uint64_t v) {
-        uint64_t h = header_f1;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M12 {
-public:
-    static constexpr uint32_t header_for_f1 = 289U;
-    static constexpr uint32_t header_for_f2 = 1377U;
-    static constexpr uint32_t header_for_f3 = 2305U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-    uint64_t header_f3 = 0;
-
-    FPGA_Friendly_M12() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-        reserve_f3();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, int32_t v) {
-        uint64_t h = header_f1;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, bool v) {
-        uint64_t h = header_f2;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 1);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f3() {
-        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
-        header_f3 = h;
-    }
-    inline void fill_f3(Cursor& c, int32_t v) {
-        uint64_t h = header_f3;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
         }
     }
 };
@@ -2101,10 +649,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -2119,77 +667,53 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
 };
-class FPGA_Friendly_M21 {
+class FPGA_Friendly_M28 {
 public:
-    static constexpr uint32_t header_for_f1 = 801U;
-    static constexpr uint32_t header_for_f2 = 1121U;
+    static constexpr uint32_t header_for_f1 = 515U;
 
     uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
 
-    FPGA_Friendly_M21() { reserve_static_fields(); }
+    FPGA_Friendly_M28() { reserve_static_fields(); }
     void reserve_static_fields() {
         reserve_f1();
-        reserve_f2();
     }
 
     void reserve_f1() {
         uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
         header_f1 = h;
     }
-    inline void fill_f1(Cursor& c, int32_t v) {
+    inline void fill_f1(Cursor& c, uint64_t v) {
         uint64_t h = header_f1;
         std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
+        std::memcpy(c.ptr + 8, &v, 8);
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, bool v) {
-        uint64_t h = header_f2;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 1);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
 };
-class FPGA_Friendly_M20 {
+class FPGA_Friendly_M30 {
 public:
-    static constexpr uint32_t header_for_f1 = 817U;
-    static constexpr uint32_t header_for_f2 = 1283U;
+    static constexpr uint32_t header_for_f1 = 1073U;
 
     uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
 
-    FPGA_Friendly_M20() { reserve_static_fields(); }
+    FPGA_Friendly_M30() { reserve_static_fields(); }
     void reserve_static_fields() {
         reserve_f1();
-        reserve_f2();
     }
 
     void reserve_f1() {
@@ -2203,1117 +727,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, uint64_t v) {
-        uint64_t h = header_f2;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M13 {
-public:
-    static constexpr uint32_t header_for_f1 = 529U;
-    static constexpr uint32_t header_for_f2 = 1553U;
-    static constexpr uint32_t header_for_f3 = 2053U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-    uint64_t header_f3 = 0;
-
-    FPGA_Friendly_M13() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-        reserve_f3();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, uint64_t v) {
-        uint64_t h = header_f1;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, uint64_t v) {
-        uint64_t h = header_f2;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f3() {
-        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
-        header_f3 = h;
-    }
-    inline void fill_f3(Cursor& c, const std::string& s) {
-        uint64_t h = header_f3;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
                 size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M11 {
-public:
-    static constexpr uint32_t header_for_f1 = 545U;
-    static constexpr uint32_t header_for_f2 = 771U;
-    static constexpr uint32_t header_for_f3 = 1029U;
-    static constexpr uint32_t header_for_f4 = 1285U;
-    static constexpr uint32_t header_for_f5 = 3329U;
-    static constexpr uint32_t header_for_f6 = 3589U;
-    static constexpr uint32_t header_for_f7 = 3841U;
-    static constexpr uint32_t header_for_f8 = 4129U;
-    static constexpr uint32_t header_for_f9 = 4897U;
-    static constexpr uint32_t header_for_f10 = 5125U;
-    static constexpr uint32_t header_start_f10 = 16782341U;
-    static constexpr uint32_t header_end_f10   = 33559557U;
-    static constexpr uint32_t header_for_f11 = 5393U;
-    static constexpr uint32_t header_for_f12 = 6149U;
-    static constexpr uint32_t header_start_f12 = 16783365U;
-    static constexpr uint32_t header_end_f12   = 33560581U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-    uint64_t header_f3 = 0;
-    uint64_t header_f4 = 0;
-    uint64_t header_f5 = 0;
-    uint64_t header_f6 = 0;
-    uint64_t header_f7 = 0;
-    uint64_t header_f8 = 0;
-    uint64_t header_f9 = 0;
-    FPGA_Friendly_M12 shadow_f10;
-    uint64_t header_f11 = 0;
-    FPGA_Friendly_M13 shadow_f12;
-
-    FPGA_Friendly_M11() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-        reserve_f3();
-        reserve_f4();
-        reserve_f5();
-        reserve_f6();
-        reserve_f7();
-        reserve_f8();
-        reserve_f9();
-        reserve_f10();
-        reserve_f11();
-        reserve_f12();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, int32_t v) {
-        uint64_t h = header_f1;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, uint64_t v) {
-        uint64_t h = header_f2;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f3() {
-        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
-        header_f3 = h;
-    }
-    inline void fill_f3(Cursor& c, const std::string& s) {
-        uint64_t h = header_f3;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_f4() {
-        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
-        header_f4 = h;
-    }
-    inline void fill_f4(Cursor& c, const std::string& s) {
-        uint64_t h = header_f4;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_f5() {
-        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
-        header_f5 = h;
-    }
-    inline void fill_f5(Cursor& c, int32_t v) {
-        uint64_t h = header_f5;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f6() {
-        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
-        header_f6 = h;
-    }
-    inline void fill_f6(Cursor& c, const std::string& s) {
-        uint64_t h = header_f6;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_f7() {
-        uint64_t h = 0; uint32_t id = header_for_f7; std::memcpy(&h, &id, 4);
-        header_f7 = h;
-    }
-    inline void fill_f7(Cursor& c, int32_t v) {
-        uint64_t h = header_f7;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f8() {
-        uint64_t h = 0; uint32_t id = header_for_f8; std::memcpy(&h, &id, 4);
-        header_f8 = h;
-    }
-    inline void fill_f8(Cursor& c, int32_t v) {
-        uint64_t h = header_f8;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f9() {
-        uint64_t h = 0; uint32_t id = header_for_f9; std::memcpy(&h, &id, 4);
-        header_f9 = h;
-    }
-    inline void fill_f9(Cursor& c, int32_t v) {
-        uint64_t h = header_f9;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f10() { /* Handled automatically */ }
-    inline void fill_start_f10(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f10, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    inline void fill_end_f10(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f10, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f11() {
-        uint64_t h = 0; uint32_t id = header_for_f11; std::memcpy(&h, &id, 4);
-        header_f11 = h;
-    }
-    inline void fill_f11(Cursor& c, uint64_t v) {
-        uint64_t h = header_f11;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f12() { /* Handled automatically */ }
-    inline void fill_start_f12(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f12, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    inline void fill_end_f12(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f12, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M23 {
-public:
-    static constexpr uint32_t header_for_f1 = 289U;
-    static constexpr uint32_t header_for_f2 = 865U;
-    static constexpr uint32_t header_for_f3 = 1297U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-    uint64_t header_f3 = 0;
-
-    FPGA_Friendly_M23() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-        reserve_f3();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, int32_t v) {
-        uint64_t h = header_f1;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, bool v) {
-        uint64_t h = header_f2;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 1);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f3() {
-        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
-        header_f3 = h;
-    }
-    inline void fill_f3(Cursor& c, uint64_t v) {
-        uint64_t h = header_f3;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M25 {
-public:
-    static constexpr uint32_t header_for_f1 = 289U;
-
-    uint64_t header_f1 = 0;
-
-    FPGA_Friendly_M25() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, int32_t v) {
-        uint64_t h = header_f1;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M6 {
-public:
-    static constexpr uint32_t header_for_f1 = 609U;
-    static constexpr uint32_t header_for_f2 = 865U;
-    static constexpr uint32_t header_for_f3 = 2609U;
-    static constexpr uint32_t header_for_f4 = 3105U;
-    static constexpr uint32_t header_for_f5 = 3345U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-    uint64_t header_f3 = 0;
-    uint64_t header_f4 = 0;
-    uint64_t header_f5 = 0;
-
-    FPGA_Friendly_M6() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-        reserve_f3();
-        reserve_f4();
-        reserve_f5();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, bool v) {
-        uint64_t h = header_f1;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 1);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, bool v) {
-        uint64_t h = header_f2;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 1);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f3() {
-        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
-        header_f3 = h;
-    }
-    inline void fill_f3(Cursor& c, int64_t v) {
-        uint64_t h = header_f3;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f4() {
-        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
-        header_f4 = h;
-    }
-    inline void fill_f4(Cursor& c, int32_t v) {
-        uint64_t h = header_f4;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f5() {
-        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
-        header_f5 = h;
-    }
-    inline void fill_f5(Cursor& c, uint64_t v) {
-        uint64_t h = header_f5;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M5 {
-public:
-    static constexpr uint32_t header_for_f1 = 1313U;
-    static constexpr uint32_t header_packed_start_f1 = 83887393U;
-    static constexpr uint32_t header_end_f1   = 100664609U;
-    static constexpr uint32_t header_for_f2 = 1569U;
-
-    std::vector<uint64_t> header_f1;
-    uint64_t header_f2 = 0;
-
-    FPGA_Friendly_M5() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f2();
-    }
-
-    void reserve_f1(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_f1(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_f1; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_f1; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, int32_t v) {
-        uint64_t h = header_f2;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M3 {
-public:
-    static constexpr uint32_t header_for_f1 = 515U;
-    static constexpr uint32_t header_for_f2 = 865U;
-    static constexpr uint32_t header_for_f3 = 1793U;
-    static constexpr uint32_t header_for_f4 = 2053U;
-    static constexpr uint32_t header_for_f5 = 2309U;
-    static constexpr uint32_t header_for_f6 = 2821U;
-    static constexpr uint32_t header_start_f6 = 16780037U;
-    static constexpr uint32_t header_end_f6   = 33557253U;
-    static constexpr uint32_t header_for_f7 = 3333U;
-    static constexpr uint32_t header_for_f8 = 3585U;
-    static constexpr uint32_t header_for_f9 = 4385U;
-    static constexpr uint32_t header_for_f10 = 4641U;
-    static constexpr uint32_t header_for_f11 = 5125U;
-    static constexpr uint32_t header_start_f11 = 16782341U;
-    static constexpr uint32_t header_end_f11   = 33559557U;
-    static constexpr uint32_t header_for_f12 = 5681U;
-    static constexpr uint32_t header_for_f13 = 7171U;
-    static constexpr uint32_t header_for_f14 = 7685U;
-    static constexpr uint32_t header_start_f14 = 16784901U;
-    static constexpr uint32_t header_end_f14   = 33562117U;
-
-    uint64_t header_f1 = 0;
-    uint64_t header_f2 = 0;
-    uint64_t header_f3 = 0;
-    uint64_t header_f4 = 0;
-    uint64_t header_f5 = 0;
-    FPGA_Friendly_M4 shadow_f6;
-    uint64_t header_f7 = 0;
-    uint64_t header_f8 = 0;
-    uint64_t header_f9 = 0;
-    uint64_t header_f10 = 0;
-    FPGA_Friendly_M5 shadow_f11;
-    uint64_t header_f12 = 0;
-    uint64_t header_f13 = 0;
-    FPGA_Friendly_M6 shadow_f14;
-
-    FPGA_Friendly_M3() { reserve_static_fields(); }
-    void reserve_static_fields() {
-        reserve_f1();
-        reserve_f2();
-        reserve_f3();
-        reserve_f4();
-        reserve_f5();
-        reserve_f6();
-        reserve_f7();
-        reserve_f8();
-        reserve_f9();
-        reserve_f10();
-        reserve_f11();
-        reserve_f12();
-        reserve_f13();
-        reserve_f14();
-    }
-
-    void reserve_f1() {
-        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
-        header_f1 = h;
-    }
-    inline void fill_f1(Cursor& c, uint64_t v) {
-        uint64_t h = header_f1;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f2() {
-        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
-        header_f2 = h;
-    }
-    inline void fill_f2(Cursor& c, bool v) {
-        uint64_t h = header_f2;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 1);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f3() {
-        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
-        header_f3 = h;
-    }
-    inline void fill_f3(Cursor& c, int32_t v) {
-        uint64_t h = header_f3;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f4() {
-        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
-        header_f4 = h;
-    }
-    inline void fill_f4(Cursor& c, const std::string& s) {
-        uint64_t h = header_f4;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_f5() {
-        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
-        header_f5 = h;
-    }
-    inline void fill_f5(Cursor& c, const std::string& s) {
-        uint64_t h = header_f5;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_f6() { /* Handled automatically */ }
-    inline void fill_start_f6(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f6, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    inline void fill_end_f6(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f6, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f7() {
-        uint64_t h = 0; uint32_t id = header_for_f7; std::memcpy(&h, &id, 4);
-        header_f7 = h;
-    }
-    inline void fill_f7(Cursor& c, const std::string& s) {
-        uint64_t h = header_f7;
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_f8() {
-        uint64_t h = 0; uint32_t id = header_for_f8; std::memcpy(&h, &id, 4);
-        header_f8 = h;
-    }
-    inline void fill_f8(Cursor& c, int32_t v) {
-        uint64_t h = header_f8;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f9() {
-        uint64_t h = 0; uint32_t id = header_for_f9; std::memcpy(&h, &id, 4);
-        header_f9 = h;
-    }
-    inline void fill_f9(Cursor& c, int32_t v) {
-        uint64_t h = header_f9;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f10() {
-        uint64_t h = 0; uint32_t id = header_for_f10; std::memcpy(&h, &id, 4);
-        header_f10 = h;
-    }
-    inline void fill_f10(Cursor& c, int32_t v) {
-        uint64_t h = header_f10;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f11() { /* Handled automatically */ }
-    inline void fill_start_f11(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f11, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    inline void fill_end_f11(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f11, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f12() {
-        uint64_t h = 0; uint32_t id = header_for_f12; std::memcpy(&h, &id, 4);
-        header_f12 = h;
-    }
-    inline void fill_f12(Cursor& c, int64_t v) {
-        uint64_t h = header_f12;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f13() {
-        uint64_t h = 0; uint32_t id = header_for_f13; std::memcpy(&h, &id, 4);
-        header_f13 = h;
-    }
-    inline void fill_f13(Cursor& c, uint64_t v) {
-        uint64_t h = header_f13;
-        std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 8);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    void reserve_f14() { /* Handled automatically */ }
-    inline void fill_start_f14(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f14, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
-    }
-    inline void fill_end_f14(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f14, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
             }
         }
     }
@@ -3388,10 +805,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3406,10 +823,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3424,10 +841,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3442,10 +859,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3456,10 +873,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3469,10 +886,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3488,22 +905,25 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
         if (len > 0) {
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
                 size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_f7() { /* Handled automatically */ }
@@ -3513,10 +933,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3526,10 +946,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3544,10 +964,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3558,10 +978,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3571,10 +991,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3589,10 +1009,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3607,10 +1027,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3625,10 +1045,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3639,10 +1059,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3652,10 +1072,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3671,10 +1091,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
         size_t i = 0;
@@ -3689,10 +1109,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
         }
@@ -3704,10 +1124,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
         }
@@ -3716,31 +1136,1227 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
 };
-class FPGA_Friendly_M7 {
+class FPGA_Friendly_M6 {
 public:
-    static constexpr uint32_t header_for_f1 = 261U;
-    static constexpr uint32_t header_for_f2 = 779U;
-    static constexpr uint32_t header_for_f3 = 1029U;
-    static constexpr uint32_t header_start_f3 = 16778245U;
-    static constexpr uint32_t header_end_f3   = 33555461U;
+    static constexpr uint32_t header_for_f1 = 609U;
+    static constexpr uint32_t header_for_f2 = 865U;
+    static constexpr uint32_t header_for_f3 = 2609U;
+    static constexpr uint32_t header_for_f4 = 3105U;
+    static constexpr uint32_t header_for_f5 = 3345U;
 
     uint64_t header_f1 = 0;
     uint64_t header_f2 = 0;
-    FPGA_Friendly_M8 shadow_f3;
+    uint64_t header_f3 = 0;
+    uint64_t header_f4 = 0;
+    uint64_t header_f5 = 0;
 
-    FPGA_Friendly_M7() { reserve_static_fields(); }
+    FPGA_Friendly_M6() { reserve_static_fields(); }
     void reserve_static_fields() {
         reserve_f1();
         reserve_f2();
         reserve_f3();
+        reserve_f4();
+        reserve_f5();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, bool v) {
+        uint64_t h = header_f1;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 1);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, bool v) {
+        uint64_t h = header_f2;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 1);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f3() {
+        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
+        header_f3 = h;
+    }
+    inline void fill_f3(Cursor& c, int64_t v) {
+        uint64_t h = header_f3;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f4() {
+        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
+        header_f4 = h;
+    }
+    inline void fill_f4(Cursor& c, int32_t v) {
+        uint64_t h = header_f4;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f5() {
+        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
+        header_f5 = h;
+    }
+    inline void fill_f5(Cursor& c, uint64_t v) {
+        uint64_t h = header_f5;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M5 {
+public:
+    static constexpr uint32_t header_for_f1 = 1313U;
+    static constexpr uint32_t header_packed_start_f1 = 83887393U;
+    static constexpr uint32_t header_end_f1   = 100664609U;
+    static constexpr uint32_t header_for_f2 = 1569U;
+
+    std::vector<uint64_t> header_f1;
+    uint64_t header_f2 = 0;
+
+    FPGA_Friendly_M5() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f2();
+    }
+
+    void reserve_f1(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_f1(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_f1; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_f1; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, int32_t v) {
+        uint64_t h = header_f2;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M9 {
+public:
+    static constexpr uint32_t header_for_f1 = 289U;
+    static constexpr uint32_t header_for_f2 = 773U;
+    static constexpr uint32_t header_for_f3 = 1057U;
+    static constexpr uint32_t header_packed_start_f3 = 83887137U;
+    static constexpr uint32_t header_end_f3   = 100664353U;
+    static constexpr uint32_t header_for_f4 = 1541U;
+    static constexpr uint32_t header_start_f4 = 16778757U;
+    static constexpr uint32_t header_end_f4   = 33555973U;
+    static constexpr uint32_t header_for_f5 = 2337U;
+    static constexpr uint32_t header_for_f6 = 2609U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+    std::vector<uint64_t> header_f3;
+    FPGA_Friendly_M10 shadow_f4;
+    uint64_t header_f5 = 0;
+    uint64_t header_f6 = 0;
+
+    FPGA_Friendly_M9() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+        reserve_f4();
+        reserve_f5();
+        reserve_f6();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int32_t v) {
+        uint64_t h = header_f1;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, const std::string& s) {
+        uint64_t h = header_f2;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_f3(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_f3(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_f3; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_f3; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f4() { /* Handled automatically */ }
+    inline void fill_start_f4(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f4, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    inline void fill_end_f4(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f4, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f5() {
+        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
+        header_f5 = h;
+    }
+    inline void fill_f5(Cursor& c, int32_t v) {
+        uint64_t h = header_f5;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f6() {
+        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
+        header_f6 = h;
+    }
+    inline void fill_f6(Cursor& c, int64_t v) {
+        uint64_t h = header_f6;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M13 {
+public:
+    static constexpr uint32_t header_for_f1 = 529U;
+    static constexpr uint32_t header_for_f2 = 1553U;
+    static constexpr uint32_t header_for_f3 = 2053U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+    uint64_t header_f3 = 0;
+
+    FPGA_Friendly_M13() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+        reserve_f3();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, uint64_t v) {
+        uint64_t h = header_f1;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, uint64_t v) {
+        uint64_t h = header_f2;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f3() {
+        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
+        header_f3 = h;
+    }
+    inline void fill_f3(Cursor& c, const std::string& s) {
+        uint64_t h = header_f3;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+};
+class FPGA_Friendly_M21 {
+public:
+    static constexpr uint32_t header_for_f1 = 801U;
+    static constexpr uint32_t header_for_f2 = 1121U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+
+    FPGA_Friendly_M21() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int32_t v) {
+        uint64_t h = header_f1;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, bool v) {
+        uint64_t h = header_f2;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 1);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M12 {
+public:
+    static constexpr uint32_t header_for_f1 = 289U;
+    static constexpr uint32_t header_for_f2 = 1377U;
+    static constexpr uint32_t header_for_f3 = 2305U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+    uint64_t header_f3 = 0;
+
+    FPGA_Friendly_M12() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+        reserve_f3();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int32_t v) {
+        uint64_t h = header_f1;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, bool v) {
+        uint64_t h = header_f2;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 1);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f3() {
+        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
+        header_f3 = h;
+    }
+    inline void fill_f3(Cursor& c, int32_t v) {
+        uint64_t h = header_f3;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M15 {
+public:
+    static constexpr uint32_t header_for_f1 = 529U;
+    static constexpr uint32_t header_packed_start_f1 = 83886609U;
+    static constexpr uint32_t header_end_f1   = 100663825U;
+
+    std::vector<uint64_t> header_f1;
+
+    FPGA_Friendly_M15() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_f1(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_f1(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_f1; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            uint64_t tmp_a = static_cast<uint64_t>(arr[i]);
+            uint64_t tmp_b = static_cast<uint64_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(uint64_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(uint64_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            uint64_t tmp_a = static_cast<uint64_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(uint64_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_f1; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M16 {
+public:
+    static constexpr uint32_t header_for_f1 = 1569U;
+    static constexpr uint32_t header_for_f2 = 1795U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+
+    FPGA_Friendly_M16() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int32_t v) {
+        uint64_t h = header_f1;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, double v) {
+        uint64_t h = header_f2;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M25 {
+public:
+    static constexpr uint32_t header_for_f1 = 289U;
+
+    uint64_t header_f1 = 0;
+
+    FPGA_Friendly_M25() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int32_t v) {
+        uint64_t h = header_f1;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M3 {
+public:
+    static constexpr uint32_t header_for_f1 = 515U;
+    static constexpr uint32_t header_for_f2 = 865U;
+    static constexpr uint32_t header_for_f3 = 1793U;
+    static constexpr uint32_t header_for_f4 = 2053U;
+    static constexpr uint32_t header_for_f5 = 2309U;
+    static constexpr uint32_t header_for_f6 = 2821U;
+    static constexpr uint32_t header_start_f6 = 16780037U;
+    static constexpr uint32_t header_end_f6   = 33557253U;
+    static constexpr uint32_t header_for_f7 = 3333U;
+    static constexpr uint32_t header_for_f8 = 3585U;
+    static constexpr uint32_t header_for_f9 = 4385U;
+    static constexpr uint32_t header_for_f10 = 4641U;
+    static constexpr uint32_t header_for_f11 = 5125U;
+    static constexpr uint32_t header_start_f11 = 16782341U;
+    static constexpr uint32_t header_end_f11   = 33559557U;
+    static constexpr uint32_t header_for_f12 = 5681U;
+    static constexpr uint32_t header_for_f13 = 7171U;
+    static constexpr uint32_t header_for_f14 = 7685U;
+    static constexpr uint32_t header_start_f14 = 16784901U;
+    static constexpr uint32_t header_end_f14   = 33562117U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+    uint64_t header_f3 = 0;
+    uint64_t header_f4 = 0;
+    uint64_t header_f5 = 0;
+    FPGA_Friendly_M4 shadow_f6;
+    uint64_t header_f7 = 0;
+    uint64_t header_f8 = 0;
+    uint64_t header_f9 = 0;
+    uint64_t header_f10 = 0;
+    FPGA_Friendly_M5 shadow_f11;
+    uint64_t header_f12 = 0;
+    uint64_t header_f13 = 0;
+    FPGA_Friendly_M6 shadow_f14;
+
+    FPGA_Friendly_M3() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+        reserve_f3();
+        reserve_f4();
+        reserve_f5();
+        reserve_f6();
+        reserve_f7();
+        reserve_f8();
+        reserve_f9();
+        reserve_f10();
+        reserve_f11();
+        reserve_f12();
+        reserve_f13();
+        reserve_f14();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, uint64_t v) {
+        uint64_t h = header_f1;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, bool v) {
+        uint64_t h = header_f2;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 1);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f3() {
+        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
+        header_f3 = h;
+    }
+    inline void fill_f3(Cursor& c, int32_t v) {
+        uint64_t h = header_f3;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f4() {
+        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
+        header_f4 = h;
+    }
+    inline void fill_f4(Cursor& c, const std::string& s) {
+        uint64_t h = header_f4;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_f5() {
+        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
+        header_f5 = h;
+    }
+    inline void fill_f5(Cursor& c, const std::string& s) {
+        uint64_t h = header_f5;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_f6() { /* Handled automatically */ }
+    inline void fill_start_f6(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f6, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    inline void fill_end_f6(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f6, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f7() {
+        uint64_t h = 0; uint32_t id = header_for_f7; std::memcpy(&h, &id, 4);
+        header_f7 = h;
+    }
+    inline void fill_f7(Cursor& c, const std::string& s) {
+        uint64_t h = header_f7;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_f8() {
+        uint64_t h = 0; uint32_t id = header_for_f8; std::memcpy(&h, &id, 4);
+        header_f8 = h;
+    }
+    inline void fill_f8(Cursor& c, int32_t v) {
+        uint64_t h = header_f8;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f9() {
+        uint64_t h = 0; uint32_t id = header_for_f9; std::memcpy(&h, &id, 4);
+        header_f9 = h;
+    }
+    inline void fill_f9(Cursor& c, int32_t v) {
+        uint64_t h = header_f9;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f10() {
+        uint64_t h = 0; uint32_t id = header_for_f10; std::memcpy(&h, &id, 4);
+        header_f10 = h;
+    }
+    inline void fill_f10(Cursor& c, int32_t v) {
+        uint64_t h = header_f10;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f11() { /* Handled automatically */ }
+    inline void fill_start_f11(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f11, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    inline void fill_end_f11(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f11, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f12() {
+        uint64_t h = 0; uint32_t id = header_for_f12; std::memcpy(&h, &id, 4);
+        header_f12 = h;
+    }
+    inline void fill_f12(Cursor& c, int64_t v) {
+        uint64_t h = header_f12;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f13() {
+        uint64_t h = 0; uint32_t id = header_for_f13; std::memcpy(&h, &id, 4);
+        header_f13 = h;
+    }
+    inline void fill_f13(Cursor& c, uint64_t v) {
+        uint64_t h = header_f13;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f14() { /* Handled automatically */ }
+    inline void fill_start_f14(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f14, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    inline void fill_end_f14(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f14, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M1 {
+public:
+    static constexpr uint32_t header_for_f1 = 1029U;
+    static constexpr uint32_t header_for_f2 = 1377U;
+    static constexpr uint32_t header_for_f3 = 1541U;
+    static constexpr uint32_t header_for_f4 = 1889U;
+    static constexpr uint32_t header_for_f5 = 2053U;
+    static constexpr uint32_t header_for_f6 = 2337U;
+    static constexpr uint32_t header_for_f7 = 2821U;
+    static constexpr uint32_t header_start_f7 = 16780037U;
+    static constexpr uint32_t header_end_f7   = 33557253U;
+    static constexpr uint32_t header_for_f8 = 3105U;
+    static constexpr uint32_t header_for_f9 = 3329U;
+    static constexpr uint32_t header_for_f10 = 4101U;
+    static constexpr uint32_t header_for_f11 = 4657U;
+    static constexpr uint32_t header_for_f12 = 5893U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+    uint64_t header_f3 = 0;
+    uint64_t header_f4 = 0;
+    uint64_t header_f5 = 0;
+    uint64_t header_f6 = 0;
+    FPGA_Friendly_M2 shadow_f7;
+    uint64_t header_f8 = 0;
+    uint64_t header_f9 = 0;
+    uint64_t header_f10 = 0;
+    uint64_t header_f11 = 0;
+    uint64_t header_f12 = 0;
+
+    FPGA_Friendly_M1() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+        reserve_f3();
+        reserve_f4();
+        reserve_f5();
+        reserve_f6();
+        reserve_f7();
+        reserve_f8();
+        reserve_f9();
+        reserve_f10();
+        reserve_f11();
+        reserve_f12();
     }
 
     void reserve_f1() {
@@ -3755,20 +2371,356 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
         if (len > 0) {
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
                 size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, bool v) {
+        uint64_t h = header_f2;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 1);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f3() {
+        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
+        header_f3 = h;
+    }
+    inline void fill_f3(Cursor& c, const std::string& s) {
+        uint64_t h = header_f3;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_f4() {
+        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
+        header_f4 = h;
+    }
+    inline void fill_f4(Cursor& c, bool v) {
+        uint64_t h = header_f4;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 1);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f5() {
+        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
+        header_f5 = h;
+    }
+    inline void fill_f5(Cursor& c, const std::string& s) {
+        uint64_t h = header_f5;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_f6() {
+        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
+        header_f6 = h;
+    }
+    inline void fill_f6(Cursor& c, int32_t v) {
+        uint64_t h = header_f6;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f7() { /* Handled automatically */ }
+    inline void fill_start_f7(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f7, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    inline void fill_end_f7(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f7, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f8() {
+        uint64_t h = 0; uint32_t id = header_for_f8; std::memcpy(&h, &id, 4);
+        header_f8 = h;
+    }
+    inline void fill_f8(Cursor& c, int32_t v) {
+        uint64_t h = header_f8;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f9() {
+        uint64_t h = 0; uint32_t id = header_for_f9; std::memcpy(&h, &id, 4);
+        header_f9 = h;
+    }
+    inline void fill_f9(Cursor& c, int32_t v) {
+        uint64_t h = header_f9;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f10() {
+        uint64_t h = 0; uint32_t id = header_for_f10; std::memcpy(&h, &id, 4);
+        header_f10 = h;
+    }
+    inline void fill_f10(Cursor& c, const std::string& s) {
+        uint64_t h = header_f10;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_f11() {
+        uint64_t h = 0; uint32_t id = header_for_f11; std::memcpy(&h, &id, 4);
+        header_f11 = h;
+    }
+    inline void fill_f11(Cursor& c, int64_t v) {
+        uint64_t h = header_f11;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f12() {
+        uint64_t h = 0; uint32_t id = header_for_f12; std::memcpy(&h, &id, 4);
+        header_f12 = h;
+    }
+    inline void fill_f12(Cursor& c, const std::string& s) {
+        uint64_t h = header_f12;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+};
+class FPGA_Friendly_M24 {
+public:
+    static constexpr uint32_t header_for_f1 = 259U;
+
+    uint64_t header_f1 = 0;
+
+    FPGA_Friendly_M24() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, uint64_t v) {
+        uint64_t h = header_f1;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M23 {
+public:
+    static constexpr uint32_t header_for_f1 = 289U;
+    static constexpr uint32_t header_for_f2 = 865U;
+    static constexpr uint32_t header_for_f3 = 1297U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+    uint64_t header_f3 = 0;
+
+    FPGA_Friendly_M23() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+        reserve_f3();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int32_t v) {
+        uint64_t h = header_f1;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -3777,44 +2729,35 @@ public:
         uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
         header_f2 = h;
     }
-    inline void fill_f2(Cursor& c, uint32_t v) {
+    inline void fill_f2(Cursor& c, bool v) {
         uint64_t h = header_f2;
         std::memcpy(c.ptr, &h, 8);
-        std::memcpy(c.ptr + 8, &v, 4);
+        std::memcpy(c.ptr + 8, &v, 1);
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
-    void reserve_f3() { /* Handled automatically */ }
-    inline void fill_start_f3(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_start_f3, 4);
-
-        {
-            c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
-            }
-        }
+    void reserve_f3() {
+        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
+        header_f3 = h;
     }
-    inline void fill_end_f3(Cursor& c) {
-        std::memset(c.ptr, 0, 16);
-        std::memcpy(c.ptr, &header_end_f3, 4);
+    inline void fill_f3(Cursor& c, uint64_t v) {
+        uint64_t h = header_f3;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3874,10 +2817,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3893,22 +2836,25 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
         if (len > 0) {
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
                 size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_f3() {
@@ -3922,10 +2868,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3936,10 +2882,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3949,10 +2895,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -3968,22 +2914,25 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
         if (len > 0) {
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
                 size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_f6() {
@@ -3997,10 +2946,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -4011,10 +2960,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -4024,10 +2973,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -4038,10 +2987,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -4051,10 +3000,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -4069,10 +3018,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -4087,10 +3036,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -4142,10 +3091,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -4156,10 +3105,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -4169,10 +3118,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -4187,10 +3136,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -4205,10 +3154,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -4223,10 +3172,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -4241,10 +3190,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -4260,22 +3209,25 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
         if (len > 0) {
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
                 size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_f8() { /* Handled automatically */ }
@@ -4285,10 +3237,10 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
@@ -4298,10 +3250,1148 @@ public:
 
         {
             c.ptr += 16;
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                c.current_block_idx = new_blk;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M11 {
+public:
+    static constexpr uint32_t header_for_f1 = 545U;
+    static constexpr uint32_t header_for_f2 = 771U;
+    static constexpr uint32_t header_for_f3 = 1029U;
+    static constexpr uint32_t header_for_f4 = 1285U;
+    static constexpr uint32_t header_for_f5 = 3329U;
+    static constexpr uint32_t header_for_f6 = 3589U;
+    static constexpr uint32_t header_for_f7 = 3841U;
+    static constexpr uint32_t header_for_f8 = 4129U;
+    static constexpr uint32_t header_for_f9 = 4897U;
+    static constexpr uint32_t header_for_f10 = 5125U;
+    static constexpr uint32_t header_start_f10 = 16782341U;
+    static constexpr uint32_t header_end_f10   = 33559557U;
+    static constexpr uint32_t header_for_f11 = 5393U;
+    static constexpr uint32_t header_for_f12 = 6149U;
+    static constexpr uint32_t header_start_f12 = 16783365U;
+    static constexpr uint32_t header_end_f12   = 33560581U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+    uint64_t header_f3 = 0;
+    uint64_t header_f4 = 0;
+    uint64_t header_f5 = 0;
+    uint64_t header_f6 = 0;
+    uint64_t header_f7 = 0;
+    uint64_t header_f8 = 0;
+    uint64_t header_f9 = 0;
+    FPGA_Friendly_M12 shadow_f10;
+    uint64_t header_f11 = 0;
+    FPGA_Friendly_M13 shadow_f12;
+
+    FPGA_Friendly_M11() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+        reserve_f3();
+        reserve_f4();
+        reserve_f5();
+        reserve_f6();
+        reserve_f7();
+        reserve_f8();
+        reserve_f9();
+        reserve_f10();
+        reserve_f11();
+        reserve_f12();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, int32_t v) {
+        uint64_t h = header_f1;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, uint64_t v) {
+        uint64_t h = header_f2;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f3() {
+        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
+        header_f3 = h;
+    }
+    inline void fill_f3(Cursor& c, const std::string& s) {
+        uint64_t h = header_f3;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_f4() {
+        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
+        header_f4 = h;
+    }
+    inline void fill_f4(Cursor& c, const std::string& s) {
+        uint64_t h = header_f4;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_f5() {
+        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
+        header_f5 = h;
+    }
+    inline void fill_f5(Cursor& c, int32_t v) {
+        uint64_t h = header_f5;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f6() {
+        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
+        header_f6 = h;
+    }
+    inline void fill_f6(Cursor& c, const std::string& s) {
+        uint64_t h = header_f6;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_f7() {
+        uint64_t h = 0; uint32_t id = header_for_f7; std::memcpy(&h, &id, 4);
+        header_f7 = h;
+    }
+    inline void fill_f7(Cursor& c, int32_t v) {
+        uint64_t h = header_f7;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f8() {
+        uint64_t h = 0; uint32_t id = header_for_f8; std::memcpy(&h, &id, 4);
+        header_f8 = h;
+    }
+    inline void fill_f8(Cursor& c, int32_t v) {
+        uint64_t h = header_f8;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f9() {
+        uint64_t h = 0; uint32_t id = header_for_f9; std::memcpy(&h, &id, 4);
+        header_f9 = h;
+    }
+    inline void fill_f9(Cursor& c, int32_t v) {
+        uint64_t h = header_f9;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f10() { /* Handled automatically */ }
+    inline void fill_start_f10(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f10, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    inline void fill_end_f10(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f10, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f11() {
+        uint64_t h = 0; uint32_t id = header_for_f11; std::memcpy(&h, &id, 4);
+        header_f11 = h;
+    }
+    inline void fill_f11(Cursor& c, uint64_t v) {
+        uint64_t h = header_f11;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f12() { /* Handled automatically */ }
+    inline void fill_start_f12(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f12, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    inline void fill_end_f12(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f12, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M18 {
+public:
+    static constexpr uint32_t header_for_f1 = 261U;
+    static constexpr uint32_t header_for_f2 = 561U;
+    static constexpr uint32_t header_for_f3 = 801U;
+    static constexpr uint32_t header_for_f4 = 1029U;
+    static constexpr uint32_t header_for_f5 = 1329U;
+    static constexpr uint32_t header_for_f6 = 1569U;
+    static constexpr uint32_t header_for_f7 = 1825U;
+
+    uint64_t header_f1 = 0;
+    uint64_t header_f2 = 0;
+    uint64_t header_f3 = 0;
+    uint64_t header_f4 = 0;
+    uint64_t header_f5 = 0;
+    uint64_t header_f6 = 0;
+    uint64_t header_f7 = 0;
+
+    FPGA_Friendly_M18() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f2();
+        reserve_f3();
+        reserve_f4();
+        reserve_f5();
+        reserve_f6();
+        reserve_f7();
+    }
+
+    void reserve_f1() {
+        uint64_t h = 0; uint32_t id = header_for_f1; std::memcpy(&h, &id, 4);
+        header_f1 = h;
+    }
+    inline void fill_f1(Cursor& c, const std::string& s) {
+        uint64_t h = header_f1;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_f2() {
+        uint64_t h = 0; uint32_t id = header_for_f2; std::memcpy(&h, &id, 4);
+        header_f2 = h;
+    }
+    inline void fill_f2(Cursor& c, int64_t v) {
+        uint64_t h = header_f2;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f3() {
+        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
+        header_f3 = h;
+    }
+    inline void fill_f3(Cursor& c, int32_t v) {
+        uint64_t h = header_f3;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f4() {
+        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
+        header_f4 = h;
+    }
+    inline void fill_f4(Cursor& c, const std::string& s) {
+        uint64_t h = header_f4;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_f5() {
+        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
+        header_f5 = h;
+    }
+    inline void fill_f5(Cursor& c, int64_t v) {
+        uint64_t h = header_f5;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f6() {
+        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
+        header_f6 = h;
+    }
+    inline void fill_f6(Cursor& c, int32_t v) {
+        uint64_t h = header_f6;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f7() {
+        uint64_t h = 0; uint32_t id = header_for_f7; std::memcpy(&h, &id, 4);
+        header_f7 = h;
+    }
+    inline void fill_f7(Cursor& c, int32_t v) {
+        uint64_t h = header_f7;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M17 {
+public:
+    static constexpr uint32_t header_for_f1 = 261U;
+    static constexpr uint32_t header_start_f1 = 16777477U;
+    static constexpr uint32_t header_end_f1   = 33554693U;
+    static constexpr uint32_t header_for_f2 = 1057U;
+    static constexpr uint32_t header_packed_start_f2 = 83887137U;
+    static constexpr uint32_t header_end_f2   = 100664353U;
+    static constexpr uint32_t header_for_f3 = 1585U;
+    static constexpr uint32_t header_for_f4 = 1795U;
+    static constexpr uint32_t header_for_f5 = 2565U;
+    static constexpr uint32_t header_for_f6 = 2865U;
+    static constexpr uint32_t header_for_f7 = 3077U;
+    static constexpr uint32_t header_for_f8 = 3617U;
+    static constexpr uint32_t header_packed_start_f8 = 83889697U;
+    static constexpr uint32_t header_end_f8   = 100666913U;
+    static constexpr uint32_t header_for_f9 = 4145U;
+    static constexpr uint32_t header_for_f10 = 4357U;
+    static constexpr uint32_t header_for_f11 = 4641U;
+    static constexpr uint32_t header_for_f12 = 5125U;
+
+    FPGA_Friendly_M18 shadow_f1;
+    std::vector<uint64_t> header_f2;
+    uint64_t header_f3 = 0;
+    uint64_t header_f4 = 0;
+    uint64_t header_f5 = 0;
+    uint64_t header_f6 = 0;
+    uint64_t header_f7 = 0;
+    std::vector<uint64_t> header_f8;
+    uint64_t header_f9 = 0;
+    uint64_t header_f10 = 0;
+    uint64_t header_f11 = 0;
+    uint64_t header_f12 = 0;
+
+    FPGA_Friendly_M17() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f3();
+        reserve_f4();
+        reserve_f5();
+        reserve_f6();
+        reserve_f7();
+        reserve_f9();
+        reserve_f10();
+        reserve_f11();
+        reserve_f12();
+    }
+
+    void reserve_f1() { /* Handled automatically */ }
+    inline void fill_start_f1(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f1, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    inline void fill_end_f1(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f1, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f2(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_f2(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_f2; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_f2; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f3() {
+        uint64_t h = 0; uint32_t id = header_for_f3; std::memcpy(&h, &id, 4);
+        header_f3 = h;
+    }
+    inline void fill_f3(Cursor& c, int64_t v) {
+        uint64_t h = header_f3;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f4() {
+        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
+        header_f4 = h;
+    }
+    inline void fill_f4(Cursor& c, double v) {
+        uint64_t h = header_f4;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f5() {
+        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
+        header_f5 = h;
+    }
+    inline void fill_f5(Cursor& c, const std::string& s) {
+        uint64_t h = header_f5;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_f6() {
+        uint64_t h = 0; uint32_t id = header_for_f6; std::memcpy(&h, &id, 4);
+        header_f6 = h;
+    }
+    inline void fill_f6(Cursor& c, int64_t v) {
+        uint64_t h = header_f6;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f7() {
+        uint64_t h = 0; uint32_t id = header_for_f7; std::memcpy(&h, &id, 4);
+        header_f7 = h;
+    }
+    inline void fill_f7(Cursor& c, const std::string& s) {
+        uint64_t h = header_f7;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_f8(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_f8(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_f8; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_f8; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f9() {
+        uint64_t h = 0; uint32_t id = header_for_f9; std::memcpy(&h, &id, 4);
+        header_f9 = h;
+    }
+    inline void fill_f9(Cursor& c, int64_t v) {
+        uint64_t h = header_f9;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f10() {
+        uint64_t h = 0; uint32_t id = header_for_f10; std::memcpy(&h, &id, 4);
+        header_f10 = h;
+    }
+    inline void fill_f10(Cursor& c, const std::string& s) {
+        uint64_t h = header_f10;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_f11() {
+        uint64_t h = 0; uint32_t id = header_for_f11; std::memcpy(&h, &id, 4);
+        header_f11 = h;
+    }
+    inline void fill_f11(Cursor& c, int32_t v) {
+        uint64_t h = header_f11;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f12() {
+        uint64_t h = 0; uint32_t id = header_for_f12; std::memcpy(&h, &id, 4);
+        header_f12 = h;
+    }
+    inline void fill_f12(Cursor& c, const std::string& s) {
+        uint64_t h = header_f12;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+};
+class FPGA_Friendly_M14 {
+public:
+    static constexpr uint32_t header_for_f1 = 261U;
+    static constexpr uint32_t header_start_f1 = 16777477U;
+    static constexpr uint32_t header_end_f1   = 33554693U;
+    static constexpr uint32_t header_for_f2 = 545U;
+    static constexpr uint32_t header_packed_start_f2 = 83886625U;
+    static constexpr uint32_t header_end_f2   = 100663841U;
+    static constexpr uint32_t header_for_f3 = 1029U;
+    static constexpr uint32_t header_start_f3 = 16778245U;
+    static constexpr uint32_t header_end_f3   = 33555461U;
+    static constexpr uint32_t header_for_f4 = 1285U;
+    static constexpr uint32_t header_for_f5 = 1841U;
+
+    FPGA_Friendly_M15 shadow_f1;
+    std::vector<uint64_t> header_f2;
+    FPGA_Friendly_M16 shadow_f3;
+    uint64_t header_f4 = 0;
+    uint64_t header_f5 = 0;
+
+    FPGA_Friendly_M14() { reserve_static_fields(); }
+    void reserve_static_fields() {
+        reserve_f1();
+        reserve_f3();
+        reserve_f4();
+        reserve_f5();
+    }
+
+    void reserve_f1() { /* Handled automatically */ }
+    inline void fill_start_f1(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f1, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    inline void fill_end_f1(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f1, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f2(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_f2(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_f2; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_f2; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f3() { /* Handled automatically */ }
+    inline void fill_start_f3(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_start_f3, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    inline void fill_end_f3(Cursor& c) {
+        std::memset(c.ptr, 0, 16);
+        std::memcpy(c.ptr, &header_end_f3, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+    void reserve_f4() {
+        uint64_t h = 0; uint32_t id = header_for_f4; std::memcpy(&h, &id, 4);
+        header_f4 = h;
+    }
+    inline void fill_f4(Cursor& c, const std::string& s) {
+        uint64_t h = header_f4;
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_f5() {
+        uint64_t h = 0; uint32_t id = header_for_f5; std::memcpy(&h, &id, 4);
+        header_f5 = h;
+    }
+    inline void fill_f5(Cursor& c, int64_t v) {
+        uint64_t h = header_f5;
+        std::memcpy(c.ptr, &h, 8);
+        std::memcpy(c.ptr + 8, &v, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> 14;
+                c.base_ptr[blk * BLOCK_SIZE + FLAG_OFFSET] = 1;
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }

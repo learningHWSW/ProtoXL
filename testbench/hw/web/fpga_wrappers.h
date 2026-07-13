@@ -19,1044 +19,6 @@
     #define FORCE_INLINE inline
 #endif
 
-class FPGA_Friendly_M27 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M27() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M15 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M15() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M23 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M23() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M18 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M18() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M17 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M17() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M31 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M31() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
 class FPGA_Friendly_M3 {
 public:
     static constexpr uint32_t header_for_ip = 261U;
@@ -1088,8 +50,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -1097,12 +59,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_time(size_t count) {
@@ -1118,8 +83,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -1127,12 +92,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_url(size_t count) {
@@ -1148,8 +116,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -1157,12 +125,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_response_status(size_t count) { /* Packed by default */ }
@@ -1178,8 +149,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -1196,8 +167,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -1211,8 +182,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -1223,527 +194,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M6 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M6() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M25 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M25() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M30 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M30() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -1780,8 +232,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -1789,12 +241,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_time(size_t count) {
@@ -1810,8 +265,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -1819,12 +274,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_url(size_t count) {
@@ -1840,8 +298,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -1849,12 +307,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_response_status(size_t count) { /* Packed by default */ }
@@ -1870,8 +331,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -1888,8 +349,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -1903,8 +364,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -1915,2603 +376,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M10 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M10() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M12 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M12() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M26 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M26() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M7 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M7() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M22 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M22() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M19 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M19() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M21 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M21() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M14 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M14() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M11 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M11() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M4 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M4() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M8 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M8() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M5 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M5() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M9 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M9() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M16 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M16() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M24 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M24() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -4548,8 +414,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -4557,12 +423,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_time(size_t count) {
@@ -4578,8 +447,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -4587,12 +456,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_url(size_t count) {
@@ -4608,8 +480,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -4617,12 +489,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_response_status(size_t count) { /* Packed by default */ }
@@ -4638,8 +513,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -4656,8 +531,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -4671,8 +546,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -4683,181 +558,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-};
-class FPGA_Friendly_M13 {
-public:
-    static constexpr uint32_t header_for_ip = 261U;
-    static constexpr uint32_t header_for_time = 517U;
-    static constexpr uint32_t header_for_url = 773U;
-    static constexpr uint32_t header_for_response_status = 1057U;
-    static constexpr uint32_t header_packed_start_response_status = 83887137U;
-    static constexpr uint32_t header_end_response_status   = 100664353U;
-
-    std::vector<uint64_t> header_ip;
-    std::vector<uint64_t> header_time;
-    std::vector<uint64_t> header_url;
-    std::vector<uint64_t> header_response_status;
-
-    FPGA_Friendly_M13() { reserve_static_fields(); }
-    void reserve_static_fields() {
-    }
-
-    void reserve_ip(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
-        header_ip.assign(count, h);
-    }
-    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_ip[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_time(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
-        header_time.assign(count, h);
-    }
-    inline void fill_time(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_time[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_url(size_t count) {
-        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
-        header_url.assign(count, h);
-    }
-    inline void fill_url(Cursor& c, const std::string& s, int idx) {
-        uint64_t h = header_url[idx];
-        size_t len = s.size();
-        std::memcpy(c.ptr, &h, 8);
-        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        if (len > 0) {
-            copy_with_flags(c, s.data(), len);
-            size_t align = ((len+15)/16)*16;
-            size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-    }
-    void reserve_response_status(size_t count) { /* Packed by default */ }
-    template <typename T>
-    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
-        if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
-        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
-        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
-        std::memcpy(c.ptr, &h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        size_t i = 0;
-        for (; i + 1 < arr.size(); i += 2) {
-            uint64_t val_a = 0; uint64_t val_b = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-            std::memcpy(c.ptr + 8, &val_b, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        if (i < arr.size()) { 
-            uint64_t val_a = 0;
-            int32_t tmp_a = static_cast<int32_t>(arr[i]);
-            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
-            std::memcpy(c.ptr, &val_a, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
-                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
-            }
-        }
-        }
-        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
-        std::memcpy(c.ptr, &end_h, 8);
-
-        {
-            c.ptr += 16;
-            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -4894,8 +596,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -4903,12 +605,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_time(size_t count) {
@@ -4924,8 +629,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -4933,12 +638,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_url(size_t count) {
@@ -4954,8 +662,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -4963,12 +671,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_response_status(size_t count) { /* Packed by default */ }
@@ -4984,8 +695,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5002,8 +713,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5017,8 +728,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5029,8 +740,372 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M27 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M27() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M9 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M9() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5067,8 +1142,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5076,12 +1151,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_time(size_t count) {
@@ -5097,8 +1175,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5106,12 +1184,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_url(size_t count) {
@@ -5127,8 +1208,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5136,12 +1217,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_response_status(size_t count) { /* Packed by default */ }
@@ -5157,8 +1241,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5175,8 +1259,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5190,8 +1274,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5202,14 +1286,14 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
     }
 };
-class FPGA_Friendly_M2 {
+class FPGA_Friendly_M24 {
 public:
     static constexpr uint32_t header_for_ip = 261U;
     static constexpr uint32_t header_for_time = 517U;
@@ -5223,7 +1307,7 @@ public:
     std::vector<uint64_t> header_url;
     std::vector<uint64_t> header_response_status;
 
-    FPGA_Friendly_M2() { reserve_static_fields(); }
+    FPGA_Friendly_M24() { reserve_static_fields(); }
     void reserve_static_fields() {
     }
 
@@ -5240,8 +1324,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5249,12 +1333,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_time(size_t count) {
@@ -5270,8 +1357,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5279,12 +1366,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_url(size_t count) {
@@ -5300,8 +1390,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5309,12 +1399,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_response_status(size_t count) { /* Packed by default */ }
@@ -5330,8 +1423,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5348,8 +1441,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5363,8 +1456,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5375,8 +1468,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5413,8 +1506,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5422,12 +1515,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_time(size_t count) {
@@ -5443,8 +1539,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5452,12 +1548,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_url(size_t count) {
@@ -5473,8 +1572,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5482,12 +1581,15 @@ public:
             copy_with_flags(c, s.data(), len);
             size_t align = ((len+15)/16)*16;
             size_t pad = align - len;
-            if (pad > 0) { c.ptr += pad; }
+            if (pad > 0) 
+        {
+            c.ptr += pad;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
+        }
         }
     }
     void reserve_response_status(size_t count) { /* Packed by default */ }
@@ -5503,8 +1605,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5521,8 +1623,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5536,8 +1638,8 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }
@@ -5548,8 +1650,4194 @@ public:
         {
             c.ptr += 16;
             if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
-                size_t blk = (c.ptr - c.base_ptr) >> 14;
-                publish_flag(c.flags_ptr, c.current_block_idx++, 1);
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M19 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M19() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M22 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M22() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M31 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M31() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M10 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M10() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M14 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M14() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M2 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M2() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M25 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M25() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M4 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M4() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M8 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M8() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M21 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M21() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M23 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M23() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M18 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M18() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M15 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M15() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M12 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M12() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M17 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M17() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M26 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M26() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M7 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M7() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M5 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M5() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M11 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M11() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M16 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M16() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M13 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M13() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M6 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M6() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+    }
+};
+class FPGA_Friendly_M30 {
+public:
+    static constexpr uint32_t header_for_ip = 261U;
+    static constexpr uint32_t header_for_time = 517U;
+    static constexpr uint32_t header_for_url = 773U;
+    static constexpr uint32_t header_for_response_status = 1057U;
+    static constexpr uint32_t header_packed_start_response_status = 83887137U;
+    static constexpr uint32_t header_end_response_status   = 100664353U;
+
+    std::vector<uint64_t> header_ip;
+    std::vector<uint64_t> header_time;
+    std::vector<uint64_t> header_url;
+    std::vector<uint64_t> header_response_status;
+
+    FPGA_Friendly_M30() { reserve_static_fields(); }
+    void reserve_static_fields() {
+    }
+
+    void reserve_ip(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_ip; std::memcpy(&h, &id, 4);
+        header_ip.assign(count, h);
+    }
+    inline void fill_ip(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_ip[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_time(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_time; std::memcpy(&h, &id, 4);
+        header_time.assign(count, h);
+    }
+    inline void fill_time(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_time[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_url(size_t count) {
+        uint64_t h = 0; uint32_t id = header_for_url; std::memcpy(&h, &id, 4);
+        header_url.assign(count, h);
+    }
+    inline void fill_url(Cursor& c, const std::string& s, int idx) {
+        uint64_t h = header_url[idx];
+        size_t len = s.size();
+        std::memcpy(c.ptr, &h, 8);
+        uint32_t l32=(uint32_t)len; std::memcpy(c.ptr+4, &l32, 4);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        if (len > 0) {
+            copy_with_flags(c, s.data(), len);
+            size_t align = ((len+15)/16)*16;
+            size_t pad = align - len;
+            if (pad > 0) 
+        {
+            c.ptr += pad;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+    }
+    void reserve_response_status(size_t count) { /* Packed by default */ }
+    template <typename T>
+    inline void fill_packed_response_status(Cursor& c, const std::vector<T>& arr) {
+        if (arr.empty()) return;
+        // Pack data chunks into 16B aligned blocks.
+        // Critical for combining multiple messages into a single PCIe transfer.
+        uint64_t h = 0; uint32_t id = header_packed_start_response_status; std::memcpy(&h, &id, 4);
+        uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
+        std::memcpy(c.ptr, &h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        size_t i = 0;
+        for (; i + 1 < arr.size(); i += 2) {
+            uint64_t val_a = 0; uint64_t val_b = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            int32_t tmp_b = static_cast<int32_t>(arr[i+1]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(&val_b, &tmp_b, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+            std::memcpy(c.ptr + 8, &val_b, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        if (i < arr.size()) { 
+            uint64_t val_a = 0;
+            int32_t tmp_a = static_cast<int32_t>(arr[i]);
+            std::memcpy(&val_a, &tmp_a, sizeof(int32_t));
+            std::memcpy(c.ptr, &val_a, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
+            }
+        }
+        }
+        uint64_t end_h = 0; uint32_t end_id = header_end_response_status; std::memcpy(&end_h, &end_id, 4);
+        std::memcpy(c.ptr, &end_h, 8);
+
+        {
+            c.ptr += 16;
+            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
                 c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
             }
         }

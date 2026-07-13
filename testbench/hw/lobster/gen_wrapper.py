@@ -211,12 +211,7 @@ def gen_wrapper_class(msg_name, fields, known_messages, syntax):
                     f'            copy_with_flags(c, s.data(), len);',
                     f'            size_t align = ((len+15)/16)*16;',
                     f'            size_t pad = align - len;',
-                    f'            if (pad > 0) {{ c.ptr += pad; }}',
-                    f'            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {{',
-                    f'                size_t blk = (c.ptr - c.base_ptr) >> 14;',
-                    f'                publish_flag(c.flags_ptr, c.current_block_idx++, 1);',
-                    f'                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;',
-                    f'            }}',
+                    f'            if (pad > 0) {ADVANCE_PTR("pad")}',
                     f'        }}',
                     f'    }}'
                 ])

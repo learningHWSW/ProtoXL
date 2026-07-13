@@ -3,7 +3,7 @@
 
 #include <ap_int.h>
 
-const int NUM_PES = 8;
+const int NUM_PES = 16;
 
 /* 
  * AXI4 Write Burst Length for the global memory interface. 

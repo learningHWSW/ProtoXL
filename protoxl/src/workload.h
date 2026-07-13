@@ -65,11 +65,9 @@ struct Cursor {
     uint8_t* base_ptr;              // Base address of the PE's buffer
     size_t size;                    // Total buffer size
     uint32_t current_msg_id;
-    volatile uint8_t* flags_ptr;    // Pointer to separate block_flags buffer
-    size_t current_block_idx;       // Current index to write flag in block_flags
 
-    Cursor(uint8_t* p, uint8_t* b, volatile uint8_t* f, size_t blk_idx)
-        : ptr(p), base_ptr(b), flags_ptr(f), current_block_idx(blk_idx) {}
+    Cursor(uint8_t* p, uint8_t* b)
+        : ptr(p), base_ptr(b) {}
 };
 
 inline void copy_with_flags(Cursor& c, const void* src, size_t len) {
@@ -77,7 +75,7 @@ inline void copy_with_flags(Cursor& c, const void* src, size_t len) {
     const uint8_t* src_ptr = static_cast<const uint8_t*>(src);
     while (remaining > 0) {
         size_t current_offset = (c.ptr - c.base_ptr) & (BLOCK_SIZE - 1); // offset within block
-        size_t space_in_block = BLOCK_SIZE - current_offset;
+        size_t space_in_block = FLAG_OFFSET - current_offset;
         size_t to_copy = std::min(remaining, space_in_block);
         
         if (to_copy > 0) {
@@ -87,13 +85,11 @@ inline void copy_with_flags(Cursor& c, const void* src, size_t len) {
             remaining -= to_copy;
         }
         
-        
-            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            if (new_blk > c.current_block_idx) {
-                publish_flag(c.flags_ptr, c.current_block_idx, 1); // write flag to separate buffer
-                c.current_block_idx = new_blk;
-            }
-        
+        if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+            size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+            publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1); // write flag
+            c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE; // skip to next block
+        }
     }
 }
 
@@ -103,7 +99,7 @@ struct Workload {
     
     std::function<void*()> create_wrapper;
     std::function<void(void* wrapper)> exec_reserve;
-    std::function<void(void* wrapper, void* raw_data, u8*& output_ptr, u8* base_ptr, volatile u8* flags, size_t& current_block_idx)> exec_fill;
+    std::function<void(void* wrapper, void* raw_data, u8*& output_ptr, u8* base_ptr)> exec_fill;
     std::function<void(void* wrapper)> delete_wrapper;
     std::function<bool(const std::vector<u8, aligned_allocator<u8>>&, size_t, size_t)> verifier;
     std::function<void(const std::vector<u8, aligned_allocator<u8>>&, size_t, size_t)> saver;
@@ -122,7 +118,8 @@ Workload create_workload(
     std::string target_func,
     std::function<void(WrapT&)> reserve_func,
     void (*fill_func)(Cursor&, WrapT&, const RawT&),
-    std::function<void(std::vector<FieldEntry>&)> build_table_func = nullptr
+    std::function<void(std::vector<FieldEntry>&)> build_table_func = nullptr,
+    std::function<void(RawT&)> raw_loader_func = nullptr
 ) {
     Workload wd;
     wd.name = name;
@@ -142,28 +139,24 @@ Workload create_workload(
     }
 
     RawT* r = new RawT();
-    // Data population:
-    //   - build_table_func: RuntimeIncParser reads the .inc file (e.g. gnutella packed arrays)
-    //   - neither:          fill_func populates RawT internally (bench0 etc.)
-    if (build_table_func) {
+    // Data population priority:
+    //   1. raw_loader_func  — direct loader (e.g. scenario_loader.h Load_MXX_Set_F1)
+    //      Used when benchmark data is a struct array that cannot be parsed from .inc generically.
+    //   2. build_table_func — RuntimeIncParser reads the .inc file (e.g. gnutella packed arrays)
+    //   3. neither          — fill_func populates RawT internally (bench0 etc.)
+    if (raw_loader_func) {
+        raw_loader_func(*r);
+    } else if (build_table_func) {
         std::string inc_path = "../testbench/hw/" + suite_name + "/benchmark.inc";
-        // Derive reserve function name: _Set_F1 -> _Reserve_F1
-        std::string reserve_func = target_func;
-        size_t set_pos = reserve_func.find("_Set_");
-        if (set_pos != std::string::npos)
-            reserve_func.replace(set_pos, 5, "_Reserve_");
-        // Step 1: Pre-allocate vector capacity by scanning Reserve() calls in .inc
-        RuntimeIncParser::parse_and_reserve(inc_path, reserve_func, r, *table_ptr);
-        // Step 2: Parse and populate data (capacity already reserved, no realloc)
         RuntimeIncParser::parse_and_set(inc_path, target_func, r, *table_ptr);
     }
     wd.raw_data = r;
 
-    wd.exec_fill = [=](void* wrapper, void* raw_data, u8*& output_ptr, u8* base_ptr, volatile u8* flags, size_t& current_block_idx) {
+    wd.exec_fill = [=](void* wrapper, void* raw_data, u8*& output_ptr, u8* base_ptr) {
         WrapT* w = static_cast<WrapT*>(wrapper);
         RawT* r = static_cast<RawT*>(raw_data);
         
-        Cursor c { output_ptr, base_ptr, flags, current_block_idx };
+        Cursor c { output_ptr, base_ptr };
         
         if (build_table_func) {
             for(u32 i = 0; i < msg_count; i++) {
@@ -175,7 +168,6 @@ Workload create_workload(
             }
         }
         output_ptr = c.ptr; 
-        current_block_idx = c.current_block_idx;
     };
 
     wd.delete_wrapper = [=](void* wrapper) {

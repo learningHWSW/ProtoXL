@@ -7,7 +7,15 @@
 // Signal to runtime_inc_parser.h that resolve_enum() is available here
 #define RESOLVE_ENUM_AVAILABLE 1
 
-void build_table_M110(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M184(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M221(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M220(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M192(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M191(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M190(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M189(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M188(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M187(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M121(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M120(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M119(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
@@ -18,217 +26,73 @@ void build_table_M115(std::vector<FieldEntry>& table, size_t base_offset = 0, co
 void build_table_M114(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M113(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M112(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M42(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M41(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M40(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M255(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M254(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M161(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M246(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M245(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M244(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M243(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M122(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M111(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M110(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M109(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M108(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M107(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M122(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M106(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M105(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M177(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M181(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M180(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M179(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M178(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M176(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M175(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M222(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M276(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M275(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M274(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M273(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M272(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M248(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M89(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M88(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M90(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M87(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M86(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M85(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M6(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M5(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M7(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M4(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M9(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M8(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M3(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M75(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M248(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M247(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M242(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M241(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M240(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M239(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M238(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M237(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M236(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M235(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M234(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M219(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M218(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M221(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M220(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M217(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M216(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M151(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M310(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M159(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M158(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M157(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M201(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M200(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M84(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M83(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M291(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M91(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M96(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M95(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M251(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M231(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M250(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M249(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M233(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M232(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M230(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M229(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M228(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M227(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M226(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M225(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M224(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M223(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M199(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M198(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M214(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M213(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M212(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M211(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M210(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M209(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M208(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M207(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M215(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M206(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M205(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M204(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M203(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M202(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M197(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M196(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M162(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M61(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M60(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M59(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M58(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M57(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M56(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M309(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M14(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M11(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M94(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M82(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M81(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M80(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M79(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M93(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M92(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M98(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M97(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M78(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M173(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M45(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M170(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M181(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M180(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M179(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M178(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M177(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M176(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M175(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M182(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M174(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M172(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M171(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M169(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M168(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M167(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M166(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M165(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M13(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M12(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M14(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M11(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M10(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M50(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M52(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M55(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M54(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M53(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M51(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M49(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M102(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M33(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M31(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M32(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M31(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M30(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M29(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M28(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M154(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M152(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M150(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M149(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M148(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M147(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M146(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M145(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M144(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M143(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M142(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M141(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M140(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M153(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M139(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M138(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M137(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M156(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M155(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M136(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M135(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M134(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M133(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M132(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M131(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M160(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M130(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M129(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M171(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M170(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M173(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M174(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M172(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M169(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M168(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M182(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M167(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M266(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M265(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M264(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M308(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M307(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M306(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M305(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M304(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M303(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M302(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M301(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M278(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M277(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M270(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M276(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M275(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M274(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M273(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M272(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M271(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M269(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M268(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M267(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M263(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M262(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M261(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M260(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M188(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M48(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M62(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M47(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M46(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M45(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M44(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M43(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M39(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M38(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M37(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M36(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M195(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M194(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M128(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M127(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M101(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M100(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M192(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M191(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M190(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M189(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M77(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M253(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M27(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M26(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M25(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
@@ -240,83 +104,219 @@ void build_table_M20(std::vector<FieldEntry>& table, size_t base_offset = 0, con
 void build_table_M19(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M18(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M17(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M280(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M69(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M34(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M16(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M34(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M15(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M103(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M71(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M70(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M98(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M299(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M298(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M67(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M9(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M8(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M7(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M6(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M5(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M4(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M3(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M2(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M1(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M64(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M63(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M150(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M149(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M148(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M147(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M146(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M145(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M144(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M143(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M142(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M141(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M152(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M151(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M140(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M214(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M213(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M212(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M211(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M210(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M209(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M208(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M207(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M215(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M206(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M55(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M271(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M270(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M269(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M268(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M277(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M267(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M233(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M300(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M297(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M135(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M134(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M133(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M154(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M155(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M156(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M138(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M153(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M139(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M137(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M136(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M132(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M52(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M75(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M74(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M239(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M247(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M246(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M245(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M244(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M243(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M242(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M241(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M240(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M238(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M237(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M236(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M201(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M255(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M254(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M44(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M43(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M253(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M257(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M229(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M50(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M61(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M60(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M59(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M58(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M57(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M56(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M54(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M53(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M51(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M49(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M62(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M48(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M47(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M46(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M42(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M41(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M40(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M39(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M38(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M37(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M36(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M284(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M283(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M289(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M288(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M287(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M289(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M286(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M285(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M257(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M256(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M282(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M294(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M296(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M299(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M298(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M309(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M310(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M308(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M307(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M306(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M305(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M304(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M303(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M302(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M301(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M297(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M295(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M293(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M292(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M278(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M69(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M262(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M261(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M266(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M265(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M264(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M263(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M260(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M259(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M279(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M258(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M252(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M291(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M290(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M296(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M295(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M294(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M293(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M292(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M284(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M283(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M282(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M281(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M91(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M64(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M228(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M126(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M125(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M128(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M127(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M124(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M123(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M67(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M66(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M82(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M84(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M83(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M81(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M93(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M92(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M200(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M250(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M249(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M256(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M280(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M252(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M186(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M2(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M1(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M63(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M65(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M35(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M94(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M97(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M80(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M79(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M78(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M99(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M76(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M74(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M73(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M99(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M77(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M76(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M72(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M222(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M193(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M166(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M165(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M130(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M227(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M226(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M225(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M224(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M159(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M158(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M157(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M235(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M230(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M218(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M185(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M184(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M183(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M164(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M187(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
-void build_table_M163(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M205(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M204(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M231(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M123(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M102(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M101(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M100(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M219(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M103(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M71(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M70(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M68(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M199(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M198(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M202(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M203(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M197(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M196(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M217(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M216(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M65(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M161(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M131(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M162(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M160(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M129(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M163(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M251(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M234(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M232(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M195(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M194(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 void build_table_M104(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M35(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M223(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M290(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M281(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
+void build_table_M193(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
 
 inline std::string resolve_enum(const std::string& val_str) {
     static const std::unordered_map<std::string, std::string> enum_map = {
@@ -11691,11 +11691,89 @@ inline std::string resolve_enum(const std::string& val_str) {
     return val_str;  // not an enum constant, return as-is
 }
 
-inline void build_table_M110(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M110, f1), FPGA_Friendly_M110::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M110, f2), FPGA_Friendly_M110::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M110, f3), FPGA_Friendly_M110::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M110, f4), FPGA_Friendly_M110::header_for_f4, FT_BOOL, 1, prefix + "f4"});
+inline void build_table_M184(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M184, f1), FPGA_Friendly_M184::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M184, f2), FPGA_Friendly_M184::header_for_f2, FT_STRING, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M184, f3), FPGA_Friendly_M184::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M221(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M221, f1), FPGA_Friendly_M221::header_for_f1, FT_STRING, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M221, f2), FPGA_Friendly_M221::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M221, f3), FPGA_Friendly_M221::header_for_f3, FT_UINT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M221, f4), FPGA_Friendly_M221::header_for_f4, FT_UINT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M221, f5), FPGA_Friendly_M221::header_for_f5, FT_INT32, 1, prefix + "f5"});
+}
+
+inline void build_table_M220(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M220::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M221(table, base_offset + OFFSET_OF(RawData_M220, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M220::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M220, f2), FPGA_Friendly_M220::header_for_f2, FT_BOOL, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M220, f3), FPGA_Friendly_M220::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M192(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M192, f1), FPGA_Friendly_M192::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M192, f2), FPGA_Friendly_M192::header_for_f2, FT_BOOL, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M192, f3), FPGA_Friendly_M192::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M191(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M191, f1), FPGA_Friendly_M191::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M191, f2), FPGA_Friendly_M191::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M191, f3), FPGA_Friendly_M191::header_for_f3, FT_INT64, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M191, f4), FPGA_Friendly_M191::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({0, FPGA_Friendly_M191::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
+    build_table_M192(table, base_offset + OFFSET_OF(RawData_M191, f5), prefix + "f5.");
+    table.push_back({0, FPGA_Friendly_M191::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M191, f6), FPGA_Friendly_M191::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M191, f7), FPGA_Friendly_M191::header_for_f7, FT_INT32, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M191, f8), FPGA_Friendly_M191::header_for_f8, FT_INT32, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M191, f9), FPGA_Friendly_M191::header_for_f9, FT_INT32, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M191, f10), FPGA_Friendly_M191::header_for_f10, FT_FLOAT, 1, prefix + "f10"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M191, f11), FPGA_Friendly_M191::header_for_f11, FT_INT32, 1, prefix + "f11"});
+}
+
+inline void build_table_M190(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M190, f1), FPGA_Friendly_M190::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M190::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M191(table, base_offset + OFFSET_OF(RawData_M190, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M190::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M190, f3), FPGA_Friendly_M190::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M190, f4), FPGA_Friendly_M190::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M190, f5), FPGA_Friendly_M190::header_for_f5, FT_UINT32, 1, prefix + "f5"});
+}
+
+inline void build_table_M189(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M189, f1), FPGA_Friendly_M189::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M189::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M190(table, base_offset + OFFSET_OF(RawData_M189, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M189::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M189, f3), FPGA_Friendly_M189::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M189, f4), FPGA_Friendly_M189::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M189, f5), FPGA_Friendly_M189::header_for_f5, FT_INT64, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M189, f6), FPGA_Friendly_M189::header_for_f6, FT_INT32, 1, prefix + "f6"});
+}
+
+inline void build_table_M188(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M188, f1), FPGA_Friendly_M188::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M187(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M187, f1), FPGA_Friendly_M187::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M187::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M188(table, base_offset + OFFSET_OF(RawData_M187, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M187::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M187, f3), FPGA_Friendly_M187::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M187::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M189(table, base_offset + OFFSET_OF(RawData_M187, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M187::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M187, f5), FPGA_Friendly_M187::header_for_f5, FT_INT64, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M187, f6), FPGA_Friendly_M187::header_for_f6, FT_UINT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M187, f7), FPGA_Friendly_M187::header_for_f7, FT_INT32, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M187, f8), FPGA_Friendly_M187::header_for_f8, FT_UINT32, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M187, f9), FPGA_Friendly_M187::header_for_f9, FT_INT32, 1, prefix + "f9"});
 }
 
 inline void build_table_M121(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
@@ -11773,111 +11851,6 @@ inline void build_table_M112(std::vector<FieldEntry>& table, size_t base_offset,
     table.push_back({0, FPGA_Friendly_M112::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
 }
 
-inline void build_table_M42(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M42, f1), FPGA_Friendly_M42::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M41(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M41, f1), FPGA_Friendly_M41::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M41, f2), FPGA_Friendly_M41::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M41, f3), FPGA_Friendly_M41::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M41::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M42(table, base_offset + OFFSET_OF(RawData_M41, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M41::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M41, f5), FPGA_Friendly_M41::header_for_f5, FT_INT64, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M41, f6), FPGA_Friendly_M41::header_for_f6, FT_FLOAT, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M41, f7), FPGA_Friendly_M41::header_for_f7, FT_INT32, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M41, f8), FPGA_Friendly_M41::header_for_f8, FT_UINT32, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M41, f9), FPGA_Friendly_M41::header_for_f9, FT_INT32, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M41, f10), FPGA_Friendly_M41::header_for_f10, FT_STRING, 1, prefix + "f10"});
-}
-
-inline void build_table_M40(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M40, f1), FPGA_Friendly_M40::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M40, f2), FPGA_Friendly_M40::header_for_f2, FT_STRING, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M40, f3), FPGA_Friendly_M40::header_for_f3, FT_BYTES, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M40::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M41(table, base_offset + OFFSET_OF(RawData_M40, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M40::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M40, f5), FPGA_Friendly_M40::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M40, f6), FPGA_Friendly_M40::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M40, f7), FPGA_Friendly_M40::header_for_f7, FT_INT32, 1, prefix + "f7"});
-}
-
-inline void build_table_M255(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M255, f1), FPGA_Friendly_M255::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M255, f2), FPGA_Friendly_M255::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M255, f3), FPGA_Friendly_M255::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M255, f4), FPGA_Friendly_M255::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M255, f5), FPGA_Friendly_M255::header_for_f5, FT_FLOAT, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M255, f6), FPGA_Friendly_M255::header_for_f6, FT_UINT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M255, f7), FPGA_Friendly_M255::header_for_f7, FT_INT64, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M255, f8), FPGA_Friendly_M255::header_for_f8, FT_BOOL, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M255, f9), FPGA_Friendly_M255::header_for_f9, FT_UINT32, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M255, f10), FPGA_Friendly_M255::header_for_f10, FT_INT32, 1, prefix + "f10"});
-}
-
-inline void build_table_M254(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M254, f1), FPGA_Friendly_M254::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M254::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M255(table, base_offset + OFFSET_OF(RawData_M254, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M254::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M254, f3), FPGA_Friendly_M254::header_for_f3, FT_INT64, 1, prefix + "f3"});
-}
-
-inline void build_table_M161(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M161, f1), FPGA_Friendly_M161::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M161, f2), FPGA_Friendly_M161::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M161, f3), FPGA_Friendly_M161::header_for_f3, FT_INT64, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M161, f4), FPGA_Friendly_M161::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M161, f5), FPGA_Friendly_M161::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M161, f6), FPGA_Friendly_M161::header_for_f6, FT_BOOL, 1, prefix + "f6"});
-}
-
-inline void build_table_M246(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M246, f1), FPGA_Friendly_M246::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M246, f2), FPGA_Friendly_M246::header_for_f2, FT_INT64, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M246, f3), FPGA_Friendly_M246::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M246, f4), FPGA_Friendly_M246::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M246, f5), FPGA_Friendly_M246::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M246, f6), FPGA_Friendly_M246::header_for_f6, FT_INT32, 1, prefix + "f6"});
-}
-
-inline void build_table_M245(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M245::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M246(table, base_offset + OFFSET_OF(RawData_M245, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M245::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M245, f2), FPGA_Friendly_M245::header_for_f2, FT_FIXED32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M245, f3), FPGA_Friendly_M245::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M245, f4), FPGA_Friendly_M245::header_for_f4, FT_STRING, 1, prefix + "f4"});
-}
-
-inline void build_table_M244(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M244, f1), FPGA_Friendly_M244::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M244, f2), FPGA_Friendly_M244::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M244, f3), FPGA_Friendly_M244::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M244::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M245(table, base_offset + OFFSET_OF(RawData_M244, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M244::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M244, f5), FPGA_Friendly_M244::header_for_f5, FT_STRING, 1, prefix + "f5"});
-}
-
-inline void build_table_M243(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M243, f1), FPGA_Friendly_M243::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M243, f2), FPGA_Friendly_M243::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M243, f3), FPGA_Friendly_M243::header_for_f3, FT_UINT32, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M243::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M244(table, base_offset + OFFSET_OF(RawData_M243, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M243::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M243, f5), FPGA_Friendly_M243::header_for_f5, FT_INT32, 1, prefix + "f5"});
-}
-
-inline void build_table_M122(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M122, f1), FPGA_Friendly_M122::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M122, f2), FPGA_Friendly_M122::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M122, f3), FPGA_Friendly_M122::header_for_f3, FT_STRING, 1, prefix + "f3"});
-}
-
 inline void build_table_M111(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
     table.push_back({base_offset + OFFSET_OF(RawData_M111, f1), FPGA_Friendly_M111::header_for_f1, FT_INT32, 1, prefix + "f1"});
     table.push_back({0, FPGA_Friendly_M111::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
@@ -11888,6 +11861,13 @@ inline void build_table_M111(std::vector<FieldEntry>& table, size_t base_offset,
     table.push_back({base_offset + OFFSET_OF(RawData_M111, f5), FPGA_Friendly_M111::header_for_f5, FT_INT32, 1, prefix + "f5"});
     table.push_back({base_offset + OFFSET_OF(RawData_M111, f6), FPGA_Friendly_M111::header_for_f6, FT_STRING, 1, prefix + "f6"});
     table.push_back({base_offset + OFFSET_OF(RawData_M111, f7), FPGA_Friendly_M111::header_for_f7, FT_INT32, 1, prefix + "f7"});
+}
+
+inline void build_table_M110(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M110, f1), FPGA_Friendly_M110::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M110, f2), FPGA_Friendly_M110::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M110, f3), FPGA_Friendly_M110::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M110, f4), FPGA_Friendly_M110::header_for_f4, FT_BOOL, 1, prefix + "f4"});
 }
 
 inline void build_table_M109(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
@@ -11920,6 +11900,12 @@ inline void build_table_M107(std::vector<FieldEntry>& table, size_t base_offset,
     table.push_back({base_offset + OFFSET_OF(RawData_M107, f6), FPGA_Friendly_M107::header_for_f6, FT_FLOAT, 1, prefix + "f6"});
 }
 
+inline void build_table_M122(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M122, f1), FPGA_Friendly_M122::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M122, f2), FPGA_Friendly_M122::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M122, f3), FPGA_Friendly_M122::header_for_f3, FT_STRING, 1, prefix + "f3"});
+}
+
 inline void build_table_M106(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
     table.push_back({base_offset + OFFSET_OF(RawData_M106, f1), FPGA_Friendly_M106::header_for_f1, FT_UINT32, 1, prefix + "f1"});
     table.push_back({0, FPGA_Friendly_M106::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
@@ -11943,1391 +11929,15 @@ inline void build_table_M105(std::vector<FieldEntry>& table, size_t base_offset,
     table.push_back({base_offset + OFFSET_OF(RawData_M105, f7), FPGA_Friendly_M105::header_for_f7, FT_INT32, 1, prefix + "f7"});
 }
 
-inline void build_table_M177(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M177, f1), FPGA_Friendly_M177::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M177, f2), FPGA_Friendly_M177::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-}
-
-inline void build_table_M181(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M181, f1), FPGA_Friendly_M181::header_for_f1, FT_REPEATED_STRING, 1, prefix + "f1"});
-}
-
-inline void build_table_M180(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M180, f1), FPGA_Friendly_M180::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M179(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M179, f1), FPGA_Friendly_M179::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M179::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M180(table, base_offset + OFFSET_OF(RawData_M179, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M179::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M179, f3), FPGA_Friendly_M179::header_for_f3, FT_STRING, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M179, f4), FPGA_Friendly_M179::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M179, f5), FPGA_Friendly_M179::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M179, f6), FPGA_Friendly_M179::header_for_f6, FT_STRING, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M179, f7), FPGA_Friendly_M179::header_for_f7, FT_FLOAT, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M179, f8), FPGA_Friendly_M179::header_for_f8, FT_INT32, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M179, f9), FPGA_Friendly_M179::header_for_f9, FT_FLOAT, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M179, f10), FPGA_Friendly_M179::header_for_f10, FT_INT32, 1, prefix + "f10"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M179, f11), FPGA_Friendly_M179::header_for_f11, FT_INT32, 1, prefix + "f11"});
-    table.push_back({0, FPGA_Friendly_M179::header_start_f12, FT_SUBMSG_START, 1, prefix + "f12"});
-    build_table_M181(table, base_offset + OFFSET_OF(RawData_M179, f12), prefix + "f12.");
-    table.push_back({0, FPGA_Friendly_M179::header_end_f12, FT_SUBMSG_END, 1, prefix + "f12"});
-}
-
-inline void build_table_M178(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M178::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M179(table, base_offset + OFFSET_OF(RawData_M178, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M178::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M178, f2), FPGA_Friendly_M178::header_for_f2, FT_STRING, 1, prefix + "f2"});
-}
-
-inline void build_table_M176(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M176, f1), FPGA_Friendly_M176::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M176, f2), FPGA_Friendly_M176::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M176, f3), FPGA_Friendly_M176::header_for_f3, FT_STRING, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M176::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M177(table, base_offset + OFFSET_OF(RawData_M176, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M176::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({0, FPGA_Friendly_M176::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
-    build_table_M178(table, base_offset + OFFSET_OF(RawData_M176, f5), prefix + "f5.");
-    table.push_back({0, FPGA_Friendly_M176::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M176, f6), FPGA_Friendly_M176::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M176, f7), FPGA_Friendly_M176::header_for_f7, FT_INT32, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M176, f8), FPGA_Friendly_M176::header_for_f8, FT_INT32, 1, prefix + "f8"});
-}
-
-inline void build_table_M175(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M175::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M176(table, base_offset + OFFSET_OF(RawData_M175, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M175::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M175, f2), FPGA_Friendly_M175::header_for_f2, FT_INT32, 1, prefix + "f2"});
-}
-
-inline void build_table_M89(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M89, f1), FPGA_Friendly_M89::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M89, f2), FPGA_Friendly_M89::header_for_f2, FT_INT64, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M89, f3), FPGA_Friendly_M89::header_for_f3, FT_BOOL, 1, prefix + "f3"});
-}
-
-inline void build_table_M88(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M88::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M89(table, base_offset + OFFSET_OF(RawData_M88, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M88::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M88, f2), FPGA_Friendly_M88::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-}
-
-inline void build_table_M90(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M90, f1), FPGA_Friendly_M90::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M87(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M87, f1), FPGA_Friendly_M87::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M87, f2), FPGA_Friendly_M87::header_for_f2, FT_INT64, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M87::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M88(table, base_offset + OFFSET_OF(RawData_M87, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M87::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M87, f4), FPGA_Friendly_M87::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M87, f5), FPGA_Friendly_M87::header_for_f5, FT_STRING, 1, prefix + "f5"});
-    table.push_back({0, FPGA_Friendly_M87::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
-    build_table_M90(table, base_offset + OFFSET_OF(RawData_M87, f6), prefix + "f6.");
-    table.push_back({0, FPGA_Friendly_M87::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M87, f7), FPGA_Friendly_M87::header_for_f7, FT_INT32, 1, prefix + "f7"});
-}
-
-inline void build_table_M86(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M86, f1), FPGA_Friendly_M86::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M86::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M87(table, base_offset + OFFSET_OF(RawData_M86, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M86::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M86, f3), FPGA_Friendly_M86::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M85(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M85::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M86(table, base_offset + OFFSET_OF(RawData_M85, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M85::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M85, f2), FPGA_Friendly_M85::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-}
-
-inline void build_table_M6(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M6, f1), FPGA_Friendly_M6::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M5(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M5::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M6(table, base_offset + OFFSET_OF(RawData_M5, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M5::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M5, f2), FPGA_Friendly_M5::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M5, f3), FPGA_Friendly_M5::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M7(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M7, f1), FPGA_Friendly_M7::header_for_f1, FT_BOOL, 1, prefix + "f1"});
-}
-
-inline void build_table_M4(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M4::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M5(table, base_offset + OFFSET_OF(RawData_M4, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M4::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M4::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M7(table, base_offset + OFFSET_OF(RawData_M4, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M4::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M4, f3), FPGA_Friendly_M4::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M9(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M9, f1), FPGA_Friendly_M9::header_for_f1, FT_STRING, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M9, f2), FPGA_Friendly_M9::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M9, f3), FPGA_Friendly_M9::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M8(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M8, f1), FPGA_Friendly_M8::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M8::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M9(table, base_offset + OFFSET_OF(RawData_M8, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M8::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-}
-
-inline void build_table_M3(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M3, f1), FPGA_Friendly_M3::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M3::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M4(table, base_offset + OFFSET_OF(RawData_M3, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M3::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M3::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M8(table, base_offset + OFFSET_OF(RawData_M3, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M3::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-}
-
-inline void build_table_M75(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M75, f1), FPGA_Friendly_M75::header_for_f1, FT_INT64, 1, prefix + "f1"});
-}
-
-inline void build_table_M248(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M248, f1), FPGA_Friendly_M248::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M248, f2), FPGA_Friendly_M248::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-}
-
-inline void build_table_M247(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M247, f1), FPGA_Friendly_M247::header_for_f1, FT_INT64, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M247, f2), FPGA_Friendly_M247::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M247, f3), FPGA_Friendly_M247::header_packed_start_f3, FT_INT32_PACKED, 0, prefix + "f3"});
-}
-
-inline void build_table_M242(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M242::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M243(table, base_offset + OFFSET_OF(RawData_M242, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M242::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M242, f2), FPGA_Friendly_M242::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-}
-
-inline void build_table_M241(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M241, f1), FPGA_Friendly_M241::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M241::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M242(table, base_offset + OFFSET_OF(RawData_M241, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M241::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-}
-
-inline void build_table_M240(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M240, f1), FPGA_Friendly_M240::header_for_f1, FT_INT64, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M240::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M241(table, base_offset + OFFSET_OF(RawData_M240, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M240::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M240::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M247(table, base_offset + OFFSET_OF(RawData_M240, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M240::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M240, f4), FPGA_Friendly_M240::header_for_f4, FT_UINT32, 1, prefix + "f4"});
-}
-
-inline void build_table_M239(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M239, f1), FPGA_Friendly_M239::header_for_f1, FT_STRING, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M239, f2), FPGA_Friendly_M239::header_for_f2, FT_INT32, 1, prefix + "f2"});
-}
-
-inline void build_table_M238(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M238, f1), FPGA_Friendly_M238::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M238, f2), FPGA_Friendly_M238::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M238, f3), FPGA_Friendly_M238::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M238::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M239(table, base_offset + OFFSET_OF(RawData_M238, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M238::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({0, FPGA_Friendly_M238::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
-    build_table_M240(table, base_offset + OFFSET_OF(RawData_M238, f5), prefix + "f5.");
-    table.push_back({0, FPGA_Friendly_M238::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M238, f6), FPGA_Friendly_M238::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M238, f7), FPGA_Friendly_M238::header_for_f7, FT_STRING, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M238, f8), FPGA_Friendly_M238::header_for_f8, FT_UINT32, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M238, f9), FPGA_Friendly_M238::header_for_f9, FT_UINT32, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M238, f10), FPGA_Friendly_M238::header_for_f10, FT_INT32, 1, prefix + "f10"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M238, f11), FPGA_Friendly_M238::header_for_f11, FT_INT32, 1, prefix + "f11"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M238, f12), FPGA_Friendly_M238::header_for_f12, FT_STRING, 1, prefix + "f12"});
-}
-
-inline void build_table_M237(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M237::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M238(table, base_offset + OFFSET_OF(RawData_M237, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M237::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M237, f2), FPGA_Friendly_M237::header_for_f2, FT_INT32, 1, prefix + "f2"});
-}
-
-inline void build_table_M236(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M236, f1), FPGA_Friendly_M236::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M236, f2), FPGA_Friendly_M236::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M236, f3), FPGA_Friendly_M236::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M236, f4), FPGA_Friendly_M236::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({0, FPGA_Friendly_M236::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
-    build_table_M237(table, base_offset + OFFSET_OF(RawData_M236, f5), prefix + "f5.");
-    table.push_back({0, FPGA_Friendly_M236::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M236, f6), FPGA_Friendly_M236::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M236, f7), FPGA_Friendly_M236::header_for_f7, FT_INT32, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M236, f8), FPGA_Friendly_M236::header_for_f8, FT_INT32, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M236, f9), FPGA_Friendly_M236::header_for_f9, FT_BOOL, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M236, f10), FPGA_Friendly_M236::header_for_f10, FT_FLOAT, 1, prefix + "f10"});
-}
-
-inline void build_table_M235(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M235, f1), FPGA_Friendly_M235::header_packed_start_f1, FT_FLOAT_PACKED, 0, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M235::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M236(table, base_offset + OFFSET_OF(RawData_M235, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M235::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M235, f3), FPGA_Friendly_M235::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M234(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M234, f1), FPGA_Friendly_M234::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M234, f2), FPGA_Friendly_M234::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M234, f3), FPGA_Friendly_M234::header_for_f3, FT_REPEATED_STRING, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M234::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M235(table, base_offset + OFFSET_OF(RawData_M234, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M234::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M234, f5), FPGA_Friendly_M234::header_for_f5, FT_BOOL, 1, prefix + "f5"});
-    table.push_back({0, FPGA_Friendly_M234::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
-    build_table_M248(table, base_offset + OFFSET_OF(RawData_M234, f6), prefix + "f6.");
-    table.push_back({0, FPGA_Friendly_M234::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M234, f7), FPGA_Friendly_M234::header_for_f7, FT_INT32, 1, prefix + "f7"});
-}
-
-inline void build_table_M219(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M219, f1), FPGA_Friendly_M219::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-}
-
-inline void build_table_M218(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M218, f1), FPGA_Friendly_M218::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M218, f2), FPGA_Friendly_M218::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-}
-
-inline void build_table_M221(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M221, f1), FPGA_Friendly_M221::header_for_f1, FT_STRING, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M221, f2), FPGA_Friendly_M221::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M221, f3), FPGA_Friendly_M221::header_for_f3, FT_UINT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M221, f4), FPGA_Friendly_M221::header_for_f4, FT_UINT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M221, f5), FPGA_Friendly_M221::header_for_f5, FT_INT32, 1, prefix + "f5"});
-}
-
-inline void build_table_M220(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M220::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M221(table, base_offset + OFFSET_OF(RawData_M220, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M220::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M220, f2), FPGA_Friendly_M220::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M220, f3), FPGA_Friendly_M220::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M217(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M217, f1), FPGA_Friendly_M217::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M216(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M216::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M217(table, base_offset + OFFSET_OF(RawData_M216, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M216::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M216::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M218(table, base_offset + OFFSET_OF(RawData_M216, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M216::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M216::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M219(table, base_offset + OFFSET_OF(RawData_M216, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M216::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M216, f4), FPGA_Friendly_M216::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
-    table.push_back({0, FPGA_Friendly_M216::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
-    build_table_M220(table, base_offset + OFFSET_OF(RawData_M216, f5), prefix + "f5.");
-    table.push_back({0, FPGA_Friendly_M216::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
-}
-
-inline void build_table_M151(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M151, f1), FPGA_Friendly_M151::header_for_f1, FT_BOOL, 1, prefix + "f1"});
-}
-
-inline void build_table_M310(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M310, f1), FPGA_Friendly_M310::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M310, f2), FPGA_Friendly_M310::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M310, f3), FPGA_Friendly_M310::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M310, f4), FPGA_Friendly_M310::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M310, f5), FPGA_Friendly_M310::header_for_f5, FT_INT64, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M310, f6), FPGA_Friendly_M310::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M310, f7), FPGA_Friendly_M310::header_for_f7, FT_INT32, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M310, f8), FPGA_Friendly_M310::header_for_f8, FT_FLOAT, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M310, f9), FPGA_Friendly_M310::header_for_f9, FT_INT32, 1, prefix + "f9"});
-}
-
-inline void build_table_M159(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M159, f1), FPGA_Friendly_M159::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M158(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M158, f1), FPGA_Friendly_M158::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M158, f2), FPGA_Friendly_M158::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-}
-
-inline void build_table_M157(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M157, f1), FPGA_Friendly_M157::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M157::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M158(table, base_offset + OFFSET_OF(RawData_M157, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M157::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M157, f3), FPGA_Friendly_M157::header_for_f3, FT_UINT32, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M157::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M159(table, base_offset + OFFSET_OF(RawData_M157, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M157::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-}
-
-inline void build_table_M201(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M201, f1), FPGA_Friendly_M201::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M201, f2), FPGA_Friendly_M201::header_for_f2, FT_REPEATED_STRING, 1, prefix + "f2"});
-}
-
-inline void build_table_M200(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M200, f1), FPGA_Friendly_M200::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M200, f2), FPGA_Friendly_M200::header_for_f2, FT_INT64, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M200::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M201(table, base_offset + OFFSET_OF(RawData_M200, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M200::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-}
-
-inline void build_table_M96(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M96, f1), FPGA_Friendly_M96::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M95(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M95, f1), FPGA_Friendly_M95::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M95::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M96(table, base_offset + OFFSET_OF(RawData_M95, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M95::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M95, f3), FPGA_Friendly_M95::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M95, f4), FPGA_Friendly_M95::header_for_f4, FT_REPEATED_STRING, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M95, f5), FPGA_Friendly_M95::header_for_f5, FT_BOOL, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M95, f6), FPGA_Friendly_M95::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M95, f7), FPGA_Friendly_M95::header_for_f7, FT_INT32, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M95, f8), FPGA_Friendly_M95::header_for_f8, FT_INT32, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M95, f9), FPGA_Friendly_M95::header_for_f9, FT_FLOAT, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M95, f10), FPGA_Friendly_M95::header_for_f10, FT_UINT32, 1, prefix + "f10"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M95, f11), FPGA_Friendly_M95::header_for_f11, FT_INT32, 1, prefix + "f11"});
-}
-
-inline void build_table_M251(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M251, f1), FPGA_Friendly_M251::header_for_f1, FT_INT64, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M251, f2), FPGA_Friendly_M251::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M251, f3), FPGA_Friendly_M251::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M251, f4), FPGA_Friendly_M251::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
-}
-
-inline void build_table_M231(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M231, f1), FPGA_Friendly_M231::header_for_f1, FT_DOUBLE, 1, prefix + "f1"});
-}
-
-inline void build_table_M250(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M250, f1), FPGA_Friendly_M250::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M250, f2), FPGA_Friendly_M250::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M250, f3), FPGA_Friendly_M250::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M250, f4), FPGA_Friendly_M250::header_for_f4, FT_INT32, 1, prefix + "f4"});
-}
-
-inline void build_table_M249(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M249, f1), FPGA_Friendly_M249::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M249::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M250(table, base_offset + OFFSET_OF(RawData_M249, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M249::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M249, f3), FPGA_Friendly_M249::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M233(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M233, f1), FPGA_Friendly_M233::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-}
-
-inline void build_table_M232(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M232::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M233(table, base_offset + OFFSET_OF(RawData_M232, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M232::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M232::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M234(table, base_offset + OFFSET_OF(RawData_M232, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M232::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M232, f3), FPGA_Friendly_M232::header_for_f3, FT_BOOL, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M232::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M249(table, base_offset + OFFSET_OF(RawData_M232, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M232::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M232, f5), FPGA_Friendly_M232::header_for_f5, FT_INT64, 1, prefix + "f5"});
-}
-
-inline void build_table_M230(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M230, f1), FPGA_Friendly_M230::header_for_f1, FT_BOOL, 1, prefix + "f1"});
-}
-
-inline void build_table_M229(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M229, f1), FPGA_Friendly_M229::header_for_f1, FT_BOOL, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M229, f2), FPGA_Friendly_M229::header_for_f2, FT_DOUBLE, 1, prefix + "f2"});
-}
-
-inline void build_table_M228(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M228, f1), FPGA_Friendly_M228::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M228, f2), FPGA_Friendly_M228::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M228, f3), FPGA_Friendly_M228::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M228, f4), FPGA_Friendly_M228::header_for_f4, FT_BOOL, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M228, f5), FPGA_Friendly_M228::header_for_f5, FT_FLOAT, 1, prefix + "f5"});
-}
-
-inline void build_table_M227(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M227, f1), FPGA_Friendly_M227::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M227, f2), FPGA_Friendly_M227::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M227, f3), FPGA_Friendly_M227::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M227, f4), FPGA_Friendly_M227::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({0, FPGA_Friendly_M227::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
-    build_table_M228(table, base_offset + OFFSET_OF(RawData_M227, f5), prefix + "f5.");
-    table.push_back({0, FPGA_Friendly_M227::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M227, f6), FPGA_Friendly_M227::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M227, f7), FPGA_Friendly_M227::header_for_f7, FT_INT32, 1, prefix + "f7"});
-    table.push_back({0, FPGA_Friendly_M227::header_start_f8, FT_SUBMSG_START, 1, prefix + "f8"});
-    build_table_M229(table, base_offset + OFFSET_OF(RawData_M227, f8), prefix + "f8.");
-    table.push_back({0, FPGA_Friendly_M227::header_end_f8, FT_SUBMSG_END, 1, prefix + "f8"});
-}
-
-inline void build_table_M226(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M226, f1), FPGA_Friendly_M226::header_for_f1, FT_REPEATED_STRING, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M226::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M227(table, base_offset + OFFSET_OF(RawData_M226, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M226::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M226, f3), FPGA_Friendly_M226::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M226, f4), FPGA_Friendly_M226::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M226, f5), FPGA_Friendly_M226::header_for_f5, FT_UINT64, 1, prefix + "f5"});
-}
-
-inline void build_table_M225(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M225::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M226(table, base_offset + OFFSET_OF(RawData_M225, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M225::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M225, f2), FPGA_Friendly_M225::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-}
-
-inline void build_table_M224(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M224::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M225(table, base_offset + OFFSET_OF(RawData_M224, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M224::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M224, f2), FPGA_Friendly_M224::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M224, f3), FPGA_Friendly_M224::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M223(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M223, f1), FPGA_Friendly_M223::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M223, f2), FPGA_Friendly_M223::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M223::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M224(table, base_offset + OFFSET_OF(RawData_M223, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M223::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M223, f4), FPGA_Friendly_M223::header_for_f4, FT_STRING, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M223, f5), FPGA_Friendly_M223::header_for_f5, FT_STRING, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M223, f6), FPGA_Friendly_M223::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M223, f7), FPGA_Friendly_M223::header_for_f7, FT_UINT32, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M223, f8), FPGA_Friendly_M223::header_for_f8, FT_INT32, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M223, f9), FPGA_Friendly_M223::header_for_f9, FT_UINT32, 1, prefix + "f9"});
-    table.push_back({0, FPGA_Friendly_M223::header_start_f10, FT_SUBMSG_START, 1, prefix + "f10"});
-    build_table_M230(table, base_offset + OFFSET_OF(RawData_M223, f10), prefix + "f10.");
-    table.push_back({0, FPGA_Friendly_M223::header_end_f10, FT_SUBMSG_END, 1, prefix + "f10"});
-    table.push_back({0, FPGA_Friendly_M223::header_start_f11, FT_SUBMSG_START, 1, prefix + "f11"});
-    build_table_M231(table, base_offset + OFFSET_OF(RawData_M223, f11), prefix + "f11.");
-    table.push_back({0, FPGA_Friendly_M223::header_end_f11, FT_SUBMSG_END, 1, prefix + "f11"});
-    table.push_back({0, FPGA_Friendly_M223::header_start_f12, FT_SUBMSG_START, 1, prefix + "f12"});
-    build_table_M232(table, base_offset + OFFSET_OF(RawData_M223, f12), prefix + "f12.");
-    table.push_back({0, FPGA_Friendly_M223::header_end_f12, FT_SUBMSG_END, 1, prefix + "f12"});
-    table.push_back({0, FPGA_Friendly_M223::header_start_f13, FT_SUBMSG_START, 1, prefix + "f13"});
-    build_table_M251(table, base_offset + OFFSET_OF(RawData_M223, f13), prefix + "f13.");
-    table.push_back({0, FPGA_Friendly_M223::header_end_f13, FT_SUBMSG_END, 1, prefix + "f13"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M223, f14), FPGA_Friendly_M223::header_for_f14, FT_BOOL, 1, prefix + "f14"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M223, f15), FPGA_Friendly_M223::header_for_f15, FT_STRING, 1, prefix + "f15"});
-}
-
-inline void build_table_M199(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M199, f1), FPGA_Friendly_M199::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M199, f2), FPGA_Friendly_M199::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M199, f3), FPGA_Friendly_M199::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M198(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M198, f1), FPGA_Friendly_M198::header_for_f1, FT_STRING, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M198::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M199(table, base_offset + OFFSET_OF(RawData_M198, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M198::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-}
-
-inline void build_table_M214(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M214, f1), FPGA_Friendly_M214::header_for_f1, FT_INT64, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M214, f2), FPGA_Friendly_M214::header_for_f2, FT_STRING, 1, prefix + "f2"});
-}
-
-inline void build_table_M213(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M213::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M214(table, base_offset + OFFSET_OF(RawData_M213, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M213::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M213, f2), FPGA_Friendly_M213::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M213, f3), FPGA_Friendly_M213::header_for_f3, FT_UINT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M212(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M212, f1), FPGA_Friendly_M212::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M212, f2), FPGA_Friendly_M212::header_for_f2, FT_STRING, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M212::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M213(table, base_offset + OFFSET_OF(RawData_M212, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M212::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-}
-
-inline void build_table_M211(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M211, f1), FPGA_Friendly_M211::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M211, f2), FPGA_Friendly_M211::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M211::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M212(table, base_offset + OFFSET_OF(RawData_M211, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M211::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M211, f4), FPGA_Friendly_M211::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M211, f5), FPGA_Friendly_M211::header_for_f5, FT_INT32, 1, prefix + "f5"});
-}
-
-inline void build_table_M210(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M210::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M211(table, base_offset + OFFSET_OF(RawData_M210, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M210::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M210, f2), FPGA_Friendly_M210::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M210, f3), FPGA_Friendly_M210::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M209(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M209, f1), FPGA_Friendly_M209::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M209::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M210(table, base_offset + OFFSET_OF(RawData_M209, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M209::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M209, f3), FPGA_Friendly_M209::header_for_f3, FT_UINT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M209, f4), FPGA_Friendly_M209::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M209, f5), FPGA_Friendly_M209::header_for_f5, FT_BOOL, 1, prefix + "f5"});
-}
-
-inline void build_table_M208(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M208, f1), FPGA_Friendly_M208::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M208, f2), FPGA_Friendly_M208::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M208, f3), FPGA_Friendly_M208::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M208::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M209(table, base_offset + OFFSET_OF(RawData_M208, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M208::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M208, f5), FPGA_Friendly_M208::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M208, f6), FPGA_Friendly_M208::header_for_f6, FT_INT32, 1, prefix + "f6"});
-}
-
-inline void build_table_M207(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M207::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M208(table, base_offset + OFFSET_OF(RawData_M207, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M207::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M207, f2), FPGA_Friendly_M207::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M207, f3), FPGA_Friendly_M207::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M215(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M215, f1), FPGA_Friendly_M215::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M215, f2), FPGA_Friendly_M215::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M215, f3), FPGA_Friendly_M215::header_for_f3, FT_STRING, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M215, f4), FPGA_Friendly_M215::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M215, f5), FPGA_Friendly_M215::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M215, f6), FPGA_Friendly_M215::header_for_f6, FT_UINT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M215, f7), FPGA_Friendly_M215::header_for_f7, FT_BYTES, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M215, f8), FPGA_Friendly_M215::header_for_f8, FT_INT32, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M215, f9), FPGA_Friendly_M215::header_for_f9, FT_INT64, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M215, f10), FPGA_Friendly_M215::header_for_f10, FT_INT32, 1, prefix + "f10"});
-}
-
-inline void build_table_M206(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M206, f1), FPGA_Friendly_M206::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M206, f2), FPGA_Friendly_M206::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M206::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M207(table, base_offset + OFFSET_OF(RawData_M206, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M206::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M206::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M215(table, base_offset + OFFSET_OF(RawData_M206, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M206::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M206, f5), FPGA_Friendly_M206::header_for_f5, FT_INT32, 1, prefix + "f5"});
-}
-
-inline void build_table_M205(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M205, f1), FPGA_Friendly_M205::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M205, f2), FPGA_Friendly_M205::header_for_f2, FT_INT64, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M205, f3), FPGA_Friendly_M205::header_for_f3, FT_INT64, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M205, f4), FPGA_Friendly_M205::header_for_f4, FT_INT64, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M205, f5), FPGA_Friendly_M205::header_for_f5, FT_INT32, 1, prefix + "f5"});
-}
-
-inline void build_table_M204(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M204::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M205(table, base_offset + OFFSET_OF(RawData_M204, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M204::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M204, f2), FPGA_Friendly_M204::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M204, f3), FPGA_Friendly_M204::header_for_f3, FT_REPEATED_STRING, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M204, f4), FPGA_Friendly_M204::header_for_f4, FT_UINT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M204, f5), FPGA_Friendly_M204::header_for_f5, FT_FLOAT, 1, prefix + "f5"});
-    table.push_back({0, FPGA_Friendly_M204::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
-    build_table_M206(table, base_offset + OFFSET_OF(RawData_M204, f6), prefix + "f6.");
-    table.push_back({0, FPGA_Friendly_M204::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M204, f7), FPGA_Friendly_M204::header_for_f7, FT_FLOAT, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M204, f8), FPGA_Friendly_M204::header_for_f8, FT_INT32, 1, prefix + "f8"});
-}
-
-inline void build_table_M203(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M203::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M204(table, base_offset + OFFSET_OF(RawData_M203, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M203::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M203, f2), FPGA_Friendly_M203::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-}
-
-inline void build_table_M202(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M202, f1), FPGA_Friendly_M202::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M202, f2), FPGA_Friendly_M202::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-}
-
-inline void build_table_M197(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M197, f1), FPGA_Friendly_M197::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M197, f2), FPGA_Friendly_M197::header_for_f2, FT_BYTES, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M197::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M198(table, base_offset + OFFSET_OF(RawData_M197, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M197::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M197::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M200(table, base_offset + OFFSET_OF(RawData_M197, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M197::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({0, FPGA_Friendly_M197::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
-    build_table_M202(table, base_offset + OFFSET_OF(RawData_M197, f5), prefix + "f5.");
-    table.push_back({0, FPGA_Friendly_M197::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
-    table.push_back({0, FPGA_Friendly_M197::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
-    build_table_M203(table, base_offset + OFFSET_OF(RawData_M197, f6), prefix + "f6.");
-    table.push_back({0, FPGA_Friendly_M197::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
-}
-
-inline void build_table_M196(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M196, f1), FPGA_Friendly_M196::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M196::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M197(table, base_offset + OFFSET_OF(RawData_M196, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M196::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-}
-
-inline void build_table_M162(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M162, f1), FPGA_Friendly_M162::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M61(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M61, f1), FPGA_Friendly_M61::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M61, f2), FPGA_Friendly_M61::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M61, f3), FPGA_Friendly_M61::header_for_f3, FT_INT64, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M61, f4), FPGA_Friendly_M61::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M61, f5), FPGA_Friendly_M61::header_for_f5, FT_REPEATED_STRING, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M61, f6), FPGA_Friendly_M61::header_for_f6, FT_REPEATED_STRING, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M61, f7), FPGA_Friendly_M61::header_for_f7, FT_INT32, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M61, f8), FPGA_Friendly_M61::header_for_f8, FT_BOOL, 1, prefix + "f8"});
-}
-
-inline void build_table_M60(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M60, f1), FPGA_Friendly_M60::header_for_f1, FT_BOOL, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M60, f2), FPGA_Friendly_M60::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M60, f3), FPGA_Friendly_M60::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M60, f4), FPGA_Friendly_M60::header_for_f4, FT_UINT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M60, f5), FPGA_Friendly_M60::header_for_f5, FT_UINT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M60, f6), FPGA_Friendly_M60::header_for_f6, FT_FIXED32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M60, f7), FPGA_Friendly_M60::header_for_f7, FT_FLOAT, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M60, f8), FPGA_Friendly_M60::header_for_f8, FT_BOOL, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M60, f9), FPGA_Friendly_M60::header_for_f9, FT_FLOAT, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M60, f10), FPGA_Friendly_M60::header_for_f10, FT_STRING, 1, prefix + "f10"});
-    table.push_back({0, FPGA_Friendly_M60::header_start_f11, FT_SUBMSG_START, 1, prefix + "f11"});
-    build_table_M61(table, base_offset + OFFSET_OF(RawData_M60, f11), prefix + "f11.");
-    table.push_back({0, FPGA_Friendly_M60::header_end_f11, FT_SUBMSG_END, 1, prefix + "f11"});
-}
-
-inline void build_table_M59(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M59, f1), FPGA_Friendly_M59::header_for_f1, FT_STRING, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M59, f2), FPGA_Friendly_M59::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M59::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M60(table, base_offset + OFFSET_OF(RawData_M59, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M59::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-}
-
-inline void build_table_M58(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M58, f1), FPGA_Friendly_M58::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M58::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M59(table, base_offset + OFFSET_OF(RawData_M58, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M58::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M58, f3), FPGA_Friendly_M58::header_for_f3, FT_UINT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M57(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M57, f1), FPGA_Friendly_M57::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M57::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M58(table, base_offset + OFFSET_OF(RawData_M57, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M57::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-}
-
-inline void build_table_M56(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M56, f1), FPGA_Friendly_M56::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M56::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M57(table, base_offset + OFFSET_OF(RawData_M56, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M56::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-}
-
-inline void build_table_M309(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M309, f1), FPGA_Friendly_M309::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M14(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M14, f1), FPGA_Friendly_M14::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M11(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M11, f1), FPGA_Friendly_M11::header_for_f1, FT_INT64, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M11, f2), FPGA_Friendly_M11::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M11, f3), FPGA_Friendly_M11::header_for_f3, FT_UINT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M13(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M13, f1), FPGA_Friendly_M13::header_for_f1, FT_INT64, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M13, f2), FPGA_Friendly_M13::header_for_f2, FT_STRING, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M13, f3), FPGA_Friendly_M13::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M12(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M12, f1), FPGA_Friendly_M12::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M12::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M13(table, base_offset + OFFSET_OF(RawData_M12, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M12::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-}
-
-inline void build_table_M10(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M10::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M11(table, base_offset + OFFSET_OF(RawData_M10, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M10::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M10, f2), FPGA_Friendly_M10::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M10, f3), FPGA_Friendly_M10::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M10::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M12(table, base_offset + OFFSET_OF(RawData_M10, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M10::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M10, f5), FPGA_Friendly_M10::header_for_f5, FT_UINT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M10, f6), FPGA_Friendly_M10::header_for_f6, FT_UINT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M10, f7), FPGA_Friendly_M10::header_for_f7, FT_INT32, 1, prefix + "f7"});
-    table.push_back({0, FPGA_Friendly_M10::header_start_f8, FT_SUBMSG_START, 1, prefix + "f8"});
-    build_table_M14(table, base_offset + OFFSET_OF(RawData_M10, f8), prefix + "f8.");
-    table.push_back({0, FPGA_Friendly_M10::header_end_f8, FT_SUBMSG_END, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M10, f9), FPGA_Friendly_M10::header_for_f9, FT_INT64, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M10, f10), FPGA_Friendly_M10::header_for_f10, FT_INT32, 1, prefix + "f10"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M10, f11), FPGA_Friendly_M10::header_for_f11, FT_INT64, 1, prefix + "f11"});
-}
-
-inline void build_table_M50(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M50, f1), FPGA_Friendly_M50::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M50, f2), FPGA_Friendly_M50::header_for_f2, FT_UINT64, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M50, f3), FPGA_Friendly_M50::header_for_f3, FT_INT64, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M50, f4), FPGA_Friendly_M50::header_for_f4, FT_INT64, 1, prefix + "f4"});
-}
-
-inline void build_table_M52(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M52, f1), FPGA_Friendly_M52::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M52, f2), FPGA_Friendly_M52::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M52, f3), FPGA_Friendly_M52::header_for_f3, FT_STRING, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M52, f4), FPGA_Friendly_M52::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M52, f5), FPGA_Friendly_M52::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M52, f6), FPGA_Friendly_M52::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M52, f7), FPGA_Friendly_M52::header_for_f7, FT_REPEATED_STRING, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M52, f8), FPGA_Friendly_M52::header_for_f8, FT_BOOL, 1, prefix + "f8"});
-}
-
-inline void build_table_M55(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M55, f1), FPGA_Friendly_M55::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M55, f2), FPGA_Friendly_M55::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M55, f3), FPGA_Friendly_M55::header_for_f3, FT_UINT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M54(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M54, f1), FPGA_Friendly_M54::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M54, f2), FPGA_Friendly_M54::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M54, f3), FPGA_Friendly_M54::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M54, f4), FPGA_Friendly_M54::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M54, f5), FPGA_Friendly_M54::header_for_f5, FT_UINT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M54, f6), FPGA_Friendly_M54::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M54, f7), FPGA_Friendly_M54::header_packed_start_f7, FT_FLOAT_PACKED, 0, prefix + "f7"});
-    table.push_back({0, FPGA_Friendly_M54::header_start_f8, FT_SUBMSG_START, 1, prefix + "f8"});
-    build_table_M55(table, base_offset + OFFSET_OF(RawData_M54, f8), prefix + "f8.");
-    table.push_back({0, FPGA_Friendly_M54::header_end_f8, FT_SUBMSG_END, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M54, f9), FPGA_Friendly_M54::header_for_f9, FT_INT32, 1, prefix + "f9"});
-    table.push_back({0, FPGA_Friendly_M54::header_start_f10, FT_SUBMSG_START, 1, prefix + "f10"});
-    build_table_M56(table, base_offset + OFFSET_OF(RawData_M54, f10), prefix + "f10.");
-    table.push_back({0, FPGA_Friendly_M54::header_end_f10, FT_SUBMSG_END, 1, prefix + "f10"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M54, f11), FPGA_Friendly_M54::header_for_f11, FT_INT64, 1, prefix + "f11"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M54, f12), FPGA_Friendly_M54::header_for_f12, FT_BOOL, 1, prefix + "f12"});
-}
-
-inline void build_table_M53(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M53, f1), FPGA_Friendly_M53::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M53::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M54(table, base_offset + OFFSET_OF(RawData_M53, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M53::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M53, f3), FPGA_Friendly_M53::header_for_f3, FT_INT64, 1, prefix + "f3"});
-}
-
-inline void build_table_M51(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M51::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M52(table, base_offset + OFFSET_OF(RawData_M51, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M51::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M51, f2), FPGA_Friendly_M51::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M51::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M53(table, base_offset + OFFSET_OF(RawData_M51, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M51::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-}
-
-inline void build_table_M49(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M49::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M50(table, base_offset + OFFSET_OF(RawData_M49, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M49::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M49, f2), FPGA_Friendly_M49::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M49::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M51(table, base_offset + OFFSET_OF(RawData_M49, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M49::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-}
-
-inline void build_table_M102(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M102, f1), FPGA_Friendly_M102::header_packed_start_f1, FT_INT64_PACKED, 0, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M102, f2), FPGA_Friendly_M102::header_for_f2, FT_INT32, 1, prefix + "f2"});
-}
-
-inline void build_table_M33(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M33, f1), FPGA_Friendly_M33::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-}
-
-inline void build_table_M31(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M31, f1), FPGA_Friendly_M31::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M32(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M32, f1), FPGA_Friendly_M32::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M32, f2), FPGA_Friendly_M32::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M32, f3), FPGA_Friendly_M32::header_for_f3, FT_INT64, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M32, f4), FPGA_Friendly_M32::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M32, f5), FPGA_Friendly_M32::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M32, f6), FPGA_Friendly_M32::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M32, f7), FPGA_Friendly_M32::header_for_f7, FT_INT32, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M32, f8), FPGA_Friendly_M32::header_for_f8, FT_INT32, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M32, f9), FPGA_Friendly_M32::header_for_f9, FT_INT64, 1, prefix + "f9"});
-}
-
-inline void build_table_M30(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M30, f1), FPGA_Friendly_M30::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M30::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M31(table, base_offset + OFFSET_OF(RawData_M30, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M30::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M30::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M32(table, base_offset + OFFSET_OF(RawData_M30, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M30::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-}
-
-inline void build_table_M29(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M29::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M30(table, base_offset + OFFSET_OF(RawData_M29, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M29::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M29::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M33(table, base_offset + OFFSET_OF(RawData_M29, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M29::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M29, f3), FPGA_Friendly_M29::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M29, f4), FPGA_Friendly_M29::header_for_f4, FT_INT64, 1, prefix + "f4"});
-}
-
-inline void build_table_M28(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M28, f1), FPGA_Friendly_M28::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M28::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M29(table, base_offset + OFFSET_OF(RawData_M28, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M28::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M28, f3), FPGA_Friendly_M28::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M28, f4), FPGA_Friendly_M28::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M28, f5), FPGA_Friendly_M28::header_for_f5, FT_STRING, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M28, f6), FPGA_Friendly_M28::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M28, f7), FPGA_Friendly_M28::header_for_f7, FT_FLOAT, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M28, f8), FPGA_Friendly_M28::header_for_f8, FT_INT32, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M28, f9), FPGA_Friendly_M28::header_packed_start_f9, FT_FLOAT_PACKED, 0, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M28, f10), FPGA_Friendly_M28::header_for_f10, FT_STRING, 1, prefix + "f10"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M28, f11), FPGA_Friendly_M28::header_for_f11, FT_FLOAT, 1, prefix + "f11"});
-}
-
-inline void build_table_M154(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M154, f1), FPGA_Friendly_M154::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M154, f2), FPGA_Friendly_M154::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M154, f3), FPGA_Friendly_M154::header_for_f3, FT_BOOL, 1, prefix + "f3"});
-}
-
-inline void build_table_M152(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M152, f1), FPGA_Friendly_M152::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M150(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M150, f1), FPGA_Friendly_M150::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M150, f2), FPGA_Friendly_M150::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M150, f3), FPGA_Friendly_M150::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M149(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M149::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M150(table, base_offset + OFFSET_OF(RawData_M149, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M149::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M149, f2), FPGA_Friendly_M149::header_for_f2, FT_INT64, 1, prefix + "f2"});
-}
-
-inline void build_table_M148(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M148::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M149(table, base_offset + OFFSET_OF(RawData_M148, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M148::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M148, f2), FPGA_Friendly_M148::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M148, f3), FPGA_Friendly_M148::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M147(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M147, f1), FPGA_Friendly_M147::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M147::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M148(table, base_offset + OFFSET_OF(RawData_M147, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M147::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-}
-
-inline void build_table_M146(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M146, f1), FPGA_Friendly_M146::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M145(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M145::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M146(table, base_offset + OFFSET_OF(RawData_M145, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M145::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M145, f2), FPGA_Friendly_M145::header_for_f2, FT_INT32, 1, prefix + "f2"});
-}
-
-inline void build_table_M144(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M144, f1), FPGA_Friendly_M144::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M144, f2), FPGA_Friendly_M144::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M144, f3), FPGA_Friendly_M144::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M144, f4), FPGA_Friendly_M144::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M144, f5), FPGA_Friendly_M144::header_for_f5, FT_BOOL, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M144, f6), FPGA_Friendly_M144::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({0, FPGA_Friendly_M144::header_start_f7, FT_SUBMSG_START, 1, prefix + "f7"});
-    build_table_M145(table, base_offset + OFFSET_OF(RawData_M144, f7), prefix + "f7.");
-    table.push_back({0, FPGA_Friendly_M144::header_end_f7, FT_SUBMSG_END, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M144, f8), FPGA_Friendly_M144::header_for_f8, FT_FLOAT, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M144, f9), FPGA_Friendly_M144::header_for_f9, FT_BOOL, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M144, f10), FPGA_Friendly_M144::header_for_f10, FT_INT32, 1, prefix + "f10"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M144, f11), FPGA_Friendly_M144::header_for_f11, FT_INT32, 1, prefix + "f11"});
-}
-
-inline void build_table_M143(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M143, f1), FPGA_Friendly_M143::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M143::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M144(table, base_offset + OFFSET_OF(RawData_M143, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M143::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M143, f3), FPGA_Friendly_M143::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M143, f4), FPGA_Friendly_M143::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M143, f5), FPGA_Friendly_M143::header_packed_start_f5, FT_ENUM_PACKED, 0, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M143, f6), FPGA_Friendly_M143::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M143, f7), FPGA_Friendly_M143::header_for_f7, FT_FLOAT, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M143, f8), FPGA_Friendly_M143::header_for_f8, FT_FLOAT, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M143, f9), FPGA_Friendly_M143::header_for_f9, FT_STRING, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M143, f10), FPGA_Friendly_M143::header_for_f10, FT_BOOL, 1, prefix + "f10"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M143, f11), FPGA_Friendly_M143::header_for_f11, FT_UINT32, 1, prefix + "f11"});
-    table.push_back({0, FPGA_Friendly_M143::header_start_f12, FT_SUBMSG_START, 1, prefix + "f12"});
-    build_table_M147(table, base_offset + OFFSET_OF(RawData_M143, f12), prefix + "f12.");
-    table.push_back({0, FPGA_Friendly_M143::header_end_f12, FT_SUBMSG_END, 1, prefix + "f12"});
-}
-
-inline void build_table_M142(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M142, f1), FPGA_Friendly_M142::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M142::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M143(table, base_offset + OFFSET_OF(RawData_M142, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M142::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M142, f3), FPGA_Friendly_M142::header_for_f3, FT_FIXED64, 1, prefix + "f3"});
-}
-
-inline void build_table_M141(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M141, f1), FPGA_Friendly_M141::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M141::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M142(table, base_offset + OFFSET_OF(RawData_M141, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M141::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-}
-
-inline void build_table_M140(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M140, f1), FPGA_Friendly_M140::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M140::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M141(table, base_offset + OFFSET_OF(RawData_M140, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M140::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M140, f3), FPGA_Friendly_M140::header_packed_start_f3, FT_FLOAT_PACKED, 0, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M140::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M151(table, base_offset + OFFSET_OF(RawData_M140, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M140::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M140, f5), FPGA_Friendly_M140::header_for_f5, FT_STRING, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M140, f6), FPGA_Friendly_M140::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({0, FPGA_Friendly_M140::header_start_f7, FT_SUBMSG_START, 1, prefix + "f7"});
-    build_table_M152(table, base_offset + OFFSET_OF(RawData_M140, f7), prefix + "f7.");
-    table.push_back({0, FPGA_Friendly_M140::header_end_f7, FT_SUBMSG_END, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M140, f8), FPGA_Friendly_M140::header_for_f8, FT_INT64, 1, prefix + "f8"});
-}
-
-inline void build_table_M153(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M153, f1), FPGA_Friendly_M153::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M139(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M139, f1), FPGA_Friendly_M139::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M139::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M140(table, base_offset + OFFSET_OF(RawData_M139, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M139::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M139::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M153(table, base_offset + OFFSET_OF(RawData_M139, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M139::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M139, f4), FPGA_Friendly_M139::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M139, f5), FPGA_Friendly_M139::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M139, f6), FPGA_Friendly_M139::header_for_f6, FT_INT32, 1, prefix + "f6"});
-}
-
-inline void build_table_M138(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M138, f1), FPGA_Friendly_M138::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M138, f2), FPGA_Friendly_M138::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-}
-
-inline void build_table_M137(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M137, f1), FPGA_Friendly_M137::header_for_f1, FT_BOOL, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M137, f2), FPGA_Friendly_M137::header_for_f2, FT_INT64, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M137::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M138(table, base_offset + OFFSET_OF(RawData_M137, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M137::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M137::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M139(table, base_offset + OFFSET_OF(RawData_M137, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M137::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-}
-
-inline void build_table_M156(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M156, f1), FPGA_Friendly_M156::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M156, f2), FPGA_Friendly_M156::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M156, f3), FPGA_Friendly_M156::header_for_f3, FT_INT64, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M156, f4), FPGA_Friendly_M156::header_for_f4, FT_UINT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M156, f5), FPGA_Friendly_M156::header_for_f5, FT_FLOAT, 1, prefix + "f5"});
-}
-
-inline void build_table_M155(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M155, f1), FPGA_Friendly_M155::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M136(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M136::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M137(table, base_offset + OFFSET_OF(RawData_M136, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M136::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M136, f2), FPGA_Friendly_M136::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M136, f3), FPGA_Friendly_M136::header_for_f3, FT_UINT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M136, f4), FPGA_Friendly_M136::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M136, f5), FPGA_Friendly_M136::header_for_f5, FT_UINT32, 1, prefix + "f5"});
-    table.push_back({0, FPGA_Friendly_M136::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
-    build_table_M154(table, base_offset + OFFSET_OF(RawData_M136, f6), prefix + "f6.");
-    table.push_back({0, FPGA_Friendly_M136::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
-    table.push_back({0, FPGA_Friendly_M136::header_start_f7, FT_SUBMSG_START, 1, prefix + "f7"});
-    build_table_M155(table, base_offset + OFFSET_OF(RawData_M136, f7), prefix + "f7.");
-    table.push_back({0, FPGA_Friendly_M136::header_end_f7, FT_SUBMSG_END, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M136, f8), FPGA_Friendly_M136::header_for_f8, FT_FLOAT, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M136, f9), FPGA_Friendly_M136::header_for_f9, FT_FLOAT, 1, prefix + "f9"});
-    table.push_back({0, FPGA_Friendly_M136::header_start_f10, FT_SUBMSG_START, 1, prefix + "f10"});
-    build_table_M156(table, base_offset + OFFSET_OF(RawData_M136, f10), prefix + "f10.");
-    table.push_back({0, FPGA_Friendly_M136::header_end_f10, FT_SUBMSG_END, 1, prefix + "f10"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M136, f11), FPGA_Friendly_M136::header_for_f11, FT_INT32, 1, prefix + "f11"});
-}
-
-inline void build_table_M135(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M135, f1), FPGA_Friendly_M135::header_for_f1, FT_BOOL, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M135, f2), FPGA_Friendly_M135::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M135, f3), FPGA_Friendly_M135::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M135, f4), FPGA_Friendly_M135::header_for_f4, FT_STRING, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M135, f5), FPGA_Friendly_M135::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M135, f6), FPGA_Friendly_M135::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M135, f7), FPGA_Friendly_M135::header_for_f7, FT_UINT32, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M135, f8), FPGA_Friendly_M135::header_for_f8, FT_INT32, 1, prefix + "f8"});
-}
-
-inline void build_table_M134(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M134, f1), FPGA_Friendly_M134::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M134::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M135(table, base_offset + OFFSET_OF(RawData_M134, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M134::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M134, f3), FPGA_Friendly_M134::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M134, f4), FPGA_Friendly_M134::header_for_f4, FT_INT32, 1, prefix + "f4"});
-}
-
-inline void build_table_M133(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M133, f1), FPGA_Friendly_M133::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M133, f2), FPGA_Friendly_M133::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M133, f3), FPGA_Friendly_M133::header_for_f3, FT_BOOL, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M133, f4), FPGA_Friendly_M133::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
-    table.push_back({0, FPGA_Friendly_M133::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
-    build_table_M134(table, base_offset + OFFSET_OF(RawData_M133, f5), prefix + "f5.");
-    table.push_back({0, FPGA_Friendly_M133::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M133, f6), FPGA_Friendly_M133::header_for_f6, FT_STRING, 1, prefix + "f6"});
-}
-
-inline void build_table_M132(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M132::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M133(table, base_offset + OFFSET_OF(RawData_M132, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M132::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M132::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M136(table, base_offset + OFFSET_OF(RawData_M132, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M132::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M132, f3), FPGA_Friendly_M132::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M131(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M131, f1), FPGA_Friendly_M131::header_for_f1, FT_UINT64, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M131, f2), FPGA_Friendly_M131::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M131, f3), FPGA_Friendly_M131::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M131::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M132(table, base_offset + OFFSET_OF(RawData_M131, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M131::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-}
-
-inline void build_table_M160(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M160::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M161(table, base_offset + OFFSET_OF(RawData_M160, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M160::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M160, f2), FPGA_Friendly_M160::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M160::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M162(table, base_offset + OFFSET_OF(RawData_M160, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M160::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M160, f4), FPGA_Friendly_M160::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
-}
-
-inline void build_table_M130(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M130, f1), FPGA_Friendly_M130::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M130, f2), FPGA_Friendly_M130::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M130, f3), FPGA_Friendly_M130::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M130, f4), FPGA_Friendly_M130::header_for_f4, FT_BOOL, 1, prefix + "f4"});
-}
-
-inline void build_table_M129(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M129::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M130(table, base_offset + OFFSET_OF(RawData_M129, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M129::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M129, f2), FPGA_Friendly_M129::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M129, f3), FPGA_Friendly_M129::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M129, f4), FPGA_Friendly_M129::header_for_f4, FT_STRING, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M129, f5), FPGA_Friendly_M129::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M129, f6), FPGA_Friendly_M129::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({0, FPGA_Friendly_M129::header_start_f7, FT_SUBMSG_START, 1, prefix + "f7"});
-    build_table_M131(table, base_offset + OFFSET_OF(RawData_M129, f7), prefix + "f7.");
-    table.push_back({0, FPGA_Friendly_M129::header_end_f7, FT_SUBMSG_END, 1, prefix + "f7"});
-    table.push_back({0, FPGA_Friendly_M129::header_start_f8, FT_SUBMSG_START, 1, prefix + "f8"});
-    build_table_M157(table, base_offset + OFFSET_OF(RawData_M129, f8), prefix + "f8.");
-    table.push_back({0, FPGA_Friendly_M129::header_end_f8, FT_SUBMSG_END, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M129, f9), FPGA_Friendly_M129::header_for_f9, FT_UINT32, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M129, f10), FPGA_Friendly_M129::header_for_f10, FT_FLOAT, 1, prefix + "f10"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M129, f11), FPGA_Friendly_M129::header_for_f11, FT_FLOAT, 1, prefix + "f11"});
-    table.push_back({0, FPGA_Friendly_M129::header_start_f12, FT_SUBMSG_START, 1, prefix + "f12"});
-    build_table_M160(table, base_offset + OFFSET_OF(RawData_M129, f12), prefix + "f12.");
-    table.push_back({0, FPGA_Friendly_M129::header_end_f12, FT_SUBMSG_END, 1, prefix + "f12"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M129, f13), FPGA_Friendly_M129::header_for_f13, FT_UINT32, 1, prefix + "f13"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M129, f14), FPGA_Friendly_M129::header_for_f14, FT_INT32, 1, prefix + "f14"});
-}
-
-inline void build_table_M171(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M171, f1), FPGA_Friendly_M171::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M170(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M170, f1), FPGA_Friendly_M170::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M173(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M173, f1), FPGA_Friendly_M173::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M174(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M174, f1), FPGA_Friendly_M174::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M174::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M175(table, base_offset + OFFSET_OF(RawData_M174, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M174::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-}
-
-inline void build_table_M172(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M172, f1), FPGA_Friendly_M172::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M172, f2), FPGA_Friendly_M172::header_for_f2, FT_STRING, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M172, f3), FPGA_Friendly_M172::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M172::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M173(table, base_offset + OFFSET_OF(RawData_M172, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M172::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({0, FPGA_Friendly_M172::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
-    build_table_M174(table, base_offset + OFFSET_OF(RawData_M172, f5), prefix + "f5.");
-    table.push_back({0, FPGA_Friendly_M172::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M172, f6), FPGA_Friendly_M172::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M172, f7), FPGA_Friendly_M172::header_for_f7, FT_INT32, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M172, f8), FPGA_Friendly_M172::header_for_f8, FT_INT32, 1, prefix + "f8"});
-}
-
-inline void build_table_M169(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M169, f1), FPGA_Friendly_M169::header_for_f1, FT_INT64, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M169, f2), FPGA_Friendly_M169::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M169::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M170(table, base_offset + OFFSET_OF(RawData_M169, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M169::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M169, f4), FPGA_Friendly_M169::header_for_f4, FT_INT64, 1, prefix + "f4"});
-    table.push_back({0, FPGA_Friendly_M169::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
-    build_table_M171(table, base_offset + OFFSET_OF(RawData_M169, f5), prefix + "f5.");
-    table.push_back({0, FPGA_Friendly_M169::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M169, f6), FPGA_Friendly_M169::header_for_f6, FT_FLOAT, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M169, f7), FPGA_Friendly_M169::header_for_f7, FT_UINT32, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M169, f8), FPGA_Friendly_M169::header_for_f8, FT_INT32, 1, prefix + "f8"});
-    table.push_back({0, FPGA_Friendly_M169::header_start_f9, FT_SUBMSG_START, 1, prefix + "f9"});
-    build_table_M172(table, base_offset + OFFSET_OF(RawData_M169, f9), prefix + "f9.");
-    table.push_back({0, FPGA_Friendly_M169::header_end_f9, FT_SUBMSG_END, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M169, f10), FPGA_Friendly_M169::header_for_f10, FT_UINT32, 1, prefix + "f10"});
-}
-
-inline void build_table_M168(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M168, f1), FPGA_Friendly_M168::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M168::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M169(table, base_offset + OFFSET_OF(RawData_M168, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M168::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M168, f3), FPGA_Friendly_M168::header_for_f3, FT_BOOL, 1, prefix + "f3"});
-}
-
-inline void build_table_M182(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M182, f1), FPGA_Friendly_M182::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M182, f2), FPGA_Friendly_M182::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M182, f3), FPGA_Friendly_M182::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M182, f4), FPGA_Friendly_M182::header_for_f4, FT_INT64, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M182, f5), FPGA_Friendly_M182::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M182, f6), FPGA_Friendly_M182::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M182, f7), FPGA_Friendly_M182::header_for_f7, FT_INT32, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M182, f8), FPGA_Friendly_M182::header_for_f8, FT_FLOAT, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M182, f9), FPGA_Friendly_M182::header_for_f9, FT_INT32, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M182, f10), FPGA_Friendly_M182::header_for_f10, FT_UINT32, 1, prefix + "f10"});
-}
-
-inline void build_table_M167(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M167, f1), FPGA_Friendly_M167::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M167::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M168(table, base_offset + OFFSET_OF(RawData_M167, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M167::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M167::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M182(table, base_offset + OFFSET_OF(RawData_M167, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M167::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-}
-
-inline void build_table_M266(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M266, f1), FPGA_Friendly_M266::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M265(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M265, f1), FPGA_Friendly_M265::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M265, f2), FPGA_Friendly_M265::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M265, f3), FPGA_Friendly_M265::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M265::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M266(table, base_offset + OFFSET_OF(RawData_M265, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M265::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-}
-
-inline void build_table_M264(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M264::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M265(table, base_offset + OFFSET_OF(RawData_M264, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M264::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M264, f2), FPGA_Friendly_M264::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M264, f3), FPGA_Friendly_M264::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
-}
-
-inline void build_table_M308(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M308::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M309(table, base_offset + OFFSET_OF(RawData_M308, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M308::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M308::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M310(table, base_offset + OFFSET_OF(RawData_M308, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M308::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M308, f3), FPGA_Friendly_M308::header_for_f3, FT_INT64, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M308, f4), FPGA_Friendly_M308::header_for_f4, FT_INT32, 1, prefix + "f4"});
-}
-
-inline void build_table_M307(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M307::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M308(table, base_offset + OFFSET_OF(RawData_M307, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M307::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M307, f2), FPGA_Friendly_M307::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M307, f3), FPGA_Friendly_M307::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M306(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M306, f1), FPGA_Friendly_M306::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M306, f2), FPGA_Friendly_M306::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M306::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M307(table, base_offset + OFFSET_OF(RawData_M306, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M306::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-}
-
-inline void build_table_M305(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M305::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M306(table, base_offset + OFFSET_OF(RawData_M305, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M305::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M305, f2), FPGA_Friendly_M305::header_for_f2, FT_INT32, 1, prefix + "f2"});
-}
-
-inline void build_table_M304(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M304::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M305(table, base_offset + OFFSET_OF(RawData_M304, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M304::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M304, f2), FPGA_Friendly_M304::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M304, f3), FPGA_Friendly_M304::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M304, f4), FPGA_Friendly_M304::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M304, f5), FPGA_Friendly_M304::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M304, f6), FPGA_Friendly_M304::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M304, f7), FPGA_Friendly_M304::header_for_f7, FT_INT32, 1, prefix + "f7"});
-}
-
-inline void build_table_M303(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M303::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M304(table, base_offset + OFFSET_OF(RawData_M303, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M303::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M303, f2), FPGA_Friendly_M303::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M303, f3), FPGA_Friendly_M303::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M303, f4), FPGA_Friendly_M303::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M303, f5), FPGA_Friendly_M303::header_for_f5, FT_INT32, 1, prefix + "f5"});
-}
-
-inline void build_table_M302(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M302, f1), FPGA_Friendly_M302::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M302, f2), FPGA_Friendly_M302::header_for_f2, FT_BYTES, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M302, f3), FPGA_Friendly_M302::header_packed_start_f3, FT_UINT32_PACKED, 0, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M302, f4), FPGA_Friendly_M302::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M302, f5), FPGA_Friendly_M302::header_for_f5, FT_STRING, 1, prefix + "f5"});
-    table.push_back({0, FPGA_Friendly_M302::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
-    build_table_M303(table, base_offset + OFFSET_OF(RawData_M302, f6), prefix + "f6.");
-    table.push_back({0, FPGA_Friendly_M302::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M302, f7), FPGA_Friendly_M302::header_for_f7, FT_INT32, 1, prefix + "f7"});
-}
-
-inline void build_table_M301(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M301, f1), FPGA_Friendly_M301::header_packed_start_f1, FT_FLOAT_PACKED, 0, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M301, f2), FPGA_Friendly_M301::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M301::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M302(table, base_offset + OFFSET_OF(RawData_M301, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M301::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M301, f4), FPGA_Friendly_M301::header_for_f4, FT_INT32, 1, prefix + "f4"});
-}
-
-inline void build_table_M278(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M278, f1), FPGA_Friendly_M278::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M277(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M277, f1), FPGA_Friendly_M277::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M277, f2), FPGA_Friendly_M277::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M277, f3), FPGA_Friendly_M277::header_for_f3, FT_UINT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M277, f4), FPGA_Friendly_M277::header_for_f4, FT_BOOL, 1, prefix + "f4"});
-}
-
-inline void build_table_M270(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M270, f1), FPGA_Friendly_M270::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M270, f2), FPGA_Friendly_M270::header_for_f2, FT_INT32, 1, prefix + "f2"});
+inline void build_table_M222(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M222, f1), FPGA_Friendly_M222::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M222, f2), FPGA_Friendly_M222::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M222, f3), FPGA_Friendly_M222::header_for_f3, FT_INT64, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M222, f4), FPGA_Friendly_M222::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M222, f5), FPGA_Friendly_M222::header_for_f5, FT_UINT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M222, f6), FPGA_Friendly_M222::header_for_f6, FT_STRING, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M222, f7), FPGA_Friendly_M222::header_for_f7, FT_INT64, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M222, f8), FPGA_Friendly_M222::header_for_f8, FT_INT32, 1, prefix + "f8"});
 }
 
 inline void build_table_M276(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
@@ -13388,294 +11998,465 @@ inline void build_table_M272(std::vector<FieldEntry>& table, size_t base_offset,
     table.push_back({base_offset + OFFSET_OF(RawData_M272, f4), FPGA_Friendly_M272::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
 }
 
-inline void build_table_M271(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M271, f1), FPGA_Friendly_M271::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M271::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M272(table, base_offset + OFFSET_OF(RawData_M271, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M271::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+inline void build_table_M248(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M248, f1), FPGA_Friendly_M248::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M248, f2), FPGA_Friendly_M248::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
 }
 
-inline void build_table_M269(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M269, f1), FPGA_Friendly_M269::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M269::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M270(table, base_offset + OFFSET_OF(RawData_M269, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M269::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M269, f3), FPGA_Friendly_M269::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M269, f4), FPGA_Friendly_M269::header_for_f4, FT_FIXED32, 1, prefix + "f4"});
-    table.push_back({0, FPGA_Friendly_M269::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
-    build_table_M271(table, base_offset + OFFSET_OF(RawData_M269, f5), prefix + "f5.");
-    table.push_back({0, FPGA_Friendly_M269::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
+inline void build_table_M89(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M89, f1), FPGA_Friendly_M89::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M89, f2), FPGA_Friendly_M89::header_for_f2, FT_INT64, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M89, f3), FPGA_Friendly_M89::header_for_f3, FT_BOOL, 1, prefix + "f3"});
 }
 
-inline void build_table_M268(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M268, f1), FPGA_Friendly_M268::header_for_f1, FT_FIXED64, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M268::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M269(table, base_offset + OFFSET_OF(RawData_M268, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M268::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M268, f3), FPGA_Friendly_M268::header_for_f3, FT_INT32, 1, prefix + "f3"});
+inline void build_table_M88(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M88::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M89(table, base_offset + OFFSET_OF(RawData_M88, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M88::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M88, f2), FPGA_Friendly_M88::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
 }
 
-inline void build_table_M267(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M267::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M268(table, base_offset + OFFSET_OF(RawData_M267, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M267::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M267::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M277(table, base_offset + OFFSET_OF(RawData_M267, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M267::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M267, f3), FPGA_Friendly_M267::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
+inline void build_table_M90(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M90, f1), FPGA_Friendly_M90::header_for_f1, FT_UINT32, 1, prefix + "f1"});
 }
 
-inline void build_table_M263(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M263, f1), FPGA_Friendly_M263::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M263, f2), FPGA_Friendly_M263::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M263, f3), FPGA_Friendly_M263::header_for_f3, FT_UINT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M263, f4), FPGA_Friendly_M263::header_for_f4, FT_BOOL, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M263, f5), FPGA_Friendly_M263::header_for_f5, FT_UINT32, 1, prefix + "f5"});
-    table.push_back({0, FPGA_Friendly_M263::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
-    build_table_M264(table, base_offset + OFFSET_OF(RawData_M263, f6), prefix + "f6.");
-    table.push_back({0, FPGA_Friendly_M263::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M263, f7), FPGA_Friendly_M263::header_for_f7, FT_UINT32, 1, prefix + "f7"});
-    table.push_back({0, FPGA_Friendly_M263::header_start_f8, FT_SUBMSG_START, 1, prefix + "f8"});
-    build_table_M267(table, base_offset + OFFSET_OF(RawData_M263, f8), prefix + "f8.");
-    table.push_back({0, FPGA_Friendly_M263::header_end_f8, FT_SUBMSG_END, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M263, f9), FPGA_Friendly_M263::header_for_f9, FT_INT32, 1, prefix + "f9"});
-    table.push_back({0, FPGA_Friendly_M263::header_start_f10, FT_SUBMSG_START, 1, prefix + "f10"});
-    build_table_M278(table, base_offset + OFFSET_OF(RawData_M263, f10), prefix + "f10.");
-    table.push_back({0, FPGA_Friendly_M263::header_end_f10, FT_SUBMSG_END, 1, prefix + "f10"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M263, f11), FPGA_Friendly_M263::header_for_f11, FT_INT32, 1, prefix + "f11"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M263, f12), FPGA_Friendly_M263::header_for_f12, FT_UINT32, 1, prefix + "f12"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M263, f13), FPGA_Friendly_M263::header_for_f13, FT_INT32, 1, prefix + "f13"});
+inline void build_table_M87(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M87, f1), FPGA_Friendly_M87::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M87, f2), FPGA_Friendly_M87::header_for_f2, FT_INT64, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M87::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M88(table, base_offset + OFFSET_OF(RawData_M87, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M87::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M87, f4), FPGA_Friendly_M87::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M87, f5), FPGA_Friendly_M87::header_for_f5, FT_STRING, 1, prefix + "f5"});
+    table.push_back({0, FPGA_Friendly_M87::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
+    build_table_M90(table, base_offset + OFFSET_OF(RawData_M87, f6), prefix + "f6.");
+    table.push_back({0, FPGA_Friendly_M87::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M87, f7), FPGA_Friendly_M87::header_for_f7, FT_INT32, 1, prefix + "f7"});
 }
 
-inline void build_table_M262(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M262, f1), FPGA_Friendly_M262::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M262, f2), FPGA_Friendly_M262::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M262, f3), FPGA_Friendly_M262::header_for_f3, FT_INT32, 1, prefix + "f3"});
+inline void build_table_M86(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M86, f1), FPGA_Friendly_M86::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M86::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M87(table, base_offset + OFFSET_OF(RawData_M86, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M86::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M86, f3), FPGA_Friendly_M86::header_for_f3, FT_INT32, 1, prefix + "f3"});
 }
 
-inline void build_table_M261(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M261::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M262(table, base_offset + OFFSET_OF(RawData_M261, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M261::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M261, f2), FPGA_Friendly_M261::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M261, f3), FPGA_Friendly_M261::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M261, f4), FPGA_Friendly_M261::header_for_f4, FT_UINT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M261, f5), FPGA_Friendly_M261::header_for_f5, FT_INT32, 1, prefix + "f5"});
+inline void build_table_M85(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M85::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M86(table, base_offset + OFFSET_OF(RawData_M85, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M85::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M85, f2), FPGA_Friendly_M85::header_for_f2, FT_BOOL, 1, prefix + "f2"});
 }
 
-inline void build_table_M260(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M260, f1), FPGA_Friendly_M260::header_for_f1, FT_FIXED64, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M260::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M261(table, base_offset + OFFSET_OF(RawData_M260, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M260::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M260, f3), FPGA_Friendly_M260::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M260, f4), FPGA_Friendly_M260::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M260, f5), FPGA_Friendly_M260::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M260, f6), FPGA_Friendly_M260::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M260, f7), FPGA_Friendly_M260::header_for_f7, FT_FLOAT, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M260, f8), FPGA_Friendly_M260::header_for_f8, FT_FLOAT, 1, prefix + "f8"});
-    table.push_back({0, FPGA_Friendly_M260::header_start_f9, FT_SUBMSG_START, 1, prefix + "f9"});
-    build_table_M263(table, base_offset + OFFSET_OF(RawData_M260, f9), prefix + "f9.");
-    table.push_back({0, FPGA_Friendly_M260::header_end_f9, FT_SUBMSG_END, 1, prefix + "f9"});
+inline void build_table_M84(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M84, f1), FPGA_Friendly_M84::header_for_f1, FT_BOOL, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M84, f2), FPGA_Friendly_M84::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M84, f3), FPGA_Friendly_M84::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M84, f4), FPGA_Friendly_M84::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M84, f5), FPGA_Friendly_M84::header_for_f5, FT_FLOAT, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M84, f6), FPGA_Friendly_M84::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({0, FPGA_Friendly_M84::header_start_f7, FT_SUBMSG_START, 1, prefix + "f7"});
+    build_table_M85(table, base_offset + OFFSET_OF(RawData_M84, f7), prefix + "f7.");
+    table.push_back({0, FPGA_Friendly_M84::header_end_f7, FT_SUBMSG_END, 1, prefix + "f7"});
 }
 
-inline void build_table_M188(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M188, f1), FPGA_Friendly_M188::header_for_f1, FT_INT32, 1, prefix + "f1"});
+inline void build_table_M83(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M83::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M84(table, base_offset + OFFSET_OF(RawData_M83, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M83::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M83, f2), FPGA_Friendly_M83::header_for_f2, FT_INT64, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M83, f3), FPGA_Friendly_M83::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
 }
 
-inline void build_table_M48(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M48, f1), FPGA_Friendly_M48::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M48, f2), FPGA_Friendly_M48::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+inline void build_table_M291(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M291, f1), FPGA_Friendly_M291::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M291, f2), FPGA_Friendly_M291::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M291, f3), FPGA_Friendly_M291::header_for_f3, FT_UINT64, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M291, f4), FPGA_Friendly_M291::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M291, f5), FPGA_Friendly_M291::header_for_f5, FT_FLOAT, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M291, f6), FPGA_Friendly_M291::header_for_f6, FT_REPEATED_STRING, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M291, f7), FPGA_Friendly_M291::header_for_f7, FT_INT32, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M291, f8), FPGA_Friendly_M291::header_for_f8, FT_INT32, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M291, f9), FPGA_Friendly_M291::header_for_f9, FT_FLOAT, 1, prefix + "f9"});
 }
 
-inline void build_table_M62(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M62, f1), FPGA_Friendly_M62::header_for_f1, FT_INT32, 1, prefix + "f1"});
+inline void build_table_M91(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M91, f1), FPGA_Friendly_M91::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M91, f2), FPGA_Friendly_M91::header_for_f2, FT_INT32, 1, prefix + "f2"});
 }
 
-inline void build_table_M47(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M47::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M48(table, base_offset + OFFSET_OF(RawData_M47, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M47::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M47::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M49(table, base_offset + OFFSET_OF(RawData_M47, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M47::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M47::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M62(table, base_offset + OFFSET_OF(RawData_M47, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M47::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M47, f4), FPGA_Friendly_M47::header_for_f4, FT_UINT32, 1, prefix + "f4"});
+inline void build_table_M96(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M96, f1), FPGA_Friendly_M96::header_for_f1, FT_INT32, 1, prefix + "f1"});
 }
 
-inline void build_table_M46(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M46, f1), FPGA_Friendly_M46::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M46::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M47(table, base_offset + OFFSET_OF(RawData_M46, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M46::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M46, f3), FPGA_Friendly_M46::header_for_f3, FT_BOOL, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M46, f4), FPGA_Friendly_M46::header_for_f4, FT_BYTES, 1, prefix + "f4"});
+inline void build_table_M95(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M95, f1), FPGA_Friendly_M95::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M95::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M96(table, base_offset + OFFSET_OF(RawData_M95, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M95::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M95, f3), FPGA_Friendly_M95::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M95, f4), FPGA_Friendly_M95::header_for_f4, FT_REPEATED_STRING, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M95, f5), FPGA_Friendly_M95::header_for_f5, FT_BOOL, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M95, f6), FPGA_Friendly_M95::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M95, f7), FPGA_Friendly_M95::header_for_f7, FT_INT32, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M95, f8), FPGA_Friendly_M95::header_for_f8, FT_INT32, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M95, f9), FPGA_Friendly_M95::header_for_f9, FT_FLOAT, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M95, f10), FPGA_Friendly_M95::header_for_f10, FT_UINT32, 1, prefix + "f10"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M95, f11), FPGA_Friendly_M95::header_for_f11, FT_INT32, 1, prefix + "f11"});
+}
+
+inline void build_table_M94(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M94, f1), FPGA_Friendly_M94::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M94::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M95(table, base_offset + OFFSET_OF(RawData_M94, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M94::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+}
+
+inline void build_table_M82(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M82, f1), FPGA_Friendly_M82::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M82, f2), FPGA_Friendly_M82::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M82, f3), FPGA_Friendly_M82::header_for_f3, FT_STRING, 1, prefix + "f3"});
+}
+
+inline void build_table_M81(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M81, f1), FPGA_Friendly_M81::header_for_f1, FT_STRING, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M81, f2), FPGA_Friendly_M81::header_for_f2, FT_BOOL, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M81, f3), FPGA_Friendly_M81::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M81::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M82(table, base_offset + OFFSET_OF(RawData_M81, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M81::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({0, FPGA_Friendly_M81::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
+    build_table_M83(table, base_offset + OFFSET_OF(RawData_M81, f5), prefix + "f5.");
+    table.push_back({0, FPGA_Friendly_M81::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M81, f6), FPGA_Friendly_M81::header_for_f6, FT_UINT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M81, f7), FPGA_Friendly_M81::header_for_f7, FT_REPEATED_STRING, 1, prefix + "f7"});
+}
+
+inline void build_table_M80(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M80, f1), FPGA_Friendly_M80::header_for_f1, FT_INT64, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M80::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M81(table, base_offset + OFFSET_OF(RawData_M80, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M80::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+}
+
+inline void build_table_M79(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M79::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M80(table, base_offset + OFFSET_OF(RawData_M79, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M79::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M79, f2), FPGA_Friendly_M79::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M79, f3), FPGA_Friendly_M79::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M93(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M93, f1), FPGA_Friendly_M93::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M93, f2), FPGA_Friendly_M93::header_for_f2, FT_INT32, 1, prefix + "f2"});
+}
+
+inline void build_table_M92(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M92::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M93(table, base_offset + OFFSET_OF(RawData_M92, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M92::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M92, f2), FPGA_Friendly_M92::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M92, f3), FPGA_Friendly_M92::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M98(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M98, f1), FPGA_Friendly_M98::header_for_f1, FT_INT64, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M98, f2), FPGA_Friendly_M98::header_for_f2, FT_INT32, 1, prefix + "f2"});
+}
+
+inline void build_table_M97(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M97, f1), FPGA_Friendly_M97::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M97::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M98(table, base_offset + OFFSET_OF(RawData_M97, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M97::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M97, f3), FPGA_Friendly_M97::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M97, f4), FPGA_Friendly_M97::header_for_f4, FT_UINT64, 1, prefix + "f4"});
+}
+
+inline void build_table_M78(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M78::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M79(table, base_offset + OFFSET_OF(RawData_M78, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M78::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M78::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M91(table, base_offset + OFFSET_OF(RawData_M78, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M78::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M78::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M92(table, base_offset + OFFSET_OF(RawData_M78, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M78::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M78, f4), FPGA_Friendly_M78::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M78, f5), FPGA_Friendly_M78::header_for_f5, FT_UINT32, 1, prefix + "f5"});
+    table.push_back({0, FPGA_Friendly_M78::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
+    build_table_M94(table, base_offset + OFFSET_OF(RawData_M78, f6), prefix + "f6.");
+    table.push_back({0, FPGA_Friendly_M78::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
+    table.push_back({0, FPGA_Friendly_M78::header_start_f7, FT_SUBMSG_START, 1, prefix + "f7"});
+    build_table_M97(table, base_offset + OFFSET_OF(RawData_M78, f7), prefix + "f7.");
+    table.push_back({0, FPGA_Friendly_M78::header_end_f7, FT_SUBMSG_END, 1, prefix + "f7"});
+}
+
+inline void build_table_M173(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M173, f1), FPGA_Friendly_M173::header_for_f1, FT_INT32, 1, prefix + "f1"});
 }
 
 inline void build_table_M45(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
     table.push_back({base_offset + OFFSET_OF(RawData_M45, f1), FPGA_Friendly_M45::header_for_f1, FT_INT32, 1, prefix + "f1"});
 }
 
-inline void build_table_M44(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M44, f1), FPGA_Friendly_M44::header_for_f1, FT_INT64, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M44, f2), FPGA_Friendly_M44::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M44, f3), FPGA_Friendly_M44::header_for_f3, FT_BOOL, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M44, f4), FPGA_Friendly_M44::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M44, f5), FPGA_Friendly_M44::header_for_f5, FT_INT32, 1, prefix + "f5"});
+inline void build_table_M170(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M170, f1), FPGA_Friendly_M170::header_for_f1, FT_UINT32, 1, prefix + "f1"});
 }
 
-inline void build_table_M43(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M43::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M44(table, base_offset + OFFSET_OF(RawData_M43, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M43::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M43, f2), FPGA_Friendly_M43::header_for_f2, FT_INT64, 1, prefix + "f2"});
+inline void build_table_M181(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M181, f1), FPGA_Friendly_M181::header_for_f1, FT_REPEATED_STRING, 1, prefix + "f1"});
 }
 
-inline void build_table_M39(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M39, f1), FPGA_Friendly_M39::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M39, f2), FPGA_Friendly_M39::header_for_f2, FT_INT32, 1, prefix + "f2"});
+inline void build_table_M180(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M180, f1), FPGA_Friendly_M180::header_for_f1, FT_UINT32, 1, prefix + "f1"});
 }
 
-inline void build_table_M38(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M38, f1), FPGA_Friendly_M38::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M38, f2), FPGA_Friendly_M38::header_for_f2, FT_UINT64, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M38, f3), FPGA_Friendly_M38::header_for_f3, FT_UINT32, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M38::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M39(table, base_offset + OFFSET_OF(RawData_M38, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M38::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({0, FPGA_Friendly_M38::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
-    build_table_M40(table, base_offset + OFFSET_OF(RawData_M38, f5), prefix + "f5.");
-    table.push_back({0, FPGA_Friendly_M38::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M38, f6), FPGA_Friendly_M38::header_for_f6, FT_UINT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M38, f7), FPGA_Friendly_M38::header_for_f7, FT_UINT32, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M38, f8), FPGA_Friendly_M38::header_for_f8, FT_INT32, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M38, f9), FPGA_Friendly_M38::header_for_f9, FT_INT32, 1, prefix + "f9"});
+inline void build_table_M179(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M179, f1), FPGA_Friendly_M179::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M179::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M180(table, base_offset + OFFSET_OF(RawData_M179, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M179::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M179, f3), FPGA_Friendly_M179::header_for_f3, FT_STRING, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M179, f4), FPGA_Friendly_M179::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M179, f5), FPGA_Friendly_M179::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M179, f6), FPGA_Friendly_M179::header_for_f6, FT_STRING, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M179, f7), FPGA_Friendly_M179::header_for_f7, FT_FLOAT, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M179, f8), FPGA_Friendly_M179::header_for_f8, FT_INT32, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M179, f9), FPGA_Friendly_M179::header_for_f9, FT_FLOAT, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M179, f10), FPGA_Friendly_M179::header_for_f10, FT_INT32, 1, prefix + "f10"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M179, f11), FPGA_Friendly_M179::header_for_f11, FT_INT32, 1, prefix + "f11"});
+    table.push_back({0, FPGA_Friendly_M179::header_start_f12, FT_SUBMSG_START, 1, prefix + "f12"});
+    build_table_M181(table, base_offset + OFFSET_OF(RawData_M179, f12), prefix + "f12.");
+    table.push_back({0, FPGA_Friendly_M179::header_end_f12, FT_SUBMSG_END, 1, prefix + "f12"});
 }
 
-inline void build_table_M37(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M37::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M38(table, base_offset + OFFSET_OF(RawData_M37, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M37::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M37, f2), FPGA_Friendly_M37::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M37, f3), FPGA_Friendly_M37::header_for_f3, FT_BOOL, 1, prefix + "f3"});
+inline void build_table_M178(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M178::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M179(table, base_offset + OFFSET_OF(RawData_M178, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M178::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M178, f2), FPGA_Friendly_M178::header_for_f2, FT_STRING, 1, prefix + "f2"});
 }
 
-inline void build_table_M36(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M36, f1), FPGA_Friendly_M36::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M36::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M37(table, base_offset + OFFSET_OF(RawData_M36, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M36::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M36::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M43(table, base_offset + OFFSET_OF(RawData_M36, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M36::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M36::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M45(table, base_offset + OFFSET_OF(RawData_M36, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M36::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M36, f5), FPGA_Friendly_M36::header_for_f5, FT_INT64, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M36, f6), FPGA_Friendly_M36::header_for_f6, FT_BOOL, 1, prefix + "f6"});
-    table.push_back({0, FPGA_Friendly_M36::header_start_f7, FT_SUBMSG_START, 1, prefix + "f7"});
-    build_table_M46(table, base_offset + OFFSET_OF(RawData_M36, f7), prefix + "f7.");
-    table.push_back({0, FPGA_Friendly_M36::header_end_f7, FT_SUBMSG_END, 1, prefix + "f7"});
+inline void build_table_M177(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M177, f1), FPGA_Friendly_M177::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M177, f2), FPGA_Friendly_M177::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
 }
 
-inline void build_table_M195(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M195, f1), FPGA_Friendly_M195::header_for_f1, FT_INT32, 1, prefix + "f1"});
+inline void build_table_M176(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M176, f1), FPGA_Friendly_M176::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M176, f2), FPGA_Friendly_M176::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M176, f3), FPGA_Friendly_M176::header_for_f3, FT_STRING, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M176::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M177(table, base_offset + OFFSET_OF(RawData_M176, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M176::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({0, FPGA_Friendly_M176::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
+    build_table_M178(table, base_offset + OFFSET_OF(RawData_M176, f5), prefix + "f5.");
+    table.push_back({0, FPGA_Friendly_M176::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M176, f6), FPGA_Friendly_M176::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M176, f7), FPGA_Friendly_M176::header_for_f7, FT_INT32, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M176, f8), FPGA_Friendly_M176::header_for_f8, FT_INT32, 1, prefix + "f8"});
 }
 
-inline void build_table_M194(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M194::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M195(table, base_offset + OFFSET_OF(RawData_M194, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M194::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M194, f2), FPGA_Friendly_M194::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M194, f3), FPGA_Friendly_M194::header_for_f3, FT_UINT32, 1, prefix + "f3"});
+inline void build_table_M175(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M175::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M176(table, base_offset + OFFSET_OF(RawData_M175, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M175::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M175, f2), FPGA_Friendly_M175::header_for_f2, FT_INT32, 1, prefix + "f2"});
 }
 
-inline void build_table_M128(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M128, f1), FPGA_Friendly_M128::header_for_f1, FT_INT32, 1, prefix + "f1"});
+inline void build_table_M182(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M182, f1), FPGA_Friendly_M182::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M182, f2), FPGA_Friendly_M182::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M182, f3), FPGA_Friendly_M182::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M182, f4), FPGA_Friendly_M182::header_for_f4, FT_INT64, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M182, f5), FPGA_Friendly_M182::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M182, f6), FPGA_Friendly_M182::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M182, f7), FPGA_Friendly_M182::header_for_f7, FT_INT32, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M182, f8), FPGA_Friendly_M182::header_for_f8, FT_FLOAT, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M182, f9), FPGA_Friendly_M182::header_for_f9, FT_INT32, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M182, f10), FPGA_Friendly_M182::header_for_f10, FT_UINT32, 1, prefix + "f10"});
 }
 
-inline void build_table_M127(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M127, f1), FPGA_Friendly_M127::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M127::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M128(table, base_offset + OFFSET_OF(RawData_M127, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M127::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+inline void build_table_M174(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M174, f1), FPGA_Friendly_M174::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M174::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M175(table, base_offset + OFFSET_OF(RawData_M174, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M174::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
 }
 
-inline void build_table_M101(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M101, f1), FPGA_Friendly_M101::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M101::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M102(table, base_offset + OFFSET_OF(RawData_M101, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M101::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M101, f3), FPGA_Friendly_M101::header_for_f3, FT_UINT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M101, f4), FPGA_Friendly_M101::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M101, f5), FPGA_Friendly_M101::header_for_f5, FT_FLOAT, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M101, f6), FPGA_Friendly_M101::header_for_f6, FT_FLOAT, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M101, f7), FPGA_Friendly_M101::header_for_f7, FT_UINT32, 1, prefix + "f7"});
+inline void build_table_M172(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M172, f1), FPGA_Friendly_M172::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M172, f2), FPGA_Friendly_M172::header_for_f2, FT_STRING, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M172, f3), FPGA_Friendly_M172::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M172::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M173(table, base_offset + OFFSET_OF(RawData_M172, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M172::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({0, FPGA_Friendly_M172::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
+    build_table_M174(table, base_offset + OFFSET_OF(RawData_M172, f5), prefix + "f5.");
+    table.push_back({0, FPGA_Friendly_M172::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M172, f6), FPGA_Friendly_M172::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M172, f7), FPGA_Friendly_M172::header_for_f7, FT_INT32, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M172, f8), FPGA_Friendly_M172::header_for_f8, FT_INT32, 1, prefix + "f8"});
 }
 
-inline void build_table_M100(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M100, f1), FPGA_Friendly_M100::header_for_f1, FT_BOOL, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M100::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M101(table, base_offset + OFFSET_OF(RawData_M100, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M100::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M100, f3), FPGA_Friendly_M100::header_for_f3, FT_UINT32, 1, prefix + "f3"});
+inline void build_table_M171(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M171, f1), FPGA_Friendly_M171::header_for_f1, FT_INT32, 1, prefix + "f1"});
 }
 
-inline void build_table_M192(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M192, f1), FPGA_Friendly_M192::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M192, f2), FPGA_Friendly_M192::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M192, f3), FPGA_Friendly_M192::header_for_f3, FT_INT32, 1, prefix + "f3"});
+inline void build_table_M169(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M169, f1), FPGA_Friendly_M169::header_for_f1, FT_INT64, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M169, f2), FPGA_Friendly_M169::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M169::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M170(table, base_offset + OFFSET_OF(RawData_M169, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M169::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M169, f4), FPGA_Friendly_M169::header_for_f4, FT_INT64, 1, prefix + "f4"});
+    table.push_back({0, FPGA_Friendly_M169::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
+    build_table_M171(table, base_offset + OFFSET_OF(RawData_M169, f5), prefix + "f5.");
+    table.push_back({0, FPGA_Friendly_M169::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M169, f6), FPGA_Friendly_M169::header_for_f6, FT_FLOAT, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M169, f7), FPGA_Friendly_M169::header_for_f7, FT_UINT32, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M169, f8), FPGA_Friendly_M169::header_for_f8, FT_INT32, 1, prefix + "f8"});
+    table.push_back({0, FPGA_Friendly_M169::header_start_f9, FT_SUBMSG_START, 1, prefix + "f9"});
+    build_table_M172(table, base_offset + OFFSET_OF(RawData_M169, f9), prefix + "f9.");
+    table.push_back({0, FPGA_Friendly_M169::header_end_f9, FT_SUBMSG_END, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M169, f10), FPGA_Friendly_M169::header_for_f10, FT_UINT32, 1, prefix + "f10"});
 }
 
-inline void build_table_M191(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M191, f1), FPGA_Friendly_M191::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M191, f2), FPGA_Friendly_M191::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M191, f3), FPGA_Friendly_M191::header_for_f3, FT_INT64, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M191, f4), FPGA_Friendly_M191::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({0, FPGA_Friendly_M191::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
-    build_table_M192(table, base_offset + OFFSET_OF(RawData_M191, f5), prefix + "f5.");
-    table.push_back({0, FPGA_Friendly_M191::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M191, f6), FPGA_Friendly_M191::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M191, f7), FPGA_Friendly_M191::header_for_f7, FT_INT32, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M191, f8), FPGA_Friendly_M191::header_for_f8, FT_INT32, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M191, f9), FPGA_Friendly_M191::header_for_f9, FT_INT32, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M191, f10), FPGA_Friendly_M191::header_for_f10, FT_FLOAT, 1, prefix + "f10"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M191, f11), FPGA_Friendly_M191::header_for_f11, FT_INT32, 1, prefix + "f11"});
+inline void build_table_M168(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M168, f1), FPGA_Friendly_M168::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M168::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M169(table, base_offset + OFFSET_OF(RawData_M168, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M168::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M168, f3), FPGA_Friendly_M168::header_for_f3, FT_BOOL, 1, prefix + "f3"});
 }
 
-inline void build_table_M190(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M190, f1), FPGA_Friendly_M190::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M190::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M191(table, base_offset + OFFSET_OF(RawData_M190, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M190::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M190, f3), FPGA_Friendly_M190::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M190, f4), FPGA_Friendly_M190::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M190, f5), FPGA_Friendly_M190::header_for_f5, FT_UINT32, 1, prefix + "f5"});
+inline void build_table_M167(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M167, f1), FPGA_Friendly_M167::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M167::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M168(table, base_offset + OFFSET_OF(RawData_M167, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M167::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M167::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M182(table, base_offset + OFFSET_OF(RawData_M167, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M167::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
 }
 
-inline void build_table_M189(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M189, f1), FPGA_Friendly_M189::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M189::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M190(table, base_offset + OFFSET_OF(RawData_M189, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M189::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M189, f3), FPGA_Friendly_M189::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M189, f4), FPGA_Friendly_M189::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M189, f5), FPGA_Friendly_M189::header_for_f5, FT_INT64, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M189, f6), FPGA_Friendly_M189::header_for_f6, FT_INT32, 1, prefix + "f6"});
+inline void build_table_M166(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M166, f1), FPGA_Friendly_M166::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M166::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M167(table, base_offset + OFFSET_OF(RawData_M166, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M166::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M166, f3), FPGA_Friendly_M166::header_packed_start_f3, FT_FLOAT_PACKED, 0, prefix + "f3"});
 }
 
-inline void build_table_M77(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M77, f1), FPGA_Friendly_M77::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+inline void build_table_M165(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M165::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M166(table, base_offset + OFFSET_OF(RawData_M165, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M165::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M165, f2), FPGA_Friendly_M165::header_for_f2, FT_INT32, 1, prefix + "f2"});
 }
 
-inline void build_table_M253(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M253::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M254(table, base_offset + OFFSET_OF(RawData_M253, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M253::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M253, f2), FPGA_Friendly_M253::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M253, f3), FPGA_Friendly_M253::header_for_f3, FT_BOOL, 1, prefix + "f3"});
+inline void build_table_M13(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M13, f1), FPGA_Friendly_M13::header_for_f1, FT_INT64, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M13, f2), FPGA_Friendly_M13::header_for_f2, FT_STRING, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M13, f3), FPGA_Friendly_M13::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M12(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M12, f1), FPGA_Friendly_M12::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M12::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M13(table, base_offset + OFFSET_OF(RawData_M12, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M12::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+}
+
+inline void build_table_M14(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M14, f1), FPGA_Friendly_M14::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M11(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M11, f1), FPGA_Friendly_M11::header_for_f1, FT_INT64, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M11, f2), FPGA_Friendly_M11::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M11, f3), FPGA_Friendly_M11::header_for_f3, FT_UINT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M10(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M10::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M11(table, base_offset + OFFSET_OF(RawData_M10, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M10::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M10, f2), FPGA_Friendly_M10::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M10, f3), FPGA_Friendly_M10::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M10::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M12(table, base_offset + OFFSET_OF(RawData_M10, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M10::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M10, f5), FPGA_Friendly_M10::header_for_f5, FT_UINT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M10, f6), FPGA_Friendly_M10::header_for_f6, FT_UINT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M10, f7), FPGA_Friendly_M10::header_for_f7, FT_INT32, 1, prefix + "f7"});
+    table.push_back({0, FPGA_Friendly_M10::header_start_f8, FT_SUBMSG_START, 1, prefix + "f8"});
+    build_table_M14(table, base_offset + OFFSET_OF(RawData_M10, f8), prefix + "f8.");
+    table.push_back({0, FPGA_Friendly_M10::header_end_f8, FT_SUBMSG_END, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M10, f9), FPGA_Friendly_M10::header_for_f9, FT_INT64, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M10, f10), FPGA_Friendly_M10::header_for_f10, FT_INT32, 1, prefix + "f10"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M10, f11), FPGA_Friendly_M10::header_for_f11, FT_INT64, 1, prefix + "f11"});
+}
+
+inline void build_table_M33(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M33, f1), FPGA_Friendly_M33::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+}
+
+inline void build_table_M32(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M32, f1), FPGA_Friendly_M32::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M32, f2), FPGA_Friendly_M32::header_for_f2, FT_BOOL, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M32, f3), FPGA_Friendly_M32::header_for_f3, FT_INT64, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M32, f4), FPGA_Friendly_M32::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M32, f5), FPGA_Friendly_M32::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M32, f6), FPGA_Friendly_M32::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M32, f7), FPGA_Friendly_M32::header_for_f7, FT_INT32, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M32, f8), FPGA_Friendly_M32::header_for_f8, FT_INT32, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M32, f9), FPGA_Friendly_M32::header_for_f9, FT_INT64, 1, prefix + "f9"});
+}
+
+inline void build_table_M31(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M31, f1), FPGA_Friendly_M31::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M30(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M30, f1), FPGA_Friendly_M30::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M30::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M31(table, base_offset + OFFSET_OF(RawData_M30, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M30::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M30::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M32(table, base_offset + OFFSET_OF(RawData_M30, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M30::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+}
+
+inline void build_table_M29(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M29::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M30(table, base_offset + OFFSET_OF(RawData_M29, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M29::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M29::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M33(table, base_offset + OFFSET_OF(RawData_M29, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M29::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M29, f3), FPGA_Friendly_M29::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M29, f4), FPGA_Friendly_M29::header_for_f4, FT_INT64, 1, prefix + "f4"});
+}
+
+inline void build_table_M28(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M28, f1), FPGA_Friendly_M28::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M28::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M29(table, base_offset + OFFSET_OF(RawData_M28, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M28::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M28, f3), FPGA_Friendly_M28::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M28, f4), FPGA_Friendly_M28::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M28, f5), FPGA_Friendly_M28::header_for_f5, FT_STRING, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M28, f6), FPGA_Friendly_M28::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M28, f7), FPGA_Friendly_M28::header_for_f7, FT_FLOAT, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M28, f8), FPGA_Friendly_M28::header_for_f8, FT_INT32, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M28, f9), FPGA_Friendly_M28::header_packed_start_f9, FT_FLOAT_PACKED, 0, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M28, f10), FPGA_Friendly_M28::header_for_f10, FT_STRING, 1, prefix + "f10"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M28, f11), FPGA_Friendly_M28::header_for_f11, FT_FLOAT, 1, prefix + "f11"});
 }
 
 inline void build_table_M27(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
@@ -13802,19 +12583,11 @@ inline void build_table_M17(std::vector<FieldEntry>& table, size_t base_offset, 
     table.push_back({base_offset + OFFSET_OF(RawData_M17, f4), FPGA_Friendly_M17::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
 }
 
-inline void build_table_M280(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M280, f1), FPGA_Friendly_M280::header_for_f1, FT_STRING, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M280, f2), FPGA_Friendly_M280::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M280, f3), FPGA_Friendly_M280::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
-}
-
-inline void build_table_M69(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M69, f1), FPGA_Friendly_M69::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M69, f2), FPGA_Friendly_M69::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M69, f3), FPGA_Friendly_M69::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M69, f4), FPGA_Friendly_M69::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M69, f5), FPGA_Friendly_M69::header_for_f5, FT_REPEATED_STRING, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M69, f6), FPGA_Friendly_M69::header_for_f6, FT_INT64, 1, prefix + "f6"});
+inline void build_table_M16(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M16::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M17(table, base_offset + OFFSET_OF(RawData_M16, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M16::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M16, f2), FPGA_Friendly_M16::header_for_f2, FT_INT32, 1, prefix + "f2"});
 }
 
 inline void build_table_M34(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
@@ -13823,13 +12596,6 @@ inline void build_table_M34(std::vector<FieldEntry>& table, size_t base_offset, 
     table.push_back({base_offset + OFFSET_OF(RawData_M34, f3), FPGA_Friendly_M34::header_for_f3, FT_INT32, 1, prefix + "f3"});
     table.push_back({base_offset + OFFSET_OF(RawData_M34, f4), FPGA_Friendly_M34::header_for_f4, FT_INT32, 1, prefix + "f4"});
     table.push_back({base_offset + OFFSET_OF(RawData_M34, f5), FPGA_Friendly_M34::header_for_f5, FT_INT32, 1, prefix + "f5"});
-}
-
-inline void build_table_M16(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M16::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M17(table, base_offset + OFFSET_OF(RawData_M16, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M16::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M16, f2), FPGA_Friendly_M16::header_for_f2, FT_INT32, 1, prefix + "f2"});
 }
 
 inline void build_table_M15(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
@@ -13844,410 +12610,53 @@ inline void build_table_M15(std::vector<FieldEntry>& table, size_t base_offset, 
     table.push_back({base_offset + OFFSET_OF(RawData_M15, f5), FPGA_Friendly_M15::header_for_f5, FT_BOOL, 1, prefix + "f5"});
 }
 
-inline void build_table_M103(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M103, f1), FPGA_Friendly_M103::header_for_f1, FT_UINT64, 1, prefix + "f1"});
+inline void build_table_M9(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M9, f1), FPGA_Friendly_M9::header_for_f1, FT_STRING, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M9, f2), FPGA_Friendly_M9::header_for_f2, FT_BOOL, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M9, f3), FPGA_Friendly_M9::header_for_f3, FT_INT32, 1, prefix + "f3"});
 }
 
-inline void build_table_M71(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M71, f1), FPGA_Friendly_M71::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M71, f2), FPGA_Friendly_M71::header_for_f2, FT_INT32, 1, prefix + "f2"});
+inline void build_table_M8(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M8, f1), FPGA_Friendly_M8::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M8::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M9(table, base_offset + OFFSET_OF(RawData_M8, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M8::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
 }
 
-inline void build_table_M70(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M70, f1), FPGA_Friendly_M70::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M70, f2), FPGA_Friendly_M70::header_for_f2, FT_UINT64, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M70, f3), FPGA_Friendly_M70::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M70::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M71(table, base_offset + OFFSET_OF(RawData_M70, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M70::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+inline void build_table_M7(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M7, f1), FPGA_Friendly_M7::header_for_f1, FT_BOOL, 1, prefix + "f1"});
 }
 
-inline void build_table_M98(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M98, f1), FPGA_Friendly_M98::header_for_f1, FT_INT64, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M98, f2), FPGA_Friendly_M98::header_for_f2, FT_INT32, 1, prefix + "f2"});
+inline void build_table_M6(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M6, f1), FPGA_Friendly_M6::header_for_f1, FT_INT32, 1, prefix + "f1"});
 }
 
-inline void build_table_M299(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M299, f1), FPGA_Friendly_M299::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M299, f2), FPGA_Friendly_M299::header_for_f2, FT_REPEATED_STRING, 1, prefix + "f2"});
+inline void build_table_M5(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M5::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M6(table, base_offset + OFFSET_OF(RawData_M5, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M5::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M5, f2), FPGA_Friendly_M5::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M5, f3), FPGA_Friendly_M5::header_for_f3, FT_INT32, 1, prefix + "f3"});
 }
 
-inline void build_table_M298(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M298::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M299(table, base_offset + OFFSET_OF(RawData_M298, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M298::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M298, f2), FPGA_Friendly_M298::header_packed_start_f2, FT_INT64_PACKED, 0, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M298, f3), FPGA_Friendly_M298::header_for_f3, FT_INT32, 1, prefix + "f3"});
+inline void build_table_M4(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M4::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M5(table, base_offset + OFFSET_OF(RawData_M4, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M4::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M4::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M7(table, base_offset + OFFSET_OF(RawData_M4, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M4::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M4, f3), FPGA_Friendly_M4::header_for_f3, FT_INT32, 1, prefix + "f3"});
 }
 
-inline void build_table_M67(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M67, f1), FPGA_Friendly_M67::header_for_f1, FT_REPEATED_STRING, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M67, f2), FPGA_Friendly_M67::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M67, f3), FPGA_Friendly_M67::header_for_f3, FT_INT64, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M67, f4), FPGA_Friendly_M67::header_for_f4, FT_BOOL, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M67, f5), FPGA_Friendly_M67::header_for_f5, FT_UINT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M67, f6), FPGA_Friendly_M67::header_for_f6, FT_INT32, 1, prefix + "f6"});
-}
-
-inline void build_table_M300(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M300, f1), FPGA_Friendly_M300::header_packed_start_f1, FT_FLOAT_PACKED, 0, prefix + "f1"});
-}
-
-inline void build_table_M297(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M297, f1), FPGA_Friendly_M297::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M297, f2), FPGA_Friendly_M297::header_for_f2, FT_FIXED64, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M297, f3), FPGA_Friendly_M297::header_for_f3, FT_INT64, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M297::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M298(table, base_offset + OFFSET_OF(RawData_M297, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M297::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M297, f5), FPGA_Friendly_M297::header_for_f5, FT_BOOL, 1, prefix + "f5"});
-    table.push_back({0, FPGA_Friendly_M297::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
-    build_table_M300(table, base_offset + OFFSET_OF(RawData_M297, f6), prefix + "f6.");
-    table.push_back({0, FPGA_Friendly_M297::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M297, f7), FPGA_Friendly_M297::header_for_f7, FT_INT32, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M297, f8), FPGA_Friendly_M297::header_for_f8, FT_INT64, 1, prefix + "f8"});
-    table.push_back({0, FPGA_Friendly_M297::header_start_f9, FT_SUBMSG_START, 1, prefix + "f9"});
-    build_table_M301(table, base_offset + OFFSET_OF(RawData_M297, f9), prefix + "f9.");
-    table.push_back({0, FPGA_Friendly_M297::header_end_f9, FT_SUBMSG_END, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M297, f10), FPGA_Friendly_M297::header_for_f10, FT_INT64, 1, prefix + "f10"});
-}
-
-inline void build_table_M288(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M288, f1), FPGA_Friendly_M288::header_for_f1, FT_BOOL, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M288, f2), FPGA_Friendly_M288::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M288, f3), FPGA_Friendly_M288::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M288, f4), FPGA_Friendly_M288::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M288, f5), FPGA_Friendly_M288::header_for_f5, FT_INT64, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M288, f6), FPGA_Friendly_M288::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M288, f7), FPGA_Friendly_M288::header_for_f7, FT_INT32, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M288, f8), FPGA_Friendly_M288::header_for_f8, FT_INT32, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M288, f9), FPGA_Friendly_M288::header_for_f9, FT_FLOAT, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M288, f10), FPGA_Friendly_M288::header_for_f10, FT_BOOL, 1, prefix + "f10"});
-}
-
-inline void build_table_M287(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M287, f1), FPGA_Friendly_M287::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M287, f2), FPGA_Friendly_M287::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M287::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M288(table, base_offset + OFFSET_OF(RawData_M287, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M287::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M287, f4), FPGA_Friendly_M287::header_for_f4, FT_UINT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M287, f5), FPGA_Friendly_M287::header_for_f5, FT_INT32, 1, prefix + "f5"});
-}
-
-inline void build_table_M289(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M289, f1), FPGA_Friendly_M289::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M286(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M286::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M287(table, base_offset + OFFSET_OF(RawData_M286, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M286::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M286::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M289(table, base_offset + OFFSET_OF(RawData_M286, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M286::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M286, f3), FPGA_Friendly_M286::header_for_f3, FT_BOOL, 1, prefix + "f3"});
-}
-
-inline void build_table_M285(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M285, f1), FPGA_Friendly_M285::header_for_f1, FT_UINT64, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M285, f2), FPGA_Friendly_M285::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M285, f3), FPGA_Friendly_M285::header_for_f3, FT_REPEATED_STRING, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M285::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M286(table, base_offset + OFFSET_OF(RawData_M285, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M285::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-}
-
-inline void build_table_M257(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M257, f1), FPGA_Friendly_M257::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M257, f2), FPGA_Friendly_M257::header_packed_start_f2, FT_INT32_PACKED, 0, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M257, f3), FPGA_Friendly_M257::header_for_f3, FT_UINT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M256(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M256, f1), FPGA_Friendly_M256::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M256, f2), FPGA_Friendly_M256::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M256, f3), FPGA_Friendly_M256::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M256, f4), FPGA_Friendly_M256::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M256, f5), FPGA_Friendly_M256::header_for_f5, FT_STRING, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M256, f6), FPGA_Friendly_M256::header_packed_start_f6, FT_ENUM_PACKED, 0, prefix + "f6"});
-    table.push_back({0, FPGA_Friendly_M256::header_start_f7, FT_SUBMSG_START, 1, prefix + "f7"});
-    build_table_M257(table, base_offset + OFFSET_OF(RawData_M256, f7), prefix + "f7.");
-    table.push_back({0, FPGA_Friendly_M256::header_end_f7, FT_SUBMSG_END, 1, prefix + "f7"});
-}
-
-inline void build_table_M259(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M259, f1), FPGA_Friendly_M259::header_for_f1, FT_INT64, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M259::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M260(table, base_offset + OFFSET_OF(RawData_M259, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M259::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M259, f3), FPGA_Friendly_M259::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M259, f4), FPGA_Friendly_M259::header_for_f4, FT_BOOL, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M259, f5), FPGA_Friendly_M259::header_for_f5, FT_FLOAT, 1, prefix + "f5"});
-}
-
-inline void build_table_M279(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M279, f1), FPGA_Friendly_M279::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M258(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M258, f1), FPGA_Friendly_M258::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M258::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M259(table, base_offset + OFFSET_OF(RawData_M258, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M258::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M258, f3), FPGA_Friendly_M258::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M258::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M279(table, base_offset + OFFSET_OF(RawData_M258, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M258::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-}
-
-inline void build_table_M252(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M252, f1), FPGA_Friendly_M252::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M252, f2), FPGA_Friendly_M252::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M252, f3), FPGA_Friendly_M252::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M252, f4), FPGA_Friendly_M252::header_for_f4, FT_STRING, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M252, f5), FPGA_Friendly_M252::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M252, f6), FPGA_Friendly_M252::header_for_f6, FT_FIXED32, 1, prefix + "f6"});
-    table.push_back({0, FPGA_Friendly_M252::header_start_f7, FT_SUBMSG_START, 1, prefix + "f7"});
-    build_table_M253(table, base_offset + OFFSET_OF(RawData_M252, f7), prefix + "f7.");
-    table.push_back({0, FPGA_Friendly_M252::header_end_f7, FT_SUBMSG_END, 1, prefix + "f7"});
-    table.push_back({0, FPGA_Friendly_M252::header_start_f8, FT_SUBMSG_START, 1, prefix + "f8"});
-    build_table_M256(table, base_offset + OFFSET_OF(RawData_M252, f8), prefix + "f8.");
-    table.push_back({0, FPGA_Friendly_M252::header_end_f8, FT_SUBMSG_END, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M252, f9), FPGA_Friendly_M252::header_for_f9, FT_FLOAT, 1, prefix + "f9"});
-    table.push_back({0, FPGA_Friendly_M252::header_start_f10, FT_SUBMSG_START, 1, prefix + "f10"});
-    build_table_M258(table, base_offset + OFFSET_OF(RawData_M252, f10), prefix + "f10.");
-    table.push_back({0, FPGA_Friendly_M252::header_end_f10, FT_SUBMSG_END, 1, prefix + "f10"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M252, f11), FPGA_Friendly_M252::header_for_f11, FT_INT32, 1, prefix + "f11"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M252, f12), FPGA_Friendly_M252::header_for_f12, FT_BOOL, 1, prefix + "f12"});
-    table.push_back({0, FPGA_Friendly_M252::header_start_f13, FT_SUBMSG_START, 1, prefix + "f13"});
-    build_table_M280(table, base_offset + OFFSET_OF(RawData_M252, f13), prefix + "f13.");
-    table.push_back({0, FPGA_Friendly_M252::header_end_f13, FT_SUBMSG_END, 1, prefix + "f13"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M252, f14), FPGA_Friendly_M252::header_for_f14, FT_INT32, 1, prefix + "f14"});
-}
-
-inline void build_table_M291(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M291, f1), FPGA_Friendly_M291::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M291, f2), FPGA_Friendly_M291::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M291, f3), FPGA_Friendly_M291::header_for_f3, FT_UINT64, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M291, f4), FPGA_Friendly_M291::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M291, f5), FPGA_Friendly_M291::header_for_f5, FT_FLOAT, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M291, f6), FPGA_Friendly_M291::header_for_f6, FT_REPEATED_STRING, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M291, f7), FPGA_Friendly_M291::header_for_f7, FT_INT32, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M291, f8), FPGA_Friendly_M291::header_for_f8, FT_INT32, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M291, f9), FPGA_Friendly_M291::header_for_f9, FT_FLOAT, 1, prefix + "f9"});
-}
-
-inline void build_table_M290(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M290, f1), FPGA_Friendly_M290::header_for_f1, FT_BOOL, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M290, f2), FPGA_Friendly_M290::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M290, f3), FPGA_Friendly_M290::header_for_f3, FT_INT64, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M290, f4), FPGA_Friendly_M290::header_for_f4, FT_BOOL, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M290, f5), FPGA_Friendly_M290::header_for_f5, FT_INT64, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M290, f6), FPGA_Friendly_M290::header_for_f6, FT_BOOL, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M290, f7), FPGA_Friendly_M290::header_for_f7, FT_FLOAT, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M290, f8), FPGA_Friendly_M290::header_for_f8, FT_INT32, 1, prefix + "f8"});
-    table.push_back({0, FPGA_Friendly_M290::header_start_f9, FT_SUBMSG_START, 1, prefix + "f9"});
-    build_table_M291(table, base_offset + OFFSET_OF(RawData_M290, f9), prefix + "f9.");
-    table.push_back({0, FPGA_Friendly_M290::header_end_f9, FT_SUBMSG_END, 1, prefix + "f9"});
-}
-
-inline void build_table_M296(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M296, f1), FPGA_Friendly_M296::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M296, f2), FPGA_Friendly_M296::header_for_f2, FT_INT32, 1, prefix + "f2"});
-}
-
-inline void build_table_M295(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M295, f1), FPGA_Friendly_M295::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M295, f2), FPGA_Friendly_M295::header_packed_start_f2, FT_FLOAT_PACKED, 0, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M295::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M296(table, base_offset + OFFSET_OF(RawData_M295, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M295::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M295::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M297(table, base_offset + OFFSET_OF(RawData_M295, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M295::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M295, f5), FPGA_Friendly_M295::header_for_f5, FT_INT32, 1, prefix + "f5"});
-}
-
-inline void build_table_M294(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M294, f1), FPGA_Friendly_M294::header_for_f1, FT_INT64, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M294, f2), FPGA_Friendly_M294::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-}
-
-inline void build_table_M293(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M293, f1), FPGA_Friendly_M293::header_for_f1, FT_INT64, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M293::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M294(table, base_offset + OFFSET_OF(RawData_M293, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M293::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M293::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M295(table, base_offset + OFFSET_OF(RawData_M293, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M293::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-}
-
-inline void build_table_M292(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M292::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M293(table, base_offset + OFFSET_OF(RawData_M292, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M292::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M292, f2), FPGA_Friendly_M292::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-}
-
-inline void build_table_M284(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M284, f1), FPGA_Friendly_M284::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M284, f2), FPGA_Friendly_M284::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M284, f3), FPGA_Friendly_M284::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M284, f4), FPGA_Friendly_M284::header_for_f4, FT_INT64, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M284, f5), FPGA_Friendly_M284::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M284, f6), FPGA_Friendly_M284::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M284, f7), FPGA_Friendly_M284::header_for_f7, FT_INT32, 1, prefix + "f7"});
-}
-
-inline void build_table_M283(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M283, f1), FPGA_Friendly_M283::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M283::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M284(table, base_offset + OFFSET_OF(RawData_M283, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M283::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-}
-
-inline void build_table_M282(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M282::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M283(table, base_offset + OFFSET_OF(RawData_M282, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M282::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M282, f2), FPGA_Friendly_M282::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M282, f3), FPGA_Friendly_M282::header_for_f3, FT_STRING, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M282, f4), FPGA_Friendly_M282::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M282, f5), FPGA_Friendly_M282::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({0, FPGA_Friendly_M282::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
-    build_table_M285(table, base_offset + OFFSET_OF(RawData_M282, f6), prefix + "f6.");
-    table.push_back({0, FPGA_Friendly_M282::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
-}
-
-inline void build_table_M281(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M281::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M282(table, base_offset + OFFSET_OF(RawData_M281, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M281::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M281, f2), FPGA_Friendly_M281::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M281, f3), FPGA_Friendly_M281::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M281, f4), FPGA_Friendly_M281::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M281, f5), FPGA_Friendly_M281::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({0, FPGA_Friendly_M281::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
-    build_table_M290(table, base_offset + OFFSET_OF(RawData_M281, f6), prefix + "f6.");
-    table.push_back({0, FPGA_Friendly_M281::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M281, f7), FPGA_Friendly_M281::header_for_f7, FT_STRING, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M281, f8), FPGA_Friendly_M281::header_for_f8, FT_INT32, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M281, f9), FPGA_Friendly_M281::header_for_f9, FT_BOOL, 1, prefix + "f9"});
-    table.push_back({0, FPGA_Friendly_M281::header_start_f10, FT_SUBMSG_START, 1, prefix + "f10"});
-    build_table_M292(table, base_offset + OFFSET_OF(RawData_M281, f10), prefix + "f10.");
-    table.push_back({0, FPGA_Friendly_M281::header_end_f10, FT_SUBMSG_END, 1, prefix + "f10"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M281, f11), FPGA_Friendly_M281::header_for_f11, FT_FLOAT, 1, prefix + "f11"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M281, f12), FPGA_Friendly_M281::header_for_f12, FT_FLOAT, 1, prefix + "f12"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M281, f13), FPGA_Friendly_M281::header_for_f13, FT_FLOAT, 1, prefix + "f13"});
-}
-
-inline void build_table_M91(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M91, f1), FPGA_Friendly_M91::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M91, f2), FPGA_Friendly_M91::header_for_f2, FT_INT32, 1, prefix + "f2"});
-}
-
-inline void build_table_M64(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M64, f1), FPGA_Friendly_M64::header_for_f1, FT_INT32, 1, prefix + "f1"});
-}
-
-inline void build_table_M126(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M126, f1), FPGA_Friendly_M126::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M126, f2), FPGA_Friendly_M126::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M126, f3), FPGA_Friendly_M126::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M125(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M125::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M126(table, base_offset + OFFSET_OF(RawData_M125, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M125::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M125, f2), FPGA_Friendly_M125::header_for_f2, FT_INT32, 1, prefix + "f2"});
-}
-
-inline void build_table_M124(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M124, f1), FPGA_Friendly_M124::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M124::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M125(table, base_offset + OFFSET_OF(RawData_M124, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M124::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M124::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M127(table, base_offset + OFFSET_OF(RawData_M124, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M124::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M124, f4), FPGA_Friendly_M124::header_for_f4, FT_BOOL, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M124, f5), FPGA_Friendly_M124::header_for_f5, FT_BOOL, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M124, f6), FPGA_Friendly_M124::header_for_f6, FT_INT32, 1, prefix + "f6"});
-}
-
-inline void build_table_M123(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M123, f1), FPGA_Friendly_M123::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M123::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M124(table, base_offset + OFFSET_OF(RawData_M123, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M123::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-}
-
-inline void build_table_M66(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M66::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M67(table, base_offset + OFFSET_OF(RawData_M66, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M66::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M66, f2), FPGA_Friendly_M66::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M66, f3), FPGA_Friendly_M66::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M82(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M82, f1), FPGA_Friendly_M82::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M82, f2), FPGA_Friendly_M82::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M82, f3), FPGA_Friendly_M82::header_for_f3, FT_STRING, 1, prefix + "f3"});
-}
-
-inline void build_table_M84(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M84, f1), FPGA_Friendly_M84::header_for_f1, FT_BOOL, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M84, f2), FPGA_Friendly_M84::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M84, f3), FPGA_Friendly_M84::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M84, f4), FPGA_Friendly_M84::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M84, f5), FPGA_Friendly_M84::header_for_f5, FT_FLOAT, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M84, f6), FPGA_Friendly_M84::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({0, FPGA_Friendly_M84::header_start_f7, FT_SUBMSG_START, 1, prefix + "f7"});
-    build_table_M85(table, base_offset + OFFSET_OF(RawData_M84, f7), prefix + "f7.");
-    table.push_back({0, FPGA_Friendly_M84::header_end_f7, FT_SUBMSG_END, 1, prefix + "f7"});
-}
-
-inline void build_table_M83(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M83::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M84(table, base_offset + OFFSET_OF(RawData_M83, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M83::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M83, f2), FPGA_Friendly_M83::header_for_f2, FT_INT64, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M83, f3), FPGA_Friendly_M83::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
-}
-
-inline void build_table_M81(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M81, f1), FPGA_Friendly_M81::header_for_f1, FT_STRING, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M81, f2), FPGA_Friendly_M81::header_for_f2, FT_BOOL, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M81, f3), FPGA_Friendly_M81::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M81::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M82(table, base_offset + OFFSET_OF(RawData_M81, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M81::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({0, FPGA_Friendly_M81::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
-    build_table_M83(table, base_offset + OFFSET_OF(RawData_M81, f5), prefix + "f5.");
-    table.push_back({0, FPGA_Friendly_M81::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M81, f6), FPGA_Friendly_M81::header_for_f6, FT_UINT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M81, f7), FPGA_Friendly_M81::header_for_f7, FT_REPEATED_STRING, 1, prefix + "f7"});
-}
-
-inline void build_table_M93(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M93, f1), FPGA_Friendly_M93::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M93, f2), FPGA_Friendly_M93::header_for_f2, FT_INT32, 1, prefix + "f2"});
-}
-
-inline void build_table_M92(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M92::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M93(table, base_offset + OFFSET_OF(RawData_M92, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M92::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M92, f2), FPGA_Friendly_M92::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M92, f3), FPGA_Friendly_M92::header_for_f3, FT_INT32, 1, prefix + "f3"});
-}
-
-inline void build_table_M186(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M186, f1), FPGA_Friendly_M186::header_for_f1, FT_INT32, 1, prefix + "f1"});
+inline void build_table_M3(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M3, f1), FPGA_Friendly_M3::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M3::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M4(table, base_offset + OFFSET_OF(RawData_M3, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M3::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M3::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M8(table, base_offset + OFFSET_OF(RawData_M3, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M3::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
 }
 
 inline void build_table_M2(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
@@ -14280,6 +12689,10 @@ inline void build_table_M1(std::vector<FieldEntry>& table, size_t base_offset, c
     table.push_back({base_offset + OFFSET_OF(RawData_M1, f14), FPGA_Friendly_M1::header_for_f14, FT_INT32, 1, prefix + "f14"});
 }
 
+inline void build_table_M64(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M64, f1), FPGA_Friendly_M64::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
 inline void build_table_M63(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
     table.push_back({0, FPGA_Friendly_M63::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
     build_table_M64(table, base_offset + OFFSET_OF(RawData_M63, f1), prefix + "f1.");
@@ -14288,89 +12701,1299 @@ inline void build_table_M63(std::vector<FieldEntry>& table, size_t base_offset, 
     table.push_back({base_offset + OFFSET_OF(RawData_M63, f3), FPGA_Friendly_M63::header_for_f3, FT_INT64, 1, prefix + "f3"});
 }
 
-inline void build_table_M65(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M65, f1), FPGA_Friendly_M65::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M65, f2), FPGA_Friendly_M65::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M65, f3), FPGA_Friendly_M65::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M65, f4), FPGA_Friendly_M65::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M65, f5), FPGA_Friendly_M65::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M65, f6), FPGA_Friendly_M65::header_for_f6, FT_FLOAT, 1, prefix + "f6"});
+inline void build_table_M150(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M150, f1), FPGA_Friendly_M150::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M150, f2), FPGA_Friendly_M150::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M150, f3), FPGA_Friendly_M150::header_for_f3, FT_INT32, 1, prefix + "f3"});
 }
 
-inline void build_table_M35(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M35, f1), FPGA_Friendly_M35::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M35::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M36(table, base_offset + OFFSET_OF(RawData_M35, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M35::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M35::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M63(table, base_offset + OFFSET_OF(RawData_M35, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M35::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M35::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M65(table, base_offset + OFFSET_OF(RawData_M35, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M35::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M35, f5), FPGA_Friendly_M35::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M35, f6), FPGA_Friendly_M35::header_for_f6, FT_FLOAT, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M35, f7), FPGA_Friendly_M35::header_for_f7, FT_UINT64, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M35, f8), FPGA_Friendly_M35::header_for_f8, FT_INT32, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M35, f9), FPGA_Friendly_M35::header_for_f9, FT_INT32, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M35, f10), FPGA_Friendly_M35::header_for_f10, FT_INT32, 1, prefix + "f10"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M35, f11), FPGA_Friendly_M35::header_for_f11, FT_INT32, 1, prefix + "f11"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M35, f12), FPGA_Friendly_M35::header_for_f12, FT_INT32, 1, prefix + "f12"});
-    table.push_back({0, FPGA_Friendly_M35::header_start_f13, FT_SUBMSG_START, 1, prefix + "f13"});
-    build_table_M66(table, base_offset + OFFSET_OF(RawData_M35, f13), prefix + "f13.");
-    table.push_back({0, FPGA_Friendly_M35::header_end_f13, FT_SUBMSG_END, 1, prefix + "f13"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M35, f14), FPGA_Friendly_M35::header_for_f14, FT_UINT32, 1, prefix + "f14"});
+inline void build_table_M149(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M149::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M150(table, base_offset + OFFSET_OF(RawData_M149, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M149::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M149, f2), FPGA_Friendly_M149::header_for_f2, FT_INT64, 1, prefix + "f2"});
 }
 
-inline void build_table_M94(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M94, f1), FPGA_Friendly_M94::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M94::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M95(table, base_offset + OFFSET_OF(RawData_M94, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M94::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+inline void build_table_M148(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M148::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M149(table, base_offset + OFFSET_OF(RawData_M148, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M148::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M148, f2), FPGA_Friendly_M148::header_for_f2, FT_BOOL, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M148, f3), FPGA_Friendly_M148::header_for_f3, FT_INT32, 1, prefix + "f3"});
 }
 
-inline void build_table_M97(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M97, f1), FPGA_Friendly_M97::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M97::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M98(table, base_offset + OFFSET_OF(RawData_M97, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M97::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M97, f3), FPGA_Friendly_M97::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M97, f4), FPGA_Friendly_M97::header_for_f4, FT_UINT64, 1, prefix + "f4"});
+inline void build_table_M147(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M147, f1), FPGA_Friendly_M147::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M147::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M148(table, base_offset + OFFSET_OF(RawData_M147, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M147::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
 }
 
-inline void build_table_M80(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M80, f1), FPGA_Friendly_M80::header_for_f1, FT_INT64, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M80::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M81(table, base_offset + OFFSET_OF(RawData_M80, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M80::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+inline void build_table_M146(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M146, f1), FPGA_Friendly_M146::header_for_f1, FT_INT32, 1, prefix + "f1"});
 }
 
-inline void build_table_M79(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M79::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M80(table, base_offset + OFFSET_OF(RawData_M79, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M79::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M79, f2), FPGA_Friendly_M79::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M79, f3), FPGA_Friendly_M79::header_for_f3, FT_INT32, 1, prefix + "f3"});
+inline void build_table_M145(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M145::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M146(table, base_offset + OFFSET_OF(RawData_M145, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M145::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M145, f2), FPGA_Friendly_M145::header_for_f2, FT_INT32, 1, prefix + "f2"});
 }
 
-inline void build_table_M78(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M78::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M79(table, base_offset + OFFSET_OF(RawData_M78, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M78::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M78::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M91(table, base_offset + OFFSET_OF(RawData_M78, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M78::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({0, FPGA_Friendly_M78::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
-    build_table_M92(table, base_offset + OFFSET_OF(RawData_M78, f3), prefix + "f3.");
-    table.push_back({0, FPGA_Friendly_M78::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M78, f4), FPGA_Friendly_M78::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M78, f5), FPGA_Friendly_M78::header_for_f5, FT_UINT32, 1, prefix + "f5"});
-    table.push_back({0, FPGA_Friendly_M78::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
-    build_table_M94(table, base_offset + OFFSET_OF(RawData_M78, f6), prefix + "f6.");
-    table.push_back({0, FPGA_Friendly_M78::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
-    table.push_back({0, FPGA_Friendly_M78::header_start_f7, FT_SUBMSG_START, 1, prefix + "f7"});
-    build_table_M97(table, base_offset + OFFSET_OF(RawData_M78, f7), prefix + "f7.");
-    table.push_back({0, FPGA_Friendly_M78::header_end_f7, FT_SUBMSG_END, 1, prefix + "f7"});
+inline void build_table_M144(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M144, f1), FPGA_Friendly_M144::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M144, f2), FPGA_Friendly_M144::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M144, f3), FPGA_Friendly_M144::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M144, f4), FPGA_Friendly_M144::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M144, f5), FPGA_Friendly_M144::header_for_f5, FT_BOOL, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M144, f6), FPGA_Friendly_M144::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({0, FPGA_Friendly_M144::header_start_f7, FT_SUBMSG_START, 1, prefix + "f7"});
+    build_table_M145(table, base_offset + OFFSET_OF(RawData_M144, f7), prefix + "f7.");
+    table.push_back({0, FPGA_Friendly_M144::header_end_f7, FT_SUBMSG_END, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M144, f8), FPGA_Friendly_M144::header_for_f8, FT_FLOAT, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M144, f9), FPGA_Friendly_M144::header_for_f9, FT_BOOL, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M144, f10), FPGA_Friendly_M144::header_for_f10, FT_INT32, 1, prefix + "f10"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M144, f11), FPGA_Friendly_M144::header_for_f11, FT_INT32, 1, prefix + "f11"});
+}
+
+inline void build_table_M143(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M143, f1), FPGA_Friendly_M143::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M143::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M144(table, base_offset + OFFSET_OF(RawData_M143, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M143::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M143, f3), FPGA_Friendly_M143::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M143, f4), FPGA_Friendly_M143::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M143, f5), FPGA_Friendly_M143::header_packed_start_f5, FT_ENUM_PACKED, 0, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M143, f6), FPGA_Friendly_M143::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M143, f7), FPGA_Friendly_M143::header_for_f7, FT_FLOAT, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M143, f8), FPGA_Friendly_M143::header_for_f8, FT_FLOAT, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M143, f9), FPGA_Friendly_M143::header_for_f9, FT_STRING, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M143, f10), FPGA_Friendly_M143::header_for_f10, FT_BOOL, 1, prefix + "f10"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M143, f11), FPGA_Friendly_M143::header_for_f11, FT_UINT32, 1, prefix + "f11"});
+    table.push_back({0, FPGA_Friendly_M143::header_start_f12, FT_SUBMSG_START, 1, prefix + "f12"});
+    build_table_M147(table, base_offset + OFFSET_OF(RawData_M143, f12), prefix + "f12.");
+    table.push_back({0, FPGA_Friendly_M143::header_end_f12, FT_SUBMSG_END, 1, prefix + "f12"});
+}
+
+inline void build_table_M142(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M142, f1), FPGA_Friendly_M142::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M142::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M143(table, base_offset + OFFSET_OF(RawData_M142, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M142::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M142, f3), FPGA_Friendly_M142::header_for_f3, FT_FIXED64, 1, prefix + "f3"});
+}
+
+inline void build_table_M141(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M141, f1), FPGA_Friendly_M141::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M141::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M142(table, base_offset + OFFSET_OF(RawData_M141, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M141::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+}
+
+inline void build_table_M152(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M152, f1), FPGA_Friendly_M152::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M151(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M151, f1), FPGA_Friendly_M151::header_for_f1, FT_BOOL, 1, prefix + "f1"});
+}
+
+inline void build_table_M140(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M140, f1), FPGA_Friendly_M140::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M140::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M141(table, base_offset + OFFSET_OF(RawData_M140, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M140::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M140, f3), FPGA_Friendly_M140::header_packed_start_f3, FT_FLOAT_PACKED, 0, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M140::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M151(table, base_offset + OFFSET_OF(RawData_M140, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M140::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M140, f5), FPGA_Friendly_M140::header_for_f5, FT_STRING, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M140, f6), FPGA_Friendly_M140::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({0, FPGA_Friendly_M140::header_start_f7, FT_SUBMSG_START, 1, prefix + "f7"});
+    build_table_M152(table, base_offset + OFFSET_OF(RawData_M140, f7), prefix + "f7.");
+    table.push_back({0, FPGA_Friendly_M140::header_end_f7, FT_SUBMSG_END, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M140, f8), FPGA_Friendly_M140::header_for_f8, FT_INT64, 1, prefix + "f8"});
+}
+
+inline void build_table_M214(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M214, f1), FPGA_Friendly_M214::header_for_f1, FT_INT64, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M214, f2), FPGA_Friendly_M214::header_for_f2, FT_STRING, 1, prefix + "f2"});
+}
+
+inline void build_table_M213(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M213::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M214(table, base_offset + OFFSET_OF(RawData_M213, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M213::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M213, f2), FPGA_Friendly_M213::header_for_f2, FT_BOOL, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M213, f3), FPGA_Friendly_M213::header_for_f3, FT_UINT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M212(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M212, f1), FPGA_Friendly_M212::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M212, f2), FPGA_Friendly_M212::header_for_f2, FT_STRING, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M212::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M213(table, base_offset + OFFSET_OF(RawData_M212, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M212::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+}
+
+inline void build_table_M211(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M211, f1), FPGA_Friendly_M211::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M211, f2), FPGA_Friendly_M211::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M211::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M212(table, base_offset + OFFSET_OF(RawData_M211, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M211::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M211, f4), FPGA_Friendly_M211::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M211, f5), FPGA_Friendly_M211::header_for_f5, FT_INT32, 1, prefix + "f5"});
+}
+
+inline void build_table_M210(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M210::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M211(table, base_offset + OFFSET_OF(RawData_M210, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M210::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M210, f2), FPGA_Friendly_M210::header_for_f2, FT_BOOL, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M210, f3), FPGA_Friendly_M210::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M209(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M209, f1), FPGA_Friendly_M209::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M209::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M210(table, base_offset + OFFSET_OF(RawData_M209, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M209::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M209, f3), FPGA_Friendly_M209::header_for_f3, FT_UINT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M209, f4), FPGA_Friendly_M209::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M209, f5), FPGA_Friendly_M209::header_for_f5, FT_BOOL, 1, prefix + "f5"});
+}
+
+inline void build_table_M208(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M208, f1), FPGA_Friendly_M208::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M208, f2), FPGA_Friendly_M208::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M208, f3), FPGA_Friendly_M208::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M208::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M209(table, base_offset + OFFSET_OF(RawData_M208, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M208::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M208, f5), FPGA_Friendly_M208::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M208, f6), FPGA_Friendly_M208::header_for_f6, FT_INT32, 1, prefix + "f6"});
+}
+
+inline void build_table_M207(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M207::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M208(table, base_offset + OFFSET_OF(RawData_M207, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M207::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M207, f2), FPGA_Friendly_M207::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M207, f3), FPGA_Friendly_M207::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M215(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M215, f1), FPGA_Friendly_M215::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M215, f2), FPGA_Friendly_M215::header_for_f2, FT_BOOL, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M215, f3), FPGA_Friendly_M215::header_for_f3, FT_STRING, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M215, f4), FPGA_Friendly_M215::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M215, f5), FPGA_Friendly_M215::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M215, f6), FPGA_Friendly_M215::header_for_f6, FT_UINT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M215, f7), FPGA_Friendly_M215::header_for_f7, FT_BYTES, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M215, f8), FPGA_Friendly_M215::header_for_f8, FT_INT32, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M215, f9), FPGA_Friendly_M215::header_for_f9, FT_INT64, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M215, f10), FPGA_Friendly_M215::header_for_f10, FT_INT32, 1, prefix + "f10"});
+}
+
+inline void build_table_M206(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M206, f1), FPGA_Friendly_M206::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M206, f2), FPGA_Friendly_M206::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M206::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M207(table, base_offset + OFFSET_OF(RawData_M206, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M206::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M206::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M215(table, base_offset + OFFSET_OF(RawData_M206, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M206::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M206, f5), FPGA_Friendly_M206::header_for_f5, FT_INT32, 1, prefix + "f5"});
+}
+
+inline void build_table_M55(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M55, f1), FPGA_Friendly_M55::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M55, f2), FPGA_Friendly_M55::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M55, f3), FPGA_Friendly_M55::header_for_f3, FT_UINT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M271(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M271, f1), FPGA_Friendly_M271::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M271::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M272(table, base_offset + OFFSET_OF(RawData_M271, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M271::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+}
+
+inline void build_table_M270(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M270, f1), FPGA_Friendly_M270::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M270, f2), FPGA_Friendly_M270::header_for_f2, FT_INT32, 1, prefix + "f2"});
+}
+
+inline void build_table_M269(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M269, f1), FPGA_Friendly_M269::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M269::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M270(table, base_offset + OFFSET_OF(RawData_M269, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M269::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M269, f3), FPGA_Friendly_M269::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M269, f4), FPGA_Friendly_M269::header_for_f4, FT_FIXED32, 1, prefix + "f4"});
+    table.push_back({0, FPGA_Friendly_M269::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
+    build_table_M271(table, base_offset + OFFSET_OF(RawData_M269, f5), prefix + "f5.");
+    table.push_back({0, FPGA_Friendly_M269::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
+}
+
+inline void build_table_M268(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M268, f1), FPGA_Friendly_M268::header_for_f1, FT_FIXED64, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M268::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M269(table, base_offset + OFFSET_OF(RawData_M268, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M268::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M268, f3), FPGA_Friendly_M268::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M277(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M277, f1), FPGA_Friendly_M277::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M277, f2), FPGA_Friendly_M277::header_for_f2, FT_BOOL, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M277, f3), FPGA_Friendly_M277::header_for_f3, FT_UINT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M277, f4), FPGA_Friendly_M277::header_for_f4, FT_BOOL, 1, prefix + "f4"});
+}
+
+inline void build_table_M267(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M267::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M268(table, base_offset + OFFSET_OF(RawData_M267, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M267::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M267::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M277(table, base_offset + OFFSET_OF(RawData_M267, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M267::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M267, f3), FPGA_Friendly_M267::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
+}
+
+inline void build_table_M233(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M233, f1), FPGA_Friendly_M233::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+}
+
+inline void build_table_M300(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M300, f1), FPGA_Friendly_M300::header_packed_start_f1, FT_FLOAT_PACKED, 0, prefix + "f1"});
+}
+
+inline void build_table_M135(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M135, f1), FPGA_Friendly_M135::header_for_f1, FT_BOOL, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M135, f2), FPGA_Friendly_M135::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M135, f3), FPGA_Friendly_M135::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M135, f4), FPGA_Friendly_M135::header_for_f4, FT_STRING, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M135, f5), FPGA_Friendly_M135::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M135, f6), FPGA_Friendly_M135::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M135, f7), FPGA_Friendly_M135::header_for_f7, FT_UINT32, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M135, f8), FPGA_Friendly_M135::header_for_f8, FT_INT32, 1, prefix + "f8"});
+}
+
+inline void build_table_M134(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M134, f1), FPGA_Friendly_M134::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M134::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M135(table, base_offset + OFFSET_OF(RawData_M134, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M134::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M134, f3), FPGA_Friendly_M134::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M134, f4), FPGA_Friendly_M134::header_for_f4, FT_INT32, 1, prefix + "f4"});
+}
+
+inline void build_table_M133(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M133, f1), FPGA_Friendly_M133::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M133, f2), FPGA_Friendly_M133::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M133, f3), FPGA_Friendly_M133::header_for_f3, FT_BOOL, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M133, f4), FPGA_Friendly_M133::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
+    table.push_back({0, FPGA_Friendly_M133::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
+    build_table_M134(table, base_offset + OFFSET_OF(RawData_M133, f5), prefix + "f5.");
+    table.push_back({0, FPGA_Friendly_M133::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M133, f6), FPGA_Friendly_M133::header_for_f6, FT_STRING, 1, prefix + "f6"});
+}
+
+inline void build_table_M154(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M154, f1), FPGA_Friendly_M154::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M154, f2), FPGA_Friendly_M154::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M154, f3), FPGA_Friendly_M154::header_for_f3, FT_BOOL, 1, prefix + "f3"});
+}
+
+inline void build_table_M155(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M155, f1), FPGA_Friendly_M155::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M156(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M156, f1), FPGA_Friendly_M156::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M156, f2), FPGA_Friendly_M156::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M156, f3), FPGA_Friendly_M156::header_for_f3, FT_INT64, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M156, f4), FPGA_Friendly_M156::header_for_f4, FT_UINT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M156, f5), FPGA_Friendly_M156::header_for_f5, FT_FLOAT, 1, prefix + "f5"});
+}
+
+inline void build_table_M138(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M138, f1), FPGA_Friendly_M138::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M138, f2), FPGA_Friendly_M138::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+}
+
+inline void build_table_M153(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M153, f1), FPGA_Friendly_M153::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M139(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M139, f1), FPGA_Friendly_M139::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M139::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M140(table, base_offset + OFFSET_OF(RawData_M139, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M139::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M139::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M153(table, base_offset + OFFSET_OF(RawData_M139, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M139::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M139, f4), FPGA_Friendly_M139::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M139, f5), FPGA_Friendly_M139::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M139, f6), FPGA_Friendly_M139::header_for_f6, FT_INT32, 1, prefix + "f6"});
+}
+
+inline void build_table_M137(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M137, f1), FPGA_Friendly_M137::header_for_f1, FT_BOOL, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M137, f2), FPGA_Friendly_M137::header_for_f2, FT_INT64, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M137::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M138(table, base_offset + OFFSET_OF(RawData_M137, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M137::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M137::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M139(table, base_offset + OFFSET_OF(RawData_M137, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M137::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+}
+
+inline void build_table_M136(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M136::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M137(table, base_offset + OFFSET_OF(RawData_M136, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M136::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M136, f2), FPGA_Friendly_M136::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M136, f3), FPGA_Friendly_M136::header_for_f3, FT_UINT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M136, f4), FPGA_Friendly_M136::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M136, f5), FPGA_Friendly_M136::header_for_f5, FT_UINT32, 1, prefix + "f5"});
+    table.push_back({0, FPGA_Friendly_M136::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
+    build_table_M154(table, base_offset + OFFSET_OF(RawData_M136, f6), prefix + "f6.");
+    table.push_back({0, FPGA_Friendly_M136::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
+    table.push_back({0, FPGA_Friendly_M136::header_start_f7, FT_SUBMSG_START, 1, prefix + "f7"});
+    build_table_M155(table, base_offset + OFFSET_OF(RawData_M136, f7), prefix + "f7.");
+    table.push_back({0, FPGA_Friendly_M136::header_end_f7, FT_SUBMSG_END, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M136, f8), FPGA_Friendly_M136::header_for_f8, FT_FLOAT, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M136, f9), FPGA_Friendly_M136::header_for_f9, FT_FLOAT, 1, prefix + "f9"});
+    table.push_back({0, FPGA_Friendly_M136::header_start_f10, FT_SUBMSG_START, 1, prefix + "f10"});
+    build_table_M156(table, base_offset + OFFSET_OF(RawData_M136, f10), prefix + "f10.");
+    table.push_back({0, FPGA_Friendly_M136::header_end_f10, FT_SUBMSG_END, 1, prefix + "f10"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M136, f11), FPGA_Friendly_M136::header_for_f11, FT_INT32, 1, prefix + "f11"});
+}
+
+inline void build_table_M132(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M132::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M133(table, base_offset + OFFSET_OF(RawData_M132, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M132::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M132::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M136(table, base_offset + OFFSET_OF(RawData_M132, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M132::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M132, f3), FPGA_Friendly_M132::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M52(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M52, f1), FPGA_Friendly_M52::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M52, f2), FPGA_Friendly_M52::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M52, f3), FPGA_Friendly_M52::header_for_f3, FT_STRING, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M52, f4), FPGA_Friendly_M52::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M52, f5), FPGA_Friendly_M52::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M52, f6), FPGA_Friendly_M52::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M52, f7), FPGA_Friendly_M52::header_for_f7, FT_REPEATED_STRING, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M52, f8), FPGA_Friendly_M52::header_for_f8, FT_BOOL, 1, prefix + "f8"});
+}
+
+inline void build_table_M75(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M75, f1), FPGA_Friendly_M75::header_for_f1, FT_INT64, 1, prefix + "f1"});
+}
+
+inline void build_table_M74(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M74::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M75(table, base_offset + OFFSET_OF(RawData_M74, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M74::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M74, f2), FPGA_Friendly_M74::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M74, f3), FPGA_Friendly_M74::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M74, f4), FPGA_Friendly_M74::header_packed_start_f4, FT_INT64_PACKED, 0, prefix + "f4"});
+}
+
+inline void build_table_M239(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M239, f1), FPGA_Friendly_M239::header_for_f1, FT_STRING, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M239, f2), FPGA_Friendly_M239::header_for_f2, FT_INT32, 1, prefix + "f2"});
+}
+
+inline void build_table_M247(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M247, f1), FPGA_Friendly_M247::header_for_f1, FT_INT64, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M247, f2), FPGA_Friendly_M247::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M247, f3), FPGA_Friendly_M247::header_packed_start_f3, FT_INT32_PACKED, 0, prefix + "f3"});
+}
+
+inline void build_table_M246(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M246, f1), FPGA_Friendly_M246::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M246, f2), FPGA_Friendly_M246::header_for_f2, FT_INT64, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M246, f3), FPGA_Friendly_M246::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M246, f4), FPGA_Friendly_M246::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M246, f5), FPGA_Friendly_M246::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M246, f6), FPGA_Friendly_M246::header_for_f6, FT_INT32, 1, prefix + "f6"});
+}
+
+inline void build_table_M245(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M245::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M246(table, base_offset + OFFSET_OF(RawData_M245, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M245::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M245, f2), FPGA_Friendly_M245::header_for_f2, FT_FIXED32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M245, f3), FPGA_Friendly_M245::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M245, f4), FPGA_Friendly_M245::header_for_f4, FT_STRING, 1, prefix + "f4"});
+}
+
+inline void build_table_M244(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M244, f1), FPGA_Friendly_M244::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M244, f2), FPGA_Friendly_M244::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M244, f3), FPGA_Friendly_M244::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M244::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M245(table, base_offset + OFFSET_OF(RawData_M244, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M244::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M244, f5), FPGA_Friendly_M244::header_for_f5, FT_STRING, 1, prefix + "f5"});
+}
+
+inline void build_table_M243(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M243, f1), FPGA_Friendly_M243::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M243, f2), FPGA_Friendly_M243::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M243, f3), FPGA_Friendly_M243::header_for_f3, FT_UINT32, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M243::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M244(table, base_offset + OFFSET_OF(RawData_M243, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M243::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M243, f5), FPGA_Friendly_M243::header_for_f5, FT_INT32, 1, prefix + "f5"});
+}
+
+inline void build_table_M242(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M242::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M243(table, base_offset + OFFSET_OF(RawData_M242, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M242::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M242, f2), FPGA_Friendly_M242::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+}
+
+inline void build_table_M241(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M241, f1), FPGA_Friendly_M241::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M241::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M242(table, base_offset + OFFSET_OF(RawData_M241, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M241::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+}
+
+inline void build_table_M240(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M240, f1), FPGA_Friendly_M240::header_for_f1, FT_INT64, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M240::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M241(table, base_offset + OFFSET_OF(RawData_M240, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M240::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M240::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M247(table, base_offset + OFFSET_OF(RawData_M240, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M240::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M240, f4), FPGA_Friendly_M240::header_for_f4, FT_UINT32, 1, prefix + "f4"});
+}
+
+inline void build_table_M238(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M238, f1), FPGA_Friendly_M238::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M238, f2), FPGA_Friendly_M238::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M238, f3), FPGA_Friendly_M238::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M238::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M239(table, base_offset + OFFSET_OF(RawData_M238, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M238::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({0, FPGA_Friendly_M238::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
+    build_table_M240(table, base_offset + OFFSET_OF(RawData_M238, f5), prefix + "f5.");
+    table.push_back({0, FPGA_Friendly_M238::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M238, f6), FPGA_Friendly_M238::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M238, f7), FPGA_Friendly_M238::header_for_f7, FT_STRING, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M238, f8), FPGA_Friendly_M238::header_for_f8, FT_UINT32, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M238, f9), FPGA_Friendly_M238::header_for_f9, FT_UINT32, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M238, f10), FPGA_Friendly_M238::header_for_f10, FT_INT32, 1, prefix + "f10"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M238, f11), FPGA_Friendly_M238::header_for_f11, FT_INT32, 1, prefix + "f11"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M238, f12), FPGA_Friendly_M238::header_for_f12, FT_STRING, 1, prefix + "f12"});
+}
+
+inline void build_table_M237(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M237::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M238(table, base_offset + OFFSET_OF(RawData_M237, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M237::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M237, f2), FPGA_Friendly_M237::header_for_f2, FT_INT32, 1, prefix + "f2"});
+}
+
+inline void build_table_M236(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M236, f1), FPGA_Friendly_M236::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M236, f2), FPGA_Friendly_M236::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M236, f3), FPGA_Friendly_M236::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M236, f4), FPGA_Friendly_M236::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({0, FPGA_Friendly_M236::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
+    build_table_M237(table, base_offset + OFFSET_OF(RawData_M236, f5), prefix + "f5.");
+    table.push_back({0, FPGA_Friendly_M236::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M236, f6), FPGA_Friendly_M236::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M236, f7), FPGA_Friendly_M236::header_for_f7, FT_INT32, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M236, f8), FPGA_Friendly_M236::header_for_f8, FT_INT32, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M236, f9), FPGA_Friendly_M236::header_for_f9, FT_BOOL, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M236, f10), FPGA_Friendly_M236::header_for_f10, FT_FLOAT, 1, prefix + "f10"});
+}
+
+inline void build_table_M201(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M201, f1), FPGA_Friendly_M201::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M201, f2), FPGA_Friendly_M201::header_for_f2, FT_REPEATED_STRING, 1, prefix + "f2"});
+}
+
+inline void build_table_M255(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M255, f1), FPGA_Friendly_M255::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M255, f2), FPGA_Friendly_M255::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M255, f3), FPGA_Friendly_M255::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M255, f4), FPGA_Friendly_M255::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M255, f5), FPGA_Friendly_M255::header_for_f5, FT_FLOAT, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M255, f6), FPGA_Friendly_M255::header_for_f6, FT_UINT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M255, f7), FPGA_Friendly_M255::header_for_f7, FT_INT64, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M255, f8), FPGA_Friendly_M255::header_for_f8, FT_BOOL, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M255, f9), FPGA_Friendly_M255::header_for_f9, FT_UINT32, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M255, f10), FPGA_Friendly_M255::header_for_f10, FT_INT32, 1, prefix + "f10"});
+}
+
+inline void build_table_M254(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M254, f1), FPGA_Friendly_M254::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M254::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M255(table, base_offset + OFFSET_OF(RawData_M254, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M254::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M254, f3), FPGA_Friendly_M254::header_for_f3, FT_INT64, 1, prefix + "f3"});
+}
+
+inline void build_table_M44(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M44, f1), FPGA_Friendly_M44::header_for_f1, FT_INT64, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M44, f2), FPGA_Friendly_M44::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M44, f3), FPGA_Friendly_M44::header_for_f3, FT_BOOL, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M44, f4), FPGA_Friendly_M44::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M44, f5), FPGA_Friendly_M44::header_for_f5, FT_INT32, 1, prefix + "f5"});
+}
+
+inline void build_table_M43(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M43::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M44(table, base_offset + OFFSET_OF(RawData_M43, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M43::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M43, f2), FPGA_Friendly_M43::header_for_f2, FT_INT64, 1, prefix + "f2"});
+}
+
+inline void build_table_M253(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M253::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M254(table, base_offset + OFFSET_OF(RawData_M253, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M253::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M253, f2), FPGA_Friendly_M253::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M253, f3), FPGA_Friendly_M253::header_for_f3, FT_BOOL, 1, prefix + "f3"});
+}
+
+inline void build_table_M257(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M257, f1), FPGA_Friendly_M257::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M257, f2), FPGA_Friendly_M257::header_packed_start_f2, FT_INT32_PACKED, 0, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M257, f3), FPGA_Friendly_M257::header_for_f3, FT_UINT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M229(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M229, f1), FPGA_Friendly_M229::header_for_f1, FT_BOOL, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M229, f2), FPGA_Friendly_M229::header_for_f2, FT_DOUBLE, 1, prefix + "f2"});
+}
+
+inline void build_table_M50(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M50, f1), FPGA_Friendly_M50::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M50, f2), FPGA_Friendly_M50::header_for_f2, FT_UINT64, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M50, f3), FPGA_Friendly_M50::header_for_f3, FT_INT64, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M50, f4), FPGA_Friendly_M50::header_for_f4, FT_INT64, 1, prefix + "f4"});
+}
+
+inline void build_table_M61(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M61, f1), FPGA_Friendly_M61::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M61, f2), FPGA_Friendly_M61::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M61, f3), FPGA_Friendly_M61::header_for_f3, FT_INT64, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M61, f4), FPGA_Friendly_M61::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M61, f5), FPGA_Friendly_M61::header_for_f5, FT_REPEATED_STRING, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M61, f6), FPGA_Friendly_M61::header_for_f6, FT_REPEATED_STRING, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M61, f7), FPGA_Friendly_M61::header_for_f7, FT_INT32, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M61, f8), FPGA_Friendly_M61::header_for_f8, FT_BOOL, 1, prefix + "f8"});
+}
+
+inline void build_table_M60(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M60, f1), FPGA_Friendly_M60::header_for_f1, FT_BOOL, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M60, f2), FPGA_Friendly_M60::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M60, f3), FPGA_Friendly_M60::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M60, f4), FPGA_Friendly_M60::header_for_f4, FT_UINT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M60, f5), FPGA_Friendly_M60::header_for_f5, FT_UINT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M60, f6), FPGA_Friendly_M60::header_for_f6, FT_FIXED32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M60, f7), FPGA_Friendly_M60::header_for_f7, FT_FLOAT, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M60, f8), FPGA_Friendly_M60::header_for_f8, FT_BOOL, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M60, f9), FPGA_Friendly_M60::header_for_f9, FT_FLOAT, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M60, f10), FPGA_Friendly_M60::header_for_f10, FT_STRING, 1, prefix + "f10"});
+    table.push_back({0, FPGA_Friendly_M60::header_start_f11, FT_SUBMSG_START, 1, prefix + "f11"});
+    build_table_M61(table, base_offset + OFFSET_OF(RawData_M60, f11), prefix + "f11.");
+    table.push_back({0, FPGA_Friendly_M60::header_end_f11, FT_SUBMSG_END, 1, prefix + "f11"});
+}
+
+inline void build_table_M59(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M59, f1), FPGA_Friendly_M59::header_for_f1, FT_STRING, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M59, f2), FPGA_Friendly_M59::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M59::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M60(table, base_offset + OFFSET_OF(RawData_M59, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M59::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+}
+
+inline void build_table_M58(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M58, f1), FPGA_Friendly_M58::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M58::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M59(table, base_offset + OFFSET_OF(RawData_M58, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M58::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M58, f3), FPGA_Friendly_M58::header_for_f3, FT_UINT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M57(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M57, f1), FPGA_Friendly_M57::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M57::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M58(table, base_offset + OFFSET_OF(RawData_M57, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M57::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+}
+
+inline void build_table_M56(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M56, f1), FPGA_Friendly_M56::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M56::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M57(table, base_offset + OFFSET_OF(RawData_M56, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M56::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+}
+
+inline void build_table_M54(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M54, f1), FPGA_Friendly_M54::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M54, f2), FPGA_Friendly_M54::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M54, f3), FPGA_Friendly_M54::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M54, f4), FPGA_Friendly_M54::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M54, f5), FPGA_Friendly_M54::header_for_f5, FT_UINT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M54, f6), FPGA_Friendly_M54::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M54, f7), FPGA_Friendly_M54::header_packed_start_f7, FT_FLOAT_PACKED, 0, prefix + "f7"});
+    table.push_back({0, FPGA_Friendly_M54::header_start_f8, FT_SUBMSG_START, 1, prefix + "f8"});
+    build_table_M55(table, base_offset + OFFSET_OF(RawData_M54, f8), prefix + "f8.");
+    table.push_back({0, FPGA_Friendly_M54::header_end_f8, FT_SUBMSG_END, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M54, f9), FPGA_Friendly_M54::header_for_f9, FT_INT32, 1, prefix + "f9"});
+    table.push_back({0, FPGA_Friendly_M54::header_start_f10, FT_SUBMSG_START, 1, prefix + "f10"});
+    build_table_M56(table, base_offset + OFFSET_OF(RawData_M54, f10), prefix + "f10.");
+    table.push_back({0, FPGA_Friendly_M54::header_end_f10, FT_SUBMSG_END, 1, prefix + "f10"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M54, f11), FPGA_Friendly_M54::header_for_f11, FT_INT64, 1, prefix + "f11"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M54, f12), FPGA_Friendly_M54::header_for_f12, FT_BOOL, 1, prefix + "f12"});
+}
+
+inline void build_table_M53(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M53, f1), FPGA_Friendly_M53::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M53::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M54(table, base_offset + OFFSET_OF(RawData_M53, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M53::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M53, f3), FPGA_Friendly_M53::header_for_f3, FT_INT64, 1, prefix + "f3"});
+}
+
+inline void build_table_M51(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M51::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M52(table, base_offset + OFFSET_OF(RawData_M51, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M51::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M51, f2), FPGA_Friendly_M51::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M51::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M53(table, base_offset + OFFSET_OF(RawData_M51, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M51::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+}
+
+inline void build_table_M49(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M49::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M50(table, base_offset + OFFSET_OF(RawData_M49, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M49::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M49, f2), FPGA_Friendly_M49::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M49::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M51(table, base_offset + OFFSET_OF(RawData_M49, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M49::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+}
+
+inline void build_table_M62(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M62, f1), FPGA_Friendly_M62::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M48(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M48, f1), FPGA_Friendly_M48::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M48, f2), FPGA_Friendly_M48::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+}
+
+inline void build_table_M47(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M47::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M48(table, base_offset + OFFSET_OF(RawData_M47, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M47::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M47::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M49(table, base_offset + OFFSET_OF(RawData_M47, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M47::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M47::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M62(table, base_offset + OFFSET_OF(RawData_M47, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M47::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M47, f4), FPGA_Friendly_M47::header_for_f4, FT_UINT32, 1, prefix + "f4"});
+}
+
+inline void build_table_M46(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M46, f1), FPGA_Friendly_M46::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M46::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M47(table, base_offset + OFFSET_OF(RawData_M46, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M46::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M46, f3), FPGA_Friendly_M46::header_for_f3, FT_BOOL, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M46, f4), FPGA_Friendly_M46::header_for_f4, FT_BYTES, 1, prefix + "f4"});
+}
+
+inline void build_table_M42(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M42, f1), FPGA_Friendly_M42::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M41(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M41, f1), FPGA_Friendly_M41::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M41, f2), FPGA_Friendly_M41::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M41, f3), FPGA_Friendly_M41::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M41::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M42(table, base_offset + OFFSET_OF(RawData_M41, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M41::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M41, f5), FPGA_Friendly_M41::header_for_f5, FT_INT64, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M41, f6), FPGA_Friendly_M41::header_for_f6, FT_FLOAT, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M41, f7), FPGA_Friendly_M41::header_for_f7, FT_INT32, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M41, f8), FPGA_Friendly_M41::header_for_f8, FT_UINT32, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M41, f9), FPGA_Friendly_M41::header_for_f9, FT_INT32, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M41, f10), FPGA_Friendly_M41::header_for_f10, FT_STRING, 1, prefix + "f10"});
+}
+
+inline void build_table_M40(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M40, f1), FPGA_Friendly_M40::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M40, f2), FPGA_Friendly_M40::header_for_f2, FT_STRING, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M40, f3), FPGA_Friendly_M40::header_for_f3, FT_BYTES, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M40::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M41(table, base_offset + OFFSET_OF(RawData_M40, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M40::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M40, f5), FPGA_Friendly_M40::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M40, f6), FPGA_Friendly_M40::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M40, f7), FPGA_Friendly_M40::header_for_f7, FT_INT32, 1, prefix + "f7"});
+}
+
+inline void build_table_M39(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M39, f1), FPGA_Friendly_M39::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M39, f2), FPGA_Friendly_M39::header_for_f2, FT_INT32, 1, prefix + "f2"});
+}
+
+inline void build_table_M38(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M38, f1), FPGA_Friendly_M38::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M38, f2), FPGA_Friendly_M38::header_for_f2, FT_UINT64, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M38, f3), FPGA_Friendly_M38::header_for_f3, FT_UINT32, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M38::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M39(table, base_offset + OFFSET_OF(RawData_M38, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M38::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({0, FPGA_Friendly_M38::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
+    build_table_M40(table, base_offset + OFFSET_OF(RawData_M38, f5), prefix + "f5.");
+    table.push_back({0, FPGA_Friendly_M38::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M38, f6), FPGA_Friendly_M38::header_for_f6, FT_UINT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M38, f7), FPGA_Friendly_M38::header_for_f7, FT_UINT32, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M38, f8), FPGA_Friendly_M38::header_for_f8, FT_INT32, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M38, f9), FPGA_Friendly_M38::header_for_f9, FT_INT32, 1, prefix + "f9"});
+}
+
+inline void build_table_M37(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M37::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M38(table, base_offset + OFFSET_OF(RawData_M37, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M37::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M37, f2), FPGA_Friendly_M37::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M37, f3), FPGA_Friendly_M37::header_for_f3, FT_BOOL, 1, prefix + "f3"});
+}
+
+inline void build_table_M36(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M36, f1), FPGA_Friendly_M36::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M36::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M37(table, base_offset + OFFSET_OF(RawData_M36, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M36::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M36::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M43(table, base_offset + OFFSET_OF(RawData_M36, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M36::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M36::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M45(table, base_offset + OFFSET_OF(RawData_M36, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M36::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M36, f5), FPGA_Friendly_M36::header_for_f5, FT_INT64, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M36, f6), FPGA_Friendly_M36::header_for_f6, FT_BOOL, 1, prefix + "f6"});
+    table.push_back({0, FPGA_Friendly_M36::header_start_f7, FT_SUBMSG_START, 1, prefix + "f7"});
+    build_table_M46(table, base_offset + OFFSET_OF(RawData_M36, f7), prefix + "f7.");
+    table.push_back({0, FPGA_Friendly_M36::header_end_f7, FT_SUBMSG_END, 1, prefix + "f7"});
+}
+
+inline void build_table_M284(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M284, f1), FPGA_Friendly_M284::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M284, f2), FPGA_Friendly_M284::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M284, f3), FPGA_Friendly_M284::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M284, f4), FPGA_Friendly_M284::header_for_f4, FT_INT64, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M284, f5), FPGA_Friendly_M284::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M284, f6), FPGA_Friendly_M284::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M284, f7), FPGA_Friendly_M284::header_for_f7, FT_INT32, 1, prefix + "f7"});
+}
+
+inline void build_table_M283(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M283, f1), FPGA_Friendly_M283::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M283::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M284(table, base_offset + OFFSET_OF(RawData_M283, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M283::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+}
+
+inline void build_table_M289(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M289, f1), FPGA_Friendly_M289::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M288(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M288, f1), FPGA_Friendly_M288::header_for_f1, FT_BOOL, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M288, f2), FPGA_Friendly_M288::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M288, f3), FPGA_Friendly_M288::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M288, f4), FPGA_Friendly_M288::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M288, f5), FPGA_Friendly_M288::header_for_f5, FT_INT64, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M288, f6), FPGA_Friendly_M288::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M288, f7), FPGA_Friendly_M288::header_for_f7, FT_INT32, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M288, f8), FPGA_Friendly_M288::header_for_f8, FT_INT32, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M288, f9), FPGA_Friendly_M288::header_for_f9, FT_FLOAT, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M288, f10), FPGA_Friendly_M288::header_for_f10, FT_BOOL, 1, prefix + "f10"});
+}
+
+inline void build_table_M287(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M287, f1), FPGA_Friendly_M287::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M287, f2), FPGA_Friendly_M287::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M287::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M288(table, base_offset + OFFSET_OF(RawData_M287, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M287::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M287, f4), FPGA_Friendly_M287::header_for_f4, FT_UINT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M287, f5), FPGA_Friendly_M287::header_for_f5, FT_INT32, 1, prefix + "f5"});
+}
+
+inline void build_table_M286(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M286::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M287(table, base_offset + OFFSET_OF(RawData_M286, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M286::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M286::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M289(table, base_offset + OFFSET_OF(RawData_M286, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M286::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M286, f3), FPGA_Friendly_M286::header_for_f3, FT_BOOL, 1, prefix + "f3"});
+}
+
+inline void build_table_M285(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M285, f1), FPGA_Friendly_M285::header_for_f1, FT_UINT64, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M285, f2), FPGA_Friendly_M285::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M285, f3), FPGA_Friendly_M285::header_for_f3, FT_REPEATED_STRING, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M285::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M286(table, base_offset + OFFSET_OF(RawData_M285, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M285::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+}
+
+inline void build_table_M282(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M282::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M283(table, base_offset + OFFSET_OF(RawData_M282, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M282::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M282, f2), FPGA_Friendly_M282::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M282, f3), FPGA_Friendly_M282::header_for_f3, FT_STRING, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M282, f4), FPGA_Friendly_M282::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M282, f5), FPGA_Friendly_M282::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({0, FPGA_Friendly_M282::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
+    build_table_M285(table, base_offset + OFFSET_OF(RawData_M282, f6), prefix + "f6.");
+    table.push_back({0, FPGA_Friendly_M282::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
+}
+
+inline void build_table_M294(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M294, f1), FPGA_Friendly_M294::header_for_f1, FT_INT64, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M294, f2), FPGA_Friendly_M294::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+}
+
+inline void build_table_M296(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M296, f1), FPGA_Friendly_M296::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M296, f2), FPGA_Friendly_M296::header_for_f2, FT_INT32, 1, prefix + "f2"});
+}
+
+inline void build_table_M299(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M299, f1), FPGA_Friendly_M299::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M299, f2), FPGA_Friendly_M299::header_for_f2, FT_REPEATED_STRING, 1, prefix + "f2"});
+}
+
+inline void build_table_M298(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M298::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M299(table, base_offset + OFFSET_OF(RawData_M298, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M298::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M298, f2), FPGA_Friendly_M298::header_packed_start_f2, FT_INT64_PACKED, 0, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M298, f3), FPGA_Friendly_M298::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M309(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M309, f1), FPGA_Friendly_M309::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M310(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M310, f1), FPGA_Friendly_M310::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M310, f2), FPGA_Friendly_M310::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M310, f3), FPGA_Friendly_M310::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M310, f4), FPGA_Friendly_M310::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M310, f5), FPGA_Friendly_M310::header_for_f5, FT_INT64, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M310, f6), FPGA_Friendly_M310::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M310, f7), FPGA_Friendly_M310::header_for_f7, FT_INT32, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M310, f8), FPGA_Friendly_M310::header_for_f8, FT_FLOAT, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M310, f9), FPGA_Friendly_M310::header_for_f9, FT_INT32, 1, prefix + "f9"});
+}
+
+inline void build_table_M308(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M308::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M309(table, base_offset + OFFSET_OF(RawData_M308, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M308::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M308::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M310(table, base_offset + OFFSET_OF(RawData_M308, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M308::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M308, f3), FPGA_Friendly_M308::header_for_f3, FT_INT64, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M308, f4), FPGA_Friendly_M308::header_for_f4, FT_INT32, 1, prefix + "f4"});
+}
+
+inline void build_table_M307(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M307::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M308(table, base_offset + OFFSET_OF(RawData_M307, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M307::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M307, f2), FPGA_Friendly_M307::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M307, f3), FPGA_Friendly_M307::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M306(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M306, f1), FPGA_Friendly_M306::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M306, f2), FPGA_Friendly_M306::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M306::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M307(table, base_offset + OFFSET_OF(RawData_M306, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M306::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+}
+
+inline void build_table_M305(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M305::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M306(table, base_offset + OFFSET_OF(RawData_M305, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M305::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M305, f2), FPGA_Friendly_M305::header_for_f2, FT_INT32, 1, prefix + "f2"});
+}
+
+inline void build_table_M304(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M304::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M305(table, base_offset + OFFSET_OF(RawData_M304, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M304::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M304, f2), FPGA_Friendly_M304::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M304, f3), FPGA_Friendly_M304::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M304, f4), FPGA_Friendly_M304::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M304, f5), FPGA_Friendly_M304::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M304, f6), FPGA_Friendly_M304::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M304, f7), FPGA_Friendly_M304::header_for_f7, FT_INT32, 1, prefix + "f7"});
+}
+
+inline void build_table_M303(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M303::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M304(table, base_offset + OFFSET_OF(RawData_M303, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M303::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M303, f2), FPGA_Friendly_M303::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M303, f3), FPGA_Friendly_M303::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M303, f4), FPGA_Friendly_M303::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M303, f5), FPGA_Friendly_M303::header_for_f5, FT_INT32, 1, prefix + "f5"});
+}
+
+inline void build_table_M302(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M302, f1), FPGA_Friendly_M302::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M302, f2), FPGA_Friendly_M302::header_for_f2, FT_BYTES, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M302, f3), FPGA_Friendly_M302::header_packed_start_f3, FT_UINT32_PACKED, 0, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M302, f4), FPGA_Friendly_M302::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M302, f5), FPGA_Friendly_M302::header_for_f5, FT_STRING, 1, prefix + "f5"});
+    table.push_back({0, FPGA_Friendly_M302::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
+    build_table_M303(table, base_offset + OFFSET_OF(RawData_M302, f6), prefix + "f6.");
+    table.push_back({0, FPGA_Friendly_M302::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M302, f7), FPGA_Friendly_M302::header_for_f7, FT_INT32, 1, prefix + "f7"});
+}
+
+inline void build_table_M301(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M301, f1), FPGA_Friendly_M301::header_packed_start_f1, FT_FLOAT_PACKED, 0, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M301, f2), FPGA_Friendly_M301::header_for_f2, FT_BOOL, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M301::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M302(table, base_offset + OFFSET_OF(RawData_M301, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M301::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M301, f4), FPGA_Friendly_M301::header_for_f4, FT_INT32, 1, prefix + "f4"});
+}
+
+inline void build_table_M297(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M297, f1), FPGA_Friendly_M297::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M297, f2), FPGA_Friendly_M297::header_for_f2, FT_FIXED64, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M297, f3), FPGA_Friendly_M297::header_for_f3, FT_INT64, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M297::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M298(table, base_offset + OFFSET_OF(RawData_M297, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M297::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M297, f5), FPGA_Friendly_M297::header_for_f5, FT_BOOL, 1, prefix + "f5"});
+    table.push_back({0, FPGA_Friendly_M297::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
+    build_table_M300(table, base_offset + OFFSET_OF(RawData_M297, f6), prefix + "f6.");
+    table.push_back({0, FPGA_Friendly_M297::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M297, f7), FPGA_Friendly_M297::header_for_f7, FT_INT32, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M297, f8), FPGA_Friendly_M297::header_for_f8, FT_INT64, 1, prefix + "f8"});
+    table.push_back({0, FPGA_Friendly_M297::header_start_f9, FT_SUBMSG_START, 1, prefix + "f9"});
+    build_table_M301(table, base_offset + OFFSET_OF(RawData_M297, f9), prefix + "f9.");
+    table.push_back({0, FPGA_Friendly_M297::header_end_f9, FT_SUBMSG_END, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M297, f10), FPGA_Friendly_M297::header_for_f10, FT_INT64, 1, prefix + "f10"});
+}
+
+inline void build_table_M295(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M295, f1), FPGA_Friendly_M295::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M295, f2), FPGA_Friendly_M295::header_packed_start_f2, FT_FLOAT_PACKED, 0, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M295::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M296(table, base_offset + OFFSET_OF(RawData_M295, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M295::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M295::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M297(table, base_offset + OFFSET_OF(RawData_M295, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M295::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M295, f5), FPGA_Friendly_M295::header_for_f5, FT_INT32, 1, prefix + "f5"});
+}
+
+inline void build_table_M293(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M293, f1), FPGA_Friendly_M293::header_for_f1, FT_INT64, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M293::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M294(table, base_offset + OFFSET_OF(RawData_M293, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M293::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M293::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M295(table, base_offset + OFFSET_OF(RawData_M293, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M293::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+}
+
+inline void build_table_M292(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M292::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M293(table, base_offset + OFFSET_OF(RawData_M292, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M292::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M292, f2), FPGA_Friendly_M292::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+}
+
+inline void build_table_M278(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M278, f1), FPGA_Friendly_M278::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M69(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M69, f1), FPGA_Friendly_M69::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M69, f2), FPGA_Friendly_M69::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M69, f3), FPGA_Friendly_M69::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M69, f4), FPGA_Friendly_M69::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M69, f5), FPGA_Friendly_M69::header_for_f5, FT_REPEATED_STRING, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M69, f6), FPGA_Friendly_M69::header_for_f6, FT_INT64, 1, prefix + "f6"});
+}
+
+inline void build_table_M262(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M262, f1), FPGA_Friendly_M262::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M262, f2), FPGA_Friendly_M262::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M262, f3), FPGA_Friendly_M262::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M261(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M261::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M262(table, base_offset + OFFSET_OF(RawData_M261, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M261::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M261, f2), FPGA_Friendly_M261::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M261, f3), FPGA_Friendly_M261::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M261, f4), FPGA_Friendly_M261::header_for_f4, FT_UINT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M261, f5), FPGA_Friendly_M261::header_for_f5, FT_INT32, 1, prefix + "f5"});
+}
+
+inline void build_table_M266(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M266, f1), FPGA_Friendly_M266::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M265(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M265, f1), FPGA_Friendly_M265::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M265, f2), FPGA_Friendly_M265::header_for_f2, FT_BOOL, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M265, f3), FPGA_Friendly_M265::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M265::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M266(table, base_offset + OFFSET_OF(RawData_M265, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M265::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+}
+
+inline void build_table_M264(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M264::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M265(table, base_offset + OFFSET_OF(RawData_M264, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M264::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M264, f2), FPGA_Friendly_M264::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M264, f3), FPGA_Friendly_M264::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
+}
+
+inline void build_table_M263(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M263, f1), FPGA_Friendly_M263::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M263, f2), FPGA_Friendly_M263::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M263, f3), FPGA_Friendly_M263::header_for_f3, FT_UINT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M263, f4), FPGA_Friendly_M263::header_for_f4, FT_BOOL, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M263, f5), FPGA_Friendly_M263::header_for_f5, FT_UINT32, 1, prefix + "f5"});
+    table.push_back({0, FPGA_Friendly_M263::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
+    build_table_M264(table, base_offset + OFFSET_OF(RawData_M263, f6), prefix + "f6.");
+    table.push_back({0, FPGA_Friendly_M263::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M263, f7), FPGA_Friendly_M263::header_for_f7, FT_UINT32, 1, prefix + "f7"});
+    table.push_back({0, FPGA_Friendly_M263::header_start_f8, FT_SUBMSG_START, 1, prefix + "f8"});
+    build_table_M267(table, base_offset + OFFSET_OF(RawData_M263, f8), prefix + "f8.");
+    table.push_back({0, FPGA_Friendly_M263::header_end_f8, FT_SUBMSG_END, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M263, f9), FPGA_Friendly_M263::header_for_f9, FT_INT32, 1, prefix + "f9"});
+    table.push_back({0, FPGA_Friendly_M263::header_start_f10, FT_SUBMSG_START, 1, prefix + "f10"});
+    build_table_M278(table, base_offset + OFFSET_OF(RawData_M263, f10), prefix + "f10.");
+    table.push_back({0, FPGA_Friendly_M263::header_end_f10, FT_SUBMSG_END, 1, prefix + "f10"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M263, f11), FPGA_Friendly_M263::header_for_f11, FT_INT32, 1, prefix + "f11"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M263, f12), FPGA_Friendly_M263::header_for_f12, FT_UINT32, 1, prefix + "f12"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M263, f13), FPGA_Friendly_M263::header_for_f13, FT_INT32, 1, prefix + "f13"});
+}
+
+inline void build_table_M260(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M260, f1), FPGA_Friendly_M260::header_for_f1, FT_FIXED64, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M260::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M261(table, base_offset + OFFSET_OF(RawData_M260, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M260::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M260, f3), FPGA_Friendly_M260::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M260, f4), FPGA_Friendly_M260::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M260, f5), FPGA_Friendly_M260::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M260, f6), FPGA_Friendly_M260::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M260, f7), FPGA_Friendly_M260::header_for_f7, FT_FLOAT, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M260, f8), FPGA_Friendly_M260::header_for_f8, FT_FLOAT, 1, prefix + "f8"});
+    table.push_back({0, FPGA_Friendly_M260::header_start_f9, FT_SUBMSG_START, 1, prefix + "f9"});
+    build_table_M263(table, base_offset + OFFSET_OF(RawData_M260, f9), prefix + "f9.");
+    table.push_back({0, FPGA_Friendly_M260::header_end_f9, FT_SUBMSG_END, 1, prefix + "f9"});
+}
+
+inline void build_table_M259(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M259, f1), FPGA_Friendly_M259::header_for_f1, FT_INT64, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M259::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M260(table, base_offset + OFFSET_OF(RawData_M259, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M259::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M259, f3), FPGA_Friendly_M259::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M259, f4), FPGA_Friendly_M259::header_for_f4, FT_BOOL, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M259, f5), FPGA_Friendly_M259::header_for_f5, FT_FLOAT, 1, prefix + "f5"});
+}
+
+inline void build_table_M279(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M279, f1), FPGA_Friendly_M279::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M258(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M258, f1), FPGA_Friendly_M258::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M258::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M259(table, base_offset + OFFSET_OF(RawData_M258, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M258::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M258, f3), FPGA_Friendly_M258::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M258::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M279(table, base_offset + OFFSET_OF(RawData_M258, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M258::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+}
+
+inline void build_table_M228(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M228, f1), FPGA_Friendly_M228::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M228, f2), FPGA_Friendly_M228::header_for_f2, FT_BOOL, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M228, f3), FPGA_Friendly_M228::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M228, f4), FPGA_Friendly_M228::header_for_f4, FT_BOOL, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M228, f5), FPGA_Friendly_M228::header_for_f5, FT_FLOAT, 1, prefix + "f5"});
+}
+
+inline void build_table_M126(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M126, f1), FPGA_Friendly_M126::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M126, f2), FPGA_Friendly_M126::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M126, f3), FPGA_Friendly_M126::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M125(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M125::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M126(table, base_offset + OFFSET_OF(RawData_M125, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M125::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M125, f2), FPGA_Friendly_M125::header_for_f2, FT_INT32, 1, prefix + "f2"});
+}
+
+inline void build_table_M128(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M128, f1), FPGA_Friendly_M128::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M127(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M127, f1), FPGA_Friendly_M127::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M127::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M128(table, base_offset + OFFSET_OF(RawData_M127, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M127::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+}
+
+inline void build_table_M124(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M124, f1), FPGA_Friendly_M124::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M124::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M125(table, base_offset + OFFSET_OF(RawData_M124, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M124::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M124::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M127(table, base_offset + OFFSET_OF(RawData_M124, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M124::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M124, f4), FPGA_Friendly_M124::header_for_f4, FT_BOOL, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M124, f5), FPGA_Friendly_M124::header_for_f5, FT_BOOL, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M124, f6), FPGA_Friendly_M124::header_for_f6, FT_INT32, 1, prefix + "f6"});
+}
+
+inline void build_table_M67(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M67, f1), FPGA_Friendly_M67::header_for_f1, FT_REPEATED_STRING, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M67, f2), FPGA_Friendly_M67::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M67, f3), FPGA_Friendly_M67::header_for_f3, FT_INT64, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M67, f4), FPGA_Friendly_M67::header_for_f4, FT_BOOL, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M67, f5), FPGA_Friendly_M67::header_for_f5, FT_UINT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M67, f6), FPGA_Friendly_M67::header_for_f6, FT_INT32, 1, prefix + "f6"});
+}
+
+inline void build_table_M66(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M66::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M67(table, base_offset + OFFSET_OF(RawData_M66, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M66::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M66, f2), FPGA_Friendly_M66::header_for_f2, FT_BOOL, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M66, f3), FPGA_Friendly_M66::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M200(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M200, f1), FPGA_Friendly_M200::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M200, f2), FPGA_Friendly_M200::header_for_f2, FT_INT64, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M200::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M201(table, base_offset + OFFSET_OF(RawData_M200, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M200::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+}
+
+inline void build_table_M250(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M250, f1), FPGA_Friendly_M250::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M250, f2), FPGA_Friendly_M250::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M250, f3), FPGA_Friendly_M250::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M250, f4), FPGA_Friendly_M250::header_for_f4, FT_INT32, 1, prefix + "f4"});
+}
+
+inline void build_table_M249(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M249, f1), FPGA_Friendly_M249::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M249::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M250(table, base_offset + OFFSET_OF(RawData_M249, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M249::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M249, f3), FPGA_Friendly_M249::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M256(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M256, f1), FPGA_Friendly_M256::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M256, f2), FPGA_Friendly_M256::header_for_f2, FT_BOOL, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M256, f3), FPGA_Friendly_M256::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M256, f4), FPGA_Friendly_M256::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M256, f5), FPGA_Friendly_M256::header_for_f5, FT_STRING, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M256, f6), FPGA_Friendly_M256::header_packed_start_f6, FT_ENUM_PACKED, 0, prefix + "f6"});
+    table.push_back({0, FPGA_Friendly_M256::header_start_f7, FT_SUBMSG_START, 1, prefix + "f7"});
+    build_table_M257(table, base_offset + OFFSET_OF(RawData_M256, f7), prefix + "f7.");
+    table.push_back({0, FPGA_Friendly_M256::header_end_f7, FT_SUBMSG_END, 1, prefix + "f7"});
+}
+
+inline void build_table_M280(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M280, f1), FPGA_Friendly_M280::header_for_f1, FT_STRING, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M280, f2), FPGA_Friendly_M280::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M280, f3), FPGA_Friendly_M280::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
+}
+
+inline void build_table_M252(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M252, f1), FPGA_Friendly_M252::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M252, f2), FPGA_Friendly_M252::header_for_f2, FT_BOOL, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M252, f3), FPGA_Friendly_M252::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M252, f4), FPGA_Friendly_M252::header_for_f4, FT_STRING, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M252, f5), FPGA_Friendly_M252::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M252, f6), FPGA_Friendly_M252::header_for_f6, FT_FIXED32, 1, prefix + "f6"});
+    table.push_back({0, FPGA_Friendly_M252::header_start_f7, FT_SUBMSG_START, 1, prefix + "f7"});
+    build_table_M253(table, base_offset + OFFSET_OF(RawData_M252, f7), prefix + "f7.");
+    table.push_back({0, FPGA_Friendly_M252::header_end_f7, FT_SUBMSG_END, 1, prefix + "f7"});
+    table.push_back({0, FPGA_Friendly_M252::header_start_f8, FT_SUBMSG_START, 1, prefix + "f8"});
+    build_table_M256(table, base_offset + OFFSET_OF(RawData_M252, f8), prefix + "f8.");
+    table.push_back({0, FPGA_Friendly_M252::header_end_f8, FT_SUBMSG_END, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M252, f9), FPGA_Friendly_M252::header_for_f9, FT_FLOAT, 1, prefix + "f9"});
+    table.push_back({0, FPGA_Friendly_M252::header_start_f10, FT_SUBMSG_START, 1, prefix + "f10"});
+    build_table_M258(table, base_offset + OFFSET_OF(RawData_M252, f10), prefix + "f10.");
+    table.push_back({0, FPGA_Friendly_M252::header_end_f10, FT_SUBMSG_END, 1, prefix + "f10"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M252, f11), FPGA_Friendly_M252::header_for_f11, FT_INT32, 1, prefix + "f11"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M252, f12), FPGA_Friendly_M252::header_for_f12, FT_BOOL, 1, prefix + "f12"});
+    table.push_back({0, FPGA_Friendly_M252::header_start_f13, FT_SUBMSG_START, 1, prefix + "f13"});
+    build_table_M280(table, base_offset + OFFSET_OF(RawData_M252, f13), prefix + "f13.");
+    table.push_back({0, FPGA_Friendly_M252::header_end_f13, FT_SUBMSG_END, 1, prefix + "f13"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M252, f14), FPGA_Friendly_M252::header_for_f14, FT_INT32, 1, prefix + "f14"});
+}
+
+inline void build_table_M186(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M186, f1), FPGA_Friendly_M186::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M73(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M73, f1), FPGA_Friendly_M73::header_for_f1, FT_INT64, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M73::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M74(table, base_offset + OFFSET_OF(RawData_M73, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M73::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
 }
 
 inline void build_table_M99(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
@@ -14379,6 +14002,10 @@ inline void build_table_M99(std::vector<FieldEntry>& table, size_t base_offset, 
     table.push_back({base_offset + OFFSET_OF(RawData_M99, f3), FPGA_Friendly_M99::header_for_f3, FT_INT32, 1, prefix + "f3"});
     table.push_back({base_offset + OFFSET_OF(RawData_M99, f4), FPGA_Friendly_M99::header_for_f4, FT_INT32, 1, prefix + "f4"});
     table.push_back({base_offset + OFFSET_OF(RawData_M99, f5), FPGA_Friendly_M99::header_for_f5, FT_BOOL, 1, prefix + "f5"});
+}
+
+inline void build_table_M77(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M77, f1), FPGA_Friendly_M77::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
 }
 
 inline void build_table_M76(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
@@ -14394,22 +14021,6 @@ inline void build_table_M76(std::vector<FieldEntry>& table, size_t base_offset, 
     table.push_back({0, FPGA_Friendly_M76::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
 }
 
-inline void build_table_M74(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M74::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M75(table, base_offset + OFFSET_OF(RawData_M74, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M74::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M74, f2), FPGA_Friendly_M74::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M74, f3), FPGA_Friendly_M74::header_for_f3, FT_INT32, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M74, f4), FPGA_Friendly_M74::header_packed_start_f4, FT_INT64_PACKED, 0, prefix + "f4"});
-}
-
-inline void build_table_M73(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M73, f1), FPGA_Friendly_M73::header_for_f1, FT_INT64, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M73::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M74(table, base_offset + OFFSET_OF(RawData_M73, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M73::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-}
-
 inline void build_table_M72(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
     table.push_back({base_offset + OFFSET_OF(RawData_M72, f1), FPGA_Friendly_M72::header_for_f1, FT_INT32, 1, prefix + "f1"});
     table.push_back({0, FPGA_Friendly_M72::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
@@ -14420,66 +14031,93 @@ inline void build_table_M72(std::vector<FieldEntry>& table, size_t base_offset, 
     table.push_back({0, FPGA_Friendly_M72::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
 }
 
-inline void build_table_M222(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M222, f1), FPGA_Friendly_M222::header_for_f1, FT_UINT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M222, f2), FPGA_Friendly_M222::header_for_f2, FT_INT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M222, f3), FPGA_Friendly_M222::header_for_f3, FT_INT64, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M222, f4), FPGA_Friendly_M222::header_for_f4, FT_INT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M222, f5), FPGA_Friendly_M222::header_for_f5, FT_UINT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M222, f6), FPGA_Friendly_M222::header_for_f6, FT_STRING, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M222, f7), FPGA_Friendly_M222::header_for_f7, FT_INT64, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M222, f8), FPGA_Friendly_M222::header_for_f8, FT_INT32, 1, prefix + "f8"});
+inline void build_table_M130(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M130, f1), FPGA_Friendly_M130::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M130, f2), FPGA_Friendly_M130::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M130, f3), FPGA_Friendly_M130::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M130, f4), FPGA_Friendly_M130::header_for_f4, FT_BOOL, 1, prefix + "f4"});
 }
 
-inline void build_table_M193(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M193, f1), FPGA_Friendly_M193::header_for_f1, FT_INT64, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M193, f2), FPGA_Friendly_M193::header_for_f2, FT_UINT32, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M193, f3), FPGA_Friendly_M193::header_for_f3, FT_STRING, 1, prefix + "f3"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M193, f4), FPGA_Friendly_M193::header_for_f4, FT_UINT32, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M193, f5), FPGA_Friendly_M193::header_for_f5, FT_INT32, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M193, f6), FPGA_Friendly_M193::header_for_f6, FT_INT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M193, f7), FPGA_Friendly_M193::header_for_f7, FT_BOOL, 1, prefix + "f7"});
-    table.push_back({0, FPGA_Friendly_M193::header_start_f8, FT_SUBMSG_START, 1, prefix + "f8"});
-    build_table_M194(table, base_offset + OFFSET_OF(RawData_M193, f8), prefix + "f8.");
-    table.push_back({0, FPGA_Friendly_M193::header_end_f8, FT_SUBMSG_END, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M193, f9), FPGA_Friendly_M193::header_for_f9, FT_UINT32, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M193, f10), FPGA_Friendly_M193::header_for_f10, FT_FLOAT, 1, prefix + "f10"});
-    table.push_back({0, FPGA_Friendly_M193::header_start_f11, FT_SUBMSG_START, 1, prefix + "f11"});
-    build_table_M196(table, base_offset + OFFSET_OF(RawData_M193, f11), prefix + "f11.");
-    table.push_back({0, FPGA_Friendly_M193::header_end_f11, FT_SUBMSG_END, 1, prefix + "f11"});
-    table.push_back({0, FPGA_Friendly_M193::header_start_f12, FT_SUBMSG_START, 1, prefix + "f12"});
-    build_table_M216(table, base_offset + OFFSET_OF(RawData_M193, f12), prefix + "f12.");
-    table.push_back({0, FPGA_Friendly_M193::header_end_f12, FT_SUBMSG_END, 1, prefix + "f12"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M193, f13), FPGA_Friendly_M193::header_for_f13, FT_INT32, 1, prefix + "f13"});
-    table.push_back({0, FPGA_Friendly_M193::header_start_f14, FT_SUBMSG_START, 1, prefix + "f14"});
-    build_table_M222(table, base_offset + OFFSET_OF(RawData_M193, f14), prefix + "f14.");
-    table.push_back({0, FPGA_Friendly_M193::header_end_f14, FT_SUBMSG_END, 1, prefix + "f14"});
+inline void build_table_M227(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M227, f1), FPGA_Friendly_M227::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M227, f2), FPGA_Friendly_M227::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M227, f3), FPGA_Friendly_M227::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M227, f4), FPGA_Friendly_M227::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({0, FPGA_Friendly_M227::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
+    build_table_M228(table, base_offset + OFFSET_OF(RawData_M227, f5), prefix + "f5.");
+    table.push_back({0, FPGA_Friendly_M227::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M227, f6), FPGA_Friendly_M227::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M227, f7), FPGA_Friendly_M227::header_for_f7, FT_INT32, 1, prefix + "f7"});
+    table.push_back({0, FPGA_Friendly_M227::header_start_f8, FT_SUBMSG_START, 1, prefix + "f8"});
+    build_table_M229(table, base_offset + OFFSET_OF(RawData_M227, f8), prefix + "f8.");
+    table.push_back({0, FPGA_Friendly_M227::header_end_f8, FT_SUBMSG_END, 1, prefix + "f8"});
 }
 
-inline void build_table_M166(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M166, f1), FPGA_Friendly_M166::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M166::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M167(table, base_offset + OFFSET_OF(RawData_M166, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M166::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M166, f3), FPGA_Friendly_M166::header_packed_start_f3, FT_FLOAT_PACKED, 0, prefix + "f3"});
+inline void build_table_M226(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M226, f1), FPGA_Friendly_M226::header_for_f1, FT_REPEATED_STRING, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M226::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M227(table, base_offset + OFFSET_OF(RawData_M226, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M226::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M226, f3), FPGA_Friendly_M226::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M226, f4), FPGA_Friendly_M226::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M226, f5), FPGA_Friendly_M226::header_for_f5, FT_UINT64, 1, prefix + "f5"});
 }
 
-inline void build_table_M165(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({0, FPGA_Friendly_M165::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
-    build_table_M166(table, base_offset + OFFSET_OF(RawData_M165, f1), prefix + "f1.");
-    table.push_back({0, FPGA_Friendly_M165::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M165, f2), FPGA_Friendly_M165::header_for_f2, FT_INT32, 1, prefix + "f2"});
+inline void build_table_M225(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M225::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M226(table, base_offset + OFFSET_OF(RawData_M225, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M225::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M225, f2), FPGA_Friendly_M225::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+}
+
+inline void build_table_M224(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M224::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M225(table, base_offset + OFFSET_OF(RawData_M224, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M224::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M224, f2), FPGA_Friendly_M224::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M224, f3), FPGA_Friendly_M224::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M159(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M159, f1), FPGA_Friendly_M159::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M158(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M158, f1), FPGA_Friendly_M158::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M158, f2), FPGA_Friendly_M158::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+}
+
+inline void build_table_M157(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M157, f1), FPGA_Friendly_M157::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M157::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M158(table, base_offset + OFFSET_OF(RawData_M157, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M157::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M157, f3), FPGA_Friendly_M157::header_for_f3, FT_UINT32, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M157::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M159(table, base_offset + OFFSET_OF(RawData_M157, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M157::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+}
+
+inline void build_table_M235(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M235, f1), FPGA_Friendly_M235::header_packed_start_f1, FT_FLOAT_PACKED, 0, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M235::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M236(table, base_offset + OFFSET_OF(RawData_M235, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M235::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M235, f3), FPGA_Friendly_M235::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M230(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M230, f1), FPGA_Friendly_M230::header_for_f1, FT_BOOL, 1, prefix + "f1"});
+}
+
+inline void build_table_M218(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M218, f1), FPGA_Friendly_M218::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M218, f2), FPGA_Friendly_M218::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
 }
 
 inline void build_table_M185(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
     table.push_back({base_offset + OFFSET_OF(RawData_M185, f1), FPGA_Friendly_M185::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
     table.push_back({base_offset + OFFSET_OF(RawData_M185, f2), FPGA_Friendly_M185::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
-}
-
-inline void build_table_M184(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M184, f1), FPGA_Friendly_M184::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M184, f2), FPGA_Friendly_M184::header_for_f2, FT_STRING, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M184, f3), FPGA_Friendly_M184::header_for_f3, FT_INT32, 1, prefix + "f3"});
 }
 
 inline void build_table_M183(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
@@ -14510,39 +14148,85 @@ inline void build_table_M164(std::vector<FieldEntry>& table, size_t base_offset,
     table.push_back({0, FPGA_Friendly_M164::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
 }
 
-inline void build_table_M187(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M187, f1), FPGA_Friendly_M187::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({0, FPGA_Friendly_M187::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
-    build_table_M188(table, base_offset + OFFSET_OF(RawData_M187, f2), prefix + "f2.");
-    table.push_back({0, FPGA_Friendly_M187::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M187, f3), FPGA_Friendly_M187::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M187::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M189(table, base_offset + OFFSET_OF(RawData_M187, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M187::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M187, f5), FPGA_Friendly_M187::header_for_f5, FT_INT64, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M187, f6), FPGA_Friendly_M187::header_for_f6, FT_UINT32, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M187, f7), FPGA_Friendly_M187::header_for_f7, FT_INT32, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M187, f8), FPGA_Friendly_M187::header_for_f8, FT_UINT32, 1, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M187, f9), FPGA_Friendly_M187::header_for_f9, FT_INT32, 1, prefix + "f9"});
+inline void build_table_M205(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M205, f1), FPGA_Friendly_M205::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M205, f2), FPGA_Friendly_M205::header_for_f2, FT_INT64, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M205, f3), FPGA_Friendly_M205::header_for_f3, FT_INT64, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M205, f4), FPGA_Friendly_M205::header_for_f4, FT_INT64, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M205, f5), FPGA_Friendly_M205::header_for_f5, FT_INT32, 1, prefix + "f5"});
 }
 
-inline void build_table_M163(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
-    table.push_back({base_offset + OFFSET_OF(RawData_M163, f1), FPGA_Friendly_M163::header_for_f1, FT_INT32, 1, prefix + "f1"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M163, f2), FPGA_Friendly_M163::header_for_f2, FT_INT64, 1, prefix + "f2"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M163, f3), FPGA_Friendly_M163::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
-    table.push_back({0, FPGA_Friendly_M163::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
-    build_table_M164(table, base_offset + OFFSET_OF(RawData_M163, f4), prefix + "f4.");
-    table.push_back({0, FPGA_Friendly_M163::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
-    table.push_back({0, FPGA_Friendly_M163::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
-    build_table_M187(table, base_offset + OFFSET_OF(RawData_M163, f5), prefix + "f5.");
-    table.push_back({0, FPGA_Friendly_M163::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M163, f6), FPGA_Friendly_M163::header_for_f6, FT_FLOAT, 1, prefix + "f6"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M163, f7), FPGA_Friendly_M163::header_for_f7, FT_BOOL, 1, prefix + "f7"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M163, f8), FPGA_Friendly_M163::header_packed_start_f8, FT_INT32_PACKED, 0, prefix + "f8"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M163, f9), FPGA_Friendly_M163::header_for_f9, FT_UINT32, 1, prefix + "f9"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M163, f10), FPGA_Friendly_M163::header_for_f10, FT_INT32, 1, prefix + "f10"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M163, f11), FPGA_Friendly_M163::header_for_f11, FT_INT32, 1, prefix + "f11"});
-    table.push_back({base_offset + OFFSET_OF(RawData_M163, f12), FPGA_Friendly_M163::header_for_f12, FT_FLOAT, 1, prefix + "f12"});
+inline void build_table_M204(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M204::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M205(table, base_offset + OFFSET_OF(RawData_M204, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M204::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M204, f2), FPGA_Friendly_M204::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M204, f3), FPGA_Friendly_M204::header_for_f3, FT_REPEATED_STRING, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M204, f4), FPGA_Friendly_M204::header_for_f4, FT_UINT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M204, f5), FPGA_Friendly_M204::header_for_f5, FT_FLOAT, 1, prefix + "f5"});
+    table.push_back({0, FPGA_Friendly_M204::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
+    build_table_M206(table, base_offset + OFFSET_OF(RawData_M204, f6), prefix + "f6.");
+    table.push_back({0, FPGA_Friendly_M204::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M204, f7), FPGA_Friendly_M204::header_for_f7, FT_FLOAT, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M204, f8), FPGA_Friendly_M204::header_for_f8, FT_INT32, 1, prefix + "f8"});
+}
+
+inline void build_table_M231(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M231, f1), FPGA_Friendly_M231::header_for_f1, FT_DOUBLE, 1, prefix + "f1"});
+}
+
+inline void build_table_M123(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M123, f1), FPGA_Friendly_M123::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M123::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M124(table, base_offset + OFFSET_OF(RawData_M123, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M123::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+}
+
+inline void build_table_M102(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M102, f1), FPGA_Friendly_M102::header_packed_start_f1, FT_INT64_PACKED, 0, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M102, f2), FPGA_Friendly_M102::header_for_f2, FT_INT32, 1, prefix + "f2"});
+}
+
+inline void build_table_M101(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M101, f1), FPGA_Friendly_M101::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M101::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M102(table, base_offset + OFFSET_OF(RawData_M101, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M101::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M101, f3), FPGA_Friendly_M101::header_for_f3, FT_UINT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M101, f4), FPGA_Friendly_M101::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M101, f5), FPGA_Friendly_M101::header_for_f5, FT_FLOAT, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M101, f6), FPGA_Friendly_M101::header_for_f6, FT_FLOAT, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M101, f7), FPGA_Friendly_M101::header_for_f7, FT_UINT32, 1, prefix + "f7"});
+}
+
+inline void build_table_M100(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M100, f1), FPGA_Friendly_M100::header_for_f1, FT_BOOL, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M100::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M101(table, base_offset + OFFSET_OF(RawData_M100, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M100::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M100, f3), FPGA_Friendly_M100::header_for_f3, FT_UINT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M219(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M219, f1), FPGA_Friendly_M219::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+}
+
+inline void build_table_M103(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M103, f1), FPGA_Friendly_M103::header_for_f1, FT_UINT64, 1, prefix + "f1"});
+}
+
+inline void build_table_M71(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M71, f1), FPGA_Friendly_M71::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M71, f2), FPGA_Friendly_M71::header_for_f2, FT_INT32, 1, prefix + "f2"});
+}
+
+inline void build_table_M70(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M70, f1), FPGA_Friendly_M70::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M70, f2), FPGA_Friendly_M70::header_for_f2, FT_UINT64, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M70, f3), FPGA_Friendly_M70::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M70::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M71(table, base_offset + OFFSET_OF(RawData_M70, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M70::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
 }
 
 inline void build_table_M68(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
@@ -14573,6 +14257,208 @@ inline void build_table_M68(std::vector<FieldEntry>& table, size_t base_offset, 
     table.push_back({base_offset + OFFSET_OF(RawData_M68, f15), FPGA_Friendly_M68::header_for_f15, FT_INT32, 1, prefix + "f15"});
 }
 
+inline void build_table_M199(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M199, f1), FPGA_Friendly_M199::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M199, f2), FPGA_Friendly_M199::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M199, f3), FPGA_Friendly_M199::header_for_f3, FT_INT32, 1, prefix + "f3"});
+}
+
+inline void build_table_M198(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M198, f1), FPGA_Friendly_M198::header_for_f1, FT_STRING, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M198::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M199(table, base_offset + OFFSET_OF(RawData_M198, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M198::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+}
+
+inline void build_table_M202(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M202, f1), FPGA_Friendly_M202::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M202, f2), FPGA_Friendly_M202::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+}
+
+inline void build_table_M203(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M203::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M204(table, base_offset + OFFSET_OF(RawData_M203, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M203::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M203, f2), FPGA_Friendly_M203::header_for_f2, FT_BOOL, 1, prefix + "f2"});
+}
+
+inline void build_table_M197(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M197, f1), FPGA_Friendly_M197::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M197, f2), FPGA_Friendly_M197::header_for_f2, FT_BYTES, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M197::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M198(table, base_offset + OFFSET_OF(RawData_M197, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M197::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M197::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M200(table, base_offset + OFFSET_OF(RawData_M197, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M197::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({0, FPGA_Friendly_M197::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
+    build_table_M202(table, base_offset + OFFSET_OF(RawData_M197, f5), prefix + "f5.");
+    table.push_back({0, FPGA_Friendly_M197::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
+    table.push_back({0, FPGA_Friendly_M197::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
+    build_table_M203(table, base_offset + OFFSET_OF(RawData_M197, f6), prefix + "f6.");
+    table.push_back({0, FPGA_Friendly_M197::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
+}
+
+inline void build_table_M196(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M196, f1), FPGA_Friendly_M196::header_for_f1, FT_FLOAT, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M196::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M197(table, base_offset + OFFSET_OF(RawData_M196, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M196::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+}
+
+inline void build_table_M217(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M217, f1), FPGA_Friendly_M217::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M216(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M216::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M217(table, base_offset + OFFSET_OF(RawData_M216, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M216::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M216::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M218(table, base_offset + OFFSET_OF(RawData_M216, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M216::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M216::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M219(table, base_offset + OFFSET_OF(RawData_M216, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M216::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M216, f4), FPGA_Friendly_M216::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
+    table.push_back({0, FPGA_Friendly_M216::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
+    build_table_M220(table, base_offset + OFFSET_OF(RawData_M216, f5), prefix + "f5.");
+    table.push_back({0, FPGA_Friendly_M216::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
+}
+
+inline void build_table_M65(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M65, f1), FPGA_Friendly_M65::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M65, f2), FPGA_Friendly_M65::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M65, f3), FPGA_Friendly_M65::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M65, f4), FPGA_Friendly_M65::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M65, f5), FPGA_Friendly_M65::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M65, f6), FPGA_Friendly_M65::header_for_f6, FT_FLOAT, 1, prefix + "f6"});
+}
+
+inline void build_table_M161(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M161, f1), FPGA_Friendly_M161::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M161, f2), FPGA_Friendly_M161::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M161, f3), FPGA_Friendly_M161::header_for_f3, FT_INT64, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M161, f4), FPGA_Friendly_M161::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M161, f5), FPGA_Friendly_M161::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M161, f6), FPGA_Friendly_M161::header_for_f6, FT_BOOL, 1, prefix + "f6"});
+}
+
+inline void build_table_M131(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M131, f1), FPGA_Friendly_M131::header_for_f1, FT_UINT64, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M131, f2), FPGA_Friendly_M131::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M131, f3), FPGA_Friendly_M131::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M131::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M132(table, base_offset + OFFSET_OF(RawData_M131, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M131::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+}
+
+inline void build_table_M162(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M162, f1), FPGA_Friendly_M162::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M160(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M160::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M161(table, base_offset + OFFSET_OF(RawData_M160, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M160::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M160, f2), FPGA_Friendly_M160::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M160::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M162(table, base_offset + OFFSET_OF(RawData_M160, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M160::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M160, f4), FPGA_Friendly_M160::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
+}
+
+inline void build_table_M129(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M129::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M130(table, base_offset + OFFSET_OF(RawData_M129, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M129::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M129, f2), FPGA_Friendly_M129::header_for_f2, FT_FLOAT, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M129, f3), FPGA_Friendly_M129::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M129, f4), FPGA_Friendly_M129::header_for_f4, FT_STRING, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M129, f5), FPGA_Friendly_M129::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M129, f6), FPGA_Friendly_M129::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({0, FPGA_Friendly_M129::header_start_f7, FT_SUBMSG_START, 1, prefix + "f7"});
+    build_table_M131(table, base_offset + OFFSET_OF(RawData_M129, f7), prefix + "f7.");
+    table.push_back({0, FPGA_Friendly_M129::header_end_f7, FT_SUBMSG_END, 1, prefix + "f7"});
+    table.push_back({0, FPGA_Friendly_M129::header_start_f8, FT_SUBMSG_START, 1, prefix + "f8"});
+    build_table_M157(table, base_offset + OFFSET_OF(RawData_M129, f8), prefix + "f8.");
+    table.push_back({0, FPGA_Friendly_M129::header_end_f8, FT_SUBMSG_END, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M129, f9), FPGA_Friendly_M129::header_for_f9, FT_UINT32, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M129, f10), FPGA_Friendly_M129::header_for_f10, FT_FLOAT, 1, prefix + "f10"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M129, f11), FPGA_Friendly_M129::header_for_f11, FT_FLOAT, 1, prefix + "f11"});
+    table.push_back({0, FPGA_Friendly_M129::header_start_f12, FT_SUBMSG_START, 1, prefix + "f12"});
+    build_table_M160(table, base_offset + OFFSET_OF(RawData_M129, f12), prefix + "f12.");
+    table.push_back({0, FPGA_Friendly_M129::header_end_f12, FT_SUBMSG_END, 1, prefix + "f12"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M129, f13), FPGA_Friendly_M129::header_for_f13, FT_UINT32, 1, prefix + "f13"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M129, f14), FPGA_Friendly_M129::header_for_f14, FT_INT32, 1, prefix + "f14"});
+}
+
+inline void build_table_M163(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M163, f1), FPGA_Friendly_M163::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M163, f2), FPGA_Friendly_M163::header_for_f2, FT_INT64, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M163, f3), FPGA_Friendly_M163::header_for_f3, FT_FLOAT, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M163::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M164(table, base_offset + OFFSET_OF(RawData_M163, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M163::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({0, FPGA_Friendly_M163::header_start_f5, FT_SUBMSG_START, 1, prefix + "f5"});
+    build_table_M187(table, base_offset + OFFSET_OF(RawData_M163, f5), prefix + "f5.");
+    table.push_back({0, FPGA_Friendly_M163::header_end_f5, FT_SUBMSG_END, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M163, f6), FPGA_Friendly_M163::header_for_f6, FT_FLOAT, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M163, f7), FPGA_Friendly_M163::header_for_f7, FT_BOOL, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M163, f8), FPGA_Friendly_M163::header_packed_start_f8, FT_INT32_PACKED, 0, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M163, f9), FPGA_Friendly_M163::header_for_f9, FT_UINT32, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M163, f10), FPGA_Friendly_M163::header_for_f10, FT_INT32, 1, prefix + "f10"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M163, f11), FPGA_Friendly_M163::header_for_f11, FT_INT32, 1, prefix + "f11"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M163, f12), FPGA_Friendly_M163::header_for_f12, FT_FLOAT, 1, prefix + "f12"});
+}
+
+inline void build_table_M251(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M251, f1), FPGA_Friendly_M251::header_for_f1, FT_INT64, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M251, f2), FPGA_Friendly_M251::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M251, f3), FPGA_Friendly_M251::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M251, f4), FPGA_Friendly_M251::header_for_f4, FT_FLOAT, 1, prefix + "f4"});
+}
+
+inline void build_table_M234(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M234, f1), FPGA_Friendly_M234::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M234, f2), FPGA_Friendly_M234::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M234, f3), FPGA_Friendly_M234::header_for_f3, FT_REPEATED_STRING, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M234::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M235(table, base_offset + OFFSET_OF(RawData_M234, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M234::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M234, f5), FPGA_Friendly_M234::header_for_f5, FT_BOOL, 1, prefix + "f5"});
+    table.push_back({0, FPGA_Friendly_M234::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
+    build_table_M248(table, base_offset + OFFSET_OF(RawData_M234, f6), prefix + "f6.");
+    table.push_back({0, FPGA_Friendly_M234::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M234, f7), FPGA_Friendly_M234::header_for_f7, FT_INT32, 1, prefix + "f7"});
+}
+
+inline void build_table_M232(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M232::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M233(table, base_offset + OFFSET_OF(RawData_M232, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M232::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M232::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M234(table, base_offset + OFFSET_OF(RawData_M232, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M232::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M232, f3), FPGA_Friendly_M232::header_for_f3, FT_BOOL, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M232::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M249(table, base_offset + OFFSET_OF(RawData_M232, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M232::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M232, f5), FPGA_Friendly_M232::header_for_f5, FT_INT64, 1, prefix + "f5"});
+}
+
+inline void build_table_M195(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M195, f1), FPGA_Friendly_M195::header_for_f1, FT_INT32, 1, prefix + "f1"});
+}
+
+inline void build_table_M194(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M194::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M195(table, base_offset + OFFSET_OF(RawData_M194, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M194::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M194, f2), FPGA_Friendly_M194::header_for_f2, FT_BOOL, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M194, f3), FPGA_Friendly_M194::header_for_f3, FT_UINT32, 1, prefix + "f3"});
+}
+
 inline void build_table_M104(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
     table.push_back({base_offset + OFFSET_OF(RawData_M104, f1), FPGA_Friendly_M104::header_for_f1, FT_INT32, 1, prefix + "f1"});
     table.push_back({0, FPGA_Friendly_M104::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
@@ -14589,11 +14475,157 @@ inline void build_table_M104(std::vector<FieldEntry>& table, size_t base_offset,
     table.push_back({base_offset + OFFSET_OF(RawData_M104, f9), FPGA_Friendly_M104::header_for_f9, FT_INT32, 1, prefix + "f9"});
 }
 
+inline void build_table_M35(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M35, f1), FPGA_Friendly_M35::header_for_f1, FT_UINT32, 1, prefix + "f1"});
+    table.push_back({0, FPGA_Friendly_M35::header_start_f2, FT_SUBMSG_START, 1, prefix + "f2"});
+    build_table_M36(table, base_offset + OFFSET_OF(RawData_M35, f2), prefix + "f2.");
+    table.push_back({0, FPGA_Friendly_M35::header_end_f2, FT_SUBMSG_END, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M35::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M63(table, base_offset + OFFSET_OF(RawData_M35, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M35::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({0, FPGA_Friendly_M35::header_start_f4, FT_SUBMSG_START, 1, prefix + "f4"});
+    build_table_M65(table, base_offset + OFFSET_OF(RawData_M35, f4), prefix + "f4.");
+    table.push_back({0, FPGA_Friendly_M35::header_end_f4, FT_SUBMSG_END, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M35, f5), FPGA_Friendly_M35::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M35, f6), FPGA_Friendly_M35::header_for_f6, FT_FLOAT, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M35, f7), FPGA_Friendly_M35::header_for_f7, FT_UINT64, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M35, f8), FPGA_Friendly_M35::header_for_f8, FT_INT32, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M35, f9), FPGA_Friendly_M35::header_for_f9, FT_INT32, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M35, f10), FPGA_Friendly_M35::header_for_f10, FT_INT32, 1, prefix + "f10"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M35, f11), FPGA_Friendly_M35::header_for_f11, FT_INT32, 1, prefix + "f11"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M35, f12), FPGA_Friendly_M35::header_for_f12, FT_INT32, 1, prefix + "f12"});
+    table.push_back({0, FPGA_Friendly_M35::header_start_f13, FT_SUBMSG_START, 1, prefix + "f13"});
+    build_table_M66(table, base_offset + OFFSET_OF(RawData_M35, f13), prefix + "f13.");
+    table.push_back({0, FPGA_Friendly_M35::header_end_f13, FT_SUBMSG_END, 1, prefix + "f13"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M35, f14), FPGA_Friendly_M35::header_for_f14, FT_UINT32, 1, prefix + "f14"});
+}
+
+inline void build_table_M223(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M223, f1), FPGA_Friendly_M223::header_for_f1, FT_INT32, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M223, f2), FPGA_Friendly_M223::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({0, FPGA_Friendly_M223::header_start_f3, FT_SUBMSG_START, 1, prefix + "f3"});
+    build_table_M224(table, base_offset + OFFSET_OF(RawData_M223, f3), prefix + "f3.");
+    table.push_back({0, FPGA_Friendly_M223::header_end_f3, FT_SUBMSG_END, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M223, f4), FPGA_Friendly_M223::header_for_f4, FT_STRING, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M223, f5), FPGA_Friendly_M223::header_for_f5, FT_STRING, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M223, f6), FPGA_Friendly_M223::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M223, f7), FPGA_Friendly_M223::header_for_f7, FT_UINT32, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M223, f8), FPGA_Friendly_M223::header_for_f8, FT_INT32, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M223, f9), FPGA_Friendly_M223::header_for_f9, FT_UINT32, 1, prefix + "f9"});
+    table.push_back({0, FPGA_Friendly_M223::header_start_f10, FT_SUBMSG_START, 1, prefix + "f10"});
+    build_table_M230(table, base_offset + OFFSET_OF(RawData_M223, f10), prefix + "f10.");
+    table.push_back({0, FPGA_Friendly_M223::header_end_f10, FT_SUBMSG_END, 1, prefix + "f10"});
+    table.push_back({0, FPGA_Friendly_M223::header_start_f11, FT_SUBMSG_START, 1, prefix + "f11"});
+    build_table_M231(table, base_offset + OFFSET_OF(RawData_M223, f11), prefix + "f11.");
+    table.push_back({0, FPGA_Friendly_M223::header_end_f11, FT_SUBMSG_END, 1, prefix + "f11"});
+    table.push_back({0, FPGA_Friendly_M223::header_start_f12, FT_SUBMSG_START, 1, prefix + "f12"});
+    build_table_M232(table, base_offset + OFFSET_OF(RawData_M223, f12), prefix + "f12.");
+    table.push_back({0, FPGA_Friendly_M223::header_end_f12, FT_SUBMSG_END, 1, prefix + "f12"});
+    table.push_back({0, FPGA_Friendly_M223::header_start_f13, FT_SUBMSG_START, 1, prefix + "f13"});
+    build_table_M251(table, base_offset + OFFSET_OF(RawData_M223, f13), prefix + "f13.");
+    table.push_back({0, FPGA_Friendly_M223::header_end_f13, FT_SUBMSG_END, 1, prefix + "f13"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M223, f14), FPGA_Friendly_M223::header_for_f14, FT_BOOL, 1, prefix + "f14"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M223, f15), FPGA_Friendly_M223::header_for_f15, FT_STRING, 1, prefix + "f15"});
+}
+
+inline void build_table_M290(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M290, f1), FPGA_Friendly_M290::header_for_f1, FT_BOOL, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M290, f2), FPGA_Friendly_M290::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M290, f3), FPGA_Friendly_M290::header_for_f3, FT_INT64, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M290, f4), FPGA_Friendly_M290::header_for_f4, FT_BOOL, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M290, f5), FPGA_Friendly_M290::header_for_f5, FT_INT64, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M290, f6), FPGA_Friendly_M290::header_for_f6, FT_BOOL, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M290, f7), FPGA_Friendly_M290::header_for_f7, FT_FLOAT, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M290, f8), FPGA_Friendly_M290::header_for_f8, FT_INT32, 1, prefix + "f8"});
+    table.push_back({0, FPGA_Friendly_M290::header_start_f9, FT_SUBMSG_START, 1, prefix + "f9"});
+    build_table_M291(table, base_offset + OFFSET_OF(RawData_M290, f9), prefix + "f9.");
+    table.push_back({0, FPGA_Friendly_M290::header_end_f9, FT_SUBMSG_END, 1, prefix + "f9"});
+}
+
+inline void build_table_M281(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({0, FPGA_Friendly_M281::header_start_f1, FT_SUBMSG_START, 1, prefix + "f1"});
+    build_table_M282(table, base_offset + OFFSET_OF(RawData_M281, f1), prefix + "f1.");
+    table.push_back({0, FPGA_Friendly_M281::header_end_f1, FT_SUBMSG_END, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M281, f2), FPGA_Friendly_M281::header_for_f2, FT_INT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M281, f3), FPGA_Friendly_M281::header_for_f3, FT_INT32, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M281, f4), FPGA_Friendly_M281::header_for_f4, FT_INT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M281, f5), FPGA_Friendly_M281::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({0, FPGA_Friendly_M281::header_start_f6, FT_SUBMSG_START, 1, prefix + "f6"});
+    build_table_M290(table, base_offset + OFFSET_OF(RawData_M281, f6), prefix + "f6.");
+    table.push_back({0, FPGA_Friendly_M281::header_end_f6, FT_SUBMSG_END, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M281, f7), FPGA_Friendly_M281::header_for_f7, FT_STRING, 1, prefix + "f7"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M281, f8), FPGA_Friendly_M281::header_for_f8, FT_INT32, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M281, f9), FPGA_Friendly_M281::header_for_f9, FT_BOOL, 1, prefix + "f9"});
+    table.push_back({0, FPGA_Friendly_M281::header_start_f10, FT_SUBMSG_START, 1, prefix + "f10"});
+    build_table_M292(table, base_offset + OFFSET_OF(RawData_M281, f10), prefix + "f10.");
+    table.push_back({0, FPGA_Friendly_M281::header_end_f10, FT_SUBMSG_END, 1, prefix + "f10"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M281, f11), FPGA_Friendly_M281::header_for_f11, FT_FLOAT, 1, prefix + "f11"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M281, f12), FPGA_Friendly_M281::header_for_f12, FT_FLOAT, 1, prefix + "f12"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M281, f13), FPGA_Friendly_M281::header_for_f13, FT_FLOAT, 1, prefix + "f13"});
+}
+
+inline void build_table_M193(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {
+    table.push_back({base_offset + OFFSET_OF(RawData_M193, f1), FPGA_Friendly_M193::header_for_f1, FT_INT64, 1, prefix + "f1"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M193, f2), FPGA_Friendly_M193::header_for_f2, FT_UINT32, 1, prefix + "f2"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M193, f3), FPGA_Friendly_M193::header_for_f3, FT_STRING, 1, prefix + "f3"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M193, f4), FPGA_Friendly_M193::header_for_f4, FT_UINT32, 1, prefix + "f4"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M193, f5), FPGA_Friendly_M193::header_for_f5, FT_INT32, 1, prefix + "f5"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M193, f6), FPGA_Friendly_M193::header_for_f6, FT_INT32, 1, prefix + "f6"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M193, f7), FPGA_Friendly_M193::header_for_f7, FT_BOOL, 1, prefix + "f7"});
+    table.push_back({0, FPGA_Friendly_M193::header_start_f8, FT_SUBMSG_START, 1, prefix + "f8"});
+    build_table_M194(table, base_offset + OFFSET_OF(RawData_M193, f8), prefix + "f8.");
+    table.push_back({0, FPGA_Friendly_M193::header_end_f8, FT_SUBMSG_END, 1, prefix + "f8"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M193, f9), FPGA_Friendly_M193::header_for_f9, FT_UINT32, 1, prefix + "f9"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M193, f10), FPGA_Friendly_M193::header_for_f10, FT_FLOAT, 1, prefix + "f10"});
+    table.push_back({0, FPGA_Friendly_M193::header_start_f11, FT_SUBMSG_START, 1, prefix + "f11"});
+    build_table_M196(table, base_offset + OFFSET_OF(RawData_M193, f11), prefix + "f11.");
+    table.push_back({0, FPGA_Friendly_M193::header_end_f11, FT_SUBMSG_END, 1, prefix + "f11"});
+    table.push_back({0, FPGA_Friendly_M193::header_start_f12, FT_SUBMSG_START, 1, prefix + "f12"});
+    build_table_M216(table, base_offset + OFFSET_OF(RawData_M193, f12), prefix + "f12.");
+    table.push_back({0, FPGA_Friendly_M193::header_end_f12, FT_SUBMSG_END, 1, prefix + "f12"});
+    table.push_back({base_offset + OFFSET_OF(RawData_M193, f13), FPGA_Friendly_M193::header_for_f13, FT_INT32, 1, prefix + "f13"});
+    table.push_back({0, FPGA_Friendly_M193::header_start_f14, FT_SUBMSG_START, 1, prefix + "f14"});
+    build_table_M222(table, base_offset + OFFSET_OF(RawData_M193, f14), prefix + "f14.");
+    table.push_back({0, FPGA_Friendly_M193::header_end_f14, FT_SUBMSG_END, 1, prefix + "f14"});
+}
+
 
 template <typename T> inline void build_table_generic(std::vector<FieldEntry>& table);
 
-template <> inline void build_table_generic<RawData_M110>(std::vector<FieldEntry>& table) {
-    build_table_M110(table, 0, "");
+template <> inline void build_table_generic<RawData_M184>(std::vector<FieldEntry>& table) {
+    build_table_M184(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M221>(std::vector<FieldEntry>& table) {
+    build_table_M221(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M220>(std::vector<FieldEntry>& table) {
+    build_table_M220(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M192>(std::vector<FieldEntry>& table) {
+    build_table_M192(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M191>(std::vector<FieldEntry>& table) {
+    build_table_M191(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M190>(std::vector<FieldEntry>& table) {
+    build_table_M190(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M189>(std::vector<FieldEntry>& table) {
+    build_table_M189(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M188>(std::vector<FieldEntry>& table) {
+    build_table_M188(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M187>(std::vector<FieldEntry>& table) {
+    build_table_M187(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M121>(std::vector<FieldEntry>& table) {
@@ -14636,52 +14668,12 @@ template <> inline void build_table_generic<RawData_M112>(std::vector<FieldEntry
     build_table_M112(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M42>(std::vector<FieldEntry>& table) {
-    build_table_M42(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M41>(std::vector<FieldEntry>& table) {
-    build_table_M41(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M40>(std::vector<FieldEntry>& table) {
-    build_table_M40(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M255>(std::vector<FieldEntry>& table) {
-    build_table_M255(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M254>(std::vector<FieldEntry>& table) {
-    build_table_M254(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M161>(std::vector<FieldEntry>& table) {
-    build_table_M161(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M246>(std::vector<FieldEntry>& table) {
-    build_table_M246(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M245>(std::vector<FieldEntry>& table) {
-    build_table_M245(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M244>(std::vector<FieldEntry>& table) {
-    build_table_M244(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M243>(std::vector<FieldEntry>& table) {
-    build_table_M243(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M122>(std::vector<FieldEntry>& table) {
-    build_table_M122(table, 0, "");
-}
-
 template <> inline void build_table_generic<RawData_M111>(std::vector<FieldEntry>& table) {
     build_table_M111(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M110>(std::vector<FieldEntry>& table) {
+    build_table_M110(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M109>(std::vector<FieldEntry>& table) {
@@ -14696,6 +14688,10 @@ template <> inline void build_table_generic<RawData_M107>(std::vector<FieldEntry
     build_table_M107(table, 0, "");
 }
 
+template <> inline void build_table_generic<RawData_M122>(std::vector<FieldEntry>& table) {
+    build_table_M122(table, 0, "");
+}
+
 template <> inline void build_table_generic<RawData_M106>(std::vector<FieldEntry>& table) {
     build_table_M106(table, 0, "");
 }
@@ -14704,32 +14700,32 @@ template <> inline void build_table_generic<RawData_M105>(std::vector<FieldEntry
     build_table_M105(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M177>(std::vector<FieldEntry>& table) {
-    build_table_M177(table, 0, "");
+template <> inline void build_table_generic<RawData_M222>(std::vector<FieldEntry>& table) {
+    build_table_M222(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M181>(std::vector<FieldEntry>& table) {
-    build_table_M181(table, 0, "");
+template <> inline void build_table_generic<RawData_M276>(std::vector<FieldEntry>& table) {
+    build_table_M276(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M180>(std::vector<FieldEntry>& table) {
-    build_table_M180(table, 0, "");
+template <> inline void build_table_generic<RawData_M275>(std::vector<FieldEntry>& table) {
+    build_table_M275(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M179>(std::vector<FieldEntry>& table) {
-    build_table_M179(table, 0, "");
+template <> inline void build_table_generic<RawData_M274>(std::vector<FieldEntry>& table) {
+    build_table_M274(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M178>(std::vector<FieldEntry>& table) {
-    build_table_M178(table, 0, "");
+template <> inline void build_table_generic<RawData_M273>(std::vector<FieldEntry>& table) {
+    build_table_M273(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M176>(std::vector<FieldEntry>& table) {
-    build_table_M176(table, 0, "");
+template <> inline void build_table_generic<RawData_M272>(std::vector<FieldEntry>& table) {
+    build_table_M272(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M175>(std::vector<FieldEntry>& table) {
-    build_table_M175(table, 0, "");
+template <> inline void build_table_generic<RawData_M248>(std::vector<FieldEntry>& table) {
+    build_table_M248(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M89>(std::vector<FieldEntry>& table) {
@@ -14756,132 +14752,20 @@ template <> inline void build_table_generic<RawData_M85>(std::vector<FieldEntry>
     build_table_M85(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M6>(std::vector<FieldEntry>& table) {
-    build_table_M6(table, 0, "");
+template <> inline void build_table_generic<RawData_M84>(std::vector<FieldEntry>& table) {
+    build_table_M84(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M5>(std::vector<FieldEntry>& table) {
-    build_table_M5(table, 0, "");
+template <> inline void build_table_generic<RawData_M83>(std::vector<FieldEntry>& table) {
+    build_table_M83(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M7>(std::vector<FieldEntry>& table) {
-    build_table_M7(table, 0, "");
+template <> inline void build_table_generic<RawData_M291>(std::vector<FieldEntry>& table) {
+    build_table_M291(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M4>(std::vector<FieldEntry>& table) {
-    build_table_M4(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M9>(std::vector<FieldEntry>& table) {
-    build_table_M9(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M8>(std::vector<FieldEntry>& table) {
-    build_table_M8(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M3>(std::vector<FieldEntry>& table) {
-    build_table_M3(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M75>(std::vector<FieldEntry>& table) {
-    build_table_M75(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M248>(std::vector<FieldEntry>& table) {
-    build_table_M248(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M247>(std::vector<FieldEntry>& table) {
-    build_table_M247(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M242>(std::vector<FieldEntry>& table) {
-    build_table_M242(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M241>(std::vector<FieldEntry>& table) {
-    build_table_M241(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M240>(std::vector<FieldEntry>& table) {
-    build_table_M240(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M239>(std::vector<FieldEntry>& table) {
-    build_table_M239(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M238>(std::vector<FieldEntry>& table) {
-    build_table_M238(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M237>(std::vector<FieldEntry>& table) {
-    build_table_M237(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M236>(std::vector<FieldEntry>& table) {
-    build_table_M236(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M235>(std::vector<FieldEntry>& table) {
-    build_table_M235(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M234>(std::vector<FieldEntry>& table) {
-    build_table_M234(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M219>(std::vector<FieldEntry>& table) {
-    build_table_M219(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M218>(std::vector<FieldEntry>& table) {
-    build_table_M218(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M221>(std::vector<FieldEntry>& table) {
-    build_table_M221(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M220>(std::vector<FieldEntry>& table) {
-    build_table_M220(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M217>(std::vector<FieldEntry>& table) {
-    build_table_M217(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M216>(std::vector<FieldEntry>& table) {
-    build_table_M216(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M151>(std::vector<FieldEntry>& table) {
-    build_table_M151(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M310>(std::vector<FieldEntry>& table) {
-    build_table_M310(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M159>(std::vector<FieldEntry>& table) {
-    build_table_M159(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M158>(std::vector<FieldEntry>& table) {
-    build_table_M158(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M157>(std::vector<FieldEntry>& table) {
-    build_table_M157(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M201>(std::vector<FieldEntry>& table) {
-    build_table_M201(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M200>(std::vector<FieldEntry>& table) {
-    build_table_M200(table, 0, "");
+template <> inline void build_table_generic<RawData_M91>(std::vector<FieldEntry>& table) {
+    build_table_M91(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M96>(std::vector<FieldEntry>& table) {
@@ -14892,172 +14776,120 @@ template <> inline void build_table_generic<RawData_M95>(std::vector<FieldEntry>
     build_table_M95(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M251>(std::vector<FieldEntry>& table) {
-    build_table_M251(table, 0, "");
+template <> inline void build_table_generic<RawData_M94>(std::vector<FieldEntry>& table) {
+    build_table_M94(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M231>(std::vector<FieldEntry>& table) {
-    build_table_M231(table, 0, "");
+template <> inline void build_table_generic<RawData_M82>(std::vector<FieldEntry>& table) {
+    build_table_M82(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M250>(std::vector<FieldEntry>& table) {
-    build_table_M250(table, 0, "");
+template <> inline void build_table_generic<RawData_M81>(std::vector<FieldEntry>& table) {
+    build_table_M81(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M249>(std::vector<FieldEntry>& table) {
-    build_table_M249(table, 0, "");
+template <> inline void build_table_generic<RawData_M80>(std::vector<FieldEntry>& table) {
+    build_table_M80(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M233>(std::vector<FieldEntry>& table) {
-    build_table_M233(table, 0, "");
+template <> inline void build_table_generic<RawData_M79>(std::vector<FieldEntry>& table) {
+    build_table_M79(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M232>(std::vector<FieldEntry>& table) {
-    build_table_M232(table, 0, "");
+template <> inline void build_table_generic<RawData_M93>(std::vector<FieldEntry>& table) {
+    build_table_M93(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M230>(std::vector<FieldEntry>& table) {
-    build_table_M230(table, 0, "");
+template <> inline void build_table_generic<RawData_M92>(std::vector<FieldEntry>& table) {
+    build_table_M92(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M229>(std::vector<FieldEntry>& table) {
-    build_table_M229(table, 0, "");
+template <> inline void build_table_generic<RawData_M98>(std::vector<FieldEntry>& table) {
+    build_table_M98(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M228>(std::vector<FieldEntry>& table) {
-    build_table_M228(table, 0, "");
+template <> inline void build_table_generic<RawData_M97>(std::vector<FieldEntry>& table) {
+    build_table_M97(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M227>(std::vector<FieldEntry>& table) {
-    build_table_M227(table, 0, "");
+template <> inline void build_table_generic<RawData_M78>(std::vector<FieldEntry>& table) {
+    build_table_M78(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M226>(std::vector<FieldEntry>& table) {
-    build_table_M226(table, 0, "");
+template <> inline void build_table_generic<RawData_M173>(std::vector<FieldEntry>& table) {
+    build_table_M173(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M225>(std::vector<FieldEntry>& table) {
-    build_table_M225(table, 0, "");
+template <> inline void build_table_generic<RawData_M45>(std::vector<FieldEntry>& table) {
+    build_table_M45(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M224>(std::vector<FieldEntry>& table) {
-    build_table_M224(table, 0, "");
+template <> inline void build_table_generic<RawData_M170>(std::vector<FieldEntry>& table) {
+    build_table_M170(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M223>(std::vector<FieldEntry>& table) {
-    build_table_M223(table, 0, "");
+template <> inline void build_table_generic<RawData_M181>(std::vector<FieldEntry>& table) {
+    build_table_M181(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M199>(std::vector<FieldEntry>& table) {
-    build_table_M199(table, 0, "");
+template <> inline void build_table_generic<RawData_M180>(std::vector<FieldEntry>& table) {
+    build_table_M180(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M198>(std::vector<FieldEntry>& table) {
-    build_table_M198(table, 0, "");
+template <> inline void build_table_generic<RawData_M179>(std::vector<FieldEntry>& table) {
+    build_table_M179(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M214>(std::vector<FieldEntry>& table) {
-    build_table_M214(table, 0, "");
+template <> inline void build_table_generic<RawData_M178>(std::vector<FieldEntry>& table) {
+    build_table_M178(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M213>(std::vector<FieldEntry>& table) {
-    build_table_M213(table, 0, "");
+template <> inline void build_table_generic<RawData_M177>(std::vector<FieldEntry>& table) {
+    build_table_M177(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M212>(std::vector<FieldEntry>& table) {
-    build_table_M212(table, 0, "");
+template <> inline void build_table_generic<RawData_M176>(std::vector<FieldEntry>& table) {
+    build_table_M176(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M211>(std::vector<FieldEntry>& table) {
-    build_table_M211(table, 0, "");
+template <> inline void build_table_generic<RawData_M175>(std::vector<FieldEntry>& table) {
+    build_table_M175(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M210>(std::vector<FieldEntry>& table) {
-    build_table_M210(table, 0, "");
+template <> inline void build_table_generic<RawData_M182>(std::vector<FieldEntry>& table) {
+    build_table_M182(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M209>(std::vector<FieldEntry>& table) {
-    build_table_M209(table, 0, "");
+template <> inline void build_table_generic<RawData_M174>(std::vector<FieldEntry>& table) {
+    build_table_M174(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M208>(std::vector<FieldEntry>& table) {
-    build_table_M208(table, 0, "");
+template <> inline void build_table_generic<RawData_M172>(std::vector<FieldEntry>& table) {
+    build_table_M172(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M207>(std::vector<FieldEntry>& table) {
-    build_table_M207(table, 0, "");
+template <> inline void build_table_generic<RawData_M171>(std::vector<FieldEntry>& table) {
+    build_table_M171(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M215>(std::vector<FieldEntry>& table) {
-    build_table_M215(table, 0, "");
+template <> inline void build_table_generic<RawData_M169>(std::vector<FieldEntry>& table) {
+    build_table_M169(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M206>(std::vector<FieldEntry>& table) {
-    build_table_M206(table, 0, "");
+template <> inline void build_table_generic<RawData_M168>(std::vector<FieldEntry>& table) {
+    build_table_M168(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M205>(std::vector<FieldEntry>& table) {
-    build_table_M205(table, 0, "");
+template <> inline void build_table_generic<RawData_M167>(std::vector<FieldEntry>& table) {
+    build_table_M167(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M204>(std::vector<FieldEntry>& table) {
-    build_table_M204(table, 0, "");
+template <> inline void build_table_generic<RawData_M166>(std::vector<FieldEntry>& table) {
+    build_table_M166(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M203>(std::vector<FieldEntry>& table) {
-    build_table_M203(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M202>(std::vector<FieldEntry>& table) {
-    build_table_M202(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M197>(std::vector<FieldEntry>& table) {
-    build_table_M197(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M196>(std::vector<FieldEntry>& table) {
-    build_table_M196(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M162>(std::vector<FieldEntry>& table) {
-    build_table_M162(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M61>(std::vector<FieldEntry>& table) {
-    build_table_M61(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M60>(std::vector<FieldEntry>& table) {
-    build_table_M60(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M59>(std::vector<FieldEntry>& table) {
-    build_table_M59(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M58>(std::vector<FieldEntry>& table) {
-    build_table_M58(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M57>(std::vector<FieldEntry>& table) {
-    build_table_M57(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M56>(std::vector<FieldEntry>& table) {
-    build_table_M56(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M309>(std::vector<FieldEntry>& table) {
-    build_table_M309(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M14>(std::vector<FieldEntry>& table) {
-    build_table_M14(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M11>(std::vector<FieldEntry>& table) {
-    build_table_M11(table, 0, "");
+template <> inline void build_table_generic<RawData_M165>(std::vector<FieldEntry>& table) {
+    build_table_M165(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M13>(std::vector<FieldEntry>& table) {
@@ -15068,52 +14900,28 @@ template <> inline void build_table_generic<RawData_M12>(std::vector<FieldEntry>
     build_table_M12(table, 0, "");
 }
 
+template <> inline void build_table_generic<RawData_M14>(std::vector<FieldEntry>& table) {
+    build_table_M14(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M11>(std::vector<FieldEntry>& table) {
+    build_table_M11(table, 0, "");
+}
+
 template <> inline void build_table_generic<RawData_M10>(std::vector<FieldEntry>& table) {
     build_table_M10(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M50>(std::vector<FieldEntry>& table) {
-    build_table_M50(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M52>(std::vector<FieldEntry>& table) {
-    build_table_M52(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M55>(std::vector<FieldEntry>& table) {
-    build_table_M55(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M54>(std::vector<FieldEntry>& table) {
-    build_table_M54(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M53>(std::vector<FieldEntry>& table) {
-    build_table_M53(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M51>(std::vector<FieldEntry>& table) {
-    build_table_M51(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M49>(std::vector<FieldEntry>& table) {
-    build_table_M49(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M102>(std::vector<FieldEntry>& table) {
-    build_table_M102(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M33>(std::vector<FieldEntry>& table) {
     build_table_M33(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M31>(std::vector<FieldEntry>& table) {
-    build_table_M31(table, 0, "");
-}
-
 template <> inline void build_table_generic<RawData_M32>(std::vector<FieldEntry>& table) {
     build_table_M32(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M31>(std::vector<FieldEntry>& table) {
+    build_table_M31(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M30>(std::vector<FieldEntry>& table) {
@@ -15126,358 +14934,6 @@ template <> inline void build_table_generic<RawData_M29>(std::vector<FieldEntry>
 
 template <> inline void build_table_generic<RawData_M28>(std::vector<FieldEntry>& table) {
     build_table_M28(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M154>(std::vector<FieldEntry>& table) {
-    build_table_M154(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M152>(std::vector<FieldEntry>& table) {
-    build_table_M152(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M150>(std::vector<FieldEntry>& table) {
-    build_table_M150(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M149>(std::vector<FieldEntry>& table) {
-    build_table_M149(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M148>(std::vector<FieldEntry>& table) {
-    build_table_M148(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M147>(std::vector<FieldEntry>& table) {
-    build_table_M147(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M146>(std::vector<FieldEntry>& table) {
-    build_table_M146(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M145>(std::vector<FieldEntry>& table) {
-    build_table_M145(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M144>(std::vector<FieldEntry>& table) {
-    build_table_M144(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M143>(std::vector<FieldEntry>& table) {
-    build_table_M143(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M142>(std::vector<FieldEntry>& table) {
-    build_table_M142(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M141>(std::vector<FieldEntry>& table) {
-    build_table_M141(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M140>(std::vector<FieldEntry>& table) {
-    build_table_M140(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M153>(std::vector<FieldEntry>& table) {
-    build_table_M153(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M139>(std::vector<FieldEntry>& table) {
-    build_table_M139(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M138>(std::vector<FieldEntry>& table) {
-    build_table_M138(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M137>(std::vector<FieldEntry>& table) {
-    build_table_M137(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M156>(std::vector<FieldEntry>& table) {
-    build_table_M156(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M155>(std::vector<FieldEntry>& table) {
-    build_table_M155(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M136>(std::vector<FieldEntry>& table) {
-    build_table_M136(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M135>(std::vector<FieldEntry>& table) {
-    build_table_M135(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M134>(std::vector<FieldEntry>& table) {
-    build_table_M134(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M133>(std::vector<FieldEntry>& table) {
-    build_table_M133(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M132>(std::vector<FieldEntry>& table) {
-    build_table_M132(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M131>(std::vector<FieldEntry>& table) {
-    build_table_M131(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M160>(std::vector<FieldEntry>& table) {
-    build_table_M160(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M130>(std::vector<FieldEntry>& table) {
-    build_table_M130(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M129>(std::vector<FieldEntry>& table) {
-    build_table_M129(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M171>(std::vector<FieldEntry>& table) {
-    build_table_M171(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M170>(std::vector<FieldEntry>& table) {
-    build_table_M170(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M173>(std::vector<FieldEntry>& table) {
-    build_table_M173(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M174>(std::vector<FieldEntry>& table) {
-    build_table_M174(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M172>(std::vector<FieldEntry>& table) {
-    build_table_M172(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M169>(std::vector<FieldEntry>& table) {
-    build_table_M169(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M168>(std::vector<FieldEntry>& table) {
-    build_table_M168(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M182>(std::vector<FieldEntry>& table) {
-    build_table_M182(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M167>(std::vector<FieldEntry>& table) {
-    build_table_M167(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M266>(std::vector<FieldEntry>& table) {
-    build_table_M266(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M265>(std::vector<FieldEntry>& table) {
-    build_table_M265(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M264>(std::vector<FieldEntry>& table) {
-    build_table_M264(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M308>(std::vector<FieldEntry>& table) {
-    build_table_M308(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M307>(std::vector<FieldEntry>& table) {
-    build_table_M307(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M306>(std::vector<FieldEntry>& table) {
-    build_table_M306(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M305>(std::vector<FieldEntry>& table) {
-    build_table_M305(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M304>(std::vector<FieldEntry>& table) {
-    build_table_M304(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M303>(std::vector<FieldEntry>& table) {
-    build_table_M303(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M302>(std::vector<FieldEntry>& table) {
-    build_table_M302(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M301>(std::vector<FieldEntry>& table) {
-    build_table_M301(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M278>(std::vector<FieldEntry>& table) {
-    build_table_M278(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M277>(std::vector<FieldEntry>& table) {
-    build_table_M277(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M270>(std::vector<FieldEntry>& table) {
-    build_table_M270(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M276>(std::vector<FieldEntry>& table) {
-    build_table_M276(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M275>(std::vector<FieldEntry>& table) {
-    build_table_M275(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M274>(std::vector<FieldEntry>& table) {
-    build_table_M274(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M273>(std::vector<FieldEntry>& table) {
-    build_table_M273(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M272>(std::vector<FieldEntry>& table) {
-    build_table_M272(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M271>(std::vector<FieldEntry>& table) {
-    build_table_M271(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M269>(std::vector<FieldEntry>& table) {
-    build_table_M269(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M268>(std::vector<FieldEntry>& table) {
-    build_table_M268(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M267>(std::vector<FieldEntry>& table) {
-    build_table_M267(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M263>(std::vector<FieldEntry>& table) {
-    build_table_M263(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M262>(std::vector<FieldEntry>& table) {
-    build_table_M262(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M261>(std::vector<FieldEntry>& table) {
-    build_table_M261(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M260>(std::vector<FieldEntry>& table) {
-    build_table_M260(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M188>(std::vector<FieldEntry>& table) {
-    build_table_M188(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M48>(std::vector<FieldEntry>& table) {
-    build_table_M48(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M62>(std::vector<FieldEntry>& table) {
-    build_table_M62(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M47>(std::vector<FieldEntry>& table) {
-    build_table_M47(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M46>(std::vector<FieldEntry>& table) {
-    build_table_M46(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M45>(std::vector<FieldEntry>& table) {
-    build_table_M45(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M44>(std::vector<FieldEntry>& table) {
-    build_table_M44(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M43>(std::vector<FieldEntry>& table) {
-    build_table_M43(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M39>(std::vector<FieldEntry>& table) {
-    build_table_M39(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M38>(std::vector<FieldEntry>& table) {
-    build_table_M38(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M37>(std::vector<FieldEntry>& table) {
-    build_table_M37(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M36>(std::vector<FieldEntry>& table) {
-    build_table_M36(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M195>(std::vector<FieldEntry>& table) {
-    build_table_M195(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M194>(std::vector<FieldEntry>& table) {
-    build_table_M194(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M128>(std::vector<FieldEntry>& table) {
-    build_table_M128(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M127>(std::vector<FieldEntry>& table) {
-    build_table_M127(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M101>(std::vector<FieldEntry>& table) {
-    build_table_M101(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M100>(std::vector<FieldEntry>& table) {
-    build_table_M100(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M192>(std::vector<FieldEntry>& table) {
-    build_table_M192(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M191>(std::vector<FieldEntry>& table) {
-    build_table_M191(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M190>(std::vector<FieldEntry>& table) {
-    build_table_M190(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M189>(std::vector<FieldEntry>& table) {
-    build_table_M189(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M77>(std::vector<FieldEntry>& table) {
-    build_table_M77(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M253>(std::vector<FieldEntry>& table) {
-    build_table_M253(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M27>(std::vector<FieldEntry>& table) {
@@ -15524,60 +14980,428 @@ template <> inline void build_table_generic<RawData_M17>(std::vector<FieldEntry>
     build_table_M17(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M280>(std::vector<FieldEntry>& table) {
-    build_table_M280(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M69>(std::vector<FieldEntry>& table) {
-    build_table_M69(table, 0, "");
+template <> inline void build_table_generic<RawData_M16>(std::vector<FieldEntry>& table) {
+    build_table_M16(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M34>(std::vector<FieldEntry>& table) {
     build_table_M34(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M16>(std::vector<FieldEntry>& table) {
-    build_table_M16(table, 0, "");
-}
-
 template <> inline void build_table_generic<RawData_M15>(std::vector<FieldEntry>& table) {
     build_table_M15(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M103>(std::vector<FieldEntry>& table) {
-    build_table_M103(table, 0, "");
+template <> inline void build_table_generic<RawData_M9>(std::vector<FieldEntry>& table) {
+    build_table_M9(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M71>(std::vector<FieldEntry>& table) {
-    build_table_M71(table, 0, "");
+template <> inline void build_table_generic<RawData_M8>(std::vector<FieldEntry>& table) {
+    build_table_M8(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M70>(std::vector<FieldEntry>& table) {
-    build_table_M70(table, 0, "");
+template <> inline void build_table_generic<RawData_M7>(std::vector<FieldEntry>& table) {
+    build_table_M7(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M98>(std::vector<FieldEntry>& table) {
-    build_table_M98(table, 0, "");
+template <> inline void build_table_generic<RawData_M6>(std::vector<FieldEntry>& table) {
+    build_table_M6(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M299>(std::vector<FieldEntry>& table) {
-    build_table_M299(table, 0, "");
+template <> inline void build_table_generic<RawData_M5>(std::vector<FieldEntry>& table) {
+    build_table_M5(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M298>(std::vector<FieldEntry>& table) {
-    build_table_M298(table, 0, "");
+template <> inline void build_table_generic<RawData_M4>(std::vector<FieldEntry>& table) {
+    build_table_M4(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M67>(std::vector<FieldEntry>& table) {
-    build_table_M67(table, 0, "");
+template <> inline void build_table_generic<RawData_M3>(std::vector<FieldEntry>& table) {
+    build_table_M3(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M2>(std::vector<FieldEntry>& table) {
+    build_table_M2(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M1>(std::vector<FieldEntry>& table) {
+    build_table_M1(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M64>(std::vector<FieldEntry>& table) {
+    build_table_M64(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M63>(std::vector<FieldEntry>& table) {
+    build_table_M63(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M150>(std::vector<FieldEntry>& table) {
+    build_table_M150(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M149>(std::vector<FieldEntry>& table) {
+    build_table_M149(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M148>(std::vector<FieldEntry>& table) {
+    build_table_M148(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M147>(std::vector<FieldEntry>& table) {
+    build_table_M147(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M146>(std::vector<FieldEntry>& table) {
+    build_table_M146(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M145>(std::vector<FieldEntry>& table) {
+    build_table_M145(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M144>(std::vector<FieldEntry>& table) {
+    build_table_M144(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M143>(std::vector<FieldEntry>& table) {
+    build_table_M143(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M142>(std::vector<FieldEntry>& table) {
+    build_table_M142(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M141>(std::vector<FieldEntry>& table) {
+    build_table_M141(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M152>(std::vector<FieldEntry>& table) {
+    build_table_M152(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M151>(std::vector<FieldEntry>& table) {
+    build_table_M151(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M140>(std::vector<FieldEntry>& table) {
+    build_table_M140(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M214>(std::vector<FieldEntry>& table) {
+    build_table_M214(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M213>(std::vector<FieldEntry>& table) {
+    build_table_M213(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M212>(std::vector<FieldEntry>& table) {
+    build_table_M212(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M211>(std::vector<FieldEntry>& table) {
+    build_table_M211(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M210>(std::vector<FieldEntry>& table) {
+    build_table_M210(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M209>(std::vector<FieldEntry>& table) {
+    build_table_M209(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M208>(std::vector<FieldEntry>& table) {
+    build_table_M208(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M207>(std::vector<FieldEntry>& table) {
+    build_table_M207(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M215>(std::vector<FieldEntry>& table) {
+    build_table_M215(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M206>(std::vector<FieldEntry>& table) {
+    build_table_M206(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M55>(std::vector<FieldEntry>& table) {
+    build_table_M55(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M271>(std::vector<FieldEntry>& table) {
+    build_table_M271(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M270>(std::vector<FieldEntry>& table) {
+    build_table_M270(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M269>(std::vector<FieldEntry>& table) {
+    build_table_M269(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M268>(std::vector<FieldEntry>& table) {
+    build_table_M268(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M277>(std::vector<FieldEntry>& table) {
+    build_table_M277(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M267>(std::vector<FieldEntry>& table) {
+    build_table_M267(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M233>(std::vector<FieldEntry>& table) {
+    build_table_M233(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M300>(std::vector<FieldEntry>& table) {
     build_table_M300(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M297>(std::vector<FieldEntry>& table) {
-    build_table_M297(table, 0, "");
+template <> inline void build_table_generic<RawData_M135>(std::vector<FieldEntry>& table) {
+    build_table_M135(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M134>(std::vector<FieldEntry>& table) {
+    build_table_M134(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M133>(std::vector<FieldEntry>& table) {
+    build_table_M133(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M154>(std::vector<FieldEntry>& table) {
+    build_table_M154(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M155>(std::vector<FieldEntry>& table) {
+    build_table_M155(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M156>(std::vector<FieldEntry>& table) {
+    build_table_M156(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M138>(std::vector<FieldEntry>& table) {
+    build_table_M138(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M153>(std::vector<FieldEntry>& table) {
+    build_table_M153(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M139>(std::vector<FieldEntry>& table) {
+    build_table_M139(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M137>(std::vector<FieldEntry>& table) {
+    build_table_M137(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M136>(std::vector<FieldEntry>& table) {
+    build_table_M136(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M132>(std::vector<FieldEntry>& table) {
+    build_table_M132(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M52>(std::vector<FieldEntry>& table) {
+    build_table_M52(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M75>(std::vector<FieldEntry>& table) {
+    build_table_M75(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M74>(std::vector<FieldEntry>& table) {
+    build_table_M74(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M239>(std::vector<FieldEntry>& table) {
+    build_table_M239(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M247>(std::vector<FieldEntry>& table) {
+    build_table_M247(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M246>(std::vector<FieldEntry>& table) {
+    build_table_M246(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M245>(std::vector<FieldEntry>& table) {
+    build_table_M245(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M244>(std::vector<FieldEntry>& table) {
+    build_table_M244(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M243>(std::vector<FieldEntry>& table) {
+    build_table_M243(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M242>(std::vector<FieldEntry>& table) {
+    build_table_M242(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M241>(std::vector<FieldEntry>& table) {
+    build_table_M241(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M240>(std::vector<FieldEntry>& table) {
+    build_table_M240(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M238>(std::vector<FieldEntry>& table) {
+    build_table_M238(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M237>(std::vector<FieldEntry>& table) {
+    build_table_M237(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M236>(std::vector<FieldEntry>& table) {
+    build_table_M236(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M201>(std::vector<FieldEntry>& table) {
+    build_table_M201(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M255>(std::vector<FieldEntry>& table) {
+    build_table_M255(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M254>(std::vector<FieldEntry>& table) {
+    build_table_M254(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M44>(std::vector<FieldEntry>& table) {
+    build_table_M44(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M43>(std::vector<FieldEntry>& table) {
+    build_table_M43(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M253>(std::vector<FieldEntry>& table) {
+    build_table_M253(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M257>(std::vector<FieldEntry>& table) {
+    build_table_M257(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M229>(std::vector<FieldEntry>& table) {
+    build_table_M229(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M50>(std::vector<FieldEntry>& table) {
+    build_table_M50(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M61>(std::vector<FieldEntry>& table) {
+    build_table_M61(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M60>(std::vector<FieldEntry>& table) {
+    build_table_M60(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M59>(std::vector<FieldEntry>& table) {
+    build_table_M59(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M58>(std::vector<FieldEntry>& table) {
+    build_table_M58(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M57>(std::vector<FieldEntry>& table) {
+    build_table_M57(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M56>(std::vector<FieldEntry>& table) {
+    build_table_M56(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M54>(std::vector<FieldEntry>& table) {
+    build_table_M54(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M53>(std::vector<FieldEntry>& table) {
+    build_table_M53(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M51>(std::vector<FieldEntry>& table) {
+    build_table_M51(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M49>(std::vector<FieldEntry>& table) {
+    build_table_M49(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M62>(std::vector<FieldEntry>& table) {
+    build_table_M62(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M48>(std::vector<FieldEntry>& table) {
+    build_table_M48(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M47>(std::vector<FieldEntry>& table) {
+    build_table_M47(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M46>(std::vector<FieldEntry>& table) {
+    build_table_M46(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M42>(std::vector<FieldEntry>& table) {
+    build_table_M42(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M41>(std::vector<FieldEntry>& table) {
+    build_table_M41(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M40>(std::vector<FieldEntry>& table) {
+    build_table_M40(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M39>(std::vector<FieldEntry>& table) {
+    build_table_M39(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M38>(std::vector<FieldEntry>& table) {
+    build_table_M38(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M37>(std::vector<FieldEntry>& table) {
+    build_table_M37(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M36>(std::vector<FieldEntry>& table) {
+    build_table_M36(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M284>(std::vector<FieldEntry>& table) {
+    build_table_M284(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M283>(std::vector<FieldEntry>& table) {
+    build_table_M283(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M289>(std::vector<FieldEntry>& table) {
+    build_table_M289(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M288>(std::vector<FieldEntry>& table) {
@@ -15588,10 +15412,6 @@ template <> inline void build_table_generic<RawData_M287>(std::vector<FieldEntry
     build_table_M287(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M289>(std::vector<FieldEntry>& table) {
-    build_table_M289(table, 0, "");
-}
-
 template <> inline void build_table_generic<RawData_M286>(std::vector<FieldEntry>& table) {
     build_table_M286(table, 0, "");
 }
@@ -15600,12 +15420,116 @@ template <> inline void build_table_generic<RawData_M285>(std::vector<FieldEntry
     build_table_M285(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M257>(std::vector<FieldEntry>& table) {
-    build_table_M257(table, 0, "");
+template <> inline void build_table_generic<RawData_M282>(std::vector<FieldEntry>& table) {
+    build_table_M282(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M256>(std::vector<FieldEntry>& table) {
-    build_table_M256(table, 0, "");
+template <> inline void build_table_generic<RawData_M294>(std::vector<FieldEntry>& table) {
+    build_table_M294(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M296>(std::vector<FieldEntry>& table) {
+    build_table_M296(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M299>(std::vector<FieldEntry>& table) {
+    build_table_M299(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M298>(std::vector<FieldEntry>& table) {
+    build_table_M298(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M309>(std::vector<FieldEntry>& table) {
+    build_table_M309(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M310>(std::vector<FieldEntry>& table) {
+    build_table_M310(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M308>(std::vector<FieldEntry>& table) {
+    build_table_M308(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M307>(std::vector<FieldEntry>& table) {
+    build_table_M307(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M306>(std::vector<FieldEntry>& table) {
+    build_table_M306(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M305>(std::vector<FieldEntry>& table) {
+    build_table_M305(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M304>(std::vector<FieldEntry>& table) {
+    build_table_M304(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M303>(std::vector<FieldEntry>& table) {
+    build_table_M303(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M302>(std::vector<FieldEntry>& table) {
+    build_table_M302(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M301>(std::vector<FieldEntry>& table) {
+    build_table_M301(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M297>(std::vector<FieldEntry>& table) {
+    build_table_M297(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M295>(std::vector<FieldEntry>& table) {
+    build_table_M295(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M293>(std::vector<FieldEntry>& table) {
+    build_table_M293(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M292>(std::vector<FieldEntry>& table) {
+    build_table_M292(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M278>(std::vector<FieldEntry>& table) {
+    build_table_M278(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M69>(std::vector<FieldEntry>& table) {
+    build_table_M69(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M262>(std::vector<FieldEntry>& table) {
+    build_table_M262(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M261>(std::vector<FieldEntry>& table) {
+    build_table_M261(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M266>(std::vector<FieldEntry>& table) {
+    build_table_M266(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M265>(std::vector<FieldEntry>& table) {
+    build_table_M265(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M264>(std::vector<FieldEntry>& table) {
+    build_table_M264(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M263>(std::vector<FieldEntry>& table) {
+    build_table_M263(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M260>(std::vector<FieldEntry>& table) {
+    build_table_M260(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M259>(std::vector<FieldEntry>& table) {
@@ -15620,60 +15544,8 @@ template <> inline void build_table_generic<RawData_M258>(std::vector<FieldEntry
     build_table_M258(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M252>(std::vector<FieldEntry>& table) {
-    build_table_M252(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M291>(std::vector<FieldEntry>& table) {
-    build_table_M291(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M290>(std::vector<FieldEntry>& table) {
-    build_table_M290(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M296>(std::vector<FieldEntry>& table) {
-    build_table_M296(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M295>(std::vector<FieldEntry>& table) {
-    build_table_M295(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M294>(std::vector<FieldEntry>& table) {
-    build_table_M294(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M293>(std::vector<FieldEntry>& table) {
-    build_table_M293(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M292>(std::vector<FieldEntry>& table) {
-    build_table_M292(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M284>(std::vector<FieldEntry>& table) {
-    build_table_M284(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M283>(std::vector<FieldEntry>& table) {
-    build_table_M283(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M282>(std::vector<FieldEntry>& table) {
-    build_table_M282(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M281>(std::vector<FieldEntry>& table) {
-    build_table_M281(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M91>(std::vector<FieldEntry>& table) {
-    build_table_M91(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M64>(std::vector<FieldEntry>& table) {
-    build_table_M64(table, 0, "");
+template <> inline void build_table_generic<RawData_M228>(std::vector<FieldEntry>& table) {
+    build_table_M228(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M126>(std::vector<FieldEntry>& table) {
@@ -15684,128 +15556,120 @@ template <> inline void build_table_generic<RawData_M125>(std::vector<FieldEntry
     build_table_M125(table, 0, "");
 }
 
+template <> inline void build_table_generic<RawData_M128>(std::vector<FieldEntry>& table) {
+    build_table_M128(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M127>(std::vector<FieldEntry>& table) {
+    build_table_M127(table, 0, "");
+}
+
 template <> inline void build_table_generic<RawData_M124>(std::vector<FieldEntry>& table) {
     build_table_M124(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M123>(std::vector<FieldEntry>& table) {
-    build_table_M123(table, 0, "");
+template <> inline void build_table_generic<RawData_M67>(std::vector<FieldEntry>& table) {
+    build_table_M67(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M66>(std::vector<FieldEntry>& table) {
     build_table_M66(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M82>(std::vector<FieldEntry>& table) {
-    build_table_M82(table, 0, "");
+template <> inline void build_table_generic<RawData_M200>(std::vector<FieldEntry>& table) {
+    build_table_M200(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M84>(std::vector<FieldEntry>& table) {
-    build_table_M84(table, 0, "");
+template <> inline void build_table_generic<RawData_M250>(std::vector<FieldEntry>& table) {
+    build_table_M250(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M83>(std::vector<FieldEntry>& table) {
-    build_table_M83(table, 0, "");
+template <> inline void build_table_generic<RawData_M249>(std::vector<FieldEntry>& table) {
+    build_table_M249(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M81>(std::vector<FieldEntry>& table) {
-    build_table_M81(table, 0, "");
+template <> inline void build_table_generic<RawData_M256>(std::vector<FieldEntry>& table) {
+    build_table_M256(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M93>(std::vector<FieldEntry>& table) {
-    build_table_M93(table, 0, "");
+template <> inline void build_table_generic<RawData_M280>(std::vector<FieldEntry>& table) {
+    build_table_M280(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M92>(std::vector<FieldEntry>& table) {
-    build_table_M92(table, 0, "");
+template <> inline void build_table_generic<RawData_M252>(std::vector<FieldEntry>& table) {
+    build_table_M252(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M186>(std::vector<FieldEntry>& table) {
     build_table_M186(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M2>(std::vector<FieldEntry>& table) {
-    build_table_M2(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M1>(std::vector<FieldEntry>& table) {
-    build_table_M1(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M63>(std::vector<FieldEntry>& table) {
-    build_table_M63(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M65>(std::vector<FieldEntry>& table) {
-    build_table_M65(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M35>(std::vector<FieldEntry>& table) {
-    build_table_M35(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M94>(std::vector<FieldEntry>& table) {
-    build_table_M94(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M97>(std::vector<FieldEntry>& table) {
-    build_table_M97(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M80>(std::vector<FieldEntry>& table) {
-    build_table_M80(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M79>(std::vector<FieldEntry>& table) {
-    build_table_M79(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M78>(std::vector<FieldEntry>& table) {
-    build_table_M78(table, 0, "");
+template <> inline void build_table_generic<RawData_M73>(std::vector<FieldEntry>& table) {
+    build_table_M73(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M99>(std::vector<FieldEntry>& table) {
     build_table_M99(table, 0, "");
 }
 
+template <> inline void build_table_generic<RawData_M77>(std::vector<FieldEntry>& table) {
+    build_table_M77(table, 0, "");
+}
+
 template <> inline void build_table_generic<RawData_M76>(std::vector<FieldEntry>& table) {
     build_table_M76(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M74>(std::vector<FieldEntry>& table) {
-    build_table_M74(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M73>(std::vector<FieldEntry>& table) {
-    build_table_M73(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M72>(std::vector<FieldEntry>& table) {
     build_table_M72(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M222>(std::vector<FieldEntry>& table) {
-    build_table_M222(table, 0, "");
+template <> inline void build_table_generic<RawData_M130>(std::vector<FieldEntry>& table) {
+    build_table_M130(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M193>(std::vector<FieldEntry>& table) {
-    build_table_M193(table, 0, "");
+template <> inline void build_table_generic<RawData_M227>(std::vector<FieldEntry>& table) {
+    build_table_M227(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M166>(std::vector<FieldEntry>& table) {
-    build_table_M166(table, 0, "");
+template <> inline void build_table_generic<RawData_M226>(std::vector<FieldEntry>& table) {
+    build_table_M226(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M165>(std::vector<FieldEntry>& table) {
-    build_table_M165(table, 0, "");
+template <> inline void build_table_generic<RawData_M225>(std::vector<FieldEntry>& table) {
+    build_table_M225(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M224>(std::vector<FieldEntry>& table) {
+    build_table_M224(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M159>(std::vector<FieldEntry>& table) {
+    build_table_M159(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M158>(std::vector<FieldEntry>& table) {
+    build_table_M158(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M157>(std::vector<FieldEntry>& table) {
+    build_table_M157(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M235>(std::vector<FieldEntry>& table) {
+    build_table_M235(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M230>(std::vector<FieldEntry>& table) {
+    build_table_M230(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M218>(std::vector<FieldEntry>& table) {
+    build_table_M218(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M185>(std::vector<FieldEntry>& table) {
     build_table_M185(table, 0, "");
-}
-
-template <> inline void build_table_generic<RawData_M184>(std::vector<FieldEntry>& table) {
-    build_table_M184(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M183>(std::vector<FieldEntry>& table) {
@@ -15816,19 +15680,155 @@ template <> inline void build_table_generic<RawData_M164>(std::vector<FieldEntry
     build_table_M164(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M187>(std::vector<FieldEntry>& table) {
-    build_table_M187(table, 0, "");
+template <> inline void build_table_generic<RawData_M205>(std::vector<FieldEntry>& table) {
+    build_table_M205(table, 0, "");
 }
 
-template <> inline void build_table_generic<RawData_M163>(std::vector<FieldEntry>& table) {
-    build_table_M163(table, 0, "");
+template <> inline void build_table_generic<RawData_M204>(std::vector<FieldEntry>& table) {
+    build_table_M204(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M231>(std::vector<FieldEntry>& table) {
+    build_table_M231(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M123>(std::vector<FieldEntry>& table) {
+    build_table_M123(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M102>(std::vector<FieldEntry>& table) {
+    build_table_M102(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M101>(std::vector<FieldEntry>& table) {
+    build_table_M101(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M100>(std::vector<FieldEntry>& table) {
+    build_table_M100(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M219>(std::vector<FieldEntry>& table) {
+    build_table_M219(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M103>(std::vector<FieldEntry>& table) {
+    build_table_M103(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M71>(std::vector<FieldEntry>& table) {
+    build_table_M71(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M70>(std::vector<FieldEntry>& table) {
+    build_table_M70(table, 0, "");
 }
 
 template <> inline void build_table_generic<RawData_M68>(std::vector<FieldEntry>& table) {
     build_table_M68(table, 0, "");
 }
 
+template <> inline void build_table_generic<RawData_M199>(std::vector<FieldEntry>& table) {
+    build_table_M199(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M198>(std::vector<FieldEntry>& table) {
+    build_table_M198(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M202>(std::vector<FieldEntry>& table) {
+    build_table_M202(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M203>(std::vector<FieldEntry>& table) {
+    build_table_M203(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M197>(std::vector<FieldEntry>& table) {
+    build_table_M197(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M196>(std::vector<FieldEntry>& table) {
+    build_table_M196(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M217>(std::vector<FieldEntry>& table) {
+    build_table_M217(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M216>(std::vector<FieldEntry>& table) {
+    build_table_M216(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M65>(std::vector<FieldEntry>& table) {
+    build_table_M65(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M161>(std::vector<FieldEntry>& table) {
+    build_table_M161(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M131>(std::vector<FieldEntry>& table) {
+    build_table_M131(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M162>(std::vector<FieldEntry>& table) {
+    build_table_M162(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M160>(std::vector<FieldEntry>& table) {
+    build_table_M160(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M129>(std::vector<FieldEntry>& table) {
+    build_table_M129(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M163>(std::vector<FieldEntry>& table) {
+    build_table_M163(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M251>(std::vector<FieldEntry>& table) {
+    build_table_M251(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M234>(std::vector<FieldEntry>& table) {
+    build_table_M234(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M232>(std::vector<FieldEntry>& table) {
+    build_table_M232(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M195>(std::vector<FieldEntry>& table) {
+    build_table_M195(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M194>(std::vector<FieldEntry>& table) {
+    build_table_M194(table, 0, "");
+}
+
 template <> inline void build_table_generic<RawData_M104>(std::vector<FieldEntry>& table) {
     build_table_M104(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M35>(std::vector<FieldEntry>& table) {
+    build_table_M35(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M223>(std::vector<FieldEntry>& table) {
+    build_table_M223(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M290>(std::vector<FieldEntry>& table) {
+    build_table_M290(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M281>(std::vector<FieldEntry>& table) {
+    build_table_M281(table, 0, "");
+}
+
+template <> inline void build_table_generic<RawData_M193>(std::vector<FieldEntry>& table) {
+    build_table_M193(table, 0, "");
 }
 

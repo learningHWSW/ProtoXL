@@ -16,12 +16,10 @@ inline void write_val_to_pir(Cursor& c, uint32_t header_id, const T& val) {
     std::memcpy(c.ptr + 8, &payload, 8);
     
     c.ptr += 16;
-    {
-        size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-        if (new_blk > c.current_block_idx) {
-            publish_flag(c.flags_ptr, c.current_block_idx, 1);
-            c.current_block_idx = new_blk;
-        }
+    if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+        size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+        publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+        c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
     }
 }
 
@@ -36,12 +34,10 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                 std::memcpy(&h, &entry.header, 4);
                 std::memcpy(c.ptr, &h, 8);
                 c.ptr += 16;
-                {
-                    size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-                    if (new_blk > c.current_block_idx) {
-                        publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                        c.current_block_idx = new_blk;
-                    }
+                if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                    size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                    publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                    c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                 }
                 break;
             }
@@ -70,12 +66,10 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                 std::memcpy(c.ptr+4, &l32, 4);
                 
                 c.ptr += 16;
-                {
-                    size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-                    if (new_blk > c.current_block_idx) {
-                        publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                        c.current_block_idx = new_blk;
-                    }
+                if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                    size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                    publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                    c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                 }
                 
                 if (len > 0) {
@@ -84,19 +78,11 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                     size_t pad = align - len;
                     if (pad > 0) {
                         c.ptr += pad;
-                    }
-                    {
-
-                        size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-
-                        if (new_blk > c.current_block_idx) {
-
-                            publish_flag(c.flags_ptr, c.current_block_idx, 1);
-
-                            c.current_block_idx = new_blk;
-
+                        if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                            size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                            publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                            c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                         }
-
                     }
                 }
                 break;
@@ -113,18 +99,10 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                     std::memcpy(c.ptr+4, &l32, 4);
                     
                     c.ptr += 16;
-                    {
-
-                        size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-
-                        if (new_blk > c.current_block_idx) {
-
-                            publish_flag(c.flags_ptr, c.current_block_idx, 1);
-
-                            c.current_block_idx = new_blk;
-
-                        }
-
+                    if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                        size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                        publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                        c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                     }
                     
                     if (len > 0) {
@@ -133,19 +111,11 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                         size_t pad = align - len;
                         if (pad > 0) {
                             c.ptr += pad;
-                        }
-                        {
-
-                            size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-
-                            if (new_blk > c.current_block_idx) {
-
-                                publish_flag(c.flags_ptr, c.current_block_idx, 1);
-
-                                c.current_block_idx = new_blk;
-
+                            if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                                size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                                publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                                c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                             }
-
                         }
                     }
                 }
@@ -165,12 +135,10 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                 std::memcpy((uint8_t*)&h + 4, &len, 4);
                 std::memcpy(c.ptr, &h, 8);
                 c.ptr += 16;
-                {
-                    size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-                    if (new_blk > c.current_block_idx) {
-                        publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                        c.current_block_idx = new_blk;
-                    }
+                if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                    size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                    publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                    c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                 }
                 size_t i = 0;
                 for (; i + 1 < arr->size(); i += 2) {
@@ -182,18 +150,10 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                     std::memcpy(c.ptr, &val_a, 8);
                     std::memcpy(c.ptr + 8, &val_b, 8);
                     c.ptr += 16;
-                    {
-
-                        size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-
-                        if (new_blk > c.current_block_idx) {
-
-                            publish_flag(c.flags_ptr, c.current_block_idx, 1);
-
-                            c.current_block_idx = new_blk;
-
-                        }
-
+                    if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                        size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                        publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                        c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                     }
                 }
                 if (i < arr->size()) { 
@@ -202,18 +162,10 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                     std::memcpy(&val_a, &tmp_a, 4);
                     std::memcpy(c.ptr, &val_a, 8);
                     c.ptr += 16;
-                    {
-
-                        size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-
-                        if (new_blk > c.current_block_idx) {
-
-                            publish_flag(c.flags_ptr, c.current_block_idx, 1);
-
-                            c.current_block_idx = new_blk;
-
-                        }
-
+                    if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                        size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                        publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                        c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                     }
                 }
                 uint64_t end_h = 0; 
@@ -221,12 +173,10 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                 std::memcpy(&end_h, &end_id, 4);
                 std::memcpy(c.ptr, &end_h, 8);
                 c.ptr += 16;
-                {
-                    size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-                    if (new_blk > c.current_block_idx) {
-                        publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                        c.current_block_idx = new_blk;
-                    }
+                if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                    size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                    publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                    c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                 }
                 break;
             }
@@ -239,12 +189,10 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                 std::memcpy((uint8_t*)&h + 4, &len, 4);
                 std::memcpy(c.ptr, &h, 8);
                 c.ptr += 16;
-                {
-                    size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-                    if (new_blk > c.current_block_idx) {
-                        publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                        c.current_block_idx = new_blk;
-                    }
+                if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                    size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                    publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                    c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                 }
                 size_t i = 0;
                 for (; i + 1 < arr->size(); i += 2) {
@@ -256,18 +204,10 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                     std::memcpy(c.ptr, &val_a, 8);
                     std::memcpy(c.ptr + 8, &val_b, 8);
                     c.ptr += 16;
-                    {
-
-                        size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-
-                        if (new_blk > c.current_block_idx) {
-
-                            publish_flag(c.flags_ptr, c.current_block_idx, 1);
-
-                            c.current_block_idx = new_blk;
-
-                        }
-
+                    if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                        size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                        publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                        c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                     }
                 }
                 if (i < arr->size()) {
@@ -276,18 +216,10 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                     std::memcpy(&val_a, &tmp_a, 4);
                     std::memcpy(c.ptr, &val_a, 8);
                     c.ptr += 16;
-                    {
-
-                        size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-
-                        if (new_blk > c.current_block_idx) {
-
-                            publish_flag(c.flags_ptr, c.current_block_idx, 1);
-
-                            c.current_block_idx = new_blk;
-
-                        }
-
+                    if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                        size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                        publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                        c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                     }
                 }
                 uint64_t end_h = 0;
@@ -295,12 +227,10 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                 std::memcpy(&end_h, &end_id, 4);
                 std::memcpy(c.ptr, &end_h, 8);
                 c.ptr += 16;
-                {
-                    size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-                    if (new_blk > c.current_block_idx) {
-                        publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                        c.current_block_idx = new_blk;
-                    }
+                if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                    size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                    publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                    c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                 }
                 break;
             }
@@ -318,12 +248,10 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                 std::memcpy((uint8_t*)&h + 4, &len, 4);
                 std::memcpy(c.ptr, &h, 8);
                 c.ptr += 16;
-                {
-                    size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-                    if (new_blk > c.current_block_idx) {
-                        publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                        c.current_block_idx = new_blk;
-                    }
+                if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                    size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                    publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                    c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                 }
                 size_t i = 0;
                 for (; i + 1 < arr->size(); i += 2) {
@@ -332,36 +260,20 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                     std::memcpy(c.ptr, &val_a, 8);
                     std::memcpy(c.ptr + 8, &val_b, 8);
                     c.ptr += 16;
-                    {
-
-                        size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-
-                        if (new_blk > c.current_block_idx) {
-
-                            publish_flag(c.flags_ptr, c.current_block_idx, 1);
-
-                            c.current_block_idx = new_blk;
-
-                        }
-
+                    if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                        size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                        publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                        c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                     }
                 }
                 if (i < arr->size()) { 
                     uint64_t val_a = (*arr)[i];
                     std::memcpy(c.ptr, &val_a, 8);
                     c.ptr += 16;
-                    {
-
-                        size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-
-                        if (new_blk > c.current_block_idx) {
-
-                            publish_flag(c.flags_ptr, c.current_block_idx, 1);
-
-                            c.current_block_idx = new_blk;
-
-                        }
-
+                    if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                        size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                        publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                        c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                     }
                 }
                 uint64_t end_h = 0; 
@@ -369,12 +281,10 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                 std::memcpy(&end_h, &end_id, 4);
                 std::memcpy(c.ptr, &end_h, 8);
                 c.ptr += 16;
-                {
-                    size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-                    if (new_blk > c.current_block_idx) {
-                        publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                        c.current_block_idx = new_blk;
-                    }
+                if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                    size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                    publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                    c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                 }
                 break;
             }
@@ -386,12 +296,10 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                 std::memcpy((uint8_t*)&h + 4, &len, 4);
                 std::memcpy(c.ptr, &h, 8);
                 c.ptr += 16;
-                {
-                    size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-                    if (new_blk > c.current_block_idx) {
-                        publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                        c.current_block_idx = new_blk;
-                    }
+                if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                    size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                    publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                    c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                 }
                 size_t i = 0;
                 for (; i + 1 < arr->size(); i += 2) {
@@ -403,18 +311,10 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                     std::memcpy(c.ptr, &val_a, 8);
                     std::memcpy(c.ptr + 8, &val_b, 8);
                     c.ptr += 16;
-                    {
-
-                        size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-
-                        if (new_blk > c.current_block_idx) {
-
-                            publish_flag(c.flags_ptr, c.current_block_idx, 1);
-
-                            c.current_block_idx = new_blk;
-
-                        }
-
+                    if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                        size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                        publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                        c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                     }
                 }
                 if (i < arr->size()) { 
@@ -423,18 +323,10 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                     std::memcpy(&val_a, &tmp_a, 1);
                     std::memcpy(c.ptr, &val_a, 8);
                     c.ptr += 16;
-                    {
-
-                        size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-
-                        if (new_blk > c.current_block_idx) {
-
-                            publish_flag(c.flags_ptr, c.current_block_idx, 1);
-
-                            c.current_block_idx = new_blk;
-
-                        }
-
+                    if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                        size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                        publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                        c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                     }
                 }
                 uint64_t end_h = 0; 
@@ -442,17 +334,13 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                 std::memcpy(&end_h, &end_id, 4);
                 std::memcpy(c.ptr, &end_h, 8);
                 c.ptr += 16;
-                {
-                    size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-                    if (new_blk > c.current_block_idx) {
-                        publish_flag(c.flags_ptr, c.current_block_idx, 1);
-                        c.current_block_idx = new_blk;
-                    }
+                if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+                    size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+                    publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+                    c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE;
                 }
                 break;
             }
-            case FT_REPEATED_SUBMSG:
-                break;
         }
     }
 }

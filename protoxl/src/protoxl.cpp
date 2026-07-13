@@ -84,7 +84,6 @@ static ap_uint<5> get_varint_len(u64 val) {
 // =========================================================
 void read_block(
     hls::vector<byte,16>* field_array,
-    volatile byte* block_flags,  
     hls::stream<FieldRec> &rec_stream,
     hls::stream<hls::vector<byte,16>> &len_stream_re,
     u32 blk_logsize,
@@ -98,6 +97,7 @@ void read_block(
 
     u32 blk_num_fields_log = blk_logsize - 4;
     u32 blk_num_fields = 1 << blk_num_fields_log; 
+    u32 payload_num_fields = blk_num_fields - 1; // last vector is reserved for flag
 
     u32 b = 0; 
     byte status = 0;
@@ -107,8 +107,8 @@ void read_block(
         
         BREADY_LOOP:
         while (1) {
-			volatile unsigned int idx = iter_offset + b; //forces compiler to make memory access
-            status = ((volatile uint8_t*)block_flags)[idx];
+            hls::vector<byte,16> flag_vec = field_array[iter_offset + b * blk_num_fields + payload_num_fields];
+            status = flag_vec[0];
 			if( status != 0 ){
                 break;
             }
@@ -127,7 +127,7 @@ void read_block(
         else {
 
         READ_LOOP:
-        for (u32 i = 0; i < blk_num_fields; ++i) {
+        for (u32 i = 0; i < payload_num_fields; ++i) {
 #pragma HLS PIPELINE II=1
 
             byte buf16[16];
@@ -135,7 +135,7 @@ void read_block(
 
             for (int j = 0; j < 16; j++) {
 #pragma HLS UNROLL
-                buf16[j] = field_array[b * blk_num_fields + i][j];
+                buf16[j] = field_array[iter_offset + b * blk_num_fields + i][j];
             }
 
             u32 header = (u32)buf16[0] | ((u32)buf16[1] << 8) | ((u32)buf16[2] << 16) | ((u32)buf16[3] << 24);
@@ -517,10 +517,21 @@ void int_wfifo(
 	bool eos_seen = false;
 	bool loop_done = false;
 
+	bool in_buf_valid = false;
+	CompactMergedData in_buf;
+
 INT_WFIFO_LOOP:
 	while(loop_done== false){
 #pragma HLS PIPELINE II=1
 		
+		// 1. Independent FIFO read to break the critical path
+		if (in_buf_valid == false) {
+			if (int_wstream.read_nb(in_buf)) {
+				in_buf_valid = true;
+			}
+		}
+
+		// 2. State Machine Logic
 		if( state == 2 || (state == 1 && stream_data_valid == true ) ){
 			if( stream_data_valid == true && stream_data.is_eos == true ){
 				eos_seen = true;
@@ -568,10 +579,12 @@ INT_WFIFO_LOOP:
 			}
 		}
 
+		// 3. Fetch from independent buffer instead of direct FIFO read
 		if( stream_data_valid == false && eos_seen == false ){
-			bool read_success = int_wstream.read_nb(stream_data);
-			if( read_success == true ){
+			if( in_buf_valid == true ){
+				stream_data = in_buf;
 				stream_data_valid = true;
+				in_buf_valid = false;
 			}
 		}
 
@@ -846,7 +859,7 @@ void merge_block(
     hls::stream<hls::vector<byte,16>> &len_stream, 
     hls::stream<OutputData> & output_stream
 ) {
-    ap_uint<320> shift_buffer = 0; 
+    ap_uint<288> shift_buffer = 0; 
     u32 byte_count = 0;
     hls::vector<byte,16> out_vec_local;
     ap_uint<1> state = 0;
@@ -872,7 +885,10 @@ MERGE_LOOP:
         if (fr.is_eos) {
             if (byte_count > 0) {
                  ap_uint<128> out_bits = shift_buffer.range(127, 0);
-                 for (int k = 0; k < 16; k++) out_vec_local[k] = out_bits.range(k*8+7, k*8);
+                 for (int k = 0; k < 16; k++) {
+                     // Only write valid bytes; zero-pad the rest to avoid stale data
+                     out_vec_local[k] = (k < (int)byte_count) ? out_bits.range(k*8+7, k*8) : (byte)0;
+                 }
                  OutputData data; data.is_end = false; data.output = out_vec_local;
                  output_stream.write(data);
                  blk_count_total++;
@@ -889,12 +905,12 @@ MERGE_LOOP:
             break;
         }
 
-        ap_uint<320> shift_buffer_temp = shift_buffer;
+        ap_uint<288> shift_buffer_temp = shift_buffer;
 
         if (state != 0 || !fr.is_end) {                
             switch(state) {
                 case 0: { 
-                    for (int j = 0; j < 40; j++) {
+                    for (int j = 0; j < 36; j++) {
                         if (byte_count <= j && j < byte_count + 20) {
                             shift_buffer_temp.range(j*8 + 7, j*8) = ef.key_val_buf[j - byte_count];
                         }
@@ -911,7 +927,7 @@ MERGE_LOOP:
                     break;
                 }
                 default: { 
-                    for (int j = 0; j < 40; j++) {
+                    for (int j = 0; j < 36; j++) {
                         if (byte_count <= j && j < byte_count + 16) {
                             shift_buffer_temp.range(j*8 + 7, j*8) = chunk[j - byte_count];
                         }
@@ -928,8 +944,8 @@ MERGE_LOOP:
         }
 
         if (byte_count >= 16) {
-            shift_buffer.range(319, 192) = 0;                           
-            shift_buffer.range(191, 0) = shift_buffer_temp.range(319, 128);
+            shift_buffer.range(287, 160) = 0;
+            shift_buffer.range(159, 0) = shift_buffer_temp.range(287, 128);
         }
         else shift_buffer = shift_buffer_temp;
         
@@ -992,7 +1008,6 @@ void serialize_single_iter(
     hls::vector<byte,16>* out_array, 
     ap_uint<512>* ext_read,
     ap_uint<512>* ext_write,
-    volatile byte* block_flags,  
     u32 blk_logsize,
     u32 flag_offset,
 	u32 iter
@@ -1001,19 +1016,19 @@ void serialize_single_iter(
 #pragma HLS DATAFLOW
 
     hls::stream<FieldRec> rec_stream("rec_stream");
-#pragma HLS STREAM variable=rec_stream depth=2
+#pragma HLS STREAM variable=rec_stream depth=REC_STREAM_DEPTH
     hls::stream<hls::vector<byte,16>> len_stream_read("len_stream_read");
-#pragma HLS STREAM variable=len_stream_read depth=2
+#pragma HLS STREAM variable=len_stream_read depth=REC_STREAM_DEPTH
 
     hls::stream<FieldRec> pass_stream("pass_stream");
-#pragma HLS STREAM variable=pass_stream depth=8
+#pragma HLS STREAM variable=pass_stream depth=PASS_STREAM_DEPTH
     hls::stream<EncodedField> enc_stream("enc_stream");
-#pragma HLS STREAM variable=enc_stream depth=8
+#pragma HLS STREAM variable=enc_stream depth=ENC_STREAM_DEPTH
     hls::stream<hls::vector<byte,16>> len_stream_enc("len_stream_enc"); 
-#pragma HLS STREAM variable=len_stream_enc depth=8
+#pragma HLS STREAM variable=len_stream_enc depth=ENC_STREAM_DEPTH
 
     hls::stream<sublen_type> len_streams[LEN_STREAM_COUNT];
-#pragma HLS STREAM variable=len_streams depth=512
+#pragma HLS STREAM variable=len_streams depth=LEN_STREAMS_DEPTH
 
     hls::stream<CompactMergedData> int_stream;
 #pragma HLS STREAM variable=int_stream depth=MAX_SUBBUF_SIZE
@@ -1043,7 +1058,7 @@ void serialize_single_iter(
     hls::stream<OutputData> output_stream;
 #pragma HLS STREAM variable=output_stream depth=WRITE_BUFFER_SIZE
 
-    read_block(in_array, block_flags, rec_stream, len_stream_read, blk_logsize, flag_offset, iter);
+    read_block(in_array, rec_stream, len_stream_read, blk_logsize, flag_offset, iter);
     encode_block_wrapper(rec_stream, enc_stream, pass_stream, len_stream_read, len_stream_enc);
     stack_process(pass_stream, enc_stream, len_stream_enc, int_wstream, len_streams);
 
@@ -1067,13 +1082,12 @@ void serialize(
     hls::vector<byte,16>* out_array, 
     ap_uint<512>* ext_read,
     ap_uint<512>* ext_write,
-    volatile byte* block_flags,
     u32 blk_logsize,
     u32 flag_offset,
     u32 num_iterations
 ) {
     for (u32 iter = 0; iter < num_iterations; iter++) {
-        serialize_single_iter(in_array, out_array, ext_read, ext_write, block_flags, blk_logsize, flag_offset, iter);
+        serialize_single_iter(in_array, out_array, ext_read, ext_write, blk_logsize, flag_offset, iter);
     }
 }
 
@@ -1081,18 +1095,17 @@ void serialize(
 // Multi-PE Top-Level Hardware Kernel Entry Point
 // =========================================================
 extern "C" void protoxl(
-    hls::vector<byte,16>* in,  hls::vector<byte,16>* out,  ap_uint<512>* ext_read,  ap_uint<512>* ext_write, volatile byte* block_flags,
+    hls::vector<byte,16>* in,  hls::vector<byte,16>* out,  ap_uint<512>* ext_read,  ap_uint<512>* ext_write,
     u32 blk_logsize,
     u32 flag_offset,
     u32 num_iterations
 ) {
     // Port Mapping and Interconnect Bundling Directives
     #pragma HLS INTERFACE m_axi port=in  bundle=gmem_host
-    #pragma HLS INTERFACE m_axi port=out bundle=gmem_out
+    #pragma HLS INTERFACE m_axi port=out bundle=gmem_host
     #pragma HLS INTERFACE m_axi port=ext_read  bundle=gmem_ext
     #pragma HLS INTERFACE m_axi port=ext_write bundle=gmem_ext
-    #pragma HLS INTERFACE m_axi port=block_flags bundle=gmem_host
 
-    serialize(in,  out,  ext_read,  ext_write,  block_flags,  blk_logsize, flag_offset, num_iterations);
+    serialize(in,  out,  ext_read,  ext_write,  blk_logsize, flag_offset, num_iterations);
 
 }
