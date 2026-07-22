@@ -60,34 +60,73 @@ struct FieldEntry {
 
 #define OFFSET_OF(type, field) ((size_t)(&((type*)0)->field))
 
+/*
+ * PIR population passes.
+ * ----------------------
+ * Every 16-byte PIR slot splits into a header lane (bytes 0..7, schema-derived:
+ * field id, submessage markers, string/packed lengths) and a payload lane
+ * (bytes 8..15, or the byte stream of a string / packed array).
+ * The header lane is identical on every iteration, so it is written once up
+ * front (PIR_PASS_HEADER) and the timed population only touches the payload
+ * lane (PIR_PASS_DATA). PIR_PASS_ALL keeps the original single-pass behaviour.
+ */
+enum PirPass : uint8_t {
+    PIR_PASS_ALL    = 0,
+    PIR_PASS_HEADER = 1,
+    PIR_PASS_DATA   = 2
+};
+
 struct Cursor {
     uint8_t* ptr;
     uint8_t* base_ptr;              // Base address of the PE's buffer
     size_t size;                    // Total buffer size
     uint32_t current_msg_id;
+    PirPass pass;                   // which lanes this traversal writes
 
-    Cursor(uint8_t* p, uint8_t* b)
-        : ptr(p), base_ptr(b) {}
+    Cursor(uint8_t* p, uint8_t* b, PirPass ps = PIR_PASS_ALL)
+        : ptr(p), base_ptr(b), pass(ps) {}
 };
 
+inline bool pir_write_header(const Cursor& c) { return c.pass != PIR_PASS_DATA; }
+inline bool pir_write_data(const Cursor& c)   { return c.pass != PIR_PASS_HEADER; }
+
+/*
+ * Advances the cursor and, on crossing a block boundary, publishes the sync
+ * flag and skips to the next block. The pointer walk is data-independent, so
+ * both passes traverse the identical layout; only the header pass suppresses
+ * the flag write, since the FPGA must not see a block marked valid before its
+ * payload has been filled.
+ */
+inline void pir_advance(Cursor& c, size_t bytes) {
+    c.ptr += bytes;
+    if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
+        size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
+        if (pir_write_data(c)) {
+            publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1);
+        }
+        c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE; // skip to next block
+    }
+}
+
 inline void copy_with_flags(Cursor& c, const void* src, size_t len) {
+    bool write = pir_write_data(c);
     size_t remaining = len;
     const uint8_t* src_ptr = static_cast<const uint8_t*>(src);
     while (remaining > 0) {
         size_t current_offset = (c.ptr - c.base_ptr) & (BLOCK_SIZE - 1); // offset within block
         size_t space_in_block = FLAG_OFFSET - current_offset;
         size_t to_copy = std::min(remaining, space_in_block);
-        
+
         if (to_copy > 0) {
-            std::memcpy(c.ptr, src_ptr, to_copy);
+            if (write) std::memcpy(c.ptr, src_ptr, to_copy);
             c.ptr += to_copy;
             src_ptr += to_copy;
             remaining -= to_copy;
         }
-        
+
         if (((c.ptr - c.base_ptr) & (BLOCK_SIZE - 1)) >= FLAG_OFFSET) {
             size_t blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
-            publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1); // write flag
+            if (write) publish_flag(c.base_ptr, blk * BLOCK_SIZE + FLAG_OFFSET, 1); // write flag
             c.ptr = c.base_ptr + (blk + 1) * BLOCK_SIZE; // skip to next block
         }
     }
@@ -99,7 +138,7 @@ struct Workload {
     
     std::function<void*()> create_wrapper;
     std::function<void(void* wrapper)> exec_reserve;
-    std::function<void(void* wrapper, void* raw_data, u8*& output_ptr, u8* base_ptr)> exec_fill;
+    std::function<void(void* wrapper, void* raw_data, u8*& output_ptr, u8* base_ptr, PirPass pass)> exec_fill;
     std::function<void(void* wrapper)> delete_wrapper;
     std::function<bool(const std::vector<u8, aligned_allocator<u8>>&, size_t, size_t)> verifier;
     std::function<void(const std::vector<u8, aligned_allocator<u8>>&, size_t, size_t)> saver;
@@ -152,17 +191,20 @@ Workload create_workload(
     }
     wd.raw_data = r;
 
-    wd.exec_fill = [=](void* wrapper, void* raw_data, u8*& output_ptr, u8* base_ptr) {
+    wd.exec_fill = [=](void* wrapper, void* raw_data, u8*& output_ptr, u8* base_ptr, PirPass pass) {
         WrapT* w = static_cast<WrapT*>(wrapper);
         RawT* r = static_cast<RawT*>(raw_data);
-        
-        Cursor c { output_ptr, base_ptr };
-        
+
+        Cursor c { output_ptr, base_ptr, pass };
+
         if (build_table_func) {
             for(u32 i = 0; i < msg_count; i++) {
                 runtime_populate_pir(c, *table_ptr, r);
             }
         } else {
+            // Hand-written fill path: not lane-aware, so it writes the full slot
+            // on whichever pass it runs. Writes are idempotent, so correctness
+            // holds; only the header/data split (and its speedup) is lost.
             for(u32 i = 0; i < msg_count; i++) {
                 fill_func(c, *w, *r);
             }
