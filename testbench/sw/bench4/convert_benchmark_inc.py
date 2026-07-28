@@ -136,7 +136,7 @@ def generate_timed_openmp_benchmark_with_flush(input_content):
         block = []
         block.append(f"  // [Execute] {stage_name} (Parallelized by Message Type)")
         block.append(f"  auto start_{diff_name} = std::chrono::high_resolution_clock::now();")
-        block.append("  #pragma omp parallel for schedule(dynamic, 1)")
+        block.append("  #pragma omp parallel for schedule(static)")
         block.append(f"  for(size_t m = 0; m < {funcs_vector_name}.size(); ++m) {{")
         block.append(f"    {funcs_vector_name}[m]();")
         block.append("  }")
