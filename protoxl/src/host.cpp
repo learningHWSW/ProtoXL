@@ -21,7 +21,7 @@
 #define NUM_PES 16
 #define ALIGNMENT 16      
 
-const u32 NUM_ITER = 50; 
+const u32 NUM_ITER = 1; 
 
 // DMA Alignment and Buffer Sizes
 const size_t DMA_ALIGNMENT = 4096;
@@ -265,7 +265,7 @@ int main(int argc, char** argv) {
     } 
     
     cl::Context context(target_device, nullptr, nullptr, nullptr, &err);
-    cl::CommandQueue q(context, target_device, CL_QUEUE_PROFILING_ENABLE, &err);
+    cl::CommandQueue q(context, target_device, CL_QUEUE_PROFILING_ENABLE | CL_QUEUE_OUT_OF_ORDER_EXEC_MODE_ENABLE, &err);
     auto fileBuf = xcl::read_binary_file(xclbin);
     cl::Program::Binaries bins{{fileBuf.data(), fileBuf.size()}};
     cl::Program program(context, {target_device}, bins, nullptr, &err);
