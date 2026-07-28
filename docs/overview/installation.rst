@@ -58,8 +58,8 @@ Clone the repository recursively to fetch any submodules:
 
 .. code-block:: bash
 
-   git clone https://github.com/learningHWSW/ProtoXL.git
-   cd ProtoXL
+   # cd ProtoXL
+   underconstruction.
 
 4. Verify FPGA Utilities (For Hardware Flow)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
