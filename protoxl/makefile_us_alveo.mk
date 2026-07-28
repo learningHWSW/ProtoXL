@@ -345,4 +345,4 @@ cleanall: clean
 	-$(RMDIR) _x* *xclbin.run_summary qemu-memory-_* emulation _vimage pl* start_simulation.sh *.xclbin
 	-$(RMDIR) rapidstream/
 	-$(RMDIR) logs/ xrt.run_summary
-	-$(RMDIR) reports/ outputs/
+	-$(RMDIR) reports/ outputs/ __pycache__/
