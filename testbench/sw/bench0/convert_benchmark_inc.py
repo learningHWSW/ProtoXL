@@ -1,6 +1,12 @@
 import re
 import os
 
+# Number of copies each top-level message is replicated into (M1 -> M1_c0/M1_c1/M1_c2).
+# Enlarges the serialized working set without changing the schema: every copy uses the
+# same proto type and the same *_Create_F1/_Set_F1 functions, so the goldens of a given
+# message are byte-identical across copies.
+NUM_COPIES = 3
+
 def generate_timed_openmp_benchmark_with_flush(input_content):
     # 1. Detect Directory Name (bench0, bench1...)
     current_dir = os.path.basename(os.getcwd())
@@ -12,7 +18,13 @@ def generate_timed_openmp_benchmark_with_flush(input_content):
     message_types = sorted(list(set(matches)), key=lambda x: int(x[1:]))
     
     has_reserve = bool(re.search(r'int M\d+_Reserve_F1', input_content))
-    
+
+    # 2-1. Replicate each top message NUM_COPIES times.
+    # instances[i] = (proto type / function prefix, instance name used for variables & goldens)
+    instances = [(m_type, f"{m_type}_c{k}")
+                 for m_type in message_types
+                 for k in range(NUM_COPIES)]
+
     # 3. Extract Header
     signature_regex = r"inline\s+int\s+BenchmarkIteration\s*\(\s*(int|uint32_t)\s+working_set_size,\s*google::protobuf::Arena\*\s+arena\s*\)\s*\{"
     match = re.search(signature_regex, input_content)
@@ -51,8 +63,8 @@ def generate_timed_openmp_benchmark_with_flush(input_content):
     
     # [Setup] Initialize Vectors and Independent Arenas per Message Type
     new_body.append("  // [Setup] Initialize Vectors and Independent Arenas")
-    for m_type in message_types:
-        lower_m = m_type.lower()
+    for m_type, inst in instances:
+        lower_m = inst.lower()
         new_body.append(f"  std::vector<{m_type}*> {lower_m}_messages(working_set_size);")
         new_body.append(f"  std::vector<{m_type}*> {lower_m}_other_messages(working_set_size);")
         # bench0 uses std::string
@@ -73,9 +85,9 @@ def generate_timed_openmp_benchmark_with_flush(input_content):
     new_body.append("")
 
     # [FIX] Changed 'int i = 0' to 'uint32_t i = 0' to resolve -Wsign-compare
-    for m_type in message_types:
-        lower_m = m_type.lower()
-        
+    for m_type, inst in instances:
+        lower_m = inst.lower()
+
         # Create Lambda
         new_body.append("  create_funcs.emplace_back([&]() {")
         new_body.append(f"    for (uint32_t i = 0; i < working_set_size; ++i) {{")
@@ -154,10 +166,10 @@ def generate_timed_openmp_benchmark_with_flush(input_content):
     new_body.extend(generate_exec_block("Serialization", "serialize_funcs", "ser"))
     
     new_body.append("  // [File Extraction] Save serialized data to disk (Outside of timing)")
-    for m_type in message_types:
-        lower_m = m_type.lower()
+    for m_type, inst in instances:
+        lower_m = inst.lower()
         new_body.append(f"  for(uint32_t i = 0; i < working_set_size; i++) {{")
-        new_body.append(f"    std::string filename = \"results/{bench_prefix}_{m_type}_\" + std::to_string(i) + \".bin\";")
+        new_body.append(f"    std::string filename = \"results/{bench_prefix}_{inst}_\" + std::to_string(i) + \".bin\";")
         new_body.append(f"    std::ofstream outfile(filename, std::ios::binary);")
         new_body.append(f"    if (outfile.is_open()) {{")
         new_body.append(f"      outfile.write({lower_m}_strings[i].data(), {lower_m}_strings[i].size());")
