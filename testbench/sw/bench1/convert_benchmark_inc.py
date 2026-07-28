@@ -10,7 +10,14 @@ def generate_timed_openmp_benchmark_with_flush(input_content):
     # 2. Detect Message Types (M1, M3...)
     matches = re.findall(r'int (M\d+)_Create_F1', input_content)
     message_types = sorted(list(set(matches)), key=lambda x: int(x[1:]))
-    
+
+    # [Enlarge] Replicate each top message REPLICATION times so the workload
+    # grows without adding new .proto types. Each copy reuses the original
+    # M#_*_F1 builder functions but gets its own storage, arena, and output
+    # file (tagged M#_c0, M#_c1, ...). e.g. 10 top messages x 3 => 30 messages.
+    REPLICATION = 3
+    instances = [(m, c) for m in message_types for c in range(REPLICATION)]
+
     has_reserve = bool(re.search(r'int M\d+_Reserve_F1', input_content))
     
     # 3. Extract Header
@@ -42,6 +49,22 @@ def generate_timed_openmp_benchmark_with_flush(input_content):
     ]
     header_part += "\n".join(additional_headers)
 
+    # [Timing] Per-stage accumulators. Each BenchmarkIteration() call runs the
+    # full pipeline on fresh messages and adds its stage times here; the harness
+    # prints the averages once (via PrintAverageTimes) after all iterations,
+    # instead of every stage printing on every iteration.
+    stage_defs = [("Create", "create")]
+    if has_reserve:
+        stage_defs.append(("Reserve", "reserve"))
+    stage_defs += [("Set", "set"), ("Serialization", "ser"),
+                   ("Deserialization", "des"), ("Get", "get"), ("Destroy", "destroy")]
+
+    accum_lines = ["", "// [Timing] Per-stage time accumulators (summed across iterations)."]
+    for _sname, dn in stage_defs:
+        accum_lines.append(f"static double g_time_{dn} = 0.0;")
+    accum_lines.append("")
+    header_part += "\n" + "\n".join(accum_lines)
+
     # 4. Construct new BenchmarkIteration body
     new_body = []
     
@@ -51,8 +74,8 @@ def generate_timed_openmp_benchmark_with_flush(input_content):
     
     # [Setup] Initialize Vectors and Independent Arenas per Message Type
     new_body.append("  // [Setup] Initialize Vectors and Independent Arenas")
-    for m_type in message_types:
-        lower_m = m_type.lower()
+    for m_type, c in instances:
+        lower_m = f"{m_type}_c{c}".lower()
         new_body.append(f"  std::vector<{m_type}*> {lower_m}_messages(working_set_size);")
         new_body.append(f"  std::vector<{m_type}*> {lower_m}_other_messages(working_set_size);")
         # bench0 uses std::string
@@ -73,9 +96,9 @@ def generate_timed_openmp_benchmark_with_flush(input_content):
     new_body.append("")
 
     # [FIX] Changed 'int i = 0' to 'uint32_t i = 0' to resolve -Wsign-compare
-    for m_type in message_types:
-        lower_m = m_type.lower()
-        
+    for m_type, c in instances:
+        lower_m = f"{m_type}_c{c}".lower()
+
         # Create Lambda
         new_body.append("  create_funcs.emplace_back([&]() {")
         new_body.append(f"    for (uint32_t i = 0; i < working_set_size; ++i) {{")
@@ -142,7 +165,7 @@ def generate_timed_openmp_benchmark_with_flush(input_content):
         block.append("  }")
         block.append(f"  auto end_{diff_name} = std::chrono::high_resolution_clock::now();")
         block.append(f"  std::chrono::duration<double> diff_{diff_name} = end_{diff_name} - start_{diff_name};")
-        block.append(f"  std::cout << \"{stage_name} Time: \" << diff_{diff_name}.count() << \" s\" << std::endl;")
+        block.append(f"  g_time_{diff_name} += diff_{diff_name}.count();")
         block.append("")
         return block
 
@@ -154,10 +177,11 @@ def generate_timed_openmp_benchmark_with_flush(input_content):
     new_body.extend(generate_exec_block("Serialization", "serialize_funcs", "ser"))
     
     new_body.append("  // [File Extraction] Save serialized data to disk (Outside of timing)")
-    for m_type in message_types:
-        lower_m = m_type.lower()
+    for m_type, c in instances:
+        inst = f"{m_type}_c{c}"
+        lower_m = inst.lower()
         new_body.append(f"  for(uint32_t i = 0; i < working_set_size; i++) {{")
-        new_body.append(f"    std::string filename = \"results/{bench_prefix}_{m_type}_\" + std::to_string(i) + \".bin\";")
+        new_body.append(f"    std::string filename = \"results/{bench_prefix}_{inst}_\" + std::to_string(i) + \".bin\";")
         new_body.append(f"    std::ofstream outfile(filename, std::ios::binary);")
         new_body.append(f"    if (outfile.is_open()) {{")
         new_body.append(f"      outfile.write({lower_m}_strings[i].data(), {lower_m}_strings[i].size());")
@@ -170,6 +194,14 @@ def generate_timed_openmp_benchmark_with_flush(input_content):
     new_body.extend(generate_exec_block("Destroy", "destroy_funcs", "destroy"))
 
     new_body.append("  return 0;")
+    new_body.append("}")
+
+    # [Timing] Print each stage's average once, after the harness loop finishes.
+    new_body.append("")
+    new_body.append("inline void PrintAverageTimes(int iters) {")
+    new_body.append("  if (iters <= 0) iters = 1;")
+    for stage_name, dn in stage_defs:
+        new_body.append(f"  std::cout << \"{stage_name} Time: \" << (g_time_{dn} / iters * 1e3) << \" ms\" << std::endl;")
     new_body.append("}")
 
     return header_part + "\n".join(new_body)
