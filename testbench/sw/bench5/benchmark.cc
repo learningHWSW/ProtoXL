@@ -98,7 +98,7 @@ inline void ReceiveUint64(const uint64_t& val) {
 #define WORKING_SET_SIZE 1
 
 int main(int argc, char** argv) {
-  int iters = 1;
+  int iters = 100;
   google::protobuf::Arena arena;
   google::protobuf::Arena* arena_p = &arena;
 
@@ -110,8 +110,12 @@ int main(int argc, char** argv) {
   }
   end = std::chrono::steady_clock::now();
 
+  // Per-stage averages (Create/Set/Serialization/...), printed once.
+  hyperprotobench::PrintAverageTimes(iters);
+
   std::chrono::duration<double> elapsed = end - start;
-  std::cout << std::chrono::duration_cast<std::chrono::nanoseconds>(elapsed).count() / iters << " ns per iter. iterations: " << iters << "\n";
+  std::cout << "Average: " << std::chrono::duration_cast<std::chrono::nanoseconds>(elapsed).count() / iters
+            << " ns per iter (averaged over " << iters << " iterations)\n";
 
   return 0;
 }
