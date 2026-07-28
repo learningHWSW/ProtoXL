@@ -48,8 +48,8 @@ mv bazelisk-linux-amd64 ~/.local/bin/bazelisk
 export PATH=$PATH:~/.local/bin
 
 # 3. Clone repository and enter the directory
-git clone https://github.com/learningHWSW/ProtoXL.git
-cd ProtoXL
+
+underconstruction.
 ```
 
 ---
