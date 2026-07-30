@@ -104,14 +104,24 @@ int main(int argc, char** argv) {
 
   std::chrono::time_point<std::chrono::steady_clock> start, end;
 
+  // Warm-up: the first iteration performs the one-time allocations (arena
+  // blocks, message objects, string buffers) that every later iteration then
+  // reuses. Drop its timings so the reported numbers are steady state.
+  hyperprotobench::BenchmarkIteration(WORKING_SET_SIZE, arena_p);
+  hyperprotobench::ResetTimers();
+
   start = std::chrono::steady_clock::now();
   for (int i = 0; i < iters; i++) {
     hyperprotobench::BenchmarkIteration(WORKING_SET_SIZE, arena_p);
   }
   end = std::chrono::steady_clock::now();
 
+  // Per-stage averages (Create/Set/Serialization/...), printed once.
+  hyperprotobench::PrintAverageTimes(iters);
+
   std::chrono::duration<double> elapsed = end - start;
-  std::cout << std::chrono::duration_cast<std::chrono::nanoseconds>(elapsed).count() / iters << " ns per iter. iterations: " << iters << "\n";
+  std::cout << "Average: " << std::chrono::duration_cast<std::chrono::nanoseconds>(elapsed).count() / iters
+            << " ns per iter (averaged over " << iters << " iterations)\n";
 
   return 0;
 }
