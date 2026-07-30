@@ -515,9 +515,9 @@ int main(int argc, char** argv) {{
      * field tables NUM_ITER times.
      */
     std::cout << "[Host] Pre-filling PIR header lanes...\\n";
+    auto t_hdr_start = std::chrono::high_resolution_clock::now();
     total_hdr_ms += populate_pir_overlapped(pe_ctx, active_workloads, 0, PIR_PASS_HEADER);
 
-    auto t_hdr_start = std::chrono::high_resolution_clock::now();
     #pragma omp parallel num_threads(NUM_PES)
     {{
         int p = omp_get_thread_num();
