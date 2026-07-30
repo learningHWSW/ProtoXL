@@ -7,8 +7,8 @@
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = 'serialization'
-copyright = '2026, Jinsuk-Lee'
-author = 'Jinsuk-Lee'
+copyright = '2026, Anonymous Authors'
+author = 'Anonymous Authors'
 release = '0.0.1'
 
 # -- General configuration ---------------------------------------------------
