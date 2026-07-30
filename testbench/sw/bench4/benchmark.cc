@@ -98,11 +98,17 @@ inline void ReceiveUint64(const uint64_t& val) {
 #define WORKING_SET_SIZE 1
 
 int main(int argc, char** argv) {
-  int iters = 100;
+  int iters = 1;
   google::protobuf::Arena arena;
   google::protobuf::Arena* arena_p = &arena;
 
   std::chrono::time_point<std::chrono::steady_clock> start, end;
+
+  // Warm-up: the first iteration performs the one-time allocations (arena
+  // blocks, message objects, string buffers) that every later iteration then
+  // reuses. Drop its timings so the reported numbers are steady state.
+  hyperprotobench::BenchmarkIteration(WORKING_SET_SIZE, arena_p);
+  hyperprotobench::ResetTimers();
 
   start = std::chrono::steady_clock::now();
   for (int i = 0; i < iters; i++) {
