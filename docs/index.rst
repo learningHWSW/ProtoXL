@@ -7,9 +7,7 @@ ProtoXL: CXL-Based FPGA Framework for Protobuf Serialization
 ============================================================
 
 .. warning::
-   🚧 **Documentation Under Construction** 🚧
-
-   현재 문서 개편 작업이 진행 중입니다. 빠른 시일 내에 완료될 예정입니다.
+      **Documentation Under Construction**
 
 ----
 
