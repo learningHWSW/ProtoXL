@@ -82,7 +82,7 @@ static ap_uint<5> get_varint_len(u64 val) {
 // =========================================================
 // Stage 1: Read Block
 // =========================================================
-void read_block(
+void pir_reader(
     hls::vector<byte,16>* field_array,
     hls::stream<FieldRec> &rec_stream,
     hls::stream<hls::vector<byte,16>> &len_stream_re,
@@ -415,7 +415,7 @@ void encode_block_wrapper(
 // =========================================================
 // Stage 3-1: Stack Process
 // =========================================================
-void stack_process(
+void length_resolver(
     hls::stream<FieldRec> &pass_stream,
     hls::stream<EncodedField> &encoded_stream,
     hls::stream<hls::vector<byte,16>> &len_stream, 
@@ -756,7 +756,7 @@ EXT_RFIFO_LOOP:
 // =========================================================
 // Stage 3-2: Stack Flush
 // =========================================================
-void stack_flush(
+void length_injector(
     hls::stream<CompactMergedData> &merged_stream,
     hls::stream<sublen_type> len_streams[LEN_STREAM_COUNT],
     hls::stream<FieldRec> &out_fr_stream,
@@ -853,7 +853,7 @@ FLUSH_LOOP:
 // =========================================================
 // Stage 4: Merge Block
 // =========================================================
-void merge_block(
+void output_packer(
     hls::stream<FieldRec> &fr_stream,
     hls::stream<EncodedField> &ef_stream,
     hls::stream<hls::vector<byte,16>> &len_stream, 
@@ -966,7 +966,7 @@ MERGE_LOOP:
 // =========================================================
 // Stage 5: Output Memory Write
 // =========================================================
-void output_write(
+void wire_format_writer(
     hls::stream<OutputData> & output_stream,
     hls::vector<byte,16>* out_array
 ) {
@@ -1058,19 +1058,19 @@ void serialize_single_iter(
     hls::stream<OutputData> output_stream;
 #pragma HLS STREAM variable=output_stream depth=WRITE_BUFFER_SIZE
 
-    read_block(in_array, rec_stream, len_stream_read, blk_logsize, flag_offset, iter);
+    pir_reader(in_array, rec_stream, len_stream_read, blk_logsize, flag_offset, iter);
     encode_block_wrapper(rec_stream, enc_stream, pass_stream, len_stream_read, len_stream_enc);
-    stack_process(pass_stream, enc_stream, len_stream_enc, int_wstream, len_streams);
+    length_resolver(pass_stream, enc_stream, len_stream_enc, int_wstream, len_streams);
 
     int_wfifo(int_wstream, int_stream, type_stream, ext_wstream, ext_wfifo_done);
     int_rfifo(int_rstream, int_stream, type_stream, ext_rstream);
     ext_wfifo(ext_write, ext_wstream, ext_len, ext_wfifo_done);
     ext_rfifo(ext_read, ext_rstream, ext_len);
 
-    stack_flush(int_rstream, len_streams, fr_final, ef_final, len_final);
-    merge_block(fr_final, ef_final, len_final, output_stream);
+    length_injector(int_rstream, len_streams, fr_final, ef_final, len_final);
+    output_packer(fr_final, ef_final, len_final, output_stream);
       
-    output_write(output_stream, out_array);
+    wire_format_writer(output_stream, out_array);
 }
 
 // =========================================================
