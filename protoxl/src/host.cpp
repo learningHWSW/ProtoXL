@@ -434,15 +434,20 @@ int main(int argc, char** argv) {
     double avg_valid_size = (double)total_valid_size / NUM_ITER;
     double throughput_gbps = avg_valid_size / (avg_e2e_ms * 1000000.0);
 
+    const char* emu_env = std::getenv("XCL_EMULATION_MODE");
+    bool is_emulation = (emu_env != nullptr && std::strlen(emu_env) > 0) ||
+                         (xclbin.find("sw_emu") != std::string::npos) ||
+                         (xclbin.find("hw_emu") != std::string::npos);
+
     std::cout << "\n======================================================\n";
     std::cout << "                 Performance Summary                      \n";
-    std::cout << std::left << std::setw(30) << "Total Input Size" << ": " << std::fixed << std::setprecision(4) << total_input_mb << " MB\n";
-    std::cout << std::left << std::setw(30) << "Total Output Size" << ": " << std::fixed << std::setprecision(4) << total_output_mb << " MB\n";
-    std::cout << std::left << std::setw(30) << "PIR Header Prefill (One-time)" << ": " << total_hdr_ms << " ms  [not in run time]\n";
-    std::cout << std::left << std::setw(30) << "PIR Population Time (Avg)" << ": " << avg_fill_ms << " ms\n";
-    std::cout << std::left << std::setw(30) << "Serialization Kernel (Avg)" << ": " << avg_krnl_ms << " ms\n";
-    std::cout << std::left << std::setw(30) << "End-to-End Latency (Avg): " << avg_e2e_ms << " ms\n";
-    std::cout << std::left << std::setw(30) << "End-to-End Throughput (Avg)" << ": " << throughput_gbps << " GB/s\n";
+    if (!is_emulation) {
+        std::cout << std::left << std::setw(30) << "Number of iteration" << ": " << NUM_ITER << "\n";
+        std::cout << std::left << std::setw(30) << "Total Input Size" << ": " << std::fixed << std::setprecision(4) << total_input_mb << " MB\n";
+        std::cout << std::left << std::setw(30) << "Total Output Size" << ": " << std::fixed << std::setprecision(4) << total_output_mb << " MB\n";
+        std::cout << std::left << std::setw(30) << "PIR Population Time (Avg)" << ": " << avg_fill_ms << " ms\n";
+        std::cout << std::left << std::setw(30) << "PIR Transfer Time (Avg)" << ": " << avg_krnl_ms << " ms\n";
+    }
     std::cout << "======================================================\n";
 
     bool has_records = false;
