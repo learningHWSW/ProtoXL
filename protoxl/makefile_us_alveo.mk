@@ -247,7 +247,7 @@ ifeq ($(Benchmark),table3)
 # both into a unified Table 3 via the Python report generator.
 TABLE3_BENCHMARKS := bench0 bench1 bench2 bench3 bench4 bench5 gnutella tinystories lobster web legal stackoverflow
 
-run: all
+run:
 	@echo "╔══════════════════════════════════════════════════════════╗"
 	@echo "║  Table 3 Report: Running all benchmarks on HW + HW_EMU   ║"
 	@echo "╚══════════════════════════════════════════════════════════╝"
@@ -318,7 +318,7 @@ run:
 else
 ifeq ($(TARGET),$(filter $(TARGET),sw_emu hw_emu))
 run: all emconfig
-#	$(MAKE) -C ../testbench/sw/$(Benchmark) all
+	$(MAKE) -C ../testbench/sw/$(Benchmark) all
 	cp -rf $(EMCONFIG_DIR)/emconfig.json .
 	@mkdir -p reports/$(Benchmark)/$(TARGET)
 	@if [ -f "$(BUILD_DIR)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from $(BUILD_DIR)/protoxl.xclbin"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) $(BUILD_DIR)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "$(RS_XCLBIN)" ]; then 		echo "INFO: Using bitstream from $(RS_XCLBIN)"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) $(RS_XCLBIN) $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "pre-built-bitstream/$(TARGET)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from pre-built-bitstream/$(TARGET)/protoxl.xclbin"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) pre-built-bitstream/$(TARGET)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	else 		echo "WARNING: protoxl.xclbin not found in build or pre-built-bitstream/$(TARGET)."; 	fi
@@ -334,7 +334,7 @@ run: all emconfig
 	fi
 else
 run: all
-#	$(MAKE) -C ../testbench/sw/$(Benchmark) all
+	$(MAKE) -C ../testbench/sw/$(Benchmark) all
 	@mkdir -p reports/$(Benchmark)/$(TARGET)
 	@if [ -f "$(BUILD_DIR)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from $(BUILD_DIR)/protoxl.xclbin"; 		$(EXECUTABLE) $(BUILD_DIR)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "$(RS_XCLBIN)" ]; then 		echo "INFO: Using bitstream from $(RS_XCLBIN)"; 		$(EXECUTABLE) $(RS_XCLBIN) $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "pre-built-bitstream/$(TARGET)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from pre-built-bitstream/$(TARGET)/protoxl.xclbin"; 		$(EXECUTABLE) pre-built-bitstream/$(TARGET)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	else 		echo "WARNING: protoxl.xclbin not found in build or pre-built-bitstream/$(TARGET)."; 	fi
 endif
