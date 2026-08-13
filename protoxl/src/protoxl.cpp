@@ -859,7 +859,7 @@ void output_packer(
     hls::stream<hls::vector<byte,16>> &len_stream, 
     hls::stream<OutputData> & output_stream
 ) {
-    ap_uint<288> shift_buffer = 0; 
+    ap_uint<320> shift_buffer = 0; 
     u32 byte_count = 0;
     hls::vector<byte,16> out_vec_local;
     ap_uint<1> state = 0;
@@ -905,7 +905,7 @@ MERGE_LOOP:
             break;
         }
 
-        ap_uint<288> shift_buffer_temp = shift_buffer;
+        ap_uint<320> shift_buffer_temp = shift_buffer;
 
         if (state != 0 || !fr.is_end) {                
             switch(state) {
@@ -943,23 +943,23 @@ MERGE_LOOP:
             }
         }
 
-        if (byte_count >= 16) {
-            shift_buffer.range(287, 160) = 0;
-            shift_buffer.range(159, 0) = shift_buffer_temp.range(287, 128);
+        ap_uint<320> pending = shift_buffer_temp;
+        for (int e = 0; e < 2; e++) {
+            #pragma HLS UNROLL
+            if (byte_count >= 16) {
+                ap_uint<128> out_bits = pending.range(127, 0);
+                for (int k = 0; k < 16; k++) out_vec_local[k] = out_bits.range(k*8+7, k*8);
+
+                OutputData data;
+                data.is_end = false;
+                data.output = out_vec_local;
+                output_stream.write(data);
+                blk_count_total++;
+                byte_count -= 16;
+                pending >>= 128;
+            }
         }
-        else shift_buffer = shift_buffer_temp;
-        
-        if (byte_count >= 16) {
-            ap_uint<128> out_bits = shift_buffer_temp.range(127, 0); 
-            for (int k = 0; k < 16; k++) out_vec_local[k] = out_bits.range(k*8+7, k*8);
-        
-            OutputData data;
-            data.is_end = false;
-            data.output = out_vec_local;
-            output_stream.write(data);
-            blk_count_total++;
-            byte_count -= 16;
-        } 
+        shift_buffer = pending;
     }
 }
 
