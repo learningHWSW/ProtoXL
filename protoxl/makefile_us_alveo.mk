@@ -280,7 +280,46 @@ $(EMCONFIG_DIR)/emconfig.json:
 # Execution & Emulation Workflows
 # -----------------------------------------------------------------------------
 # Manages execution and automatically bridges emconfig.json for XRT emulation.
-ifeq ($(Benchmark),all)
+ifeq ($(Benchmark),table3)
+# ── Table 3: Combined HW + HW_EMU Report ──────────────────────────────────────
+# Runs all benchmarks on real HW (PIR Population, CXL Transfer, Kernel Time)
+# then optionally on HW_EMU (RTL kernel time from profile_kernels.csv),
+# and merges both into a unified Table 3 via the Python report generator.
+TABLE3_BENCHMARKS := bench0 bench1 bench2 bench3 bench4 bench5 gnutella tinystories lobster web legal stackoverflow
+
+run:
+	@echo "╔══════════════════════════════════════════════════════════╗"
+	@echo "║  Table 3 Report: Running all benchmarks on HW + HW_EMU   ║"
+	@echo "╚══════════════════════════════════════════════════════════╝"
+	@echo ""
+	@echo "━━━ Phase 1/2: Running on HW (real FPGA) ━━━"
+	@$(MAKE) run TARGET=hw BENCHMARK=all
+	@echo ""
+	@echo "━━━ Phase 2/2: Running on HW_EMU (RTL simulation) ━━━"
+	@for b in $(TABLE3_BENCHMARKS); do \
+		mkdir -p reports/$$b/hw_emu; \
+		echo "======================================================"; \
+		echo "Running HW_EMU Benchmark: $$b"; \
+		echo "======================================================"; \
+		$(MAKE) run TARGET=hw_emu Benchmark=$$b > reports/$$b/hw_emu/make.log 2>&1; \
+		LATEST_RUN=$$(ls -td .run/*/hw_emu 2>/dev/null | head -1); \
+		if [ -n "$$LATEST_RUN" ]; then \
+			PROFILE=$$(find $$LATEST_RUN -name "profile_kernels.csv" 2>/dev/null | head -1); \
+			if [ -n "$$PROFILE" ]; then \
+				cp "$$PROFILE" reports/$$b/hw_emu/profile_kernels.csv; \
+				echo "[INFO] Copied profile_kernels.csv -> reports/$$b/hw_emu/"; \
+			fi \
+		fi \
+	done
+	@echo ""
+	@echo "━━━ Generating Table 3 Report ━━━"
+	@python3 generate_table3.py --reports-dir reports --output reports/table3/table3_report
+	@echo ""
+	@echo "╔══════════════════════════════════════════════════════════╗"
+	@echo "║  Table 3 complete! See reports/table3/table3_report.*    ║"
+	@echo "╚══════════════════════════════════════════════════════════╝"
+
+else ifeq ($(Benchmark),all)
 BENCHMARKS := bench0 bench1 bench2 bench3 bench4 bench5 gnutella tinystories lobster web legal stackoverflow  
 
 run:
@@ -313,6 +352,16 @@ run: all emconfig
 	cp -rf $(EMCONFIG_DIR)/emconfig.json .
 	@mkdir -p reports/$(Benchmark)/$(TARGET)
 	@if [ -f "$(BUILD_DIR)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from $(BUILD_DIR)/protoxl.xclbin"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) $(BUILD_DIR)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "$(RS_XCLBIN)" ]; then 		echo "INFO: Using bitstream from $(RS_XCLBIN)"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) $(RS_XCLBIN) $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "pre-built-bitstream/$(TARGET)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from pre-built-bitstream/$(TARGET)/protoxl.xclbin"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) pre-built-bitstream/$(TARGET)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	else 		echo "WARNING: protoxl.xclbin not found in build or pre-built-bitstream/$(TARGET)."; 	fi
+	@if [ "$(TARGET)" = "hw_emu" ]; then \
+		LATEST_RUN=$$(ls -td .run/*/hw_emu 2>/dev/null | head -1); \
+		if [ -n "$$LATEST_RUN" ]; then \
+			PROFILE=$$(find $$LATEST_RUN -name "profile_kernels.csv" 2>/dev/null | head -1); \
+			if [ -n "$$PROFILE" ]; then \
+				cp "$$PROFILE" reports/$(Benchmark)/hw_emu/profile_kernels.csv; \
+				echo "[INFO] Copied profile_kernels.csv -> reports/$(Benchmark)/hw_emu/"; \
+			fi \
+		fi \
+	fi
 else
 run: all
 	$(MAKE) -C ../testbench/sw/$(Benchmark) all

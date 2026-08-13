@@ -493,31 +493,14 @@ int main(int argc, char** argv) {
         double run_time_cxl40 = std::max({avg_fill_ms, cxl40_trans_ms, avg_krnl_ms});
         double throughput_cxl40_gbps = total_output_bytes / (run_time_cxl40 * 1000000.0);
 
-        const char* emu_mode = std::getenv("XCL_EMULATION_MODE");
-        bool is_hw_emu = (emu_mode != nullptr && std::string(emu_mode) == "hw_emu");
 
         std::cout << "\n======================================================\n";
         std::cout << "                 Performance Summary                      \n";
         std::cout << std::left << std::setw(30) << "Total Input Size" << ": " << std::fixed << std::setprecision(4) << total_input_mb << " MB\n";
         std::cout << std::left << std::setw(30) << "Total Output Size" << ": " << std::fixed << std::setprecision(4) << total_output_mb << " MB\n";
         std::cout << std::left << std::setw(30) << "Iterations" << ": " << NUM_ITER << "\n";
-        std::cout << std::left << std::setw(30) << "PIR Header Prefill (One-time)" << ": " << total_hdr_ms << " ms  [not in run time]\n";
         std::cout << std::left << std::setw(30) << "PIR Population Time (Avg)" << ": " << avg_fill_ms << " ms\n";
         std::cout << std::left << std::setw(30) << "PIR Transfer Time (CXL 4.0)" << ": " << cxl40_trans_ms << " ms\n";
-        
-        if (is_hw_emu) {
-            std::cout << std::left << std::setw(30) << "Serialization Kernel Time" << ": [See XRT Emulation time]\n";
-            std::cout << std::left << std::setw(30) << "End-to-End Latency (CXL 4.0)" << ": [See XRT Emulation time]\n";
-            std::cout << std::left << std::setw(30) << "End-to-End Throughput (CXL 4.0)" << ": [See XRT Emulation time]\n";
-        } else {
-            std::cout << std::left << std::setw(30) << "Serialization Kernel Time" << ": " << avg_krnl_ms << " ms\n";
-            std::cout << std::left << std::setw(30) << "End-to-End Latency (CXL 4.0)" << ": " << run_time_cxl40 << " ms\n";
-            std::cout << std::left << std::setw(30) << "End-to-End Throughput (CXL 4.0)" << ": " << throughput_cxl40_gbps << " GB/s\n";
-        }
-
-        //std::cout << std::left << std::setw(30) << "End-to-End Latency (Avg): " << avg_e2e_ms << " ms\n";
-        //std::cout << std::left << std::setw(30) << "End-to-End Throughput (Avg)" << ": " << throughput_gbps << " GB/s\n";
- 
         std::cout << "======================================================\n";
 
         bool has_records = false;
@@ -526,8 +509,8 @@ int main(int argc, char** argv) {
         }
 
         if (global_pass && has_records) std::cout << "\n[TEST PASSED]\n";
-        else if (!has_records) std::cerr << "\n[TEST FAILED] (No records to verify! Did you skip populate_pir?)\n";
-        else std::cerr << "\n[TEST FAILED]\n";
+        else if (!has_records) std::cout << "\n[TEST FAILED] (No records to verify! Did you skip populate_pir?)\n";
+        else std::cout << "\n[TEST FAILED]\n";
 
     for(int p = 0; p < NUM_PES; p++) {
         for(size_t i = 0; i < pe_ctx[p].job_indices.size(); ++i) {
