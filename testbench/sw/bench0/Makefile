@@ -13,7 +13,7 @@ SIZE ?= 1
 .PHONY: all gen build run clean
 
 # Default target: Generate code and Build binary
-all: clean gen build run  
+all: gen build run  
 
 # 1. Generate Source Files (Run Python Scripts)
 gen: $(PROTO_FILE) benchmark.inc convert_benchmark_inc.py
