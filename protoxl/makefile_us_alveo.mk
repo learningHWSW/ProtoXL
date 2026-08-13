@@ -352,16 +352,6 @@ run: all emconfig
 	cp -rf $(EMCONFIG_DIR)/emconfig.json .
 	@mkdir -p reports/$(Benchmark)/$(TARGET)
 	@if [ -f "$(BUILD_DIR)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from $(BUILD_DIR)/protoxl.xclbin"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) $(BUILD_DIR)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "$(RS_XCLBIN)" ]; then 		echo "INFO: Using bitstream from $(RS_XCLBIN)"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) $(RS_XCLBIN) $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "pre-built-bitstream/$(TARGET)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from pre-built-bitstream/$(TARGET)/protoxl.xclbin"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) pre-built-bitstream/$(TARGET)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	else 		echo "WARNING: protoxl.xclbin not found in build or pre-built-bitstream/$(TARGET)."; 	fi
-	@if [ "$(TARGET)" = "hw_emu" ]; then \
-		LATEST_RUN=$$(ls -td .run/*/hw_emu 2>/dev/null | head -1); \
-		if [ -n "$$LATEST_RUN" ]; then \
-			PROFILE=$$(find $$LATEST_RUN -name "profile_kernels.csv" 2>/dev/null | head -1); \
-			if [ -n "$$PROFILE" ]; then \
-				cp "$$PROFILE" reports/$(Benchmark)/hw_emu/profile_kernels.csv; \
-				echo "[INFO] Copied profile_kernels.csv -> reports/$(Benchmark)/hw_emu/"; \
-			fi \
-		fi \
-	fi
 else
 run: all
 	$(MAKE) -C ../testbench/sw/$(Benchmark) all

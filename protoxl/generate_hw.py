@@ -904,7 +904,46 @@ $(EMCONFIG_DIR)/emconfig.json:
 # Execution & Emulation Workflows
 # -----------------------------------------------------------------------------
 # Manages execution and automatically bridges emconfig.json for XRT emulation.
-ifeq ($(Benchmark),all)
+ifeq ($(Benchmark),table3)
+# ── Table 3: Combined HW + HW_EMU Report ──────────────────────────────────────
+# Runs all benchmarks on real HW (PIR Population, CXL Transfer, Kernel Time)
+# then optionally on HW_EMU (RTL kernel time from profile_kernels.csv),
+# and merges both into a unified Table 3 via the Python report generator.
+TABLE3_BENCHMARKS := bench0 bench1 bench2 bench3 bench4 bench5 gnutella tinystories lobster web legal stackoverflow
+
+run:
+\t@echo "╔══════════════════════════════════════════════════════════╗"
+\t@echo "║  Table 3 Report: Running all benchmarks on HW + HW_EMU   ║"
+\t@echo "╚══════════════════════════════════════════════════════════╝"
+\t@echo ""
+\t@echo "━━━ Phase 1/2: Running on HW (real FPGA) ━━━"
+\t@$(MAKE) run TARGET=hw BENCHMARK=all
+\t@echo ""
+\t@echo "━━━ Phase 2/2: Running on HW_EMU (RTL simulation) ━━━"
+\t@for b in $(TABLE3_BENCHMARKS); do \\
+\t\tmkdir -p reports/$$b/hw_emu; \\
+\t\techo "======================================================"; \\
+\t\techo "Running HW_EMU Benchmark: $$b"; \\
+\t\techo "======================================================"; \\
+\t\t$(MAKE) run TARGET=hw_emu Benchmark=$$b > reports/$$b/hw_emu/make.log 2>&1; \\
+\t\tLATEST_RUN=$$(ls -td .run/*/hw_emu 2>/dev/null | head -1); \\
+\t\tif [ -n "$$LATEST_RUN" ]; then \\
+\t\t\tPROFILE=$$(find $$LATEST_RUN -name "profile_kernels.csv" 2>/dev/null | head -1); \\
+\t\t\tif [ -n "$$PROFILE" ]; then \\
+\t\t\t\tcp "$$PROFILE" reports/$$b/hw_emu/profile_kernels.csv; \\
+\t\t\t\techo "[INFO] Copied profile_kernels.csv -> reports/$$b/hw_emu/"; \\
+\t\t\tfi \\
+\t\tfi \\
+\tdone
+\t@echo ""
+\t@echo "━━━ Generating Table 3 Report ━━━"
+\t@python3 generate_table3.py --reports-dir reports --output reports/table3/table3_report
+\t@echo ""
+\t@echo "╔══════════════════════════════════════════════════════════╗"
+\t@echo "║  Table 3 complete! See reports/table3/table3_report.*    ║"
+\t@echo "╚══════════════════════════════════════════════════════════╝"
+
+else ifeq ($(Benchmark),all)
 BENCHMARKS := bench0 bench1 bench2 bench3 bench4 bench5 gnutella tinystories lobster web legal stackoverflow  
 
 run:
@@ -991,7 +1030,7 @@ cleanall: clean
 \t-$(RMDIR) _x* *xclbin.run_summary qemu-memory-_* emulation _vimage pl* start_simulation.sh *.xclbin
 \t-$(RMDIR) rapidstream/
 \t-$(RMDIR) logs/ xrt.run_summary
-\t-$(RMDIR) reports/
+\t-$(RMDIR) reports/ outputs/ __pycache__/
 """
 
 
