@@ -2,7 +2,7 @@ import os
 import struct
 import random
 
-# --- Configuration ---
+# Configuration
 INPUT_FILENAME = 'data.bin'
 OUTPUT_FILENAME = 'benchmark.inc'
 BENCHMARK_NAME = 'tinystories' 

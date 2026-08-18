@@ -2,7 +2,7 @@ import csv
 import os
 import math
 
-# --- Configuration ---
+# Configuration
 INPUT_FILENAME = 'stackoverflow_data.csv' 
 OUTPUT_FILENAME = 'benchmark.inc'
 BENCHMARK_NAME = 'stackoverflow' 

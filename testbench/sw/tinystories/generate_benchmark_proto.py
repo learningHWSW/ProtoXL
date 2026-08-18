@@ -3,7 +3,7 @@ import os
 def generate_benchmark_proto():
     filename = "benchmark.proto"
     
-    # 1. Define the header with English comments
+    # File header
     header = """syntax = "proto3";
 
 package Tinystorybench;
@@ -14,7 +14,7 @@ package Tinystorybench;
     with open(filename, "w") as f:
         f.write(header)
         
-        # 2. Generate M1 ~ M32 messages
+        # M1 ... M32
 
         for i in range(1, 33):
             f.write(f"\nmessage M{i} {{\n")

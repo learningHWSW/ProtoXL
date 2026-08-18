@@ -1,18 +1,18 @@
 import re
 
 def generate_openmp_func_ptr_benchmark(input_content):
-    # 1. Detect Message Types (M1, M3...)
+    # Top-level message types (M1, M3, ...)
     matches = re.findall(r'int (M\d+)_Create_F1', input_content)
     message_types = sorted(list(set(matches)), key=lambda x: int(x[1:]))
     
-    # 2. Extract Header
+    # Header
     split_marker = "inline int BenchmarkIteration"
     if split_marker not in input_content:
         return "Error: Could not find BenchmarkIteration function signature."
     
     header_part = input_content.split(split_marker)[0]
     
-    # [Injection] Additional headers
+    # Extra includes
     additional_headers = [
         "",
         "// [Header] Added for OpenMP, Function Pointers, Memory, and Timing",
@@ -32,9 +32,9 @@ def generate_openmp_func_ptr_benchmark(input_content):
     ]
     header_part += "\n".join(additional_headers)
 
-    # 3. Construct BenchmarkIteration Body
+    # BenchmarkIteration body
     new_body = []
-    # Ignore the global_arena parameter and use independent Arenas for each message type.
+    # global_arena is ignored: each message type gets its own arena.
     new_body.append("inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* /*global_arena*/) {")
     new_body.append("  mkdir(\"results\", 0777);")
     new_body.append("")
@@ -45,11 +45,11 @@ def generate_openmp_func_ptr_benchmark(input_content):
         new_body.append(f"  std::vector<{m_type}*> {lower_m}_messages(working_set_size);")
         new_body.append(f"  std::vector<{m_type}*> {lower_m}_other_messages(working_set_size);")
         new_body.append(f"  std::vector<std::vector<uint8_t>> {lower_m}_buffers(working_set_size);")
-        # [Core] Create completely independent Arenas per message type to fundamentally block thread contention
+        # One arena per message type, to avoid contention between threads
         new_body.append(f"  google::protobuf::Arena {lower_m}_arena;") 
     new_body.append("")
 
-    # --- Task Grouping by Message Type ---
+    # Tasks grouped by message type
     new_body.append("  // [Preparation] Group tasks by Top Message (1 Thread handles 1 Message Type entirely)")
     new_body.append("  std::vector<std::function<void()>> create_funcs;")
     new_body.append("  std::vector<std::function<void()>> reserve_funcs; // [NEW] Added Reserve stage")
@@ -63,7 +63,7 @@ def generate_openmp_func_ptr_benchmark(input_content):
     for m_type in message_types:
         lower_m = m_type.lower()
         
-        # Create Lambda
+        # Create
         new_body.append("  create_funcs.emplace_back([&]() {")
         new_body.append(f"    for (int i = 0; i < working_set_size; ++i) {{")
         new_body.append(f"      {lower_m}_messages[i] = google::protobuf::Arena::Create<{m_type}>(&{lower_m}_arena);")
@@ -72,42 +72,42 @@ def generate_openmp_func_ptr_benchmark(input_content):
         new_body.append("    }")
         new_body.append("  });")
 
-        # Reserve Lambda
+        # Reserve
         new_body.append("  reserve_funcs.emplace_back([&]() {")
         new_body.append(f"    for (int i = 0; i < working_set_size; ++i) {{")
         new_body.append(f"      {m_type}_Reserve_F1({lower_m}_messages[i], {lower_m}_other_messages[i], &{lower_m}_buffers[i]);")
         new_body.append("    }")
         new_body.append("  });")
 
-        # Set Lambda
+        # Set
         new_body.append("  set_funcs.emplace_back([&]() {")
         new_body.append(f"    for (int i = 0; i < working_set_size; ++i) {{")
         new_body.append(f"      {m_type}_Set_F1({lower_m}_messages[i], {lower_m}_other_messages[i], &{lower_m}_buffers[i]);")
         new_body.append("    }")
         new_body.append("  });")
 
-        # Serialize Lambda
+        # Serialize
         new_body.append("  serialize_funcs.emplace_back([&]() {")
         new_body.append(f"    for (int i = 0; i < working_set_size; ++i) {{")
         new_body.append(f"      {m_type}_Serialize_F1({lower_m}_messages[i], {lower_m}_other_messages[i], &{lower_m}_buffers[i]);")
         new_body.append("    }")
         new_body.append("  });")
 
-        # Deserialize Lambda
+        # Deserialize
         new_body.append("  deserialize_funcs.emplace_back([&]() {")
         new_body.append(f"    for (int i = 0; i < working_set_size; ++i) {{")
         new_body.append(f"      {m_type}_Deserialize_F1({lower_m}_messages[i], {lower_m}_other_messages[i], &{lower_m}_buffers[i]);")
         new_body.append("    }")
         new_body.append("  });")
 
-        # Get Lambda
+        # Get
         new_body.append("  get_funcs.emplace_back([&]() {")
         new_body.append(f"    for (int i = 0; i < working_set_size; ++i) {{")
         new_body.append(f"      {m_type}_Get_F1({lower_m}_messages[i], {lower_m}_other_messages[i], &{lower_m}_buffers[i]);")
         new_body.append("    }")
         new_body.append("  });")
 
-        # Destroy Lambda
+        # Destroy
         new_body.append("  destroy_funcs.emplace_back([&]() {")
         new_body.append(f"    for (int i = 0; i < working_set_size; ++i) {{")
         new_body.append(f"      {m_type}_Destroy_F1({lower_m}_messages[i], {lower_m}_other_messages[i], &{lower_m}_buffers[i]);")
@@ -116,8 +116,7 @@ def generate_openmp_func_ptr_benchmark(input_content):
 
     new_body.append("")
 
-    # --- Execution Blocks ---
-    # Helper function to generate clean parallel execution blocks
+    # Timed parallel execution block
     def generate_exec_block(stage_name, funcs_vector_name, diff_name):
         block = []
         block.append(f"  // [Execute] {stage_name} (Parallelized by Message Type)")
@@ -132,7 +131,7 @@ def generate_openmp_func_ptr_benchmark(input_content):
         block.append("")
         return block
 
-    # Create (Parallel processing - Includes Arena allocation)
+    # Create, includes arena allocation
     new_body.extend(generate_exec_block("Create", "create_funcs", "create"))
     # Reserve
     new_body.extend(generate_exec_block("Reserve", "reserve_funcs", "reserve"))
@@ -141,7 +140,7 @@ def generate_openmp_func_ptr_benchmark(input_content):
     # Serialize
     new_body.extend(generate_exec_block("Serialization", "serialize_funcs", "ser"))
     
-    # [File I/O] (Safely process file saving sequentially)
+    # File output, written sequentially
     new_body.append("  // [File I/O] Save serialized values")
     for m_type in message_types:
         lower_m = m_type.lower()
@@ -162,7 +161,7 @@ def generate_openmp_func_ptr_benchmark(input_content):
     # Deserialize
     new_body.extend(generate_exec_block("Deserialization", "deserialize_funcs", "des"))
 
-    # Cleanup (Parallel processing)
+    # Cleanup
     new_body.extend(generate_exec_block("Get", "get_funcs", "get"))
     new_body.extend(generate_exec_block("Destroy", "destroy_funcs", "destroy"))
 

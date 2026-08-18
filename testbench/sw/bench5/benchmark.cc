@@ -104,9 +104,8 @@ int main(int argc, char** argv) {
 
   std::chrono::time_point<std::chrono::steady_clock> start, end;
 
-  // Warm-up: the first iteration performs the one-time allocations (arena
-  // blocks, message objects, string buffers) that every later iteration then
-  // reuses. Drop its timings so the reported numbers are steady state.
+  // Warm-up: the first iteration does the one-time allocations, so its
+  // timings are dropped.
   hyperprotobench::BenchmarkIteration(WORKING_SET_SIZE, arena_p);
   hyperprotobench::ResetTimers();
 
@@ -116,7 +115,7 @@ int main(int argc, char** argv) {
   }
   end = std::chrono::steady_clock::now();
 
-  // Per-stage averages (Create/Set/Serialization/...), printed once.
+  // Per-stage averages
   hyperprotobench::PrintAverageTimes(iters);
 
   std::chrono::duration<double> elapsed = end - start;

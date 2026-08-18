@@ -2,7 +2,7 @@ import csv
 import os
 import math
 
-# --- Configuration ---
+# Configuration
 INPUT_FILENAME = 'weblog.csv'
 OUTPUT_FILENAME = 'benchmark.inc'
 BENCHMARK_NAME = 'weblog' 
@@ -57,9 +57,7 @@ def generate_benchmark_inc():
         out.write("#include <chrono>\n")
         out.write("using namespace GOOG_message_1_bench;\n\n")
 
-        # ==========================================
         # Part 1: Helper Functions (M1 ... M32)
-        # ==========================================
         for i in range(1, NUM_MESSAGES + 1):
             msg_num = i
             chunk = partitions[i]
@@ -127,9 +125,7 @@ def generate_benchmark_inc():
             out.write(f"int M{msg_num}_Destroy_F1(M{msg_num}* message, M{msg_num}* other_message, std::vector<uint8_t>* buffer) {{\n")
             out.write(f"  return 0;\n}}\n\n")
 
-        # ==========================================
         # Part 2: BenchmarkIteration Function (Stub for OpenMP convert)
-        # ==========================================
         out.write("inline int BenchmarkIteration(int working_set_size, google::protobuf::Arena* arena) {\n")
         out.write("  return 0;\n")
         out.write("}\n")

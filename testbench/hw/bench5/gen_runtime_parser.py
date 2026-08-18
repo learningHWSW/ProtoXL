@@ -16,7 +16,7 @@ TYPE_MAP = {
     "fixed32": ("uint32_t", "FT_FIXED32"), "sfixed32": ("int32_t", "FT_SFIXED32"),
 }
 
-# Maps proto primitive type -> packed FT type for repeated fields
+# Repeated primitive -> packed FT type
 PACKED_TYPE_MAP = {
     "int32":   "FT_INT32_PACKED",   "int64":   "FT_INT64_PACKED",
     "uint32":  "FT_UINT32_PACKED",  "uint64":  "FT_UINT64_PACKED",
@@ -29,10 +29,10 @@ PACKED_TYPE_MAP = {
 
 def parse_proto(proto_path, syntax):
     messages = {}
-    enums = {}  # key: constant_name (short), value: int
-    enums_qualified = {}  # key: "MsgName::ConstName" or "OuterMsg::InnerMsg::ConstName", value: int
+    enums = {}            # short name -> value
+    enums_qualified = {}  # "Msg::Const" / "Outer::Inner::Const" -> value
     msg_stack = []
-    enum_name_stack = []  # track enum block name per nesting level
+    enum_name_stack = []  # enum block name per nesting level
     
     try:
         with open(proto_path, 'r', encoding='utf-8') as f:
@@ -45,7 +45,7 @@ def parse_proto(proto_path, syntax):
                     msg_name = m_start.group(1)
                     messages[msg_name] = []
                     msg_stack.append(msg_name)
-                    enum_name_stack.append(None)  # placeholder for non-enum block
+                    enum_name_stack.append(None)  # not an enum block
                     continue
                 
                 m_enum = re.match(r"enum\s+(\w+)\s*\{", line)
@@ -66,15 +66,12 @@ def parse_proto(proto_path, syntax):
                     if m_val:
                         const_name = m_val.group(1)
                         const_val  = int(m_val.group(2))
-                        # Store by short name (may collide across messages)
+                        # Short name, may collide across messages
                         enums[const_name] = const_val
-                        # Build all qualified paths: innermost to outermost message
-                        # e.g. stack=["M25","M26",ENUM_BLOCK], enum_name="E1"
-                        # → "E1_CONST_4" → 110
-                        # → "M26::E1_CONST_4" → 110
-                        # → "M25::M26::E1_CONST_4" → 110
+                        # Also store every qualified path, innermost first:
+                        # "E1_CONST_4", "M26::E1_CONST_4", "M25::M26::E1_CONST_4"
                         enums_qualified[const_name] = const_val
-                        # Collect enclosing message names (skip ENUM_BLOCK entries)
+                        # Enclosing message names
                         msg_context = [s for s in msg_stack if s != "ENUM_BLOCK"]
                         for i in range(len(msg_context)):
                             prefix = "::".join(msg_context[i:]) + "::"
@@ -103,7 +100,7 @@ def gen_header_preamble():
     #include <unordered_map>
     #include <string>
     #include "workload.h"
-    // Signal to runtime_inc_parser.h that resolve_enum() is available here
+    // Enables resolve_enum() in runtime_inc_parser.h
     #define RESOLVE_ENUM_AVAILABLE 1
     ''')
 
@@ -139,18 +136,17 @@ def generate(proto_file, syntax):
         out.append(f"void build_table_{name}(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = \"\");")
     out.append("")
     
-    # Enum Resolver - uses fully-qualified names for correct disambiguation
+    # Enum resolver, matches on fully-qualified names
     out.append("inline std::string resolve_enum(const std::string& val_str) {")
     out.append("    static const std::unordered_map<std::string, std::string> enum_map = {")
     for e_name, e_val in enums.items():
-        # escape backslashes not needed, but escape quotes
+        # escape quotes
         escaped = e_name.replace('"', '\\"')
         out.append(f"        {{\"{escaped}\", \"{e_val}\"}},")
     out.append("    };")
-    # 1) Try exact full match (e.g. "M25::M26::E1_CONST_4")
+    # Exact match first, then strip one scope at a time
     out.append("    auto it = enum_map.find(val_str);")
     out.append("    if (it != enum_map.end()) return it->second;")
-    # 2) Try stripping outermost scope one level at a time
     out.append("    std::string key = val_str;")
     out.append("    while (true) {")
     out.append("        size_t pos = key.find(\"::\");")
@@ -159,7 +155,7 @@ def generate(proto_file, syntax):
     out.append("        auto it2 = enum_map.find(key);")
     out.append("        if (it2 != enum_map.end()) return it2->second;")
     out.append("    }")
-    out.append("    return val_str;  // not an enum constant, return as-is")
+    out.append("    return val_str;  // not an enum constant")
     out.append("}\n")
 
     for msg_name in sorted_msg_names:
@@ -187,13 +183,13 @@ def generate(proto_file, syntax):
                         rep_ft = "FT_REPEATED_STRING" if typ == "string" else "FT_REPEATED_BYTES"
                         out.append(f"    table.push_back({{base_offset + OFFSET_OF(RawData_{msg_name}, {name}), FPGA_Friendly_{msg_name}::header_for_{name}, {rep_ft}, 1, prefix + \"{name}\"}});")
                     elif typ in PACKED_TYPE_MAP:
-                        # repeated primitive → packed encoding
-                        # header_packed_start carries the packed wire-type flag (bit26)
-                        # count field is 0 → runtime_populate reads vector size dynamically
+                        # Repeated primitive: packed encoding. header_packed_start
+                        # carries the packed flag (bit26); count 0 means the size
+                        # is taken from the vector at runtime.
                         packed_ft = PACKED_TYPE_MAP[typ]
                         out.append(f"    table.push_back({{base_offset + OFFSET_OF(RawData_{msg_name}, {name}), FPGA_Friendly_{msg_name}::header_packed_start_{name}, {packed_ft}, 0, prefix + \"{name}\"}});")
                     elif typ.startswith("E") or typ not in known:
-                        # repeated enum → packed varint (same wire format as repeated int32)
+                        # Repeated enum: packed varint, same as repeated int32
                         out.append(f"    table.push_back({{base_offset + OFFSET_OF(RawData_{msg_name}, {name}), FPGA_Friendly_{msg_name}::header_packed_start_{name}, FT_ENUM_PACKED, 0, prefix + \"{name}\"}});")
                     else:
                         out.append(f"    // repeated submsg type '{typ}' not yet supported in table")

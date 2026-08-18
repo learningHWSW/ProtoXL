@@ -2,17 +2,13 @@ import math
 import os
 
 def generate_benchmark_inc():
-    # ---------------------------------------------------------
     # Configuration
-    # ---------------------------------------------------------
     input_filename = 'p2p-Gnutella08.txt'
     output_filename = 'benchmark.inc'
     benchmark_name = 'gnutella'
     num_messages = 32
     
-    # ---------------------------------------------------------
     # Data Parsing
-    # ---------------------------------------------------------
     edges = []
     if os.path.exists(input_filename):
         print(f"Reading {input_filename}...")
@@ -29,9 +25,7 @@ def generate_benchmark_inc():
     chunk_size = math.ceil(total_edges / num_messages) if total_edges > 0 else 0
     print(f"Total edges: {total_edges}, Chunk size: {chunk_size}")
 
-    # ---------------------------------------------------------
     # Code Generation
-    # ---------------------------------------------------------
     with open(output_filename, 'w', encoding='utf-8') as out:
         
         # [Essential] Add headers
@@ -43,9 +37,7 @@ def generate_benchmark_inc():
         out.write("#include <string>\n")
         out.write("#include <iomanip>\n\n")
 
-        # ==========================================
         # Part 1: Helper Functions (M1 ... M32)
-        # ==========================================
         for i in range(1, num_messages + 1):
             msg_num = i
             start_idx = (i - 1) * chunk_size
@@ -97,9 +89,7 @@ def generate_benchmark_inc():
             # Destroy (Dummy)
             out.write(f"int M{msg_num}_Destroy_F1(M{msg_num}* message, M{msg_num}* other_message, std::string* serialized) {{ return 0; }}\n\n")
 
-        # ==========================================
         # Part 2: BenchmarkIteration Function (Original Stub)
-        # ==========================================
         out.write("inline int BenchmarkIteration(uint32_t working_set_size, google::protobuf::Arena* arena) {\n")
         out.write("  return 0;\n")
         out.write("}\n")

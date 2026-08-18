@@ -278,8 +278,7 @@ public:
     template <typename T>
     inline void fill_packed_f2(Cursor& c, const std::vector<T>& arr) {
         if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
+        // 16B-aligned packed block header: field id + element count
         uint64_t h = 0; uint32_t id = header_packed_start_f2; std::memcpy(&h, &id, 4);
         uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
         std::memcpy(c.ptr, &h, 8);
@@ -456,8 +455,7 @@ public:
     template <typename T>
     inline void fill_packed_f8(Cursor& c, const std::vector<T>& arr) {
         if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
+        // 16B-aligned packed block header: field id + element count
         uint64_t h = 0; uint32_t id = header_packed_start_f8; std::memcpy(&h, &id, 4);
         uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
         std::memcpy(c.ptr, &h, 8);
@@ -680,8 +678,7 @@ public:
     template <typename T>
     inline void fill_packed_f1(Cursor& c, const std::vector<T>& arr) {
         if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
+        // 16B-aligned packed block header: field id + element count
         uint64_t h = 0; uint32_t id = header_packed_start_f1; std::memcpy(&h, &id, 4);
         uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
         std::memcpy(c.ptr, &h, 8);
@@ -1263,8 +1260,7 @@ public:
     template <typename T>
     inline void fill_packed_f3(Cursor& c, const std::vector<T>& arr) {
         if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
+        // 16B-aligned packed block header: field id + element count
         uint64_t h = 0; uint32_t id = header_packed_start_f3; std::memcpy(&h, &id, 4);
         uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
         std::memcpy(c.ptr, &h, 8);
@@ -1808,8 +1804,7 @@ public:
     template <typename T>
     inline void fill_packed_f2(Cursor& c, const std::vector<T>& arr) {
         if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
+        // 16B-aligned packed block header: field id + element count
         uint64_t h = 0; uint32_t id = header_packed_start_f2; std::memcpy(&h, &id, 4);
         uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
         std::memcpy(c.ptr, &h, 8);
@@ -2867,8 +2862,7 @@ public:
     template <typename T>
     inline void fill_packed_f1(Cursor& c, const std::vector<T>& arr) {
         if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
+        // 16B-aligned packed block header: field id + element count
         uint64_t h = 0; uint32_t id = header_packed_start_f1; std::memcpy(&h, &id, 4);
         uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
         std::memcpy(c.ptr, &h, 8);
@@ -3663,8 +3657,7 @@ public:
     template <typename T>
     inline void fill_packed_f14(Cursor& c, const std::vector<T>& arr) {
         if (arr.empty()) return;
-        // Pack data chunks into 16B aligned blocks.
-        // Critical for combining multiple messages into a single PCIe transfer.
+        // 16B-aligned packed block header: field id + element count
         uint64_t h = 0; uint32_t id = header_packed_start_f14; std::memcpy(&h, &id, 4);
         uint32_t len = arr.size(); std::memcpy((uint8_t*)&h + 4, &len, 4);
         std::memcpy(c.ptr, &h, 8);
