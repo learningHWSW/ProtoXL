@@ -1,10 +1,4 @@
-"""
-RapidStream Physical Optimization Script
-----------------------------------------
-Invokes the RapidStream Vitis API to explore physical implementation strategies.
-Automatically extracts the generated .xo object file, maps it onto the target
-device grid, and constraints the target clock frequency.
-"""
+"""Runs RapidStream DSE on the generated .xo for the U55C."""
 
 __copyright__ = """
 Copyright (c) 2024 RapidStream Design Automation, Inc. and contributors.  All rights reserved.
@@ -19,33 +13,33 @@ import glob
 CURR_DIR = os.path.dirname(os.path.abspath(__file__))
 RS_DIR = os.path.join(CURR_DIR, "rapidstream")
 
-# Create a RapidStream project in the "run" directory:
+# Create the project.
 rs = RapidStreamVitis(f"{RS_DIR}/{os.path.basename(__file__)}")
 
-# Use the "xilinx_u55c_gen3x16_xdma_3_202210_1" platform as the device:
+# Target device.
 u55c_factory = get_u55c_vitis_device_factory("xilinx_u55c_gen3x16_xdma_3_202210_1")
 rs.set_virtual_device(u55c_factory.generate_virtual_device())
 
-# Add the design object file (".xo") to the project:
+# Design object file.
 rs.add_xo_file(f"{CURR_DIR}/_x.hw.xilinx_u55c_gen3x16_xdma_3_202210_1/protoxl.xo")
 
-# Specify the Vitis platform and connectivity configuration:
+# Platform and connectivity.
 rs.set_vitis_platform("xilinx_u55c_gen3x16_xdma_3_202210_1")
 rs.set_vitis_connectivity_config(f"{CURR_DIR}/link_config.ini")
 
-# Set the clock target for the design:
+# Clock target.
 rs.add_clock("ap_clk", period_ns=3.333)
 
-# Assign control and base ports
+# Control ports.
 rs.assign_port_to_region("ap_clk", "SLOT_X0Y0:SLOT_X0Y0")
 rs.assign_port_to_region("ap_rst_n", "SLOT_X0Y0:SLOT_X0Y0")
 rs.assign_port_to_region("interrupt", "SLOT_X0Y0:SLOT_X0Y0")
 rs.assign_port_to_region(".*s_axi_control_.*", "SLOT_X0Y0:SLOT_X0Y0")
 
-# Start the RapidStream optimization process:
+# Run DSE.
 rs.run_dse(max_workers=2)
 
-# Find and copy the first *.xclbin file to the rapidstream/ directory
+# Copy the first generated .xclbin up into rapidstream/.
 print("DSE complete. Searching for generated .xclbin files...")
 xclbin_files = glob.glob(os.path.join(RS_DIR, "**", "*.xclbin"), recursive=True)
 

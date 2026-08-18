@@ -5,17 +5,11 @@
 
 const int NUM_PES = 16;
 
-/* 
- * AXI4 Write Burst Length for the global memory interface. 
- * Tuned for HBM bandwidth efficiency on the target platform (e.g., U55C).
- */
+// AXI4 write burst length for the HBM interface.
 const int WRITE_BURSTLEN = 256;
 const int WRITE_BUFFER_SIZE = 512;
 
-/*
- * Depth of the external field FIFO. Sized to safely absorb the bursty 
- * generation of variable-length fields before they are written to HBM.
- */
+// External field FIFO, buffers variable-length fields before the HBM write.
 const int EXT_FIFO_SIZE = 262144;
 const int EXT_FIFO_BURSTLEN = 256;
 const int EXT_FIFO_BURSTNUM = 1024;
@@ -23,20 +17,12 @@ const int EXT_FIFO_LEN_DEPTH = 1022;
 const int LEFBL = 9;
 const int LEFBN = 10;
 
-/* 
- * Block size configuration. 
- * Defines the sub-buffer granularity (MAX_SUBBUF_SIZE) and the boundary 
- * offset where synchronization flags (FLAG_OFFSET) are injected into the 
- * data stream for host-side polling.
- */
+// Sub-buffer granularity; a sync flag sits at FLAG_OFFSET of every block.
 const int BLK_SIZE_LOG = 14;
 const int BLOCK_SIZE = 1 << BLK_SIZE_LOG;
 const int FLAG_OFFSET = BLOCK_SIZE - 16;
 const int MAX_SUBBUF_SIZE = BLOCK_SIZE;
 
-/*
- * Global constants and stream depths.
- */
 const int SUBLEN = 32;
 using sublen_type = ap_uint<SUBLEN>;
 
@@ -49,9 +35,7 @@ const int PASS_STREAM_DEPTH = 8;
 const int ENC_STREAM_DEPTH = 8;
 const int LEN_STREAMS_DEPTH = 512;
 
-/*
- * Auto-generated switch statements for Stack Process and Flush
- */
+// Stack process / flush switches.
 #define STACK_PROCESS_SWITCH(stack_ptr, nested_payload_size, len_streams) \
     switch(stack_ptr) { \
         case 1: len_streams[0].write(nested_payload_size); break; \

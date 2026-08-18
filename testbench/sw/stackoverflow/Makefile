@@ -1,32 +1,28 @@
-# --- Configuration ---
+# configuration
 PYTHON = python3
 BAZEL = bazelisk  # or bazel
 PROTO_SYNTAX ?= proto3
 
-# --- File Definitions ---
-# Script Files
+# generator scripts
 SCRIPT_GEN_PROTO = generate_benchmark_proto.py
 SCRIPT_GEN_INC   = generate_benchmark_inc.py
 SCRIPT_CONVERT   = convert_benchmark.py
 
-# Generated Output Files
+# generated files
 PROTO_FILE    = benchmark.proto
 RAW_INC_FILE  = benchmark.inc
 OMP_INC_FILE  = benchmark_omp.inc
 
-# Execution Options
+# run options
 THREADS ?= 32
 SIZE ?= 1
 
 .PHONY: all gen build run clean help
 
-# Default Target
+# default target
 all: gen build run
 
-# ---------------------------------------------------------
-# [Gen] Generate Files (Sequential & Forced)
-# Description: Runs all python scripts in the correct order every time.
-# ---------------------------------------------------------
+# Runs every python generator, in order, every time.
 gen:
 	@echo "=================================================="
 	@echo "[Step 1] Generating Protocol Buffer definition ($(PROTO_SYNTAX))..."
@@ -43,17 +39,11 @@ gen:
 	@echo "=================================================="
 	@echo ">> Generation Complete."
 
-# ---------------------------------------------------------
-# [Build] Build Only (Bazel)
-# ---------------------------------------------------------
 build:
 	@echo "=================================================="
 	@echo "[Build] Building with Bazel..."
 	$(BAZEL) build :benchmark_main
 
-# ---------------------------------------------------------
-# [Run] Execute Only
-# ---------------------------------------------------------
 run:
 	@echo "=================================================="
 	@echo "[Run] Running Benchmark"
@@ -62,9 +52,6 @@ run:
 	@echo "=================================================="
 	OMP_PROC_BIND=false OMP_NUM_THREADS=$(THREADS) ./bazel-bin/benchmark_main $(SIZE)
 
-# ---------------------------------------------------------
-# [Clean] Cleanup
-# ---------------------------------------------------------
 clean:
 	@echo "[Clean] Removing generated files..."
 	rm -f $(PROTO_FILE) $(RAW_INC_FILE) $(OMP_INC_FILE)
@@ -72,9 +59,6 @@ clean:
 	$(BAZEL) clean
 	rm -rf results/* MODULE.bazel.lock
 
-# ---------------------------------------------------------
-# [Help] Usage Information
-# ---------------------------------------------------------
 help:
 	@echo "Usage: make [target]"
 	@echo ""

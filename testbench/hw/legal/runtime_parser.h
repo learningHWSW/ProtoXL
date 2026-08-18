@@ -4,7 +4,7 @@
 #include <unordered_map>
 #include <string>
 #include "workload.h"
-// Signal to runtime_inc_parser.h that resolve_enum() is available here
+// tells runtime_inc_parser.h that resolve_enum() lives here
 #define RESOLVE_ENUM_AVAILABLE 1
 
 void build_table_M18(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = "");
@@ -53,7 +53,7 @@ inline std::string resolve_enum(const std::string& val_str) {
         auto it2 = enum_map.find(key);
         if (it2 != enum_map.end()) return it2->second;
     }
-    return val_str;  // not an enum constant, return as-is
+    return val_str;  // not an enum constant
 }
 
 inline void build_table_M18(std::vector<FieldEntry>& table, size_t base_offset, const std::string& prefix) {

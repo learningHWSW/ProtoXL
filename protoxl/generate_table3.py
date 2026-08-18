@@ -1,24 +1,10 @@
 #!/usr/bin/env python3
-"""
-generate_table3.py — ProtoXL-CXL Performance Report
+"""Builds Table 3 from HW run logs and HW_EMU kernel profiles.
 
-Merges HW run results with HW_EMU emulation results into a unified Table 3.
+Host metrics come from reports/<bench>/hw/run.log, kernel time from
+reports/<bench>/hw_emu/profile_kernels.csv. E2E latency is the max of PIR
+population, CXL transfer and kernel time; throughput is output size over E2E.
 
-Data Sources (per benchmark):
-    HW   :  reports/<bench>/hw/run.log
-             -> PIR Population Time (Avg)     [ms]
-             -> PIR Transfer Time (CXL 4.0)   [ms]
-             -> Total Input Size              [MB]
-             -> Total Output Size             [MB]
-
-    EMU  :  reports/<bench>/hw_emu/profile_kernels.csv
-             -> Serialization Kernel Time     [ms]  (max PE from RTL sim)
-
-Derived:
-    E2E Latency  = max(PIR Population, CXL Transfer, Kernel Time)
-    Throughput   = Output Size / E2E Latency
-
-Usage:
     python3 generate_table3.py [--reports-dir reports] [--output reports/table3/table3_report]
 """
 
@@ -30,29 +16,15 @@ import sys
 
 import glob
 
-# ── Default benchmark list (matches Makefile BENCHMARKS) ──
+# Must match BENCHMARKS in the Makefile.
 BENCHMARKS = [
     "bench0", "bench1", "bench2", "bench3", "bench4", "bench5",
     "gnutella", "tinystories", "lobster", "web", "legal", "stackoverflow",
 ]
 
 
-# ═══════════════════════════════════════════════════════════
-#  Parsers
-# ═══════════════════════════════════════════════════════════
-
 def parse_hw_run_log(log_path: str) -> dict:
-    """
-    Parse HW run.log for host-side metrics.
-
-    Extracts:
-      - PIR Population Time (Avg)       in ms
-      - PIR Transfer Time (CXL 4.0)    in ms
-      - Total Input Size                in MB
-      - Total Output Size               in MB
-      - Iterations
-      - TEST PASSED / FAILED
-    """
+    """Host-side metrics: PIR population and transfer time, I/O sizes, iterations, status."""
     result = {
         "pir_pop_ms": None,
         "pir_transfer_ms": None,
@@ -72,22 +44,22 @@ def parse_hw_run_log(log_path: str) -> dict:
     elif "[TEST FAILED]" in content:
         result["status"] = "FAIL"
 
-    # ── PIR Population Time (Avg) ──
+    # PIR population time
     m = re.search(r"PIR Population Time \(Avg\)\s*:\s*([\d.]+)\s*ms", content)
     if m:
         result["pir_pop_ms"] = float(m.group(1))
 
-    # ── PIR Transfer Time (CXL X.X) ──
+    # PIR transfer time
     m = re.search(r"PIR Transfer Time \(CXL [\d.]+\)\s*:\s*([\d.]+)\s*ms", content)
     if m:
         result["pir_transfer_ms"] = float(m.group(1))
-    # Fallback: main branch format
+    # fall back to the main-branch format
     if result["pir_transfer_ms"] is None:
         m = re.search(r"PIR Transfer Time \(Avg\)\s*:\s*([\d.]+)\s*ms", content)
         if m:
             result["pir_transfer_ms"] = float(m.group(1))
 
-    # ── Total Input Size ──
+    # input size
     m = re.search(r"Total Input Size\s*:\s*([\d.]+)\s*MB", content)
     if m:
         result["input_mb"] = float(m.group(1))
@@ -96,7 +68,7 @@ def parse_hw_run_log(log_path: str) -> dict:
         if m:
             result["input_mb"] = float(m.group(1))
 
-    # ── Total Output Size ──
+    # output size
     m = re.search(r"Total Output Size\s*:\s*([\d.]+)\s*MB", content)
     if m:
         result["output_mb"] = float(m.group(1))
@@ -105,7 +77,7 @@ def parse_hw_run_log(log_path: str) -> dict:
         if m:
             result["output_mb"] = float(m.group(1))
 
-    # ── Iterations ──
+    # iterations
     m = re.search(r"Iterations\s*:\s*(\d+)", content)
     if m:
         result["num_iter"] = int(m.group(1))
@@ -118,21 +90,14 @@ def parse_hw_run_log(log_path: str) -> dict:
 
 
 def parse_hw_emu_profile(reports_dir: str, bench: str) -> dict:
-    """
-    Parse HW_EMU profile_kernels.csv to extract the true RTL kernel time.
-
-    Returns:
-      - max_kernel_us: Maximum PE kernel running time in microseconds
-      - per_pe_us:     Dict of {pe_name: running_time_us}
-      - status:        PASS / FAIL from hw_emu run.log
-    """
+    """RTL kernel time from profile_kernels.csv: slowest PE, per-PE times, and run status."""
     result = {
         "max_kernel_us": None,
         "per_pe_us": {},
         "status": "N/A",
     }
 
-    # Check hw_emu run.log for status
+    # status
     emu_log = os.path.join(reports_dir, bench, "hw_emu", "run.log")
     if os.path.exists(emu_log):
         with open(emu_log, "r") as f:
@@ -142,12 +107,11 @@ def parse_hw_emu_profile(reports_dir: str, bench: str) -> dict:
         elif "[TEST FAILED]" in content:
             result["status"] = "FAIL"
 
-    # Look for profile_kernels.csv in the benchmark's own hw_emu report directory
     profile_csv = os.path.join(reports_dir, bench, "hw_emu", "profile_kernels.csv")
     if not os.path.exists(profile_csv):
         return result
 
-    # Parse: "Compute Units: Running Time and Stalls" section
+    # "Compute Units: Running Time and Stalls" section
     with open(profile_csv, "r") as f:
         lines = f.readlines()
 
@@ -179,39 +143,28 @@ def parse_hw_emu_profile(reports_dir: str, bench: str) -> dict:
     return result
 
 
-# ═══════════════════════════════════════════════════════════
-#  Report Generation
-# ═══════════════════════════════════════════════════════════
-
 def generate_report(reports_dir: str, output_base: str, benchmarks: list):
-    """
-    Generate Table 3 by merging:
-      - HW run.log     → PIR Pop, CXL Transfer, Input/Output
-      - EMU profile.csv → Kernel Time (RTL)
-    """
+    """Merges the HW run logs and the EMU kernel profiles into Table 3."""
     rows = []
 
     for bench in benchmarks:
-        # ── Source 1: HW run.log ──
         hw_log = os.path.join(reports_dir, bench, "hw", "run.log")
         hw = parse_hw_run_log(hw_log)
 
-        # ── Source 2: HW_EMU profile_kernels.csv ──
         emu = parse_hw_emu_profile(reports_dir, bench)
 
-        # Kernel time: exclusively from EMU RTL simulation
+        # kernel time comes only from the RTL simulation
         kernel_ms = None
         if emu["max_kernel_us"] is not None:
             num_iter = hw["num_iter"] if hw["num_iter"] else 1
-            kernel_ms = (emu["max_kernel_us"] / num_iter) / 1000.0  # us → ms
+            kernel_ms = (emu["max_kernel_us"] / num_iter) / 1000.0  # us -> ms
 
-        # E2E = max(PIR Pop, CXL Transfer, Kernel)  [overlapped pipeline]
+        # the pipeline overlaps, so E2E is the slowest stage
         e2e_ms = None
         vals = [v for v in [hw["pir_pop_ms"], hw["pir_transfer_ms"], kernel_ms] if v is not None]
         if vals:
             e2e_ms = max(vals)
 
-        # Throughput = Output / E2E
         throughput_gbps = None
         if e2e_ms is not None and hw["output_mb"] is not None and e2e_ms > 0:
             output_bytes = hw["output_mb"] * 1024 * 1024
@@ -230,13 +183,12 @@ def generate_report(reports_dir: str, output_base: str, benchmarks: list):
             "emu_status": emu["status"],
         })
 
-    # ── Format helpers ──
     def fmt(val, prec=4, suffix=""):
         if val is None:
             return "—"
         return f"{val:.{prec}f}{suffix}"
 
-    # ── Text Table ──
+    # text table
     hdr = (
         f"{'Benchmark':<16} | {'Input':>8} | {'Output':>8} | "
         f"{'PIR Pop':>10} | {'CXL Trans':>10} | {'Kernel':>10} | "
@@ -285,13 +237,13 @@ def generate_report(reports_dir: str, output_base: str, benchmarks: list):
 
     report_txt = "\n".join(lines)
 
-    # ── Write text report ──
+    # text report
     txt_path = output_base + ".txt"
     os.makedirs(os.path.dirname(txt_path) or ".", exist_ok=True)
     with open(txt_path, "w") as f:
         f.write(report_txt)
 
-    # ── Write CSV report ──
+    # CSV report
     csv_path = output_base + ".csv"
     with open(csv_path, "w", newline="") as f:
         writer = csv.writer(f)
@@ -315,16 +267,11 @@ def generate_report(reports_dir: str, output_base: str, benchmarks: list):
                 r["emu_status"],
             ])
 
-    # ── Print to stdout ──
     print(report_txt)
     print(f"  Reports saved to:")
     print(f"    {txt_path}")
     print(f"    {csv_path}")
 
-
-# ═══════════════════════════════════════════════════════════
-#  Main
-# ═══════════════════════════════════════════════════════════
 
 def main():
     parser = argparse.ArgumentParser(
@@ -346,7 +293,7 @@ def main():
 
     benchmarks = args.benchmarks if args.benchmarks else BENCHMARKS
 
-    # Filter to only benchmarks that have at least one result
+    # keep only benchmarks with at least one result
     available = []
     for b in benchmarks:
         hw_exists = os.path.exists(os.path.join(args.reports_dir, b, "hw", "run.log"))

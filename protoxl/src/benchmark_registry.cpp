@@ -1,15 +1,13 @@
-// Activate resolve_enum() in runtime_inc_parser.h (defined in runtime_parser.h below)
+// enables resolve_enum() in runtime_inc_parser.h
 #define RESOLVE_ENUM_AVAILABLE 1
 #include "benchmark_registry.h"
 #include "serialize.h"      
 #include "benchmark_data.h" 
 #include "fpga_wrappers.h"  
-// runtime_parser.h MUST come after benchmark_data.h so RawData_* types are defined
-// for build_table_generic<RawData_MXX> template specializations.
+// must follow benchmark_data.h: needs the RawData_* types
 #include "runtime_parser.h"
 
-// Bench0 Configuration
-// ---------------------------------------------------------
+// Bench0
 #ifdef ENABLE_bench0
 void register_bench0(std::vector<Workload>& workloads) {
     std::string suite = "bench0";
@@ -50,9 +48,7 @@ void register_bench0(std::vector<Workload>& workloads) {}
 #endif
 
 
-// ---------------------------------------------------------
-// Bench1 Configuration
-// ---------------------------------------------------------
+// Bench1
 #ifdef ENABLE_bench1
 void register_bench1(std::vector<Workload>& workloads) {
     std::string suite = "bench1";
@@ -93,9 +89,7 @@ void register_bench1(std::vector<Workload>& workloads) {}
 #endif
 
 
-// ---------------------------------------------------------
-// Bench2 Configuration
-// ---------------------------------------------------------
+// Bench2
 #ifdef ENABLE_bench2
 void register_bench2(std::vector<Workload>& workloads) {
     std::string suite = "bench2";
@@ -135,9 +129,7 @@ void register_bench2(std::vector<Workload>& workloads) {
 void register_bench2(std::vector<Workload>& workloads) {}
 #endif
 
-// ---------------------------------------------------------
-// Bench3 Configuration
-// ---------------------------------------------------------
+// Bench3
 #ifdef ENABLE_bench3
 void register_bench3(std::vector<Workload>& workloads) {
     std::string suite = "bench3";
@@ -177,9 +169,7 @@ void register_bench3(std::vector<Workload>& workloads) {
 void register_bench3(std::vector<Workload>& workloads) {}
 #endif
 
-// ---------------------------------------------------------
-// Bench4 Configuration
-// ---------------------------------------------------------
+// Bench4
 #ifdef ENABLE_bench4
 void register_bench4(std::vector<Workload>& workloads) {
     std::string suite = "bench4";
@@ -219,9 +209,7 @@ void register_bench4(std::vector<Workload>& workloads) {
 void register_bench4(std::vector<Workload>& workloads) {}
 #endif
 
-// ---------------------------------------------------------
-// Bench5 Configuration
-// ---------------------------------------------------------
+// Bench5
 #ifdef ENABLE_bench5
 void register_bench5(std::vector<Workload>& workloads) {
     std::string suite = "bench5";
@@ -261,9 +249,7 @@ void register_bench5(std::vector<Workload>& workloads) {
 void register_bench5(std::vector<Workload>& workloads) {}
 #endif
 
-// ---------------------------------------------------------
-// Gnutella Configuration
-// ---------------------------------------------------------
+// Gnutella
 #ifdef ENABLE_gnutella
 void register_gnutella(std::vector<Workload>& workloads) {
     std::string suite = "gnutella";
@@ -314,9 +300,7 @@ void register_gnutella(std::vector<Workload>& workloads) {}
 #endif
 
 
-// ---------------------------------------------------------
-// Lobster Configuration
-// ---------------------------------------------------------
+// Lobster
 #ifdef ENABLE_lobster
 void register_lobster(std::vector<Workload>& workloads) {
     std::string suite = "lobster";
@@ -372,9 +356,7 @@ void register_lobster(std::vector<Workload>& workloads) {}
 #endif
 
 
-// ---------------------------------------------------------
-// Tinystories Configuration
-// ---------------------------------------------------------
+// Tinystories
 #ifdef ENABLE_tinystories
 void register_tinystories(std::vector<Workload>& workloads) {
     std::string suite = "tinystories";
@@ -424,9 +406,7 @@ void register_tinystories(std::vector<Workload>& workloads) {
 void register_tinystories(std::vector<Workload>& workloads) {}
 #endif
 
-// ---------------------------------------------------------
-// stackoverflow Configuration
-// ---------------------------------------------------------
+// stackoverflow
 #ifdef ENABLE_stackoverflow
 void register_stackoverflow(std::vector<Workload>& workloads) {
     std::string suite = "stackoverflow";
@@ -482,9 +462,7 @@ void register_stackoverflow(std::vector<Workload>& workloads) {
 void register_stackoverflow(std::vector<Workload>& workloads) {}
 #endif
 
-// ---------------------------------------------------------
-// legal Configuration
-// ---------------------------------------------------------
+// legal
 #ifdef ENABLE_legal
 void register_legal(std::vector<Workload>& workloads) {
     std::string suite = "legal";
@@ -539,9 +517,7 @@ void register_legal(std::vector<Workload>& workloads) {
 void register_legal(std::vector<Workload>& workloads) {}
 #endif
 
-// ---------------------------------------------------------
-// web Configuration
-// ---------------------------------------------------------
+// web
 #ifdef ENABLE_web
 void register_web(std::vector<Workload>& workloads) {
     std::string suite = "web";

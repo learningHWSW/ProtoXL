@@ -2,17 +2,13 @@ import math
 import os
 
 def generate_benchmark_inc():
-    # ---------------------------------------------------------
-    # Configuration
-    # ---------------------------------------------------------
+    # configuration
     input_filename = 'p2p-Gnutella08.txt'
     output_filename = 'benchmark.inc'
     benchmark_name = 'gnutella'
     num_messages = 32
     
-    # ---------------------------------------------------------
-    # Data Parsing
-    # ---------------------------------------------------------
+    # parse the data
     edges = []
     if os.path.exists(input_filename):
         print(f"Reading {input_filename}...")
@@ -29,12 +25,10 @@ def generate_benchmark_inc():
     chunk_size = math.ceil(total_edges / num_messages) if total_edges > 0 else 0
     print(f"Total edges: {total_edges}, Chunk size: {chunk_size}")
 
-    # ---------------------------------------------------------
-    # Code Generation
-    # ---------------------------------------------------------
+    # generate the code
     with open(output_filename, 'w', encoding='utf-8') as out:
         
-        # [Essential] Add headers
+        # headers
         out.write("#include <omp.h>\n")
         out.write("#include <vector>\n")
         out.write("#include <memory>\n")
@@ -43,28 +37,26 @@ def generate_benchmark_inc():
         out.write("#include <string>\n")
         out.write("#include <iomanip>\n\n")
 
-        # ==========================================
-        # Part 1: Helper Functions (M1 ... M32)
-        # ==========================================
+        # Part 1: helper functions M1 ... M32
         for i in range(1, num_messages + 1):
             msg_num = i
             start_idx = (i - 1) * chunk_size
             end_idx = min(i * chunk_size, total_edges)
             chunk = edges[start_idx:end_idx]
 
-            # Create (Dummy)
+            # Create, no-op
             out.write(f"int M{msg_num}_Create_F1(M{msg_num}* message, M{msg_num}* other_message, std::string* serialized) {{ return 0; }}\n\n")
 
             chunk_len = len(chunk)
 
-            # Reserve (Pre-allocate memory)
+            # Reserve
             out.write(f"int M{msg_num}_Reserve_F1(M{msg_num}* message, M{msg_num}* other_message, std::string* serialized) {{\n")
             if chunk_len > 0:
                 out.write(f"  message->mutable_fromnodeid()->Reserve({chunk_len});\n")
                 out.write(f"  message->mutable_tonodeid()->Reserve({chunk_len});\n")
             out.write(f"  return 0;\n}}\n\n")
 
-            # Set (Populate Data with Static Arrays)
+            # Set, from the static arrays
             out.write(f"int M{msg_num}_Set_F1(M{msg_num}* message, M{msg_num}* other_message, std::string* serialized) {{\n")
             if chunk_len > 0:
                 data_idx = i - 1
@@ -83,23 +75,21 @@ def generate_benchmark_inc():
                 
             out.write(f"    return 0;\n}}\n\n")
 
-            # Serialize (Use SerializeToString)
+            # Serialize
             out.write(f"int M{msg_num}_Serialize_F1(M{msg_num}* message, M{msg_num}* other_message, std::string* serialized) {{\n")
             out.write(f"  message->SerializeToString(serialized); return 0;\n}}\n\n")
 
-            # Deserialize (Use ParseFromString)
+            # Deserialize
             out.write(f"int M{msg_num}_Deserialize_F1(M{msg_num}* message, M{msg_num}* other_message, std::string* serialized) {{\n")
             out.write(f"  other_message->ParseFromString(*serialized); return 0;\n}}\n\n")
 
-            # Get (Dummy)
+            # Get, no-op
             out.write(f"int M{msg_num}_Get_F1(M{msg_num}* message, M{msg_num}* other_message, std::string* serialized) {{ return 0; }}\n\n")
             
-            # Destroy (Dummy)
+            # Destroy, no-op
             out.write(f"int M{msg_num}_Destroy_F1(M{msg_num}* message, M{msg_num}* other_message, std::string* serialized) {{ return 0; }}\n\n")
 
-        # ==========================================
-        # Part 2: BenchmarkIteration Function (Original Stub)
-        # ==========================================
+        # Part 2: BenchmarkIteration stub
         out.write("inline int BenchmarkIteration(uint32_t working_set_size, google::protobuf::Arena* arena) {\n")
         out.write("  return 0;\n")
         out.write("}\n")

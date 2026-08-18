@@ -2,14 +2,14 @@ import os
 import struct
 import random
 
-# --- Configuration ---
+# configuration
 INPUT_FILENAME = 'data.bin'
 OUTPUT_FILENAME = 'benchmark.inc'
 BENCHMARK_NAME = 'tinystories' 
 NUM_MESSAGES = 32
 PROTO_NAMESPACE = "Tinystorybench"
 
-# Data Parsing Settings
+# data parsing
 MAX_TOKENS_LIMIT = 600000 
 TOKENS_PER_SEQ = 1024
 
@@ -46,7 +46,7 @@ def generate_benchmark_inc():
         print(f"Warning: '{INPUT_FILENAME}' not found. Using SYNTHETIC data.")
         all_data = generate_synthetic_data()
 
-    # Distribute Data
+    # distribute the data
     partitions = {i: [] for i in range(1, NUM_MESSAGES + 1)}
     for idx, seq in enumerate(all_data):
         p_idx = (idx % NUM_MESSAGES) + 1
@@ -63,12 +63,12 @@ def generate_benchmark_inc():
         out.write("#include <iomanip>\n\n")
 
         for i in range(1, NUM_MESSAGES + 1):
-            # --- 1. Basic Stubs ---
+            # 1. stubs
             out.write(f"int M{i}_Create_F1(M{i}* message, M{i}* other_message, std::string* buffer) {{ return 0; }}\n")
             out.write(f"int M{i}_Get_F1(M{i}* message, M{i}* other_message, std::string* buffer) {{ return 0; }}\n")
             out.write(f"int M{i}_Destroy_F1(M{i}* message, M{i}* other_message, std::string* buffer) {{ return 0; }}\n\n")
 
-            # --- 2. Reserve Function--
+            # 2. Reserve
             out.write(f"int M{i}_Reserve_F1(M{i}* message, M{i}* other_message, std::string* buffer) {{\n")
             chunk_len = len(partitions[i])
             if chunk_len > 0:
@@ -77,7 +77,7 @@ def generate_benchmark_inc():
                 out.write(f"  message->mutable_token_ids()->Reserve({total_tokens});\n")
             out.write(f"  return 0;\n}}\n\n")
 
-            # 3. Set Function---
+            # 3. Set
             out.write(f"int M{i}_Set_F1(M{i}* message, M{i}* other_message, std::string* buffer) {{\n")
             for seq in partitions[i]:
                 out.write("  {\n")
@@ -93,13 +93,13 @@ def generate_benchmark_inc():
             out.write("  return 0;\n")
             out.write("}\n\n")
             
-            # --- 4. SERIALIZE Function ---
+            # 4. Serialize
             out.write(f"int M{i}_Serialize_F1(M{i}* message, M{i}* other_message, std::string* buffer) {{\n")
             out.write(f"  if (!message->SerializeToString(buffer)) return -1;\n")
             out.write(f"  return 0;\n")
             out.write("}\n\n")
             
-            # --- 5. DESERIALIZE Function ---
+            # 5. Deserialize
             out.write(f"int M{i}_Deserialize_F1(M{i}* message, M{i}* other_message, std::string* buffer) {{\n")
             out.write(f"  if (!other_message->ParseFromString(*buffer)) return -1;\n")
             out.write(f"  return 0;\n")

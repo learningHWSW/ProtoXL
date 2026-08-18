@@ -1,34 +1,24 @@
-// ============================================================================
-// ProtoXL Benchmark Definition Template (benchmark.proto)
-// ============================================================================
+// Template schema for a ProtoXL benchmark. Submessages and enums nest inside
+// the top-level message, as in bench0.
 //
-// [Overview]
-// This file serves as a template defining Protobuf data structures (schema)
-// used within the ProtoXL framework. Like bench0, inner submessages and enums
-// are nested inside the top-level message (M1).
-//
-// [Generation Pipeline]
-// Running `make` parses this .proto file with Python scripts to auto-generate:
-//   - gen_prepare_data.py   -> benchmark_data.h (Raw C++ data structures)
-//   - gen_wrapper.py        -> fpga_wrappers.h (16B-aligned FPGA memory wrappers)
-//   - gen_set_data.py       -> fpga_wrappers.h (RawData -> FPGA wrapper population logic)
-//   - gen_runtime_parser.py -> runtime_parser.h (Field metadata table & enum mapping for PIR runtime)
-//
-// ============================================================================
+// `make` runs the generators over this file:
+//   gen_prepare_data.py   -> benchmark_data.h    raw C++ structs
+//   gen_wrapper.py        -> fpga_wrappers.h     16B-aligned wrappers
+//   gen_set_data.py       -> fpga_wrappers.h     RawData -> wrapper fill
+//   gen_runtime_parser.py -> runtime_parser.h    field table and enum map
 
 syntax = "proto3";
 
 package template_bench;
 
-// Top-level Benchmark Message Example (M1)
 message M1 {
-  // 1. Nested Submessage Example (defined inside M1 like bench0)
+  // nested submessage
   message SubMessage {
     int32 sub_id = 1;
     string sub_name = 2;
   }
 
-  // 2. Nested Enum Example (defined inside M1 like bench0)
+  // nested enum
   enum StatusEnum {
     STATUS_UNSPECIFIED = 0;
     STATUS_ACTIVE = 1;
@@ -36,19 +26,17 @@ message M1 {
     STATUS_PENDING = 3;
   }
 
-  // Scalar Fields
+  // scalars
   int32 id = 1;
   string name = 2;
   double score = 3;
   bool is_valid = 4;
   
-  // Nested Enum Field
   StatusEnum status = 5;
 
-  // Nested Submessage Field
   SubMessage sub_info = 6;
 
-  // Repeated Fields
+  // repeated
   repeated int32 values = 7;
   repeated string tags = 8;
 }

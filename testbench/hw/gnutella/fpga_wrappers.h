@@ -4660,7 +4660,7 @@ public:
     }
 };
 
-// --- Auto-generated Data Setters ---
+// Data setters
 #include "benchmark_data.h"
 
 void run_fill_M1(Cursor& c, FPGA_Friendly_M1& wrapper, const RawData_M1& raw);

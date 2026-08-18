@@ -38,7 +38,7 @@ benchmark_data.h: $(PROTO_FILE) $(SCRIPT_DATA)
 
 fpga_wrappers.h: $(PROTO_FILE) $(SCRIPT_WRAPPER) $(SCRIPT_SETTERS)
 	@$(PYTHON) $(SCRIPT_WRAPPER) -i $(PROTO_FILE) --syntax $(PROTO_SYNTAX) > $@
-	@echo "\n// --- Auto-generated Data Setters ---" >> $@
+	@echo "\n// Data setters" >> $@
 	@$(PYTHON) $(SCRIPT_SETTERS) -i $(PROTO_FILE) >> $@
 
 runtime_parser.h: $(PROTO_FILE) $(SCRIPT_SCENARIO)

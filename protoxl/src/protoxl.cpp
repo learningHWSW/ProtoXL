@@ -9,9 +9,7 @@ using u16 = ap_uint<16>;
 using u32 = ap_uint<32>;
 using u64 = ap_uint<64>;
 
-// =========================================================
-// Data Structures
-// =========================================================
+// Data structures
 struct FieldRec {
     byte present;
     byte ftype;
@@ -59,9 +57,7 @@ struct OutputData {
     hls::vector<byte,16> output;
 };
 
-// =========================================================
-// Helper Functions
-// =========================================================
+// Helpers
 u32 zigzag32(ap_int<32> val) { return (val << 1) ^ (val >> 31); }
 u64 zigzag64(ap_int<64> val) { return (val << 1) ^ (val >> 63); }
 
@@ -79,9 +75,7 @@ static ap_uint<5> get_varint_len(u64 val) {
     return 10;
 }
 
-// =========================================================
 // Stage 1: Read Block
-// =========================================================
 void pir_reader(
     hls::vector<byte,16>* field_array,
     hls::stream<FieldRec> &rec_stream,
@@ -97,7 +91,7 @@ void pir_reader(
 
     u32 blk_num_fields_log = blk_logsize - 4;
     u32 blk_num_fields = 1 << blk_num_fields_log; 
-    u32 payload_num_fields = blk_num_fields - 1; // last vector is reserved for flag
+    u32 payload_num_fields = blk_num_fields - 1; // last vector holds the flag
 
     u32 b = 0; 
     byte status = 0;
@@ -195,9 +189,7 @@ void pir_reader(
     }
 }
 
-// =========================================================
-// Stage 2: Encode Logic 
-// =========================================================
+// Stage 2: Encode Logic
 EncodedField encode_field(FieldRec fr) {
     #pragma HLS INLINE 
     EncodedField ef;
@@ -319,9 +311,7 @@ EncodedField encode_field(FieldRec fr) {
     return ef;
 }
 
-// =========================================================
 // Stage 2: Encode Block Wrapper
-// =========================================================
 void encode_block_wrapper(
     hls::stream<FieldRec> &rec_stream,
     hls::stream<EncodedField> &encoded_stream,
@@ -412,9 +402,7 @@ void encode_block_wrapper(
     }
 }
 
-// =========================================================
 // Stage 3-1: Stack Process
-// =========================================================
 void length_resolver(
     hls::stream<FieldRec> &pass_stream,
     hls::stream<EncodedField> &encoded_stream,
@@ -496,9 +484,7 @@ PROCESS_LOOP:
     }
 }
 
-// =========================================================
 // Stage 3-1: Internal Write FIFO
-// =========================================================
 
 void int_wfifo(
 	hls::stream<CompactMergedData> & int_wstream,
@@ -524,14 +510,14 @@ INT_WFIFO_LOOP:
 	while(loop_done== false){
 #pragma HLS PIPELINE II=1
 		
-		// 1. Independent FIFO read to break the critical path
+		// separate FIFO read, breaks the critical path
 		if (in_buf_valid == false) {
 			if (int_wstream.read_nb(in_buf)) {
 				in_buf_valid = true;
 			}
 		}
 
-		// 2. State Machine Logic
+		// state machine
 		if( state == 2 || (state == 1 && stream_data_valid == true ) ){
 			if( stream_data_valid == true && stream_data.is_eos == true ){
 				eos_seen = true;
@@ -544,7 +530,7 @@ INT_WFIFO_LOOP:
 				type_stream.write(1);
 				stream_data_valid = false;
 			}
-			else{ // state == 2, or state == 1 without valid data
+			else{ // state 2, or state 1 without valid data
 				stream_data_ext.is_valid = 0;
 			}
 			ext_wstream.write(stream_data_ext);
@@ -558,11 +544,11 @@ INT_WFIFO_LOOP:
 				state = 2;
 			}
 		}
-		//nothing happends when state == 1 && stream_data_valid == false
+		// nothing happens when state == 1 && !stream_data_valid
 		else if( state == 0 ){
 			if( eos_seen == true || ( stream_data_valid == true && stream_data.is_eos == true ) ){
 				if( stream_data_valid == true ){
-					// forwarding end-of-stream record if not already done so
+					// forward the end-of-stream record if not done yet
 					int_stream.write(stream_data); 
 					type_stream.write(0);
 				}
@@ -579,7 +565,7 @@ INT_WFIFO_LOOP:
 			}
 		}
 
-		// 3. Fetch from independent buffer instead of direct FIFO read
+		// fetch from the buffer instead of reading the FIFO directly
 		if( stream_data_valid == false && eos_seen == false ){
 			if( in_buf_valid == true ){
 				stream_data = in_buf;
@@ -598,9 +584,7 @@ INT_WFIFO_LOOP:
 	ext_wfifo_done.write(1);
 }
 
-// =========================================================
 // Stage 3-1: Internal Read FIFO
-// =========================================================
 
 void int_rfifo(
 	hls::stream<CompactMergedData> & int_rstream,
@@ -624,7 +608,7 @@ INT_RFIFO_LOOP:
 				stream_data = ext_rstream.read();
 			}
 			int_rstream.write(stream_data);
-			// EOS is forwarded downstream too
+			// forward EOS downstream too
 
 			if( stream_data.is_eos == 1 ){
 				loop_done = true;
@@ -633,9 +617,7 @@ INT_RFIFO_LOOP:
 	}
 }
 
-// =========================================================
 // Stage 3-1: External Write FIFO
-// =========================================================
 
 void ext_wfifo(
 	ap_uint<512>* ext_write,
@@ -661,7 +643,7 @@ EXT_WFIFO_LOOP:
 					CompactMergedDataExt stream_data = ext_wstream.read();
 
 					ap_uint<512> ext_data = (
-						ap_uint<180>(0),       // Zero-padding
+						ap_uint<180>(0),       // zero padding
 						stream_data.data.is_eos,        // 1 bit
 						// 16*8 = 128 bits
 						stream_data.data.chunk[15], stream_data.data.chunk[14], stream_data.data.chunk[13], stream_data.data.chunk[12],
@@ -691,9 +673,7 @@ EXT_WFIFO_LOOP:
 	ext_len.write(0); //loop_done
 }
 
-// =========================================================
 // Stage 3-1: External Read FIFO
-// =========================================================
 
 void ext_rfifo(
 	ap_uint<512>* ext_read,
@@ -753,9 +733,7 @@ EXT_RFIFO_LOOP:
 	}
 }
 
-// =========================================================
 // Stage 3-2: Stack Flush
-// =========================================================
 void length_injector(
     hls::stream<CompactMergedData> &merged_stream,
     hls::stream<sublen_type> len_streams[LEN_STREAM_COUNT],
@@ -850,9 +828,7 @@ FLUSH_LOOP:
     }
 }
 
-// =========================================================
 // Stage 4: Merge Block
-// =========================================================
 void output_packer(
     hls::stream<FieldRec> &fr_stream,
     hls::stream<EncodedField> &ef_stream,
@@ -865,7 +841,6 @@ void output_packer(
     ap_uint<1> state = 0;
     u32 remaining_len = 0; 
 
-    // Placeholder
     {
         OutputData data;
         data.is_end = false;
@@ -886,7 +861,7 @@ MERGE_LOOP:
             if (byte_count > 0) {
                  ap_uint<128> out_bits = shift_buffer.range(127, 0);
                  for (int k = 0; k < 16; k++) {
-                     // Only write valid bytes; zero-pad the rest to avoid stale data
+                     // write only valid bytes, zero-pad the rest
                      out_vec_local[k] = (k < (int)byte_count) ? out_bits.range(k*8+7, k*8) : (byte)0;
                  }
                  OutputData data; data.is_end = false; data.output = out_vec_local;
@@ -963,9 +938,7 @@ MERGE_LOOP:
     }
 }
 
-// =========================================================
 // Stage 5: Output Memory Write
-// =========================================================
 void wire_format_writer(
     hls::stream<OutputData> & output_stream,
     hls::vector<byte,16>* out_array
@@ -1000,9 +973,7 @@ OUTPUT_WRITE_LOOP:
     }
 }
 
-// =========================================================
-// Single Processing Element Dataflow Pipeline Execution
-// =========================================================
+// Single-PE dataflow pipeline
 void serialize_single_iter(
     hls::vector<byte,16>* in_array,  
     hls::vector<byte,16>* out_array, 
@@ -1073,9 +1044,7 @@ void serialize_single_iter(
     wire_format_writer(output_stream, out_array);
 }
 
-// =========================================================
-// Kernel Top Iteration Loop 
-// =========================================================
+// Kernel top iteration loop
 
 void serialize(
     hls::vector<byte,16>* in_array,  
@@ -1091,16 +1060,14 @@ void serialize(
     }
 }
 
-// =========================================================
-// Multi-PE Top-Level Hardware Kernel Entry Point
-// =========================================================
+// Multi-PE kernel entry point
 extern "C" void protoxl(
     hls::vector<byte,16>* in,  hls::vector<byte,16>* out,  ap_uint<512>* ext_read,  ap_uint<512>* ext_write,
     u32 blk_logsize,
     u32 flag_offset,
     u32 num_iterations
 ) {
-    // Port Mapping and Interconnect Bundling Directives
+    // port mapping and bundling
     #pragma HLS INTERFACE m_axi port=in  bundle=gmem_host
     #pragma HLS INTERFACE m_axi port=out bundle=gmem_host
     #pragma HLS INTERFACE m_axi port=ext_read  bundle=gmem_ext

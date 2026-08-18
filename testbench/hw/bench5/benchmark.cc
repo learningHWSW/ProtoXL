@@ -87,8 +87,7 @@ inline void ReceiveUint64(const uint64_t& val) {
   receiver.uint64_r[receiver.uint64_i] = val;
 }
 
-// Include the generated benchmark code which defines a BenchmarkIteration()
-// entry point.
+// Generated code, defines BenchmarkIteration().
 #include "benchmark.inc"
 
 }  // namespace hyperprotobench

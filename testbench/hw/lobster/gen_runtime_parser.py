@@ -110,12 +110,12 @@ def generate(proto_file, syntax):
 
     out = [gen_header_preamble()]
     
-    # Forward declarations
+    # forward declarations
     for name in sorted_msg_names:
         out.append(f"void build_table_{name}(std::vector<FieldEntry>& table, size_t base_offset = 0, const std::string& prefix = \"\");")
     out.append("")
     
-    # Enum Resolver
+    # enum resolver
     out.append("inline std::string resolve_enum(const std::string& val_str) {")
     out.append("    static std::unordered_map<std::string, std::string> enum_map = {")
     for e_name, e_val in enums.items():
@@ -137,7 +137,7 @@ def generate(proto_file, syntax):
             
             if is_submsg:
                 if is_rep:
-                    pass # Not supported yet
+                    pass  # not supported yet
                 else:
                     out.append(f"    table.push_back({{0, FPGA_Friendly_{msg_name}::header_start_{name}, FT_SUBMSG_START, 1, prefix + \"{name}\"}});")
                     out.append(f"    build_table_{typ}(table, base_offset + OFFSET_OF(RawData_{msg_name}, {name}), prefix + \"{name}.\");")
@@ -145,8 +145,8 @@ def generate(proto_file, syntax):
             else:
                 cpp_type, ft_type = ("int32_t", "FT_INT32")
                 if typ in TYPE_MAP: cpp_type, ft_type = TYPE_MAP[typ]
-                elif typ.startswith("E"): cpp_type, ft_type = (f"RawData_{msg_name}::{typ}", "FT_INT32") # Enum
-                else: ft_type = "FT_INT32" # Fallback
+                elif typ.startswith("E"): cpp_type, ft_type = (f"RawData_{msg_name}::{typ}", "FT_INT32")  # enum
+                else: ft_type = "FT_INT32"  # fallback
                 
                 
                 if is_rep:

@@ -88,8 +88,7 @@ inline void ReceiveUint64(const uint64_t& val) {
   receiver.uint64_r[receiver.uint64_i] = val;
 }
 
-// Include the generated benchmark code which defines a BenchmarkIteration()
-// entry point.
+// Generated code, defines BenchmarkIteration().
 #include "benchmark_omp.inc"
 
 }  // namespace hyperprotobench
@@ -104,9 +103,8 @@ int main(int argc, char** argv) {
 
   std::chrono::time_point<std::chrono::steady_clock> start, end;
 
-  // Warm-up: the first iteration performs the one-time allocations (arena
-  // blocks, message objects, string buffers) that every later iteration then
-  // reuses. Drop its timings so the reported numbers are steady state.
+  // The first iteration does the one-time allocations every later one reuses,
+  // so drop its timings and report the steady state.
   hyperprotobench::BenchmarkIteration(WORKING_SET_SIZE, arena_p);
   hyperprotobench::ResetTimers();
 
@@ -116,7 +114,7 @@ int main(int argc, char** argv) {
   }
   end = std::chrono::steady_clock::now();
 
-  // Per-stage averages (Create/Set/Serialization/...), printed once.
+  // per-stage averages, printed once
   hyperprotobench::PrintAverageTimes(iters);
 
   std::chrono::duration<double> elapsed = end - start;

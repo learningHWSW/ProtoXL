@@ -3,7 +3,7 @@ import os
 def generate_benchmark_proto():
     filename = "benchmark.proto"
     
-    # 1. Define the header with English comments
+    # 1. header
     header = """syntax = "proto3";
 
 package GOOG_message_1_bench;
@@ -14,7 +14,7 @@ package GOOG_message_1_bench;
     with open(filename, "w") as f:
         f.write(header)
         
-        # 2. Generate M1 ~ M32 messages
+        # 2. messages M1 ... M32
         for i in range(1, 33):
             f.write(f"\nmessage M{i} {{\n")
             f.write(f"  repeated int64 case_id = 1;\n")

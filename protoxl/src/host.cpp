@@ -13,7 +13,6 @@
 #include <cstdlib> 
 #include <immintrin.h>
 
-// Include modularized headers
 #include "workload.h"
 #include "benchmark_registry.h"
 #include "serialize.h"
@@ -23,18 +22,13 @@
 
 const u32 NUM_ITER = 1; 
 
-// DMA Alignment and Buffer Sizes
+// DMA alignment and buffer sizes
 const size_t DMA_ALIGNMENT = 4096;
 const size_t MAX_PIR_SIZE = 64 * 1024 * 1024; // 64MB
 const size_t PIR_SIZE_PER_ITER = MAX_PIR_SIZE/NUM_PES;
 const size_t PAGE_SIZE_2MB = 2 * 1024 * 1024;
 
-/* 
- * CXL Hardware Parameters & Transfer Time Calculation
- * ---------------------------------------------------
- * Used to model hypothetical CXL transfer latencies based on the 
- * serialized data size. These are standard PCIe/CXL specification baselines.
- */
+// CXL parameters from the PCIe/CXL specs, used to model transfer latency.
 struct CXLParams {
     std::string version;
     double effective_bw_gbps;
@@ -47,19 +41,19 @@ struct CXLParams {
 //const CXLParams cxl30 = {"CXL 3.0", 101.9, 500.0, 700.0, 1000.0};
 const CXLParams cxl40 = {"CXL 4.0", 195.5, 500.0, 675.0, 1000.0};
 
-// CXL Transfer Latency (ms)
+// CXL transfer latency, in ms.
 double calc_cxl_transfer_ms(size_t total_bytes, size_t max_bytes_among_pes, const CXLParams& cxl) {
     if (total_bytes == 0) return 0.0;
 
-    // 1. Block-level overhead: (P/2 + 2 * L_acc) per BLOCK_SIZE
+    // block overhead: (P/2 + 2 * L_acc) per BLOCK_SIZE
     size_t num_blocks = (total_bytes + BLOCK_SIZE - 1) / BLOCK_SIZE;
     double block_overhead_ns = num_blocks * ((cxl.polling_ns / 2.0) + (2.0 * cxl.l_acc_ns));
 
-    // 2. ATS Translation latency: CEILING(Bmax / 2MiB) * L_ATS
+    // ATS translation: ceil(Bmax / 2MiB) * L_ATS
     size_t num_pages = (max_bytes_among_pes + PAGE_SIZE_2MB - 1) / PAGE_SIZE_2MB;
     double ats_latency_ns = num_pages * cxl.l_ats_ns;
 
-    // 3. Transfer Time: CEILING(Size, 64) / Effective_BW
+    // transfer: ceil(size, 64) / effective BW
     size_t aligned_bytes = (total_bytes + 63) / 64 * 64;
     double transfer_ns = (double)aligned_bytes / cxl.effective_bw_gbps;
 
@@ -67,11 +61,7 @@ double calc_cxl_transfer_ms(size_t total_bytes, size_t max_bytes_among_pes, cons
     return total_ns / 1e6; // ns -> ms 
 };
 
-/* 
- * Data Structures and Helper Functions
- * ------------------------------------
- * Manages the memory layout and execution state of each Processing Element (PE).
- */
+// Memory layout and execution state of one PE.
 struct JobRecord { 
     int original_idx; 
     size_t size; 
@@ -110,28 +100,14 @@ size_t get_file_size(const std::string& filename) {
     return file ? (size_t)file.tellg() : 0;
 }
 
-/*
- * PIR Population
- * -------------------------------
- * Iterates over assigned workloads and serializes them into the ProtoXL
- * Intermediate Representation (PIR) buffer in host memory.
- * Synchronization flags are injected at block boundaries for the FPGA
- * to poll during the consumer phase.
- *
- * The traversal is split into two lane-disjoint passes over an identical
- * layout (see PirPass in workload.h):
- *   PIR_PASS_HEADER - schema-derived header lanes and inter-message zero
- *                     padding. Iteration-invariant, so it runs once up front
- *                     and stays outside the measured window. No sync flags are
- *                     published, since the payload is not there yet.
- *   PIR_PASS_DATA   - payload lanes plus the sync flags. This is what the
- *                     reported PIR population time measures.
- * PIR_PASS_ALL performs both in a single traversal (original behaviour).
- */
+// Serializes the assigned workloads into the PIR buffer, injecting sync flags at
+// block boundaries for the FPGA to poll. PIR_PASS_HEADER writes the header lanes
+// and padding once up front, PIR_PASS_DATA writes the payload and the flags and
+// is what the reported time measures. See PirPass in workload.h.
 double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector<Workload>& active_workloads,
                                u32 iter, PirPass pass = PIR_PASS_ALL) {
-    const bool do_header = (pass != PIR_PASS_DATA);   // padding: constant zeros
-    const bool do_data   = (pass != PIR_PASS_HEADER); // flags: only once payload is valid
+    const bool do_header = (pass != PIR_PASS_DATA);
+    const bool do_data   = (pass != PIR_PASS_HEADER);
 
     auto t_start = std::chrono::high_resolution_clock::now();
 
@@ -152,7 +128,7 @@ double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector
 
 			active_workloads[idx].exec_fill(w, raw_ptr, current_ptr, base_ptr, pass);
 
-            //processes half-filled blocks
+            // flush a half-filled block
             size_t msg_size  = (current_ptr - base_ptr) - start_offset;
             size_t align_pad = get_aligned_size(msg_size) - msg_size;
             if (do_header) std::memset(current_ptr, 0, align_pad);
@@ -169,7 +145,7 @@ double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector
             }
         }
 
-		//processes half-filled blocks
+		// flush a half-filled block
         ctx.valid_size = current_ptr - base_ptr;
         if (ctx.valid_size > PIR_SIZE_PER_ITER) {
             std::cerr << "[ERROR] PE " << p << " buffer overflow! valid_size: " << ctx.valid_size << " > PIR_SIZE_PER_ITER: " << PIR_SIZE_PER_ITER << "\n";
@@ -202,13 +178,6 @@ double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector
 }
 
 
-/*
- * Main Execution
- * --------------
- * Entry point for the ProtoXL host application.
- * Manages workload registration, OpenCL device setup, memory allocation,
- * and the orchestration of the producer-consumer execution model.
- */
 int main(int argc, char** argv) {
     omp_set_num_threads(NUM_PES);
     
@@ -226,7 +195,7 @@ int main(int argc, char** argv) {
     std::string output_subdir = "outputs/" + target_benchmark;
     mkdir(output_subdir.c_str(), 0777);
 
-    /* 1. Workload Registration & Job Partitioning */
+    /* 1. Workload registration and job partitioning */
     std::vector<Workload> active_workloads;
     if (target_benchmark == "bench0")        register_bench0(active_workloads);
     else if (target_benchmark == "bench1")       register_bench1(active_workloads);
@@ -245,14 +214,14 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    /* Map workloads to PEs evenly to balance the serialization load */
+    /* spread workloads evenly over the PEs */
     std::vector<PEContext> pe_ctx(NUM_PES);
     for(size_t i = 0; i < active_workloads.size(); ++i) {
         pe_ctx[i % NUM_PES].job_indices.push_back(i);
     }
     size_t ext_fifo_bytes = EXT_FIFO_SIZE * 64;
     
-    /* 2. OpenCL Context & Device Initialization */
+    /* 2. OpenCL context and device setup */
     cl_int err;
     auto devices = xcl::get_xil_devices();
     if(devices.empty()) { return EXIT_FAILURE; }
@@ -280,10 +249,9 @@ int main(int argc, char** argv) {
     for(int p = 0; p < NUM_PES; p++) {
         auto& ctx = pe_ctx[p];
         
-        // Input buffer
         cl_mem_ext_ptr_t in_ext = {0}; 
         in_ext.param = krnls[p].get(); 
-        in_ext.flags = 0; // kernel argument index for in
+        in_ext.flags = 0; // kernel arg index for in
         cl_in_bufs[p] = cl::Buffer(context, CL_MEM_READ_ONLY | CL_MEM_ALLOC_HOST_PTR | CL_MEM_EXT_PTR_XILINX, PIR_SIZE_PER_ITER*NUM_ITER, &in_ext, &err);
         ctx.in_ptr = (u8*)q.enqueueMapBuffer(cl_in_bufs[p], CL_TRUE, CL_MAP_WRITE, 0, PIR_SIZE_PER_ITER*NUM_ITER, nullptr, nullptr, &err);
         
@@ -316,7 +284,7 @@ int main(int argc, char** argv) {
         }
     }
 
-    // Set Kernel Arguments
+    // kernel arguments
     for(int p = 0; p < NUM_PES; p++) {
         krnls[p].setArg(0, cl_in_bufs[p]);  
         krnls[p].setArg(1, cl_out_bufs[p]); 
@@ -335,22 +303,12 @@ int main(int argc, char** argv) {
     q.enqueueMigrateMemObjects(initial_objs, CL_MIGRATE_MEM_OBJECT_CONTENT_UNDEFINED);
     q.finish();
 
-    /* 
-     * 3. Execution
-     * --------------------------------
-     * The host populates the PIR buffers concurrently while the 
-     * FPGA polls for valid block flags.
-     */
+    /* 3. Execution: the host fills the PIR buffers while the FPGA polls the flags. */
     double total_fill_ms = 0.0, total_hdr_ms = 0.0, total_krnl_ms = 0.0, total_e2e_ms = 0.0;
     std::vector<cl::Event> ev_krnls(NUM_PES);
 
-    /*
-     * Header lanes are iteration-invariant, and every offset in the traversal is
-     * relative to base_ptr, so all NUM_ITER regions receive a bit-identical
-     * image. Serialize the headers once into region 0 and replicate that image
-     * to the remaining regions with a flat copy, rather than re-walking the
-     * field tables NUM_ITER times.
-     */
+    /* Every region gets a bit-identical header image, so build it once in region 0
+       and memcpy it to the rest instead of re-walking the field tables. */
     std::cout << "[Host] Pre-filling PIR header lanes...\n";
     auto t_hdr_start = std::chrono::high_resolution_clock::now();
     total_hdr_ms += populate_pir_overlapped(pe_ctx, active_workloads, 0, PIR_PASS_HEADER);
@@ -360,12 +318,11 @@ int main(int argc, char** argv) {
     {
         int p = omp_get_thread_num();
         auto& ctx = pe_ctx[p];
-        u8* templ = ctx.in_ptr;              // region 0 == the header template
+        u8* templ = ctx.in_ptr;              // region 0 is the template
         size_t templ_size = ctx.valid_size;  // block-aligned by the header pass
 
-        /* The header pass deliberately leaves sync flags unwritten. Zero them in
-           the template so the replicated regions start from a known state
-           instead of inheriting whatever the mapped buffer came up with. */
+        /* The header pass leaves the sync flags unwritten, so zero them here
+           rather than replicating whatever the mapped buffer came up with. */
         for (size_t off = 0; off < templ_size; off += BLOCK_SIZE) {
             std::memset(templ + off + FLAG_OFFSET, 0, 16);
         }
@@ -400,7 +357,7 @@ int main(int argc, char** argv) {
     }
 
 
-    // 4. Verification & Reporting
+    // 4. Verification and reporting
     std::cout << "[Host] Migrating results back to Host...\n";
     std::vector<cl::Memory> out_objs(cl_out_bufs.begin(), cl_out_bufs.end());
     q.enqueueMigrateMemObjects(out_objs, CL_MIGRATE_MEM_OBJECT_HOST);
@@ -416,27 +373,25 @@ int main(int argc, char** argv) {
         for(int p = 0; p < NUM_PES; p++) {
             //if (pe_ctx[p].records.empty()) continue;
             
-            // Read first 4 bytes
             u32 fpga_out_blocks = *((u32*)pe_ctx[p].out_ptr);
             size_t fpga_out_bytes = fpga_out_blocks * 16;
             
-            size_t current_out_offset = 16; // Skip the 16-byte header
+            size_t current_out_offset = 16; // skip the header
             
             for(const auto& record : pe_ctx[p].records) {
                 std::string name = active_workloads[record.original_idx].name;
                 std::string golden_filename = base_path + target_benchmark + "_" + name + "_0.bin";
                 size_t actual_golden_size = get_file_size(golden_filename);
                 
-                // Use golden file size as the expected output region size for each workload
-                // This correctly handles multiple workloads per PE (their outputs are concatenated)
+                // The golden file size gives each workload's output region, which
+                // keeps the concatenated outputs of one PE separable.
                 size_t region_size = actual_golden_size;
                 if (region_size == 0) {
-                    // Fallback: if no golden, use equal share of PE output
+                    // no golden file: assume an equal share
                     size_t jobs_in_pe = pe_ctx[p].records.size();
                     region_size = (jobs_in_pe > 0) ? (fpga_out_bytes / jobs_in_pe) : fpga_out_bytes;
                 }
 
-                // Byte -> MB
                 double input_mb = record.size / (1024.0 * 1024.0);
                 double output_mb = region_size / (1024.0 * 1024.0);
 
@@ -453,7 +408,7 @@ int main(int argc, char** argv) {
                 std::vector<u8, aligned_allocator<u8>> result_slice;
                 result_slice.assign(start_ptr, start_ptr + region_size);
 
-                // Save output to outputs/ for inspection
+                // dump the output for inspection
                 active_workloads[record.original_idx].saver(result_slice, 0, region_size);
 
                 if(!active_workloads[record.original_idx].verifier(result_slice, 0, region_size)) {
@@ -479,17 +434,16 @@ int main(int argc, char** argv) {
             total_valid_size += pe_ctx[p].valid_size;
         }
             
-        // Calculate average times per iteration
+        // per-iteration averages
         double avg_krnl_ms = total_krnl_ms / NUM_ITER;
         double avg_fill_ms = total_fill_ms / NUM_ITER;
         //double avg_valid_size = (double)total_valid_size / NUM_ITER;
         //double avg_e2e_ms = total_e2e_ms / NUM_ITER;
         //double throughput_gbps = total_output_bytes / (avg_e2e_ms * 1000000.0);
 
-        // Transfer Time
         double cxl40_trans_ms = calc_cxl_transfer_ms(total_valid_size, max_valid_size, cxl40);
 
-        // Overlapped Run Time: max(Set Time, CXL Transfer, Serialize Time)
+        // overlapped run time = max(set, CXL transfer, serialize)
         double run_time_cxl40 = std::max({avg_fill_ms, cxl40_trans_ms, avg_krnl_ms});
         double throughput_cxl40_gbps = total_output_bytes / (run_time_cxl40 * 1000000.0);
 

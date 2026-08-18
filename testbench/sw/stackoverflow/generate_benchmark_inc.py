@@ -2,7 +2,7 @@ import csv
 import os
 import math
 
-# --- Configuration ---
+# configuration
 INPUT_FILENAME = 'stackoverflow_data.csv' 
 OUTPUT_FILENAME = 'benchmark.inc'
 BENCHMARK_NAME = 'stackoverflow' 
@@ -22,7 +22,7 @@ def escape_cpp_string(s):
     return f'"{s}"'
 
 def generate_benchmark_inc():
-    # 1. Read and Store Data into Memory
+    # 1. read the data
     partitions = {i: [] for i in range(1, NUM_MESSAGES + 1)}
     
     if os.path.exists(INPUT_FILENAME):
@@ -76,7 +76,7 @@ def generate_benchmark_inc():
     else:
         print(f"Warning: '{INPUT_FILENAME}' not found.")
 
-    # 2. Write benchmark.inc
+    # 2. write benchmark.inc
     print(f"Generating {OUTPUT_FILENAME}...")
     
     with open(OUTPUT_FILENAME, 'w', encoding='utf-8') as out:
