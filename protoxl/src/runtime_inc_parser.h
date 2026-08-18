@@ -8,20 +8,14 @@
 #include <cstring>
 #include "workload.h"
 
-// Forward declaration of resolve_enum() provided by the generated runtime_parser.h.
+// Defined in the generated runtime_parser.h.
 #if defined(RESOLVE_ENUM_AVAILABLE)
 std::string resolve_enum(const std::string& val_str);
 #endif
 
 class RuntimeIncParser {
 public:
-    // -----------------------------------------------------------------------
-    // Public entry point
-    // -----------------------------------------------------------------------
-    // -----------------------------------------------------------------------
-    // Pre-reserve: scan _Reserve_F1 and call vector::reserve() on each field
-    // before parse_and_set() fills data. Eliminates realloc during push_back.
-    // -----------------------------------------------------------------------
+    // Scans _Reserve_F1 and reserves each vector before parse_and_set() fills it.
     static void parse_and_reserve(
         const std::string& filepath,
         const std::string& reserve_func,
@@ -99,7 +93,7 @@ public:
                 continue;
             }
 
-            // Pattern B: mutable_ navigation (track var→fqn for nested submsg)
+            // Pattern B: mutable_ navigation, tracks var -> fqn for nested submsg
             if (mut_pos != std::string::npos && line.find("=") != std::string::npos) {
                 size_t eq_pos = line.find("=");
                 std::string lhs = line.substr(0, eq_pos);
@@ -129,36 +123,33 @@ public:
         if (!file.is_open())
             throw std::runtime_error("Failed to open " + filepath);
 
-        // ── state ───────────────────────────────────────────────────────────
+        // state
         std::string line;
         bool in_target_func = false;
         int  brace_depth    = 0;
         bool array_seen_comma = true;
         bool array_last_was_string = false;
 
-        // Variable → FQN prefix (root: "message" → "")
+        // Variable -> FQN prefix ("message" is the root, prefix "")
         std::map<std::string, std::string> vars;
         vars["message"] = "";
 
-        // Variable → actual raw pointer to a submessage element.
-        // Non-null only for variables bound by add_<field>() returning a new element.
-        // Used when the variable's context is a FT_REPEATED_SUBMSG element rather
-        // than the root base_obj.
+        // Variable -> pointer to a submessage element, set by add_<field>()
         std::map<std::string, void*> var_ptrs;
 
-        // Flat (scalar) static arrays: name → [val, val, ...]
+        // Scalar static arrays: name -> [val, ...]
         std::map<std::string, std::vector<std::string>> static_arrays;
-        // Struct static arrays: name → [ [f0,f1,...], [f0,f1,...], ... ]
+        // Struct static arrays: name -> [[f0, f1, ...], ...]
         std::map<std::string, std::vector<std::vector<std::string>>> struct_arrays;
 
         std::string collecting_array_name;
         bool in_static_array        = false;   // collecting scalar array
         bool in_struct_array        = false;   // collecting struct array
-        bool in_struct_array_elem   = false;   // inside a single struct element {…}
+        bool in_struct_array_elem   = false;   // inside a single struct element
         int  struct_elem_brace      = 0;       // depth relative to struct array open-brace
         std::vector<std::string> cur_struct_elem;  // values of current struct element
 
-        // ── scan ────────────────────────────────────────────────────────────
+        // scan
         while (std::getline(file, line)) {
             // Trim leading whitespace
             size_t s0 = line.find_first_not_of(" \t");
@@ -182,7 +173,7 @@ public:
             }
             if (line.empty()) continue;
 
-            // ── Locate target function ───────────────────────────────────
+            // Locate target function
             if (!in_target_func) {
                 if (line.find("int " + target_func + "(") != std::string::npos) {
                     in_target_func = true;
@@ -191,7 +182,7 @@ public:
                 continue;
             }
 
-            // ── Struct array collection (multi-line: each element {…}) ──
+            // Struct array collection, one element per {...}
             if (in_struct_array) {
                 // Look for opening of a struct element
                 if (!in_struct_array_elem) {
@@ -237,7 +228,7 @@ public:
                 continue;
             }
 
-            // ── Scalar array collection ──────────────────────────────────
+            // Scalar array collection
             if (in_static_array) {
                 size_t cb = find_unquoted_char(line, '}');
                 std::string data_part;
@@ -251,7 +242,7 @@ public:
                 continue;
             }
 
-            // ── Static array declaration ─────────────────────────────────
+            // Static array declaration
             // Detects: "static const TYPE arr[] = {" (scalar or struct)
             // Must be handled before brace_depth update.
             if (line.find("static const ") != std::string::npos &&
@@ -264,8 +255,7 @@ public:
                     collecting_array_name = line.substr(name_end, bracket - name_end);
                     trim(collecting_array_name);
 
-                    // Determine scalar vs struct by checking element type word
-                    // If the type word is NOT a C++ primitive integer type, treat as struct.
+                    // Non-primitive element type means a struct array
                     std::string type_word = extract_array_type(line);
                     bool is_struct = !is_scalar_type(type_word);
 
@@ -279,9 +269,7 @@ public:
                             array_last_was_string = false;
                             // Simulate as if we just got the line starting after '{'
                             std::string rest = line.substr(ob + 1);
-                            // Re-inject rest into struct array parsing by temporarily
-                            // building a fake line and falling through — easier to just
-                            // handle the rest inline here:
+                            // Handle the rest inline
                             size_t inner_ob = rest.find('{');
                             size_t inner_cb = rest.find('}');
                             if (inner_ob != std::string::npos &&
@@ -321,11 +309,11 @@ public:
                 continue;  // do NOT update brace_depth for this line
             }
 
-            // ── Update brace depth ───────────────────────────────────────
+            // Update brace depth
             brace_depth += count_unquoted_char(line, '{') - count_unquoted_char(line, '}');
             if (brace_depth <= 0) break;  // end of function
 
-            // ── Pattern 1: mutable_ navigation ──────────────────────────
+            // Pattern 1: mutable_ navigation
             // e.g.  M10::M13* v6 = message->mutable_f3();
             size_t mut_pos = line.find("->mutable_");
             if (mut_pos != std::string::npos && line.find("->Add") == std::string::npos) {
@@ -351,7 +339,7 @@ public:
                 continue;
             }
 
-            // ── Pattern 2: set_ ──────────────────────────────────────────
+            // Pattern 2: set_
             // e.g.  message->set_f1(0xd3fU);
             //       s->set_sequence_id(32);
             size_t set_pos = line.find("->set_");
@@ -365,10 +353,8 @@ public:
                 // Check if obj_name has a direct pointer (submessage element context)
                 auto pit = var_ptrs.find(obj_name);
                 if (pit != var_ptrs.end() && pit->second) {
-                    // Set field on the submessage element via the parent FieldEntry's sub_fields
+                    // Set the field through the parent FieldEntry's sub_fields
                     std::string fqn_prefix = vars[obj_name]; // e.g. "sequences."
-                    // fqn_prefix ends with ".", field_name is "sequence_id"
-                    // Strip trailing "." to get the parent field name
                     std::string parent_field = fqn_prefix.empty() ? "" :
                         fqn_prefix.substr(0, fqn_prefix.size() - 1);
                     const FieldEntry* parent_e = find_entry(table, parent_field);
@@ -382,7 +368,7 @@ public:
                 continue;
             }
 
-            // ── Pattern 3a: add_all_ (scalar or struct array) ────────────
+            // Pattern 3a: add_all_ (scalar or struct array)
             // e.g.  message->add_all_fromnodeid(arr, count);    [gnutella]
             //       message->add_all_rows(row_data, N);          [lobster]
             size_t add_all_pos = line.find("->add_all_");
@@ -404,7 +390,7 @@ public:
                     const FieldEntry* entry = find_entry(table, fqn);
 
                     if (entry && entry->type == FT_REPEATED_SUBMSG) {
-                        // Struct array → push one element per struct instance
+                        // Struct array: one element per struct instance
                         auto sit = struct_arrays.find(arr_name);
                         if (sit != struct_arrays.end()) {
                             void* field_ptr = static_cast<uint8_t*>(base_obj) + entry->offset;
@@ -420,7 +406,7 @@ public:
                                       << arr_name << "' not found for '" << fqn << "'\n";
                         }
                     } else {
-                        // Scalar array → push each value
+                        // Scalar array: push each value
                         auto it = static_arrays.find(arr_name);
                         if (it != static_arrays.end()) {
                             for (const auto& v : it->second)
@@ -434,7 +420,7 @@ public:
                 continue;
             }
 
-            // ── Pattern 3b: mutable_<field>()->Add(arr, arr+N) ───────────
+            // Pattern 3b: mutable_<field>()->Add(arr, arr+N)
             // tinystories: s->mutable_token_ids()->Add(tokens, tokens + 1024);
             if (line.find("->Add(") != std::string::npos &&
                 line.find("mutable_") != std::string::npos)
@@ -460,7 +446,7 @@ public:
 
                     auto pit = var_ptrs.find(obj_name);
                     if (pit != var_ptrs.end() && pit->second) {
-                        // obj is a submessage element — fill field within that element
+                        // obj is a submessage element
                         std::string parent_field = vars[obj_name];
                         if (!parent_field.empty() && parent_field.back() == '.')
                             parent_field.pop_back();
@@ -489,7 +475,7 @@ public:
                 }
                 continue;
             }
-            // ── Pattern 3c: range-based for loop for array push ──────────
+            // Pattern 3c: range-based for loop for array push
             // e.g. for(const char* val : ip_data_0) message->add_ip(val);
             size_t for_pos = line.find("for(");
             if (for_pos == std::string::npos) for_pos = line.find("for (");
@@ -523,7 +509,7 @@ public:
                 }
             }
 
-            // ── Pattern 3d: add_ with lhs assignment (submessage factory) ──
+            // Pattern 3d: add_ with lhs assignment (submessage factory)
             // e.g.  auto* s = message->add_sequences();
             size_t add_pos = line.find("->add_");
             if (add_pos != std::string::npos) {
@@ -569,25 +555,21 @@ public:
                 continue;
             }
 
-            // ── Pattern 4: Reserve() — ignore ────────────────────────────
+            // Pattern 4: Reserve() - ignore
             // e.g.  s->mutable_token_ids()->Reserve(1024);
             if (line.find("->Reserve(") != std::string::npos) continue;
         }
     }
 
 private:
-    // -----------------------------------------------------------------------
     // Helpers
-    // -----------------------------------------------------------------------
     static int count_char(const std::string& str, char c) {
         int n = 0;
         for (char ch : str) if (ch == c) n++;
         return n;
     }
 
-    // -----------------------------------------------------------------------
-    // reserve_field: calls vector::reserve(count) for repeated/packed fields
-    // -----------------------------------------------------------------------
+    // Calls vector::reserve(count) for repeated/packed fields
     static void reserve_field(void* field_ptr, const FieldEntry& entry, size_t count) {
         switch (entry.type) {
             case FT_INT32_PACKED: case FT_UINT32_PACKED:
@@ -665,11 +647,8 @@ private:
         else s = s.substr(0, r + 1);
     }
 
-    // Extract the element type name from a static array declaration line.
-    // e.g. "static const uint32_t fromnodeid_data_0[] = {" → "uint32_t"
-    // e.g. "static const RawRowData row_data[] = {"         → "RawRowData"
+    // "static const TYPE name[] = {" -> "TYPE"
     static std::string extract_array_type(const std::string& line) {
-        // "static const TYPE name[] = {"
         size_t sc = line.find("static const ");
         if (sc == std::string::npos) return "";
         size_t ts = sc + 13; // len("static const ")
@@ -782,9 +761,7 @@ private:
         }
     }
 
-    // -----------------------------------------------------------------------
     // Table lookup
-    // -----------------------------------------------------------------------
     static const FieldEntry* find_entry(const std::vector<FieldEntry>& table,
                                         const std::string& fqn)
     {
@@ -801,9 +778,7 @@ private:
         return nullptr;
     }
 
-    // -----------------------------------------------------------------------
-    // Value coercion (shared by set_value and set_value_in_sub)
-    // -----------------------------------------------------------------------
+    // Value coercion, shared by set_value and set_value_in_sub
     static void coerce_and_apply(void* field_ptr, const FieldEntry& entry,
                                  std::string val_str, bool repeated)
     {
@@ -960,7 +935,7 @@ private:
                             : (int32_t)std::stoull(val_str,nullptr,0));
                         break;
                     }
-                    // FT_UINT32 in a sub_fields context (e.g. sequence_id) — scalar
+                    // scalar FT_UINT32 inside sub_fields (e.g. sequence_id)
                     case FT_UINT32:
                         *static_cast<uint32_t*>(field_ptr) =
                             (uint32_t)std::stoull(val_str,nullptr,0); break;
@@ -973,9 +948,7 @@ private:
         }
     }
 
-    // -----------------------------------------------------------------------
-    // set_value / add_value on global base_obj
-    // -----------------------------------------------------------------------
+    // set_value / add_value on base_obj
     static void set_value(void* base_obj, const std::vector<FieldEntry>& table,
                           const std::string& fqn, const std::string& val_str)
     {
@@ -994,10 +967,7 @@ private:
         coerce_and_apply(fp, *e, val_str, true);
     }
 
-    // -----------------------------------------------------------------------
-    // set_value_in_sub: operate on an element of a FT_REPEATED_SUBMSG vector.
-    // elem_ptr — pointer to the element (returned by add_element_fn).
-    // -----------------------------------------------------------------------
+    // Sets a field of one FT_REPEATED_SUBMSG element (elem_ptr from add_element_fn)
     static void set_value_in_sub(void* elem_ptr,
                                  const std::vector<FieldEntry>& sub_fields,
                                  const std::string& field_name,

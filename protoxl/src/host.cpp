@@ -17,21 +17,18 @@
 #include <mutex>
 #include <immintrin.h>
 
-// Include modularized headers
 #include "workload.h"
 #include "benchmark_registry.h"
 #include "serialize.h"
 
 
-// ====================================================================================
-// Hardware & Software Configuration Settings
-// ====================================================================================
+// Configuration
 #define ALIGNMENT 16      
 
 // Default number of iterations
 const u32 NUM_ITER = 2; 
 
-// DMA Alignment and Buffer Sizes
+// DMA alignment and buffer sizes
 const size_t DMA_ALIGNMENT = 4096;
 const size_t MAX_PIR_SIZE = 64 * 1024 * 1024; 
 const size_t PIR_SIZE_PER_ITER = MAX_PIR_SIZE/NUM_PES;
@@ -43,9 +40,7 @@ const size_t flag_buf_size = (size_t)FLAG_BUF_PER_ITER * NUM_ITER ;
 
 
 
-// ====================================================================================
-// Data Structures and Helper Functions
-// ====================================================================================
+// Data structures and helpers
 struct JobRecord { 
     int original_idx; 
     size_t size; 
@@ -85,17 +80,9 @@ size_t get_file_size(const std::string& filename) {
     return file ? (size_t)file.tellg() : 0;
 }
 
-/*
- * The traversal is split into two lane-disjoint passes over an identical
- * layout (see PirPass in workload.h):
- *   PIR_PASS_HEADER - schema-derived header lanes and inter-message zero
- *                     padding. Iteration-invariant, so it runs once up front
- *                     and stays outside the measured window. No sync flags are
- *                     published, since the payload is not there yet.
- *   PIR_PASS_DATA   - payload lanes plus the sync flags. This is what the
- *                     reported PIR population time measures.
- * PIR_PASS_ALL performs both in a single traversal (original behaviour).
- */
+// Fills the PIR buffer for one iteration.
+// PIR_PASS_HEADER: header lanes and padding only, no sync flags.
+// PIR_PASS_DATA: payload lanes and sync flags (this is the measured pass).
 double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector<Workload>& active_workloads,
                                u32 iter, PirPass pass = PIR_PASS_ALL) {
     const bool do_header = (pass != PIR_PASS_DATA);   // padding: constant zeros
@@ -168,9 +155,6 @@ double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector
 }
 
 
-// ====================================================================================
-// Main Function
-// ====================================================================================
 int main(int argc, char** argv) {
     omp_set_num_threads(NUM_PES);
     
@@ -293,20 +277,11 @@ int main(int argc, char** argv) {
     q.enqueueMigrateMemObjects(initial_objs, CL_MIGRATE_MEM_OBJECT_CONTENT_UNDEFINED);
     q.finish();
 
-    // -----------------------------------------------------
-    // 3. Execution (Sequential Iterations)
-    // -----------------------------------------------------
+    // 3. Execution
     double total_fill_ms = 0.0, total_hdr_ms = 0.0, total_krnl_ms = 0.0, total_e2e_ms = 0.0;
     std::vector<cl::Event> ev_krnls(NUM_PES);
 
-    /*
-     * Header lanes are iteration-invariant, and every offset in the traversal is
-     * relative to base_ptr, so all NUM_ITER regions receive a bit-identical
-     * image. Serialize the headers once into region 0 and replicate that image
-     * to the remaining regions with a flat copy, rather than re-walking the
-     * field tables NUM_ITER times. Sync flags live in a separate buffer, so the
-     * copied range is pure PIR payload layout with nothing to mask out.
-     */
+    // Header lanes are identical in every iteration: fill region 0, then copy it.
     std::cout << "[Host] Pre-filling PIR header lanes...\n";
     auto t_hdr_start = std::chrono::high_resolution_clock::now();
     total_hdr_ms += populate_pir_overlapped(pe_ctx, active_workloads, 0, PIR_PASS_HEADER);
@@ -375,8 +350,7 @@ int main(int argc, char** argv) {
                 std::string golden_filename = base_path + target_benchmark + "_" + name + "_0.bin";
                 size_t actual_golden_size = get_file_size(golden_filename);
                 
-                // Use golden file size as the expected output region size for each workload
-                // This correctly handles multiple workloads per PE (their outputs are concatenated)
+                // Golden file size = expected output region of one workload
                 size_t region_size = actual_golden_size;
                 if (region_size == 0) {
                     // Fallback: if no golden, use equal share of PE output

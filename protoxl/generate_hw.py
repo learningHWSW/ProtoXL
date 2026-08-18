@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
 """
-ProtoXL Parameterized Hardware Configuration Generator
+Generates the ProtoXL hardware headers, host code and build scripts for a
+given PE count and FPGA configuration.
 
-This script serves as the top-level parameterization engine for the ProtoXL serialization 
-accelerator. It generates context-aware hardware headers, optimized host application code, 
-and platform-specific build scripts based on the requested number of Processing Elements (PEs) and underlying FPGA constraints.
-
-Usage Examples:
     python3 generate_hw.py --generate-config hw_config.json
     python3 generate_hw.py --config hw_config.json
 """
@@ -19,9 +15,7 @@ import json
 from pathlib import Path
 
 
-# ============================================================================
-# Default Parameter Values (matching the current 16-PE design)
-# ============================================================================
+# Default parameters
 DEFAULTS = {
     # --- Core Architecture ---
     "num_pes":           8,
@@ -59,11 +53,7 @@ DEFAULTS = {
 }
 
 
-## -----------------------------------------------------------------------------
-# Generator: serialize.h
-# -----------------------------------------------------------------------------
-# Exports hardware-level pipeline parameters to the host application to ensure
-# memory allocations align exactly with the FPGA kernel's internal boundaries.
+# Generator: serialize.h (hardware parameters shared with the host)
 def generate_serialize_h(params):
     """Generate the serialize.h header file."""
     import math
@@ -91,17 +81,11 @@ def generate_serialize_h(params):
 
 const int NUM_PES = {params["num_pes"]};
 
-/* 
- * AXI4 Write Burst Length for the global memory interface. 
- * Tuned for HBM bandwidth efficiency on the target platform (e.g., U55C).
- */
+// AXI4 write burst length for the HBM interface
 const int WRITE_BURSTLEN = {params["write_burstlen"]};
 const int WRITE_BUFFER_SIZE = {write_buffer_size};
 
-/*
- * Depth of the external field FIFO. Sized to safely absorb the bursty 
- * generation of variable-length fields before they are written to HBM.
- */
+// External field FIFO
 const int EXT_FIFO_SIZE = {params["ext_fifo_size"]};
 const int EXT_FIFO_BURSTLEN = {params["ext_fifo_burstlen"]};
 const int EXT_FIFO_BURSTNUM = {params["ext_fifo_burstnum"]};
@@ -109,35 +93,25 @@ const int EXT_FIFO_LEN_DEPTH = {params["ext_fifo_len_depth"]};
 const int LEFBL = {lefbl};
 const int LEFBN = {lefbn};
 
-/* 
- * Block size configuration. 
- * Defines the sub-buffer granularity (MAX_SUBBUF_SIZE) and the boundary 
- * offset where synchronization flags (FLAG_OFFSET) are injected into the 
- * data stream for host-side polling.
- */
+// Block size and sync flag offset
 const int BLK_SIZE_LOG = {blk_size_log};
 const int BLOCK_SIZE = 1 << BLK_SIZE_LOG;
 const int FLAG_OFFSET = BLOCK_SIZE - 16;
 const int MAX_SUBBUF_SIZE = BLOCK_SIZE;
 
-/*
- * Global constants and stream depths.
- */
 const int SUBLEN = {params["sublen"]};
 using sublen_type = ap_uint<SUBLEN>;
 
 const int MAX_STACK_DEPTH = {params["max_stack_depth"]};
 const int LEN_STREAM_COUNT = {len_stream_count};
 
-// Stream Depths
+// Stream depths
 const int REC_STREAM_DEPTH = {params["rec_stream_depth"]};
 const int PASS_STREAM_DEPTH = {params["pass_stream_depth"]};
 const int ENC_STREAM_DEPTH = {params["enc_stream_depth"]};
 const int LEN_STREAMS_DEPTH = {params["len_streams_depth"]};
 
-/*
- * Auto-generated switch statements for Stack Process and Flush
- */
+// Stack process / flush switches (generated)
 #define STACK_PROCESS_SWITCH(stack_ptr, nested_payload_size, len_streams) \\
     switch(stack_ptr) {{ \\
 {process_cases}        default: break; \\
@@ -152,9 +126,7 @@ const int LEN_STREAMS_DEPTH = {params["len_streams_depth"]};
 """
 
 
-# -----------------------------------------------------------------------------
 # Generator: host.cpp
-# -----------------------------------------------------------------------------
 def generate_host_cpp(params):
     """Generate the host.cpp source file."""
     num_pes = params["num_pes"]
@@ -179,21 +151,18 @@ def generate_host_cpp(params):
 #include <mutex>
 #include <immintrin.h>
 
-// Include modularized headers
 #include "workload.h"
 #include "benchmark_registry.h"
 #include "serialize.h"
 
 
-// ====================================================================================
-// Hardware & Software Configuration Settings
-// ====================================================================================
+// Configuration
 #define ALIGNMENT {params["alignment"]}      
 
 // Default number of iterations
 const u32 NUM_ITER = {params["num_iter"]}; 
 
-// DMA Alignment and Buffer Sizes
+// DMA alignment and buffer sizes
 const size_t DMA_ALIGNMENT = {params["dma_alignment"]};
 const size_t MAX_PIR_SIZE = {params["max_pir_size_mb"]} * 1024 * 1024; 
 const size_t PIR_SIZE_PER_ITER = MAX_PIR_SIZE/NUM_PES;
@@ -205,9 +174,7 @@ const size_t flag_buf_size = (size_t)FLAG_BUF_PER_ITER * NUM_ITER ;
 
 
 
-// ====================================================================================
-// Data Structures and Helper Functions
-// ====================================================================================
+// Data structures and helpers
 struct JobRecord {{ 
     int original_idx; 
     size_t size; 
@@ -247,17 +214,9 @@ size_t get_file_size(const std::string& filename) {{
     return file ? (size_t)file.tellg() : 0;
 }}
 
-/*
- * The traversal is split into two lane-disjoint passes over an identical
- * layout (see PirPass in workload.h):
- *   PIR_PASS_HEADER - schema-derived header lanes and inter-message zero
- *                     padding. Iteration-invariant, so it runs once up front
- *                     and stays outside the measured window. No sync flags are
- *                     published, since the payload is not there yet.
- *   PIR_PASS_DATA   - payload lanes plus the sync flags. This is what the
- *                     reported PIR population time measures.
- * PIR_PASS_ALL performs both in a single traversal (original behaviour).
- */
+// Fills the PIR buffer for one iteration.
+// PIR_PASS_HEADER: header lanes and padding only, no sync flags.
+// PIR_PASS_DATA: payload lanes and sync flags (this is the measured pass).
 double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector<Workload>& active_workloads,
                                u32 iter, PirPass pass = PIR_PASS_ALL) {{
     const bool do_header = (pass != PIR_PASS_DATA);   // padding: constant zeros
@@ -330,9 +289,6 @@ double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector
 }}
 
 
-// ====================================================================================
-// Main Function
-// ====================================================================================
 int main(int argc, char** argv) {{
     omp_set_num_threads(NUM_PES);
     
@@ -455,20 +411,11 @@ int main(int argc, char** argv) {{
     q.enqueueMigrateMemObjects(initial_objs, CL_MIGRATE_MEM_OBJECT_CONTENT_UNDEFINED);
     q.finish();
 
-    // -----------------------------------------------------
-    // 3. Execution (Sequential Iterations)
-    // -----------------------------------------------------
+    // 3. Execution
     double total_fill_ms = 0.0, total_hdr_ms = 0.0, total_krnl_ms = 0.0, total_e2e_ms = 0.0;
     std::vector<cl::Event> ev_krnls(NUM_PES);
 
-    /*
-     * Header lanes are iteration-invariant, and every offset in the traversal is
-     * relative to base_ptr, so all NUM_ITER regions receive a bit-identical
-     * image. Serialize the headers once into region 0 and replicate that image
-     * to the remaining regions with a flat copy, rather than re-walking the
-     * field tables NUM_ITER times. Sync flags live in a separate buffer, so the
-     * copied range is pure PIR payload layout with nothing to mask out.
-     */
+    // Header lanes are identical in every iteration: fill region 0, then copy it.
     std::cout << "[Host] Pre-filling PIR header lanes...\\n";
     auto t_hdr_start = std::chrono::high_resolution_clock::now();
     total_hdr_ms += populate_pir_overlapped(pe_ctx, active_workloads, 0, PIR_PASS_HEADER);
@@ -537,8 +484,7 @@ int main(int argc, char** argv) {{
                 std::string golden_filename = base_path + target_benchmark + "_" + name + "_0.bin";
                 size_t actual_golden_size = get_file_size(golden_filename);
                 
-                // Use golden file size as the expected output region size for each workload
-                // This correctly handles multiple workloads per PE (their outputs are concatenated)
+                // Golden file size = expected output region of one workload
                 size_t region_size = actual_golden_size;
                 if (region_size == 0) {{
                     // Fallback: if no golden, use equal share of PE output
@@ -635,20 +581,18 @@ int main(int argc, char** argv) {{
 
 
 
-# ============================================================================
 # Generator: makefile_us_alveo.mk
-# ============================================================================
 def generate_makefile(params):
     """Generate makefile_us_alveo.mk with PE-count-dependent HBM mappings."""
     num_pes = params["num_pes"]
     platform = params["platform"]
     kernel_freq = params["kernel_freq_mhz"]
 
-    # Build the PE name list: protoxl_1, protoxl_2, ..., protoxl_N
+    # protoxl_1, protoxl_2, ..., protoxl_N
     pe_names = [f"protoxl_{i+1}" for i in range(num_pes)]
     pe_names_str = ",".join(pe_names)
 
-    # Build HBM SP mapping lines (2 HBM banks per PE)
+    # HBM mapping: 2 banks per PE
     sp_lines = []
     for i in range(num_pes):
         pe_name = pe_names[i]
@@ -690,11 +634,7 @@ help:
 
 endif
 
-# -----------------------------------------------------------------------------
-# Project Environment & Hardware Targets
-# -----------------------------------------------------------------------------
-# Supports sw_emu (Software Emulation), hw_emu (Hardware Emulation), and 
-# hw (Hardware Synthesis). Default is 'hw'.
+# Build target: sw_emu, hw_emu, or hw (default)
 TARGET := hw
 VPP_LDFLAGS :=
 
@@ -736,18 +676,13 @@ LDFLAGS += -L$(XILINX_XRT)/lib -pthread -lOpenCL
 ########################## Checking if PLATFORM in allowlist #######################
 PLATFORM_BLOCKLIST += nodma 
 
-# -----------------------------------------------------------------------------
-# Host Application Build Settings
-# -----------------------------------------------------------------------------
-# Compiles the host application with OpenMP enabled to drive multiple FPGA PEs 
-# concurrently via multi-threading.
-#Custom
+# Host build settings (OpenMP: one thread per PE)
 CXXFLAGS += -I../testbench/hw/$(Benchmark)
 CXXFLAGS += -I./src
 CXXFLAGS += -DENABLE_$(Benchmark)
 CXXFLAGS += -fopenmp
 
-#Include Required Host Source Files
+# Host sources
 CXXFLAGS += -I$(XF_PROJ_ROOT)/common/includes/xcl2
 HOST_SRCS += $(XF_PROJ_ROOT)/common/includes/xcl2/xcl2.cpp ./src/host.cpp ./src/benchmark_registry.cpp
 
@@ -771,12 +706,7 @@ ifeq ($(TARGET),$(filter $(TARGET),hw_emu))
 #VPP_LDFLAGS += --clock.defaultFreqHz {kernel_freq * 1000000} 
 endif
 
-# -----------------------------------------------------------------------------
-# Vitis Kernel (v++) Compiler Variables
-# -----------------------------------------------------------------------------
-# Configures the kernel operating frequency and maps individual PE memory ports 
-# directly to dedicated HBM channels to maximize parallel bandwidth.
-# Kernel compiler global settings
+# Kernel (v++) settings: clock frequency and per-PE HBM port mapping
 VPP_FLAGS += --save-temps 
 
 
@@ -787,9 +717,7 @@ EMCONFIG_DIR = $(TEMP_DIR)
 VPP_LDFLAGS += --connectivity.nk protoxl:{num_pes}:{pe_names_str}
 
 {sp_block}
-# -----------------------------------------------------------------------------
-# Top-Level Build Targets
-# -----------------------------------------------------------------------------
+# Build targets
 .PHONY: all clean cleanall docs emconfig
 
 BUILD ?= 0
@@ -821,11 +749,7 @@ $(RS_XCLBIN): $(TEMP_DIR)/protoxl.xo
 \trapidstream rs_u55c.py
 
 
-# -----------------------------------------------------------------------------
-# Hardware Synthesis & RapidStream Routing
-# -----------------------------------------------------------------------------
-# Compiles the C++ HLS kernel into .xo, then links and routes. When RS_FLOW=1, 
-# RapidStream is invoked to optimize the physical placement across U55C SLRs.
+# HLS kernel -> .xo -> link. RS_FLOW=1 routes it through RapidStream.
 $(TEMP_DIR)/protoxl.xo: src/protoxl.cpp
 \tmkdir -p $(TEMP_DIR)
 \tv++ -c $(VPP_FLAGS) -t $(TARGET) --platform $(PLATFORM)   -k protoxl --temp_dir $(TEMP_DIR)  -I'$(<D)' -o'$@' '$<'
@@ -835,9 +759,7 @@ $(BUILD_DIR)/protoxl.xclbin: $(TEMP_DIR)/protoxl.xo
 \tv++ -l $(VPP_FLAGS) $(VPP_LDFLAGS) -t $(TARGET) --platform $(PLATFORM) --temp_dir $(TEMP_DIR) -o'$(LINK_OUTPUT)' $(+)
 \tv++ -p $(LINK_OUTPUT) $(VPP_FLAGS) -t $(TARGET) --platform $(PLATFORM) --package.out_dir $(PACKAGE_OUT) -o $(BUILD_DIR)/protoxl.xclbin
 
-# -----------------------------------------------------------------------------
-# Host Compilation
-# -----------------------------------------------------------------------------
+# Host compilation
 
 $(EXECUTABLE): $(HOST_SRCS) | check-xrt
 \t\tg++ -o $@ $^ $(CXXFLAGS) $(LDFLAGS)
@@ -848,15 +770,9 @@ $(EMCONFIG_DIR)/emconfig.json:
  
 
 
-# -----------------------------------------------------------------------------
-# Execution & Emulation Workflows
-# -----------------------------------------------------------------------------
-# Manages execution and automatically bridges emconfig.json for XRT emulation.
+# Run and emulation targets (emconfig.json is generated as needed)
 ifeq ($(Benchmark),table3)
-# ── Table 3: Combined HW + HW_EMU Report ──────────────────────────────────────
-# Runs all benchmarks on real HW (PIR Population, Transfer Time, Input/Output)
-# then on HW_EMU (RTL kernel time from profile_kernels.csv), and finally merges
-# both into a unified Table 3 via the Python report generator.
+# Table 3: runs every benchmark on HW and on HW_EMU, then merges both reports.
 TABLE3_BENCHMARKS := bench0 bench1 bench2 bench3 bench4 bench5 gnutella tinystories lobster web legal stackoverflow
 
 run: all
@@ -958,10 +874,7 @@ else
 \t$(EXECUTABLE) $(CMD_ARGS)
 endif
 
-# -----------------------------------------------------------------------------
-# Clean-up Rules
-# -----------------------------------------------------------------------------
-# Cleaning stuff
+# Clean-up
 clean:
 \t-$(RMDIR) $(EXECUTABLE) $(XCLBIN)/{{*sw_emu*,*hw_emu*}} 
 \t-$(RMDIR) profile_* TempConfig system_estimate.xtxt *.rpt *.csv 
@@ -978,10 +891,7 @@ cleanall: clean
 """
 
 
-# -----------------------------------------------------------------------------
-# Generator: link_config.ini
-# -----------------------------------------------------------------------------
-# Configures the XRT linker (v++) to bind HBM banks to individual PE interfaces.
+# Generator: link_config.ini (binds HBM banks to PE interfaces)
 def generate_link_config(params):
     """Generate link_config.ini for RapidStream connectivity."""
     num_pes = params["num_pes"]
@@ -1007,11 +917,7 @@ def generate_link_config(params):
     return "\n".join(lines)
 
 
-# -----------------------------------------------------------------------------
-# Generator: rs_u55c.py
-# -----------------------------------------------------------------------------
-# Generates the RapidStream Design Space Exploration (DSE) script.
-# This optimizes physical placement and routing across the U55C's multiple SLRs.
+# Generator: rs_u55c.py (RapidStream placement/routing script)
 def generate_rs_script(params):
     """Generate RapidStream compilation script (rs_u55c.py)."""
     platform = params["platform"]
@@ -1094,9 +1000,7 @@ else:
 """
 
 
-# ============================================================================
-# Summary Printer
-# ============================================================================
+# Summary printer
 def print_config_summary(params):
     """Print a summary of the configuration parameters."""
     block_size = 1 << params["blk_size_log"]
@@ -1137,9 +1041,7 @@ def print_config_summary(params):
     print("=" * 70)
 
 
-# ============================================================================
 # Validation
-# ============================================================================
 def validate_params(params):
     """Validate parameter constraints."""
     errors = []
@@ -1170,9 +1072,7 @@ def validate_params(params):
     return errors
 
 
-# -----------------------------------------------------------------------------
-# File Writer
-# -----------------------------------------------------------------------------
+# File writer
 def write_file(filepath, content, dry_run=False):
     """Write content to a file, with optional dry-run mode."""
     try:
@@ -1190,9 +1090,7 @@ def write_file(filepath, content, dry_run=False):
     print(f"  [WRITE] {display_path} ({len(content)} bytes)")
 
 
-# ============================================================================
-# Main Entry Point
-# ============================================================================
+# Main
 def main():
     parser = argparse.ArgumentParser(
         description="ProtoXL Parameterized Hardware Code Generator",
@@ -1302,7 +1200,7 @@ def main():
             config_data = json.load(f)
             params.update(config_data)
             
-    # Apply CLI argument overrides (only if explicitly provided / differs from default)
+    # CLI arguments override the config file
     for k, v in vars(args).items():
         if k in params and v != DEFAULTS.get(k):
             params[k] = v

@@ -30,10 +30,8 @@ enum FieldType {
     FT_INT32_PACKED, FT_INT64_PACKED, FT_UINT32_PACKED, FT_UINT64_PACKED,
     FT_SINT32_PACKED, FT_SINT64_PACKED, FT_BOOL_PACKED, FT_DOUBLE_PACKED, FT_FLOAT_PACKED,
     FT_FIXED64_PACKED, FT_SFIXED64_PACKED, FT_FIXED32_PACKED, FT_SFIXED32_PACKED,
-    FT_ENUM_PACKED,  // repeated enum (vector<EnumType>) → packed varint like int32
-    // Repeated submessage: vector<StructT> where each element has typed sub-fields.
-    // Used for lobster (add_all_rows + RawRowData[]) and tinystories (add_sequences).
-    FT_REPEATED_SUBMSG
+    FT_ENUM_PACKED,        // repeated enum, packed like int32
+    FT_REPEATED_SUBMSG     // vector<StructT> with typed sub-fields
 };
 
 struct FieldEntry {
@@ -43,14 +41,10 @@ struct FieldEntry {
     size_t count;
     std::string name;   // fully-qualified field name (e.g. "rows", "sequences")
 
-    // ---- FT_REPEATED_SUBMSG extension ----
-    // Pushes one default-constructed element to the vector at (base+offset),
-    // then returns a raw pointer to that new element.
-    // Set by build_table_* in runtime_parser.h for repeated-submessage fields.
+    // FT_REPEATED_SUBMSG only: appends an element and returns a pointer to it
     std::function<void*(void*)> add_element_fn;
 
-    // Field table describing the element type at *relative* offsets (base = 0).
-    // Populated by build_table_<SubType> when building the parent table.
+    // FT_REPEATED_SUBMSG only: element field table, offsets relative to 0
     std::vector<FieldEntry> sub_fields;
 
     FieldEntry() = default;
@@ -60,16 +54,9 @@ struct FieldEntry {
 
 #define OFFSET_OF(type, field) ((size_t)(&((type*)0)->field))
 
-/*
- * PIR population passes.
- * ----------------------
- * Every 16-byte PIR slot splits into a header lane (bytes 0..7, schema-derived:
- * field id, submessage markers, string/packed lengths) and a payload lane
- * (bytes 8..15, or the byte stream of a string / packed array).
- * The header lane is identical on every iteration, so it is written once up
- * front (PIR_PASS_HEADER) and the timed population only touches the payload
- * lane (PIR_PASS_DATA). PIR_PASS_ALL keeps the original single-pass behaviour.
- */
+// A 16-byte PIR slot has a header lane (bytes 0..7) and a payload lane
+// (bytes 8..15). The header lane is the same every iteration, so it is filled
+// once (PIR_PASS_HEADER) and only the payload is refilled (PIR_PASS_DATA).
 enum PirPass : uint8_t {
     PIR_PASS_ALL    = 0,
     PIR_PASS_HEADER = 1,
@@ -92,19 +79,14 @@ struct Cursor {
 inline bool pir_write_header(const Cursor& c) { return c.pass != PIR_PASS_DATA; }
 inline bool pir_write_data(const Cursor& c)   { return c.pass != PIR_PASS_HEADER; }
 
-/*
- * Advances the cursor and, on crossing into a new block, publishes the sync
- * flag to the separate flag buffer. The walk is data-independent, so both
- * passes traverse the identical layout and land on the same block indices;
- * only the header pass suppresses the flag write, since the FPGA must not see
- * a block marked valid before its payload has been filled.
- */
+// Advances the cursor and publishes a sync flag when a block boundary is
+// crossed. The header pass skips the flag: the payload is not written yet.
 inline void pir_advance(Cursor& c, size_t bytes) {
     c.ptr += bytes;
     size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
     if (new_blk > c.current_block_idx) {
         if (pir_write_data(c)) {
-            publish_flag(c.flags_ptr, c.current_block_idx, 1); // write flag to separate buffer
+            publish_flag(c.flags_ptr, c.current_block_idx, 1);
         }
         c.current_block_idx = new_blk;
     }
@@ -179,19 +161,17 @@ Workload create_workload(
     }
 
     RawT* r = new RawT();
-    // Data population:
-    //   - build_table_func: RuntimeIncParser reads the .inc file (e.g. gnutella packed arrays)
-    //   - neither:          fill_func populates RawT internally (bench0 etc.)
+    // With a field table, RawT is filled from the .inc file; otherwise fill_func
+    // populates it directly.
     if (build_table_func) {
         std::string inc_path = "../testbench/hw/" + suite_name + "/benchmark.inc";
-        // Derive reserve function name: _Set_F1 -> _Reserve_F1
+        // _Set_F1 -> _Reserve_F1
         std::string reserve_func = target_func;
         size_t set_pos = reserve_func.find("_Set_");
         if (set_pos != std::string::npos)
             reserve_func.replace(set_pos, 5, "_Reserve_");
-        // Step 1: Pre-allocate vector capacity by scanning Reserve() calls in .inc
+        // Reserve first so parse_and_set() never reallocates
         RuntimeIncParser::parse_and_reserve(inc_path, reserve_func, r, *table_ptr);
-        // Step 2: Parse and populate data (capacity already reserved, no realloc)
         RuntimeIncParser::parse_and_set(inc_path, target_func, r, *table_ptr);
     }
     wd.raw_data = r;
@@ -207,9 +187,8 @@ Workload create_workload(
                 runtime_populate_pir(c, *table_ptr, r);
             }
         } else {
-            // Hand-written fill path: not lane-aware, so it writes the full slot
-            // on whichever pass it runs. Writes are idempotent, so correctness
-            // holds; only the header/data split (and its speedup) is lost.
+            // Hand-written fill: not lane-aware, so it writes the whole slot on
+            // whichever pass runs. Idempotent, so only the split is lost.
             for(u32 i = 0; i < msg_count; i++) {
                 fill_func(c, *w, *r);
             }

@@ -23,11 +23,7 @@ help:
 
 endif
 
-# -----------------------------------------------------------------------------
-# Project Environment & Hardware Targets
-# -----------------------------------------------------------------------------
-# Supports sw_emu (Software Emulation), hw_emu (Hardware Emulation), and 
-# hw (Hardware Synthesis). Default is 'hw'.
+# Build target: sw_emu, hw_emu, or hw (default)
 TARGET := hw
 VPP_LDFLAGS :=
 
@@ -69,18 +65,13 @@ LDFLAGS += -L$(XILINX_XRT)/lib -pthread -lOpenCL
 ########################## Checking if PLATFORM in allowlist #######################
 PLATFORM_BLOCKLIST += nodma 
 
-# -----------------------------------------------------------------------------
-# Host Application Build Settings
-# -----------------------------------------------------------------------------
-# Compiles the host application with OpenMP enabled to drive multiple FPGA PEs 
-# concurrently via multi-threading.
-#Custom
+# Host build settings (OpenMP: one thread per PE)
 CXXFLAGS += -I../testbench/hw/$(Benchmark)
 CXXFLAGS += -I./src
 CXXFLAGS += -DENABLE_$(Benchmark)
 CXXFLAGS += -fopenmp
 
-#Include Required Host Source Files
+# Host sources
 CXXFLAGS += -I$(XF_PROJ_ROOT)/common/includes/xcl2
 HOST_SRCS += $(XF_PROJ_ROOT)/common/includes/xcl2/xcl2.cpp ./src/host.cpp ./src/benchmark_registry.cpp
 
@@ -104,12 +95,7 @@ ifeq ($(TARGET),$(filter $(TARGET),hw_emu))
 #VPP_LDFLAGS += --clock.defaultFreqHz 300000000 
 endif
 
-# -----------------------------------------------------------------------------
-# Vitis Kernel (v++) Compiler Variables
-# -----------------------------------------------------------------------------
-# Configures the kernel operating frequency and maps individual PE memory ports 
-# directly to dedicated HBM channels to maximize parallel bandwidth.
-# Kernel compiler global settings
+# Kernel (v++) settings: clock frequency and per-PE HBM port mapping
 VPP_FLAGS += --save-temps 
 
 
@@ -175,9 +161,7 @@ VPP_FLAGS += --connectivity.sp protoxl_8.ext_read:HBM[15]
 VPP_FLAGS += --connectivity.sp protoxl_8.ext_write:HBM[15]
 VPP_FLAGS += --connectivity.sp protoxl_8.block_flags:HOST[0]
 
-# -----------------------------------------------------------------------------
-# Top-Level Build Targets
-# -----------------------------------------------------------------------------
+# Build targets
 .PHONY: all clean cleanall docs emconfig
 
 BUILD ?= 0
@@ -209,11 +193,7 @@ $(RS_XCLBIN): $(TEMP_DIR)/protoxl.xo
 	rapidstream rs_u55c.py
 
 
-# -----------------------------------------------------------------------------
-# Hardware Synthesis & RapidStream Routing
-# -----------------------------------------------------------------------------
-# Compiles the C++ HLS kernel into .xo, then links and routes. When RS_FLOW=1, 
-# RapidStream is invoked to optimize the physical placement across U55C SLRs.
+# HLS kernel -> .xo -> link. RS_FLOW=1 routes it through RapidStream.
 $(TEMP_DIR)/protoxl.xo: src/protoxl.cpp
 	mkdir -p $(TEMP_DIR)
 	v++ -c $(VPP_FLAGS) -t $(TARGET) --platform $(PLATFORM)   -k protoxl --temp_dir $(TEMP_DIR)  -I'$(<D)' -o'$@' '$<'
@@ -223,9 +203,7 @@ $(BUILD_DIR)/protoxl.xclbin: $(TEMP_DIR)/protoxl.xo
 	v++ -l $(VPP_FLAGS) $(VPP_LDFLAGS) -t $(TARGET) --platform $(PLATFORM) --temp_dir $(TEMP_DIR) -o'$(LINK_OUTPUT)' $(+)
 	v++ -p $(LINK_OUTPUT) $(VPP_FLAGS) -t $(TARGET) --platform $(PLATFORM) --package.out_dir $(PACKAGE_OUT) -o $(BUILD_DIR)/protoxl.xclbin
 
-# -----------------------------------------------------------------------------
-# Host Compilation
-# -----------------------------------------------------------------------------
+# Host compilation
 
 $(EXECUTABLE): $(HOST_SRCS) | check-xrt
 		g++ -o $@ $^ $(CXXFLAGS) $(LDFLAGS)
@@ -236,15 +214,9 @@ $(EMCONFIG_DIR)/emconfig.json:
  
 
 
-# -----------------------------------------------------------------------------
-# Execution & Emulation Workflows
-# -----------------------------------------------------------------------------
-# Manages execution and automatically bridges emconfig.json for XRT emulation.
+# Run and emulation targets (emconfig.json is generated as needed)
 ifeq ($(Benchmark),table3)
-# ── Table 3: Combined HW + HW_EMU Report ──────────────────────────────────────
-# Runs all benchmarks on real HW (PIR Population, Transfer Time, Input/Output)
-# then on HW_EMU (RTL kernel time from profile_kernels.csv), and finally merges
-# both into a unified Table 3 via the Python report generator.
+# Table 3: runs every benchmark on HW and on HW_EMU, then merges both reports.
 TABLE3_BENCHMARKS := bench0 bench1 bench2 bench3 bench4 bench5 gnutella tinystories lobster web legal stackoverflow
 
 run:
@@ -348,10 +320,7 @@ else
 	$(EXECUTABLE) $(CMD_ARGS)
 endif
 
-# -----------------------------------------------------------------------------
-# Clean-up Rules
-# -----------------------------------------------------------------------------
-# Cleaning stuff
+# Clean-up
 clean:
 	-$(RMDIR) $(EXECUTABLE) $(XCLBIN)/{*sw_emu*,*hw_emu*} 
 	-$(RMDIR) profile_* TempConfig system_estimate.xtxt *.rpt *.csv 

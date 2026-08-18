@@ -5,17 +5,10 @@
 #include <cstring>
 #include <string>
 
-/*
- * Lane-aware PIR emission.
- * ------------------------
- * Each helper advances the cursor identically on every pass; only the stores
- * are gated. Header lanes (field id, submessage markers, string / packed
- * lengths) are emitted on PIR_PASS_HEADER|ALL, payload lanes on
- * PIR_PASS_DATA|ALL. Block sync flags go to the separate flag buffer and are
- * published by pir_advance() on the data pass only. See PirPass in workload.h.
- */
+// Lane-aware PIR emission: every helper advances the cursor the same way on
+// each pass; only the stores are gated. See PirPass in workload.h.
 
-// A 16-byte slot whose header lane holds `header_id` and whose payload lane is unused.
+// 16-byte slot, header lane only.
 inline void write_hdr_slot(Cursor& c, uint32_t header_id) {
     if (pir_write_header(c)) {
         uint64_t h = 0;
@@ -25,8 +18,7 @@ inline void write_hdr_slot(Cursor& c, uint32_t header_id) {
     pir_advance(c, 16);
 }
 
-// A 16-byte slot whose header lane holds `header_id` packed with a 32-bit
-// length (string byte count or packed-array element count) in its upper word.
+// 16-byte slot, header lane packed with a length in its upper word.
 inline void write_len_slot(Cursor& c, uint32_t header_id, uint32_t len) {
     if (pir_write_header(c)) {
         uint64_t h = 0;
@@ -52,7 +44,7 @@ inline void write_val_to_pir(Cursor& c, uint32_t header_id, const T& val) {
     pir_advance(c, 16);
 }
 
-// Two packed elements per 16-byte slot; both lanes are payload.
+// Two packed elements per slot, both lanes payload.
 template <typename T>
 inline void write_packed_pair(Cursor& c, const T& a, const T& b) {
     if (pir_write_data(c)) {
@@ -65,7 +57,7 @@ inline void write_packed_pair(Cursor& c, const T& a, const T& b) {
     pir_advance(c, 16);
 }
 
-// Odd trailing element: occupies a full slot but only the low lane is written.
+// Odd trailing element: full slot, low lane only.
 template <typename T>
 inline void write_packed_tail(Cursor& c, const T& a) {
     if (pir_write_data(c)) {
@@ -76,12 +68,12 @@ inline void write_packed_tail(Cursor& c, const T& a) {
     pir_advance(c, 16);
 }
 
-// Terminator slot closing a packed array: clears the start bit, sets the end bit.
+// Closes a packed array: clears the start bit, sets the end bit.
 inline void write_packed_end(Cursor& c, uint32_t header_id) {
     write_hdr_slot(c, (header_id & ~(1u << 24)) | (1u << 25));
 }
 
-// String / bytes body: length-prefixed header slot, payload bytes, 16-byte pad.
+// String / bytes: length slot, payload bytes, pad to 16 bytes.
 inline void write_str_to_pir(Cursor& c, uint32_t header_id, const char* data, size_t len) {
     write_len_slot(c, header_id, (uint32_t)len);
     if (len > 0) {
@@ -91,7 +83,7 @@ inline void write_str_to_pir(Cursor& c, uint32_t header_id, const char* data, si
     }
 }
 
-// Packed array body shared by every element width.
+// Packed array, any element width.
 template <typename VecT>
 inline void write_packed_to_pir(Cursor& c, uint32_t header_id, const VecT& arr) {
     write_len_slot(c, header_id, (uint32_t)arr.size());
@@ -157,7 +149,7 @@ inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table
                 break;
 
             case FT_ENUM_PACKED:
-                // repeated enum → packed varint; read elements as int32_t (4-byte enum layout)
+                // enums are 4 bytes, read them as int32_t
                 write_packed_to_pir(c, entry.header, *FIELD_ADDR(std::vector<int32_t>));
                 break;
 
