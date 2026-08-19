@@ -436,6 +436,11 @@ int main(int argc, char** argv) {{
 
     std::cout << "[Host] Running Overlapped Mode...\\n";
 
+    // real verification
+    // for(int p = 0; p < NUM_PES; p++) {{
+    //     q.enqueueTask(krnls[p], nullptr, &ev_krnls[p]);
+    // }}
+
     for (u32 iter = 0; iter < NUM_ITER; iter++) {{
          total_fill_ms += populate_pir_overlapped(pe_ctx, active_workloads, iter, PIR_PASS_DATA);
     }}
