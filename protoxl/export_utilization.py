@@ -360,11 +360,7 @@ def extract_metrics(txt_path: Path) -> dict:
 
 def print_summary_table(txt_path: Path, design_name: str = "ProtoXL-SB") -> None:
     """
-    Print a compact summary table:
-
-        Design        PEs   LUTs     REGs     DSPs   BRAMs   URAMs
-        ProtoXL-SB    8     121K     152K     56     284     160
-        (Util. Ratio)       (9.3%)   (5.8%)   (0.6%) (14.1%) (16.7%)
+    Print a compact summary table
     """
     hw_cfg_path = SCRIPT_DIR / "hw_config.json"
     num_pes = 0
