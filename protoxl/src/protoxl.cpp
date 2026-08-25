@@ -22,6 +22,8 @@ struct FieldRec {
     bool is_end;
     bool is_packed;
     bool is_eos; 
+    // Levels to close after this record; consumed by close_expander.
+    ap_uint<CLOSE_LEVELS_BITS> close_levels;
 };
 
 struct EncodedField {
@@ -88,6 +90,7 @@ void pir_reader(
     hls::vector<byte,16> tmp_vec16;
     u32 count = 0;
     ap_uint<2> state = 0;
+    ap_uint<CLOSE_LEVELS_BITS> pending_close = 0;
     FieldRec fr1;
 
     u32 blk_num_fields_log = blk_logsize - 4;
@@ -111,6 +114,7 @@ void pir_reader(
         if( status == 2 ) {
             FieldRec dummy_fr;
             dummy_fr.present = 0;
+            dummy_fr.close_levels = 0;
             dummy_fr.is_eos = true; 
             hls::vector<byte,16> dummy_vec;
             for(int k=0; k<16; k++) dummy_vec[k] = 0;
@@ -141,6 +145,7 @@ void pir_reader(
             fr1.is_start    = (bool)((header >> 24) & 0x01);
             fr1.is_end      = (bool)((header >> 25) & 0x01);
             fr1.is_packed   = (bool)((header >> 26) & 0x01);	
+            fr1.close_levels = (ap_uint<CLOSE_LEVELS_BITS>)((header >> CLOSE_LEVELS_SHIFT) & MAX_CLOSE_LEVELS);
             fr1.is_eos      = false;
 
             fr1.len = ((u32)buf16[4]) | ((u32)buf16[5] << 8) | ((u32)buf16[6] << 16) | ((u32)buf16[7] << 24);
@@ -163,17 +168,20 @@ void pir_reader(
                     else if (fr1.ftype == 2 && fr1.len > 0) { state = 1; count = (fr1.len + 15) >> 4; } 
                     else if (fr1.is_packed && fr1.len > 0) { state = 1; count = (fr1.len + 1) >> 1; } 
                     else state = 0; 
+                    // a close on a len-delimited field fires after its payload run
+                    if (state == 1) { pending_close = fr1.close_levels; fr1.close_levels = 0; }
                     break;
                 }
                 case 1: { 
                     fr1.present = 0; fr1.ftype = 0; fr1.is_start = false; fr1.is_end = false;
                     fr1.is_packed = false; fr1.field_num = 0; fr1.len = 0; 
+                    fr1.close_levels = 0;
                     for (int k = 0; k < 16; k++) {
 #pragma HLS UNROLL
                         tmp_vec16[k] = buf16[k];
                     }
                     count--;
-                    if (count == 0) state = 0;
+                    if (count == 0) { state = 0; fr1.close_levels = pending_close; pending_close = 0; }
                     else state = 1;
                     break;
                 }
@@ -186,6 +194,58 @@ void pir_reader(
         b++;
 
         } // else 
+    }
+}
+
+// Remove END PIR 
+void close_expander(
+    hls::stream<FieldRec> &in_rec,
+    hls::stream<hls::vector<byte,16>> &in_len,
+    hls::stream<FieldRec> &out_rec,
+    hls::stream<hls::vector<byte,16>> &out_len
+) {
+    ap_uint<CLOSE_LEVELS_BITS> pending = 0;
+
+EXPAND_LOOP:
+    while (true) {
+#pragma HLS PIPELINE II=1
+        if (pending > 0) {
+            FieldRec fe;
+            fe.present     = 1;
+            fe.ftype       = 2;
+            fe.varint_type = 0;
+            fe.field_num   = 0;
+            fe.len         = 0;
+            fe.d0          = 0;
+            fe.d1          = 0;
+            fe.is_start    = false;
+            fe.is_end      = true;
+            fe.is_packed   = false;
+            fe.is_eos      = false;
+            fe.close_levels = 0;
+
+            hls::vector<byte,16> zero_vec;
+            for (int k = 0; k < 16; k++) {
+#pragma HLS UNROLL
+                zero_vec[k] = 0;
+            }
+
+            out_rec.write(fe);
+            out_len.write(zero_vec);
+            pending--;
+        }
+        else {
+            FieldRec fr = in_rec.read();
+            hls::vector<byte,16> chunk = in_len.read();
+
+            pending = fr.close_levels;
+            fr.close_levels = 0;
+
+            out_rec.write(fr);
+            out_len.write(chunk);
+
+            if (fr.is_eos) break;
+        }
     }
 }
 
@@ -977,6 +1037,11 @@ void serialize_single_iter(
     hls::stream<hls::vector<byte,16>> len_stream_read("len_stream_read");
 #pragma HLS STREAM variable=len_stream_read depth=REC_STREAM_DEPTH
 
+    hls::stream<FieldRec> rec_stream_x("rec_stream_x");
+#pragma HLS STREAM variable=rec_stream_x depth=REC_STREAM_DEPTH
+    hls::stream<hls::vector<byte,16>> len_stream_x("len_stream_x");
+#pragma HLS STREAM variable=len_stream_x depth=REC_STREAM_DEPTH
+
     hls::stream<FieldRec> pass_stream("pass_stream");
 #pragma HLS STREAM variable=pass_stream depth=PASS_STREAM_DEPTH
     hls::stream<EncodedField> enc_stream("enc_stream");
@@ -1016,7 +1081,8 @@ void serialize_single_iter(
 #pragma HLS STREAM variable=output_stream depth=WRITE_BUFFER_SIZE
 
     pir_reader(in_array, block_flags, rec_stream, len_stream_read, blk_logsize, flag_offset, iter);
-    encode_block_wrapper(rec_stream, enc_stream, pass_stream, len_stream_read, len_stream_enc);
+    close_expander(rec_stream, len_stream_read, rec_stream_x, len_stream_x);
+    encode_block_wrapper(rec_stream_x, enc_stream, pass_stream, len_stream_x, len_stream_enc);
     length_resolver(pass_stream, enc_stream, len_stream_enc, int_wstream, len_streams);
 
     int_wfifo(int_wstream, int_stream, type_stream, ext_wstream, ext_wfifo_done);

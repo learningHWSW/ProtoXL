@@ -29,6 +29,14 @@ using sublen_type = ap_uint<SUBLEN>;
 const int MAX_STACK_DEPTH = 15;
 const int LEN_STREAM_COUNT = 14;
 
+// Header bits 27..30: levels to pop after this slot. 0 = an END slot follows.
+const int CLOSE_LEVELS_SHIFT = 27;
+const int CLOSE_LEVELS_BITS  = 4;
+const int MAX_CLOSE_LEVELS   = (1 << CLOSE_LEVELS_BITS) - 1;   // 15, field capacity
+// Fold cap: the stack never holds more than this.
+const int CLOSE_LEVELS_LIMIT = MAX_STACK_DEPTH - 1;            // 14
+const unsigned int CLOSE_LEVELS_MASK = ((1u << CLOSE_LEVELS_BITS) - 1u) << CLOSE_LEVELS_SHIFT;
+
 // Stream depths
 const int REC_STREAM_DEPTH = 2;
 const int PASS_STREAM_DEPTH = 8;

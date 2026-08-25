@@ -8,6 +8,7 @@
 #include <fstream>
 #include <cstring>
 #include <immintrin.h>
+#include <algorithm>
 #include "xcl2.hpp" 
 #include "serialize.h"
 
@@ -53,6 +54,72 @@ struct FieldEntry {
 };
 
 #define OFFSET_OF(type, field) ((size_t)(&((type*)0)->field))
+
+// Folds runs of FT_SUBMSG_END into close_levels on the preceding entry.
+// -DCOUNTED_DEPTH=0 emits the original PIR.
+#ifndef COUNTED_DEPTH
+#define COUNTED_DEPTH 1
+#endif
+
+inline size_t& counted_depth_folded() { static size_t n = 0; return n; }
+inline size_t& counted_depth_kept()   { static size_t n = 0; return n; }
+
+inline bool fe_is_packed(FieldType t) {
+    return (t >= FT_INT32_PACKED && t <= FT_ENUM_PACKED);
+}
+
+// Only entries that emit exactly one header slot may carry a close. A packed
+// start qualifies: the reader defers its close past the payload run, landing it
+// where the end slot used to sit.
+inline bool fe_can_carry_close(FieldType t) {
+    switch (t) {
+        case FT_SUBMSG_END:
+        case FT_REPEATED_STRING: // one length slot per element
+        case FT_REPEATED_BYTES:
+        case FT_REPEATED_SUBMSG: // emits nothing
+            return false;
+        default:
+            break;
+    }
+    return true;
+}
+
+// Returns how many END entries were folded away.
+inline size_t fold_close_levels(std::vector<FieldEntry>& table) {
+    std::vector<FieldEntry> out;
+    out.reserve(table.size());
+    size_t folded = 0;
+
+    for (size_t i = 0; i < table.size(); ) {
+        if (table[i].type != FT_SUBMSG_END) { out.push_back(table[i]); ++i; continue; }
+
+        size_t j = i;
+        while (j < table.size() && table[j].type == FT_SUBMSG_END) ++j;
+        const size_t n = j - i;
+
+        size_t take = 0;
+        if (!out.empty() && fe_can_carry_close(out.back().type)) {
+            uint32_t already = (out.back().header & CLOSE_LEVELS_MASK) >> CLOSE_LEVELS_SHIFT;
+            // a packed carrier spends one level on closing its own run
+            const size_t reserved = fe_is_packed(out.back().type) ? 1u : 0u;
+            size_t room = (size_t)CLOSE_LEVELS_LIMIT - (size_t)already - reserved;
+            take = (n < room) ? n : room;
+            if (take > 0) {
+                out.back().header = (out.back().header & ~CLOSE_LEVELS_MASK)
+                                  | (uint32_t)((already + take) << CLOSE_LEVELS_SHIFT);
+                folded += take;
+            }
+        }
+        for (size_t k = take; k < n; ++k) out.push_back(table[i + k]);
+        i = j;
+    }
+
+    counted_depth_folded() += folded;
+    counted_depth_kept()   += (size_t)std::count_if(out.begin(), out.end(),
+                                 [](const FieldEntry& e){ return e.type == FT_SUBMSG_END; });
+    table.swap(out);
+    return folded;
+}
 
 // A 16-byte PIR slot has a header lane (bytes 0..7) and a payload lane
 // (bytes 8..15). The header lane is the same every iteration, so it is filled
@@ -158,6 +225,9 @@ Workload create_workload(
     auto table_ptr = std::make_shared<std::vector<FieldEntry>>();
     if (build_table_func) {
         build_table_func(*table_ptr);
+#if COUNTED_DEPTH
+        fold_close_levels(*table_ptr);
+#endif
     }
 
     RawT* r = new RawT();
