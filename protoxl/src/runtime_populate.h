@@ -83,10 +83,17 @@ inline void write_str_to_pir(Cursor& c, uint32_t header_id, const char* data, si
     }
 }
 
-// Packed array, any element width.
+// Packed array, any element width. Under COUNTED_DEPTH the trailing end slot
+// is folded into the start slot as close level 1.
 template <typename VecT>
 inline void write_packed_to_pir(Cursor& c, uint32_t header_id, const VecT& arr) {
+#if COUNTED_DEPTH
+    uint32_t cl = ((header_id & CLOSE_LEVELS_MASK) >> CLOSE_LEVELS_SHIFT) + 1u;
+    uint32_t start_id = (header_id & ~CLOSE_LEVELS_MASK) | (cl << CLOSE_LEVELS_SHIFT);
+    write_len_slot(c, start_id, (uint32_t)arr.size());
+#else
     write_len_slot(c, header_id, (uint32_t)arr.size());
+#endif
     size_t i = 0;
     for (; i + 1 < arr.size(); i += 2) {
         typename VecT::value_type a = arr[i];
@@ -97,7 +104,9 @@ inline void write_packed_to_pir(Cursor& c, uint32_t header_id, const VecT& arr) 
         typename VecT::value_type a = arr[i];
         write_packed_tail(c, a);
     }
+#if !COUNTED_DEPTH
     write_packed_end(c, header_id);
+#endif
 }
 
 inline void runtime_populate_pir(Cursor& c, const std::vector<FieldEntry>& table, const void* base_obj) {
