@@ -1,6 +1,7 @@
 #include <ap_int.h>
 #include <hls_stream.h>
 #include <hls_vector.h>
+#include <hls_burst_maxi.h>
 #include <stdint.h>
 #include "serialize.h"
 
@@ -77,15 +78,81 @@ static ap_uint<5> get_varint_len(u64 val) {
     return 10;
 }
 
-// Stage 1: Read Block
-void pir_reader(
-    hls::vector<byte,16>* field_array,
-    volatile byte* block_flags,  
-    hls::stream<FieldRec> &rec_stream,
-    hls::stream<hls::vector<byte,16>> &len_stream_re,
-    u32 blk_logsize,
+// Stage 0: PIR Loader
+// Reads 64 block flags per 512-bit access, then fetches the run of consecutive
+// ready blocks with one 512-bit burst. Data is only requested after its flag is seen.
+// Flags and data share one AXI master (HOST[0] allows at most 15 masters), so manual
+// bursts are used: the next flag word is requested right behind the data burst and its
+// response arrives with the last data beat instead of one host round trip later.
+void pir_loader(
+    hls::burst_maxi<ap_uint<512>> in,
+    hls::burst_maxi<ap_uint<512>> block_flags,
+    hls::stream<ap_uint<512>> &beat_stream,
+    hls::stream<bool> &blk_ctrl,
     u32 flag_offset,
-	u32 iter
+    u32 iter_beats,
+    u32 iter
+) {
+    u32 word_base = (flag_offset * iter) >> 6;  // flag_offset is a multiple of 64
+    u64 iter_base = (u64)iter_beats * iter;
+    u32 b = 0;
+    bool done = false;
+
+    block_flags.read_request(word_base, 1);
+
+POLL_LOOP:
+    while (!done) {
+        ap_uint<512> w = block_flags.read();
+        ap_uint<6> lane = b & (FLAGS_PER_WORD - 1);
+
+        ap_uint<FLAGS_PER_WORD> ready = 0, last = 0;
+    SCAN_LOOP:
+        for (int k = 0; k < FLAGS_PER_WORD; k++) {
+#pragma HLS UNROLL
+            byte s = w.range(8 * k + 7, 8 * k);
+            ready[k] = (s == 1);
+            last[k] = (s == 2);
+        }
+        ready >>= lane;
+        last >>= lane;
+
+        // n = trailing ones of ready = popcount(lowest_zero - 1)
+        ap_uint<FLAGS_PER_WORD> not_ready = ~ready;
+        ap_uint<FLAGS_PER_WORD> run_mask = (not_ready & (~not_ready + 1)) - 1;
+        ap_uint<7> n = 0;
+    COUNT_LOOP:
+        for (int k = 0; k < FLAGS_PER_WORD; k++) {
+#pragma HLS UNROLL
+            n += run_mask[k];
+        }
+        bool eos = (n < FLAGS_PER_WORD) && last[n];
+
+        u32 total = (u32)n * BEATS_PER_BLK;
+        if (n > 0) in.read_request(iter_base + (u64)b * BEATS_PER_BLK, total);
+        b += n;
+        if (!eos) block_flags.read_request(word_base + (b >> 6), 1);
+
+    FETCH_LOOP:
+        for (u32 j = 0; j < total; j++) {
+#pragma HLS PIPELINE II=1
+            if ((j & (BEATS_PER_BLK - 1)) == 0) blk_ctrl.write(false);
+            beat_stream.write(in.read());
+        }
+
+        if (eos) {
+            blk_ctrl.write(true);
+            done = true;
+        }
+    }
+}
+
+// Stage 1: Read Block
+// Splits each 512-bit beat into four 16-byte PIR fields (one field per cycle).
+void pir_reader(
+    hls::stream<ap_uint<512>> &beat_stream,
+    hls::stream<bool> &blk_ctrl,
+    hls::stream<FieldRec> &rec_stream,
+    hls::stream<hls::vector<byte,16>> &len_stream_re
 ) {
     hls::vector<byte,16> tmp_vec16;
     u32 count = 0;
@@ -93,25 +160,13 @@ void pir_reader(
     ap_uint<CLOSE_LEVELS_BITS> pending_close = 0;
     FieldRec fr1;
 
-    u32 blk_num_fields_log = blk_logsize - 4;
-    u32 blk_num_fields = 1 << blk_num_fields_log; 
+    bool status_eos = false;
 
-    u32 b = 0; 
-    byte status = 0;
-	unsigned int iter_offset = flag_offset * iter;
+    while ( !status_eos ) {
 
-    while ( status != 2 ) {
-        
-        BREADY_LOOP:
-        while (1) {
-			volatile unsigned int idx = iter_offset + b; //forces compiler to make memory access
-            status = ((volatile uint8_t*)block_flags)[idx];
-			if( status != 0 ){
-                break;
-            }
-        }
-        
-        if( status == 2 ) {
+        status_eos = blk_ctrl.read();
+
+        if( status_eos ) {
             FieldRec dummy_fr;
             dummy_fr.present = 0;
             dummy_fr.close_levels = 0;
@@ -124,16 +179,21 @@ void pir_reader(
         }
         else {
 
+        ap_uint<512> beat = 0;
+
         READ_LOOP:
-        for (u32 i = 0; i < blk_num_fields; ++i) {
+        for (u32 i = 0; i < FIELDS_PER_BLK; ++i) {
 #pragma HLS PIPELINE II=1
+
+            if ((i & (FIELDS_PER_BEAT - 1)) == 0) beat = beat_stream.read();
+            else beat >>= 128;
 
             byte buf16[16];
 #pragma HLS ARRAY_PARTITION variable=buf16 complete
 
             for (int j = 0; j < 16; j++) {
 #pragma HLS UNROLL
-                buf16[j] = field_array[b * blk_num_fields + i][j];
+                buf16[j] = beat.range(8 * j + 7, 8 * j);
             }
 
             u32 header = (u32)buf16[0] | ((u32)buf16[1] << 8) | ((u32)buf16[2] << 16) | ((u32)buf16[3] << 24);
@@ -191,9 +251,8 @@ void pir_reader(
             rec_stream.write(fr1);
             len_stream_re.write(tmp_vec16);
         }
-        b++;
 
-        } // else 
+        } // else
     }
 }
 
@@ -1020,17 +1079,22 @@ OUTPUT_WRITE_LOOP:
 
 // Single PE dataflow pipeline
 void serialize_single_iter(
-    hls::vector<byte,16>* in_array,  
+    hls::burst_maxi<ap_uint<512>> in_array,  
     hls::vector<byte,16>* out_array, 
     ap_uint<512>* ext_read,
     ap_uint<512>* ext_write,
-    volatile byte* block_flags,  
-    u32 blk_logsize,
+    hls::burst_maxi<ap_uint<512>> block_flags,  
     u32 flag_offset,
+    u32 iter_beats,
 	u32 iter
 ) {
 #pragma HLS INLINE off
 #pragma HLS DATAFLOW
+
+    hls::stream<ap_uint<512>> beat_stream("beat_stream");
+#pragma HLS STREAM variable=beat_stream depth=PIR_BEAT_DEPTH
+    hls::stream<bool> blk_ctrl("blk_ctrl");
+#pragma HLS STREAM variable=blk_ctrl depth=PIR_CTRL_DEPTH
 
       hls::stream<FieldRec> rec_stream("rec_stream");
 #pragma HLS STREAM variable=rec_stream depth=REC_STREAM_DEPTH
@@ -1080,7 +1144,8 @@ void serialize_single_iter(
     hls::stream<OutputData> output_stream;
 #pragma HLS STREAM variable=output_stream depth=WRITE_BUFFER_SIZE
 
-    pir_reader(in_array, block_flags, rec_stream, len_stream_read, blk_logsize, flag_offset, iter);
+    pir_loader(in_array, block_flags, beat_stream, blk_ctrl, flag_offset, iter_beats, iter);
+    pir_reader(beat_stream, blk_ctrl, rec_stream, len_stream_read);
     close_expander(rec_stream, len_stream_read, rec_stream_x, len_stream_x);
     encode_block_wrapper(rec_stream_x, enc_stream, pass_stream, len_stream_x, len_stream_enc);
     length_resolver(pass_stream, enc_stream, len_stream_enc, int_wstream, len_streams);
@@ -1099,34 +1164,36 @@ void serialize_single_iter(
 // Kernel iteration loop
 
 void serialize(
-    hls::vector<byte,16>* in_array,  
+    hls::burst_maxi<ap_uint<512>> in_array,  
     hls::vector<byte,16>* out_array, 
     ap_uint<512>* ext_read,
     ap_uint<512>* ext_write,
-    volatile byte* block_flags,
-    u32 blk_logsize,
+    hls::burst_maxi<ap_uint<512>> block_flags,
     u32 flag_offset,
+    u32 iter_beats,
     u32 num_iterations
 ) {
     for (u32 iter = 0; iter < num_iterations; iter++) {
-        serialize_single_iter(in_array, out_array, ext_read, ext_write, block_flags, blk_logsize, flag_offset, iter);
+        serialize_single_iter(in_array, out_array, ext_read, ext_write, block_flags, flag_offset, iter_beats, iter);
     }
 }
 
 // Kernel entry point
+// blk_logsize is kept for interface compatibility; the block size is fixed at BLK_SIZE_LOG.
 extern "C" void protoxl(
-    hls::vector<byte,16>* in,  hls::vector<byte,16>* out,  ap_uint<512>* ext_read,  ap_uint<512>* ext_write, volatile byte* block_flags,
+    hls::burst_maxi<ap_uint<512>> in,  hls::vector<byte,16>* out,  ap_uint<512>* ext_read,  ap_uint<512>* ext_write, hls::burst_maxi<ap_uint<512>> block_flags,
     u32 blk_logsize,
     u32 flag_offset,
-    u32 num_iterations
+    u32 num_iterations,
+    u32 iter_beats
 ) {
     // Port mapping
-    #pragma HLS INTERFACE m_axi port=in  bundle=gmem_host
+    #pragma HLS INTERFACE m_axi port=in  bundle=gmem_host channel=0 max_read_burst_length=64 num_read_outstanding=16 latency=128
     #pragma HLS INTERFACE m_axi port=out bundle=gmem_out
     #pragma HLS INTERFACE m_axi port=ext_read  bundle=gmem_ext
     #pragma HLS INTERFACE m_axi port=ext_write bundle=gmem_ext
-    #pragma HLS INTERFACE m_axi port=block_flags bundle=gmem_host
+    #pragma HLS INTERFACE m_axi port=block_flags bundle=gmem_host channel=1
 
-    serialize(in,  out,  ext_read,  ext_write,  block_flags,  blk_logsize, flag_offset, num_iterations);
+    serialize(in,  out,  ext_read,  ext_write,  block_flags, flag_offset, iter_beats, num_iterations);
 
 }

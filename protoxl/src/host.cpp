@@ -267,6 +267,7 @@ int main(int argc, char** argv) {
         krnls[p].setArg(5, (u32)BLK_SIZE_LOG);
         krnls[p].setArg(6, FLAG_BUF_PER_ITER);
         krnls[p].setArg(7, NUM_ITER);
+        krnls[p].setArg(8, (u32)(PIR_SIZE_PER_ITER / 64)); // 512-bit beats per iteration
     }
 
     std::vector<cl::Memory> initial_objs;

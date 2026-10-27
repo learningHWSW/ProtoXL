@@ -23,6 +23,14 @@ const int BLOCK_SIZE = 1 << BLK_SIZE_LOG;
 const int FLAG_OFFSET = BLOCK_SIZE - 16;
 const int MAX_SUBBUF_SIZE = BLOCK_SIZE;
 
+// PIR input path: 512-bit beats from host memory, 4 fields per beat
+const int BEATS_PER_BLK = BLOCK_SIZE / 64;           // 256
+const int FIELDS_PER_BEAT = 4;
+const int FIELDS_PER_BLK = BLOCK_SIZE / 16;          // 1024
+const int FLAGS_PER_WORD = 64;                       // byte flags per 512-bit read
+const int PIR_BEAT_DEPTH = 512;                      // 32 KB of prefetch, any block size
+const int PIR_CTRL_DEPTH = PIR_BEAT_DEPTH / BEATS_PER_BLK + 8;
+
 const int SUBLEN = 32;
 using sublen_type = ap_uint<SUBLEN>;
 
