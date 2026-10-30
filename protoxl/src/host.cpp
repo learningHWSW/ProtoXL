@@ -25,8 +25,11 @@
 // Configuration
 #define ALIGNMENT 16      
 
-// Default number of iterations
-const u32 NUM_ITER = 2; 
+// Default number of iterations (build with -DPROTOXL_NUM_ITER=N to override)
+#ifndef PROTOXL_NUM_ITER
+#define PROTOXL_NUM_ITER 2
+#endif
+const u32 NUM_ITER = PROTOXL_NUM_ITER;
 
 // DMA alignment and buffer sizes
 const size_t DMA_ALIGNMENT = 4096;
@@ -421,7 +424,11 @@ int main(int argc, char** argv) {
 
     std::cout << "\n======================================================\n";
     std::cout << "                 Performance Summary                      \n";
-    if (!is_emulation) {
+    // Emulation timings are approximate, so the summary is normally hw-only.
+    // PROTOXL_FORCE_PERF=1 prints it anyway, for comparing configs under hw_emu.
+    const char* force_perf_env = std::getenv("PROTOXL_FORCE_PERF");
+    const bool force_perf = (force_perf_env != nullptr && std::strcmp(force_perf_env, "1") == 0);
+    if (!is_emulation || force_perf) {
         std::cout << std::left << std::setw(30) << "Number of iteration" << ": " << NUM_ITER << "\n";
         std::cout << std::left << std::setw(30) << "Total Input Size" << ": " << std::fixed << std::setprecision(4) << total_input_mb << " MB\n";
         std::cout << std::left << std::setw(30) << "Total Output Size" << ": " << std::fixed << std::setprecision(4) << total_output_mb << " MB\n";
