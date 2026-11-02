@@ -99,8 +99,12 @@
 //   L4  ProtoXL       : (no knobs)
 // ============================================================================
 
-// 1 = fetch PIR beats in descending address order (staged on chip, results stay
-//     correct); 0 = ascending, as ProtoXL does.
+// 1 = REVERSE INPUT. The PIR block is both fetched AND decoded back-to-front:
+//     beats are read at descending addresses (one single-beat 64B transaction
+//     each) and the field records inside each beat are handed to the decoder in
+//     reverse order too. Nothing is re-ordered on chip. The serialized output
+//     therefore DIFFERS from the forward result by design and is NOT verified -
+//     the host reports the difference instead. 0 = ascending, as ProtoXL does.
 #ifndef ABL_READ_REV
 #define ABL_READ_REV 0
 #endif
@@ -220,15 +224,6 @@ void pir_reader(
     ap_uint<CLOSE_LEVELS_BITS> pending_close = 0;
     FieldRec fr1;
 
-#if ABL_READ_REV
-    // Staging buffer for one PIR block. The block's beats are fetched in
-    // descending address order (REV_FETCH_LOOP) and replayed to the decoder in
-    // logical order, so the memory traffic is reversed while the datapath and
-    // the functional result are untouched.
-    ap_uint<512> blk_buf[MAX_BLK_BEATS];
-#pragma HLS bind_storage variable=blk_buf type=ram_2p impl=bram
-#endif
-
     u32 blk_num_fields_log = blk_logsize - 4;
     u32 blk_num_fields = 1 << blk_num_fields_log; 
     u32 blk_num_beats = blk_num_fields / FIELDS_PER_BEAT;
@@ -282,36 +277,37 @@ void pir_reader(
         // record below, so no two records share a memory request.
         in_port_t* rec_ptr = field_array + iter_base + (u64)b * blk_num_beats;
 #endif
-#if ABL_READ_REV
-        // Reverse-order (descending address) fetch of this block's beats. AXI
-        // cannot burst downwards, so every beat is its own single-beat read -
-        // which is exactly the ProtoACC-like access pattern, at 64B granularity
-        // and with no byte amplification.
-        {
-            u64 blk_base = iter_base + (u64)b * blk_num_beats;
-        REV_FETCH_LOOP:
-            for (int bi = (int)blk_num_beats - 1; bi >= 0; --bi) {
-#pragma HLS PIPELINE II=1
-#pragma HLS LOOP_TRIPCOUNT min=256 max=256   // BLOCK_SIZE / 64 at BLK_SIZE_LOG=14
-                blk_buf[bi] = field_array[blk_base + (u64)bi];
-            }
-        }
-#endif
         ap_uint<512> beat = 0;
 
+#if ABL_READ_REV
+        // ---- REVERSE INPUT -------------------------------------------------
+        // The block is walked back-to-front: record index runs 1023 -> 0. A new
+        // 64B beat is fetched when the index enters it from the top, at a
+        // DESCENDING address, so every beat is its own single-beat AXI read
+        // (AXI cannot burst downwards) at 64B granularity with no byte
+        // amplification. Within a beat the four records are handed over in
+        // reverse too: load gives word 3 in bits 511:384, and each subsequent
+        // step shifts LEFT by 128 so the top slice walks words 3,2,1,0.
+        // Nothing is re-ordered on chip - the decoder genuinely sees reversed
+        // input, and the serialized result differs by design.
+        const u64 rev_blk_base = iter_base + (u64)b * blk_num_beats;
+        READ_LOOP:
+        for (int i = (int)blk_num_fields - 1; i >= 0; --i) {
+#pragma HLS PIPELINE II=1
+#pragma HLS LOOP_TRIPCOUNT min=1024 max=1024   // BLOCK_SIZE/16 at BLK_SIZE_LOG=14
+
+            ap_uint<128> rec_word;
+            if ((i & (FIELDS_PER_BEAT - 1)) == (FIELDS_PER_BEAT - 1))
+                beat = field_array[rev_blk_base + (u64)(i / FIELDS_PER_BEAT)];
+            else beat <<= 128;
+            rec_word = beat.range(511, 384);
+#else
         READ_LOOP:
         for (u32 i = 0; i < blk_num_fields; ++i) {
 #pragma HLS PIPELINE II=1
 
             ap_uint<128> rec_word;
-#if ABL_READ_REV
-            // The beats were already pulled in (descending addresses) above;
-            // replay them in logical order so the decode is unchanged.
-            if ((i & (FIELDS_PER_BEAT - 1)) == 0)
-                beat = blk_buf[i / FIELDS_PER_BEAT];
-            else beat >>= 128;
-            rec_word = beat.range(127, 0);
-#elif PROTOACC_MODE && !PROTOACC_READ_16B
+#if PROTOACC_MODE && !PROTOACC_READ_16B
             // 64B non-streaming read: the beat is fetched once per
             // FIELDS_PER_BEAT records and then shifted, byte-for-byte the same
             // data movement as the burst path. volatile makes each fetch its
@@ -333,6 +329,7 @@ void pir_reader(
             else beat >>= 128;
             rec_word = beat.range(127, 0);
 #endif
+#endif  // ABL_READ_REV (loop header selection)
 
             byte buf16[16];
 #pragma HLS ARRAY_PARTITION variable=buf16 complete
@@ -736,7 +733,13 @@ PROCESS_LOOP:
                 sublen_type nested_payload_size = running_accum;
                 sublen_type my_key_len = key_len_stack[stack_ptr];
 
+#if ABL_READ_REV
+                // Reversed input breaks start/end pairing: drop instead of
+                // blocking on a full stream, so the kernel cannot deadlock.
+                STACK_PROCESS_SWITCH_NB(stack_ptr, nested_payload_size, len_streams)
+#else
                 STACK_PROCESS_SWITCH(stack_ptr, nested_payload_size, len_streams)
+#endif
 
                 stack_ptr--;
                 sublen_type my_varint_len = get_varint_len(nested_payload_size);
@@ -1040,7 +1043,13 @@ FLUSH_LOOP:
                 stack_ptr++;
                 sublen_type real_len;
                 
+#if ABL_READ_REV
+                // Reversed input can flush a level that was never processed:
+                // substitute 0 instead of blocking forever on an empty stream.
+                STACK_FLUSH_SWITCH_NB(stack_ptr, real_len, len_streams)
+#else
                 STACK_FLUSH_SWITCH(stack_ptr, real_len, len_streams)
+#endif
                 
                 int key_len = ef.key_val_len;
                 int new_val_len = get_varint_len(real_len);

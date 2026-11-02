@@ -30,9 +30,6 @@ const int MAX_SUBBUF_SIZE = PROTOXL_INT_DEPTH;
 
 // PIR input path: the host buffer is read as 512-bit beats, 4 x 16B fields per beat.
 const int FIELDS_PER_BEAT = 4;
-// Largest number of 512-bit beats in one PIR block. Sizes the on-chip block
-// buffer used by the reverse-order read ablation (ABL_READ_REV).
-const int MAX_BLK_BEATS = BLOCK_SIZE / 64;
 // Sync flags are byte-per-block, read 64 at a time in one 512-bit access so a ready run
 // costs one PCIe round trip instead of one per block.
 const int FLAGS_PER_WORD = 64;
@@ -94,6 +91,52 @@ const int LEN_STREAMS_DEPTH = 512;
         case 12: real_len = len_streams[11].read(); break; \
         case 13: real_len = len_streams[12].read(); break; \
         case 14: real_len = len_streams[13].read(); break; \
+        default: real_len = 0; break; \
+    }
+
+// Non-blocking variants, used when ABL_READ_REV feeds records to the decoder in
+// reverse order. Reversed input breaks the start/end pairing the stack relies
+// on, so a level can be flushed that was never processed (and vice versa). The
+// blocking macros would wait forever on such a stream and DEADLOCK the dataflow
+// in hardware, which cannot be timed at all. These substitute 0 on an empty
+// stream and drop on a full one, so the kernel always terminates. The lengths
+// it emits are meaningless in that mode - expected, since reverse input is not
+// functionally verified.
+#define STACK_PROCESS_SWITCH_NB(stack_ptr, nested_payload_size, len_streams) \
+    switch(stack_ptr) { \
+        case 1: if(!len_streams[0].full()) len_streams[0].write(nested_payload_size); break; \
+        case 2: if(!len_streams[1].full()) len_streams[1].write(nested_payload_size); break; \
+        case 3: if(!len_streams[2].full()) len_streams[2].write(nested_payload_size); break; \
+        case 4: if(!len_streams[3].full()) len_streams[3].write(nested_payload_size); break; \
+        case 5: if(!len_streams[4].full()) len_streams[4].write(nested_payload_size); break; \
+        case 6: if(!len_streams[5].full()) len_streams[5].write(nested_payload_size); break; \
+        case 7: if(!len_streams[6].full()) len_streams[6].write(nested_payload_size); break; \
+        case 8: if(!len_streams[7].full()) len_streams[7].write(nested_payload_size); break; \
+        case 9: if(!len_streams[8].full()) len_streams[8].write(nested_payload_size); break; \
+        case 10: if(!len_streams[9].full()) len_streams[9].write(nested_payload_size); break; \
+        case 11: if(!len_streams[10].full()) len_streams[10].write(nested_payload_size); break; \
+        case 12: if(!len_streams[11].full()) len_streams[11].write(nested_payload_size); break; \
+        case 13: if(!len_streams[12].full()) len_streams[12].write(nested_payload_size); break; \
+        case 14: if(!len_streams[13].full()) len_streams[13].write(nested_payload_size); break; \
+        default: break; \
+    }
+
+#define STACK_FLUSH_SWITCH_NB(stack_ptr, real_len, len_streams) \
+    switch(stack_ptr) { \
+        case 1: real_len = len_streams[0].empty() ? (sublen_type)0 : len_streams[0].read(); break; \
+        case 2: real_len = len_streams[1].empty() ? (sublen_type)0 : len_streams[1].read(); break; \
+        case 3: real_len = len_streams[2].empty() ? (sublen_type)0 : len_streams[2].read(); break; \
+        case 4: real_len = len_streams[3].empty() ? (sublen_type)0 : len_streams[3].read(); break; \
+        case 5: real_len = len_streams[4].empty() ? (sublen_type)0 : len_streams[4].read(); break; \
+        case 6: real_len = len_streams[5].empty() ? (sublen_type)0 : len_streams[5].read(); break; \
+        case 7: real_len = len_streams[6].empty() ? (sublen_type)0 : len_streams[6].read(); break; \
+        case 8: real_len = len_streams[7].empty() ? (sublen_type)0 : len_streams[7].read(); break; \
+        case 9: real_len = len_streams[8].empty() ? (sublen_type)0 : len_streams[8].read(); break; \
+        case 10: real_len = len_streams[9].empty() ? (sublen_type)0 : len_streams[9].read(); break; \
+        case 11: real_len = len_streams[10].empty() ? (sublen_type)0 : len_streams[10].read(); break; \
+        case 12: real_len = len_streams[11].empty() ? (sublen_type)0 : len_streams[11].read(); break; \
+        case 13: real_len = len_streams[12].empty() ? (sublen_type)0 : len_streams[12].read(); break; \
+        case 14: real_len = len_streams[13].empty() ? (sublen_type)0 : len_streams[13].read(); break; \
         default: real_len = 0; break; \
     }
 
