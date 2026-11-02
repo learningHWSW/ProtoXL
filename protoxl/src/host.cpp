@@ -22,6 +22,20 @@
 #include "serialize.h"
 
 
+// ---------------------------------------------------------------------------
+// Ablation knobs. These must match the knobs the kernel was built with; the
+// makefile passes the same -D flags to v++ and to g++ so they cannot drift.
+//
+//   ABL_READ_REV   the kernel fetches PIR beats in descending address order,
+//                  staged on chip so the functional result stays bit-exact.
+// ---------------------------------------------------------------------------
+#ifndef ABL_READ_REV
+#define ABL_READ_REV 0
+#endif
+#ifndef PROTOACC_MODE
+#define PROTOACC_MODE 0
+#endif
+
 // Configuration
 #define ALIGNMENT 16      
 
@@ -171,6 +185,14 @@ int main(int argc, char** argv) {
 
     std::cout << ">> Target Benchmark Suite: " << target_benchmark << " | Iters: " << NUM_ITER << std::endl;
 
+    // Echo the ablation configuration this binary was built for, so a log can
+    // never be attributed to the wrong rung of the ladder.
+    std::cout << ">> Ablation config: "
+              << "PROTOACC=" << PROTOACC_MODE
+              << " READ_REV="  << ABL_READ_REV
+              << "  (PIR source: host memory / slave bridge)"
+              << std::endl;
+
     mkdir("outputs", 0777);
     std::string output_subdir = "outputs/" + target_benchmark;
     mkdir(output_subdir.c_str(), 0777);
@@ -315,6 +337,7 @@ int main(int argc, char** argv) {
          total_fill_ms += populate_pir_overlapped(pe_ctx, active_workloads, iter, PIR_PASS_DATA);
     }
 
+
     std::chrono::high_resolution_clock::time_point t_start = std::chrono::high_resolution_clock::now();
 
     for(int p = 0; p < NUM_PES; p++) {
@@ -335,7 +358,17 @@ int main(int argc, char** argv) {
     // 4. Verification & Reporting
     std::cout << "[Host] Migrating results back to Host...\n";
     std::vector<cl::Memory> out_objs(cl_out_bufs.begin(), cl_out_bufs.end());
-    q.enqueueMigrateMemObjects(out_objs, CL_MIGRATE_MEM_OBJECT_HOST);
+    // Device->host readback is an explicit PCIe transfer, unlike the PIR read
+    // which happens inside kernel execution (the input buffer is HOST_ONLY and
+    // is never migrated). Timed with both the OpenCL event and a wall clock.
+    cl::Event ev_d2h;
+    auto t_d2h0 = std::chrono::high_resolution_clock::now();
+    q.enqueueMigrateMemObjects(out_objs, CL_MIGRATE_MEM_OBJECT_HOST, nullptr, &ev_d2h);
+    q.finish();
+    auto t_d2h1 = std::chrono::high_resolution_clock::now();
+    double d2h_wall_ms = std::chrono::duration<double, std::milli>(t_d2h1 - t_d2h0).count();
+    double d2h_ev_ms = 0.0;
+    try { d2h_ev_ms = get_event_duration_ms(ev_d2h); } catch (...) { d2h_ev_ms = 0.0; }
     q.finish();
         
     std::cout << "\n[Host] Verifying results...\n";
@@ -434,6 +467,29 @@ int main(int argc, char** argv) {
         std::cout << std::left << std::setw(30) << "Total Output Size" << ": " << std::fixed << std::setprecision(4) << total_output_mb << " MB\n";
         std::cout << std::left << std::setw(30) << "PIR Population Time (Avg)" << ": " << avg_fill_ms << " ms\n";
         std::cout << std::left << std::setw(30) << "PIR Transfer Time (Avg)" << ": " << avg_krnl_ms << " ms\n";
+
+        // --- PIR read accounting ---------------------------------------------
+        // The PIR lives in host memory (HOST[0]) and is pulled across PCIe by
+        // the kernel itself, so the effective PCIe read bandwidth is the input
+        // volume divided by the kernel time.
+        double in_bytes_per_iter  = (double)total_input_bytes;
+        // enqueueMigrateMemObjects moves the WHOLE output buffer, not just the
+        // valid bytes, so the D2H bandwidth must use the allocated size.
+        double out_bytes_total    = (double)PIR_SIZE_PER_ITER * NUM_ITER * NUM_PES;
+        double pir_pcie_gbps = (avg_krnl_ms > 0.0)
+            ? in_bytes_per_iter / (avg_krnl_ms * 1.0e-3) / 1.0e9 : 0.0;
+        double d2h_ref_ms = (d2h_ev_ms > 0.0) ? d2h_ev_ms : d2h_wall_ms;
+        double d2h_gbps = (d2h_ref_ms > 0.0)
+            ? out_bytes_total / (d2h_ref_ms * 1.0e-3) / 1.0e9 : 0.0;
+
+        std::cout << std::left << std::setw(30) << "PIR PCIe Read BW (in-kernel)"
+                  << ": " << pir_pcie_gbps << " GB/s\n";
+        std::cout << std::left << std::setw(30) << "Output D2H Time (event)" << ": "
+                  << d2h_ev_ms << " ms\n";
+        std::cout << std::left << std::setw(30) << "Output D2H Time (wall)" << ": "
+                  << d2h_wall_ms << " ms\n";
+        std::cout << std::left << std::setw(30) << "Output D2H PCIe BW" << ": "
+                  << d2h_gbps << " GB/s\n";
     }
     std::cout << "======================================================\n";
 
@@ -453,6 +509,7 @@ int main(int argc, char** argv) {
         }
         if(pe_ctx[p].out_ptr) free(pe_ctx[p].out_ptr);
         if(pe_ctx[p].ext_fifo_ptr) free(pe_ctx[p].ext_fifo_ptr);
+        // in_ptr is an XRT mapping, not a host allocation: it must not be freed.
     }
     return 0;
 }

@@ -34,11 +34,86 @@ endif
 
 include ./utils.mk
 
-TEMP_DIR := ./_x.$(TARGET).$(XSA)
-BUILD_DIR := ./build_dir.$(TARGET).$(XSA)
+# ProtoACC-like comparison build (pointer-based, non-burst PIR read and
+# wire-format write). "make ... PROTOACC=1" compiles src/protoxl.cpp with
+# PROTOACC_MODE=1 into its own temp/build/package directories, so the ProtoXL
+# and ProtoACC bitstreams can coexist and be measured back to back.
+VPP_KERNEL_DEFS :=
+DESIGN_TAG :=
+ifeq ($(PROTOACC),1)
+VPP_KERNEL_DEFS += -DPROTOACC_MODE=1
+ifeq ($(READ16B),1)
+# One transaction per 16B field record (4x byte amplification).
+VPP_KERNEL_DEFS += -DPROTOACC_READ_16B=1
+DESIGN_TAG := .protoacc
+else
+# Default: 64B non-streaming reads - same bytes fetched as ProtoXL.
+DESIGN_TAG := .protoacc64
+endif
+# BURSTWR=1 restores the baseline output path (on-chip FIFO + burst write to
+# HBM), so only the input differs from ProtoXL.
+ifeq ($(BURSTWR),1)
+VPP_KERNEL_DEFS += -DPROTOACC_BURST_WRITE=1
+DESIGN_TAG := $(DESIGN_TAG)w
+endif
+endif
+
+# ---------------------------------------------------------------------------
+# Ablation knobs (IEEE CAL ablation study).
+#
+# Orthogonal to PROTOACC=1 and to each other, and designed to be STACKED so the
+# ladder from the ProtoACC-like baseline to ProtoXL can be walked one
+# architectural difference at a time. Each configuration gets its own temp /
+# build / package directory and its own host binary, so both can be built once
+# and then measured back to back without rebuilding.
+#
+#   READREV=1   PIR beats fetched in descending address order (one single-beat
+#               transaction per 64B beat; staged on chip so results stay exact)
+#
+# The same -D flags go to v++ AND to g++, so the kernel and the host can never
+# disagree about which configuration is being measured.
+#
+# Configurations measured for the letter:
+#   L0  make ... PROTOACC=1 READREV=1              (ProtoACC-like baseline)
+#   L4  make ...                                   (plain ProtoXL)
+# ---------------------------------------------------------------------------
+ABL_DEFS :=
+
+ifeq ($(READREV),1)
+ABL_DEFS += -DABL_READ_REV=1
+DESIGN_TAG := $(DESIGN_TAG).rrev
+endif
+
+VPP_KERNEL_DEFS += $(ABL_DEFS)
+
+# The host needs the same view of the configuration, and the banner echoes it
+# into the log.
+HOST_DEFS := $(ABL_DEFS)
+ifeq ($(PROTOACC),1)
+HOST_DEFS += -DPROTOACC_MODE=1
+endif
+
+# PROFILE=1 inserts XRT profiling monitors (AM/AIM/ASM) so the device reports
+# per-CU execution time and per-port AXI transfer statistics. Needed to read a
+# kernel time out of hw_emu at all, and it also measures the average AXI burst
+# size per port. Monitors cost resources, so this is kept OUT of the bitstreams
+# used for real-hardware timing and is given its own build directory.
+ifeq ($(PROFILE),1)
+# Monitor budget matters: --profile.data all:all:all on 8 CUs x 5 AXI ports
+# yields 32 monitors, which saturates XRT's trace infrastructure (PROFILING-03)
+# and makes the emulation die silently. All 8 CUs are identical and do equal
+# work, so one AM per CU for execution time plus AXI monitors on CU 1 only is
+# sufficient and stays well inside the budget (8 + 5 = 13).
+VPP_LDFLAGS += --profile.exec all:all
+VPP_LDFLAGS += --profile.data protoxl_1:all:all
+DESIGN_TAG := $(DESIGN_TAG).prof
+endif
+
+TEMP_DIR := ./_x.$(TARGET)$(DESIGN_TAG).$(XSA)
+BUILD_DIR := ./build_dir.$(TARGET)$(DESIGN_TAG).$(XSA)
 
 LINK_OUTPUT := $(BUILD_DIR)/protoxl.link.xclbin
-PACKAGE_OUT = ./package.$(TARGET)
+PACKAGE_OUT = ./package.$(TARGET)$(DESIGN_TAG)
 
 # Support uppercase BENCHMARK for user convenience
 ifdef BENCHMARK
@@ -69,6 +144,7 @@ PLATFORM_BLOCKLIST += nodma
 CXXFLAGS += -I../testbench/hw/$(Benchmark)
 CXXFLAGS += -I./src
 CXXFLAGS += -DENABLE_$(Benchmark)
+CXXFLAGS += $(HOST_DEFS)
 CXXFLAGS += -fopenmp
 
 # Host sources
@@ -99,10 +175,12 @@ endif
 VPP_FLAGS += --save-temps 
 
 
-EXECUTABLE = ./serialize_$(Benchmark)
+EXECUTABLE = ./serialize_$(Benchmark)$(DESIGN_TAG)
 EMCONFIG_DIR = $(TEMP_DIR)
 
 ##DDR mapping
+# PIR input (.in): HOST[0], i.e. host memory across the slave bridge.
+# block_flags shares HOST[0], so HOST[0] sees exactly one master per CU.
 VPP_LDFLAGS += --connectivity.nk protoxl:8:protoxl_1,protoxl_2,protoxl_3,protoxl_4,protoxl_5,protoxl_6,protoxl_7,protoxl_8
 
 # --- PE 0 ---
@@ -196,7 +274,7 @@ $(RS_XCLBIN): $(TEMP_DIR)/protoxl.xo
 # HLS kernel -> .xo -> link. RS_FLOW=1 routes it through RapidStream.
 $(TEMP_DIR)/protoxl.xo: src/protoxl.cpp
 	mkdir -p $(TEMP_DIR)
-	v++ -c $(VPP_FLAGS) -t $(TARGET) --platform $(PLATFORM)   -k protoxl --temp_dir $(TEMP_DIR)  -I'$(<D)' -o'$@' '$<'
+	v++ -c $(VPP_FLAGS) $(VPP_KERNEL_DEFS) -t $(TARGET) --platform $(PLATFORM)   -k protoxl --temp_dir $(TEMP_DIR)  -I'$(<D)' -o'$@' '$<'
 
 $(BUILD_DIR)/protoxl.xclbin: $(TEMP_DIR)/protoxl.xo
 	mkdir -p $(BUILD_DIR)

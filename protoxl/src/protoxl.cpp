@@ -4,10 +4,136 @@
 #include <stdint.h>
 #include "serialize.h"
 
+// ============================================================================
+// Memory-interface mode selection
+//
+// PROTOACC_MODE == 0  (default: ProtoXL)
+//   The PIR is read as 512-bit beats, each carrying FIELDS_PER_BEAT = 4 16B
+//   field records, under long AXI read bursts; the wire-format output is
+//   accumulated in an on-chip buffer and drained as WRITE_BURSTLEN-beat AXI
+//   write bursts.
+//
+// PROTOACC_MODE == 1  (ProtoACC-like baseline, for the paper comparison)
+//   Both the PIR input and the wire-format output are reached through *pointer*
+//   dereferences that each cost one independent, single-beat AXI transaction:
+//
+//     read  - the field pointer is re-dereferenced for every 16B field record,
+//             so one record costs one memory request. Nothing is coalesced
+//             across records, which is how ProtoACC's serializer behaves: it
+//             walks the in-memory object graph field by field, and because the
+//             fields are scattered across the graph each one is an independent,
+//             beat-granular access rather than part of a sequential burst.
+//
+//     write - every 16B of wire-format output is committed by its own pointer
+//             store, i.e. one single-beat AXI write per output word, instead of
+//             being accumulated on chip and drained as a WRITE_BURSTLEN burst.
+//             This is the "store to memory" side of a ProtoACC operation.
+//
+//   The pointers are declared volatile, which is what actually forbids burst
+//   inference and access merging in Vitis HLS; max_*_burst_length is
+//   additionally pinned to the tool minimum on those two ports.
+//
+// The AXI port structure is deliberately left untouched: same arguments, same
+// data widths, same bundles, same HBM/HOST assignment, same number of masters
+// per CU. Everything between the two memory stages (record decode, field
+// encode, length resolution, output packing) is compiled from the identical
+// source in both modes. A kernel-time difference therefore isolates the
+// memory-access architecture - burst vs. non-burst, one request per beat vs.
+// one request per burst - and not the serialization datapath or the platform
+// connectivity.
+// ============================================================================
+#ifndef PROTOACC_MODE
+#define PROTOACC_MODE 0
+#endif
+
+// Read granularity of the ProtoACC-like variant (PROTOACC_MODE == 1):
+//   PROTOACC_READ_16B == 0 (default)  64B non-streaming reads. One single-beat
+//     AXI transaction per 512-bit beat, reused for FIELDS_PER_BEAT records
+//     exactly as the burst path does. Fetches the SAME bytes as ProtoXL, so
+//     there is no byte amplification; the only difference is that the beats are
+//     not coalesced into a streaming burst.
+//   PROTOACC_READ_16B == 1  one transaction per 16B field record, i.e. nothing
+//     shared between records. Models cache-line-granular access to a scattered
+//     object graph and therefore carries 4x byte amplification.
+#ifndef PROTOACC_READ_16B
+#define PROTOACC_READ_16B 0
+#endif
+
+// Output path of the ProtoACC-like variant (PROTOACC_MODE == 1):
+//   PROTOACC_BURST_WRITE == 0 (default)  every 16B word is its own single-beat
+//     AXI store, i.e. the "store straight to memory" ProtoACC behaviour.
+//   PROTOACC_BURST_WRITE == 1  the output port reverts to the baseline path:
+//     words are staged in the on-chip output FIFO and drained to HBM as AXI
+//     write bursts, bit-identical to ProtoXL. Combined with the non-streaming
+//     input this isolates the INPUT cost on its own.
+#ifndef PROTOACC_BURST_WRITE
+#define PROTOACC_BURST_WRITE 0
+#endif
+
+// ============================================================================
+// Ablation knobs (ABL_*) - IEEE CAL ablation study
+//
+// These are ORTHOGONAL to PROTOACC_MODE and to each other, and are meant to be
+// stacked CUMULATIVELY to walk from the ProtoACC-like baseline to ProtoXL one
+// architectural difference at a time. Everything between the two memory stages
+// (record decode, field encode, length resolution, output packing) is compiled
+// from identical source in every combination, so a kernel-time difference
+// isolates exactly the knob that was turned.
+//
+//   ABL_READ_REV   PIR beats are fetched in DESCENDING address order, which is
+//                  how ProtoACC's serializer walks its input (it produces the
+//                  wire format back-to-front so that a nested length prefix can
+//                  be emitted once the nested payload length is known). AXI has
+//                  no descending burst, so a reverse traversal is inherently one
+//                  single-beat transaction per 64B beat.
+//                  The beats of a block are staged in an on-chip block buffer
+//                  and the record decoder then consumes them in logical order,
+//                  so ONLY the memory access order changes and the functional
+//                  result stays bit-identical and verifiable. The staging cost
+//                  is identical in every ABL_READ_REV=1 build, so it cancels
+//                  between the rungs of the ladder.
+//
+// Configurations measured for the letter:
+//   L0  ProtoACC-like : PROTOACC=1 READREV=1                (reverse 64B reads
+//                       from host memory, 16B single-beat stores)
+//   L4  ProtoXL       : (no knobs)
+// ============================================================================
+
+// 1 = fetch PIR beats in descending address order (staged on chip, results stay
+//     correct); 0 = ascending, as ProtoXL does.
+#ifndef ABL_READ_REV
+#define ABL_READ_REV 0
+#endif
+
+// A reverse traversal cannot be a burst, so it implies non-burst, pointer-style
+// reads regardless of PROTOACC_MODE.
+#define ABL_NONBURST_READ  (PROTOACC_MODE || ABL_READ_REV)
+#define ABL_WORD_WRITE     (PROTOACC_MODE && !PROTOACC_BURST_WRITE)
+
 using byte = ap_uint<8>;
 using u16 = ap_uint<16>;
 using u32 = ap_uint<32>;
 using u64 = ap_uint<64>;
+
+// ---------------------------------------------------------------------------
+// AXI port element types.
+//   in  : 512-bit beats. volatile whenever the access pattern forbids burst
+//         inference (ProtoACC-like pointer reads, or a descending traversal).
+//   out : 128-bit single-beat words on the ProtoACC-like path;
+//         hls::vector<byte,16> on the baseline burst path, which is what lets
+//         Vitis infer the write burst.
+// ---------------------------------------------------------------------------
+#if ABL_NONBURST_READ
+typedef volatile ap_uint<512> in_port_t;
+#else
+typedef const ap_uint<512>    in_port_t;
+#endif
+
+#if ABL_WORD_WRITE
+typedef volatile ap_uint<128> out_port_t;   // single-beat 16B stores
+#else
+typedef hls::vector<byte,16>  out_port_t;   // staged on chip, drained as bursts
+#endif
 
 // Data Structures
 struct FieldRec {
@@ -79,7 +205,7 @@ static ap_uint<5> get_varint_len(u64 val) {
 
 // Stage 1: Read Block
 void pir_reader(
-    const ap_uint<512>* field_array,
+    in_port_t* field_array,
     volatile ap_uint<512>* block_flags,  
     hls::stream<FieldRec> &rec_stream,
     hls::stream<hls::vector<byte,16>> &len_stream_re,
@@ -93,6 +219,15 @@ void pir_reader(
     ap_uint<2> state = 0;
     ap_uint<CLOSE_LEVELS_BITS> pending_close = 0;
     FieldRec fr1;
+
+#if ABL_READ_REV
+    // Staging buffer for one PIR block. The block's beats are fetched in
+    // descending address order (REV_FETCH_LOOP) and replayed to the decoder in
+    // logical order, so the memory traffic is reversed while the datapath and
+    // the functional result are untouched.
+    ap_uint<512> blk_buf[MAX_BLK_BEATS];
+#pragma HLS bind_storage variable=blk_buf type=ram_2p impl=bram
+#endif
 
     u32 blk_num_fields_log = blk_logsize - 4;
     u32 blk_num_fields = 1 << blk_num_fields_log; 
@@ -142,22 +277,69 @@ void pir_reader(
         }
         else {
 
+#if PROTOACC_MODE && !ABL_READ_REV
+        // Base pointer for this block. It is re-dereferenced once per field
+        // record below, so no two records share a memory request.
+        in_port_t* rec_ptr = field_array + iter_base + (u64)b * blk_num_beats;
+#endif
+#if ABL_READ_REV
+        // Reverse-order (descending address) fetch of this block's beats. AXI
+        // cannot burst downwards, so every beat is its own single-beat read -
+        // which is exactly the ProtoACC-like access pattern, at 64B granularity
+        // and with no byte amplification.
+        {
+            u64 blk_base = iter_base + (u64)b * blk_num_beats;
+        REV_FETCH_LOOP:
+            for (int bi = (int)blk_num_beats - 1; bi >= 0; --bi) {
+#pragma HLS PIPELINE II=1
+#pragma HLS LOOP_TRIPCOUNT min=256 max=256   // BLOCK_SIZE / 64 at BLK_SIZE_LOG=14
+                blk_buf[bi] = field_array[blk_base + (u64)bi];
+            }
+        }
+#endif
         ap_uint<512> beat = 0;
 
         READ_LOOP:
         for (u32 i = 0; i < blk_num_fields; ++i) {
 #pragma HLS PIPELINE II=1
 
+            ap_uint<128> rec_word;
+#if ABL_READ_REV
+            // The beats were already pulled in (descending addresses) above;
+            // replay them in logical order so the decode is unchanged.
+            if ((i & (FIELDS_PER_BEAT - 1)) == 0)
+                beat = blk_buf[i / FIELDS_PER_BEAT];
+            else beat >>= 128;
+            rec_word = beat.range(127, 0);
+#elif PROTOACC_MODE && !PROTOACC_READ_16B
+            // 64B non-streaming read: the beat is fetched once per
+            // FIELDS_PER_BEAT records and then shifted, byte-for-byte the same
+            // data movement as the burst path. volatile makes each fetch its
+            // own single-beat AXI transaction instead of one beat of a burst,
+            // so this isolates burst structure with NO byte amplification.
+            if ((i & (FIELDS_PER_BEAT - 1)) == 0)
+                beat = *(rec_ptr + (i / FIELDS_PER_BEAT));
+            else beat >>= 128;
+            rec_word = beat.range(127, 0);
+#elif PROTOACC_MODE
+            // One transaction per 16B field record: nothing is shared between
+            // records, which costs 4x the bytes (a 64B beat per 16B field).
+            beat = *(rec_ptr + (i / FIELDS_PER_BEAT));
+            ap_uint<512> rec_shifted = beat >> (128 * (i & (FIELDS_PER_BEAT - 1)));
+            rec_word = rec_shifted.range(127, 0);
+#else
             if ((i & (FIELDS_PER_BEAT - 1)) == 0)
                 beat = field_array[iter_base + (u64)b * blk_num_beats + (i / FIELDS_PER_BEAT)];
             else beat >>= 128;
+            rec_word = beat.range(127, 0);
+#endif
 
             byte buf16[16];
 #pragma HLS ARRAY_PARTITION variable=buf16 complete
 
             for (int j = 0; j < 16; j++) {
 #pragma HLS UNROLL
-                buf16[j] = beat.range(8 * j + 7, 8 * j);
+                buf16[j] = rec_word.range(8 * j + 7, 8 * j);
             }
 
             u32 header = (u32)buf16[0] | ((u32)buf16[1] << 8) | ((u32)buf16[2] << 16) | ((u32)buf16[3] << 24);
@@ -1008,30 +1190,56 @@ MERGE_LOOP:
 }
 
 // Stage 5: Output Memory Write
+//
+// Transaction granularity is the ablation knob on this port; the byte stream
+// handed down by output_packer is identical in every mode.
 void wire_format_writer(
     hls::stream<OutputData> & output_stream,
-    hls::vector<byte,16>* out_array
+    out_port_t* out_array,
+    u32 iter_beats
 ) {
     bool loop_end = false;
-    int burst_num = 0;
-    int valid_num = 0;
+    u32 burst_num = 0;
+    u32 valid_num = 0;
+
+    (void)iter_beats;
 
     while (loop_end == false) {
 OUTPUT_WRITE_LOOP:
         for (u32 i = 0; i < WRITE_BURSTLEN; i++) {
 #pragma HLS pipeline II = 1
             OutputData data = output_stream.read();
+#if ABL_WORD_WRITE
+            // Non-burst output: every store is its own AXI transaction through
+            // a volatile pointer, which is the "store straight to memory" side
+            // of a ProtoACC operation.
+            ap_uint<128> out_word = 0;
+            for (int k = 0; k < 16; k++) {
+#pragma HLS UNROLL
+                out_word.range(k*8 + 7, k*8) = data.output[k];
+            }
+            u64 w = (u64)burst_num * WRITE_BURSTLEN + i;   // logical word index
+            out_array[w] = out_word;
+
+#else   // baseline ProtoXL: staged on chip, drained as WRITE_BURSTLEN bursts
             out_array[burst_num*WRITE_BURSTLEN + i] = data.output;
+#endif
             if (data.is_end == false) valid_num++;
             else loop_end = true; 
         }
         burst_num++;
     }
 
+    // Output length header, at word 0.
     {
-        hls::vector<byte,16> data;
         u32 length_val = valid_num - 1;
-        
+#if ABL_WORD_WRITE
+        ap_uint<128> hdr = 0;
+        hdr.range(31, 0) = length_val;
+        out_array[0] = hdr;
+#else
+        hls::vector<byte,16> data;
+
         data[0] = length_val.range(7, 0);
         data[1] = length_val.range(15, 8);
         data[2] = length_val.range(23, 16);
@@ -1039,13 +1247,14 @@ OUTPUT_WRITE_LOOP:
 
         for (int k = 4; k < 16; k++) data[k] = 0;
         out_array[0] = data;
+#endif
     }
 }
 
 // Single PE dataflow pipeline
 void serialize_single_iter(
-    const ap_uint<512>* in_array,  
-    hls::vector<byte,16>* out_array, 
+    in_port_t* in_array,
+    out_port_t* out_array,
     ap_uint<512>* ext_read,
     ap_uint<512>* ext_write,
     volatile ap_uint<512>* block_flags,  
@@ -1118,14 +1327,14 @@ void serialize_single_iter(
     length_injector(int_rstream, len_streams, fr_final, ef_final, len_final);
     output_packer(fr_final, ef_final, len_final, output_stream);
       
-    wire_format_writer(output_stream, out_array);
+    wire_format_writer(output_stream, out_array, iter_beats);
 }
 
 // Kernel iteration loop
 
 void serialize(
-    const ap_uint<512>* in_array,  
-    hls::vector<byte,16>* out_array, 
+    in_port_t* in_array,
+    out_port_t* out_array,
     ap_uint<512>* ext_read,
     ap_uint<512>* ext_write,
     volatile ap_uint<512>* block_flags,
@@ -1141,15 +1350,39 @@ void serialize(
 
 // Kernel entry point
 extern "C" void protoxl(
-    const ap_uint<512>* in,  hls::vector<byte,16>* out,  ap_uint<512>* ext_read,  ap_uint<512>* ext_write, volatile ap_uint<512>* block_flags,
+    in_port_t* in,  out_port_t* out,  ap_uint<512>* ext_read,  ap_uint<512>* ext_write, volatile ap_uint<512>* block_flags,
     u32 blk_logsize,
     u32 flag_offset,
     u32 num_iterations,
     u32 iter_beats
 ) {
-    // Port mapping
+    // ---------------------------------------------------------------------
+    // Port mapping.
+    //
+    // The AXI structure is deliberately held constant across every ablation:
+    // same arguments, same bundles, same latency hint, same outstanding depth,
+    // same number of masters per CU. Only the burst length (burstable vs.
+    // single-beat) changes.
+    // ---------------------------------------------------------------------
+
+    // PIR input. Always on the host bundle, shared with block_flags, so HOST[0]
+    // sees exactly one master per CU.
+#if ABL_NONBURST_READ
+    // Burst length pinned to the tool minimum: no multi-beat read burst can be
+    // issued, which is what a pointer-chasing / descending traversal means.
+    #pragma HLS INTERFACE m_axi port=in  bundle=gmem_host max_read_burst_length=1 num_read_outstanding=16 latency=128
+#else
     #pragma HLS INTERFACE m_axi port=in  bundle=gmem_host max_read_burst_length=64 num_read_outstanding=16 latency=128
+#endif
+
+    // Wire-format output. The single-beat write mode pins the write burst
+    // length; the baseline leaves it to the tool so the on-chip FIFO drains as
+    // WRITE_BURSTLEN-beat bursts.
+#if ABL_WORD_WRITE
+    #pragma HLS INTERFACE m_axi port=out bundle=gmem_out max_write_burst_length=2 num_write_outstanding=16
+#else
     #pragma HLS INTERFACE m_axi port=out bundle=gmem_out
+#endif
     #pragma HLS INTERFACE m_axi port=ext_read  bundle=gmem_ext
     #pragma HLS INTERFACE m_axi port=ext_write bundle=gmem_ext
     #pragma HLS INTERFACE m_axi port=block_flags bundle=gmem_host

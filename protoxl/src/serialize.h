@@ -30,6 +30,9 @@ const int MAX_SUBBUF_SIZE = PROTOXL_INT_DEPTH;
 
 // PIR input path: the host buffer is read as 512-bit beats, 4 x 16B fields per beat.
 const int FIELDS_PER_BEAT = 4;
+// Largest number of 512-bit beats in one PIR block. Sizes the on-chip block
+// buffer used by the reverse-order read ablation (ABL_READ_REV).
+const int MAX_BLK_BEATS = BLOCK_SIZE / 64;
 // Sync flags are byte-per-block, read 64 at a time in one 512-bit access so a ready run
 // costs one PCIe round trip instead of one per block.
 const int FLAGS_PER_WORD = 64;
