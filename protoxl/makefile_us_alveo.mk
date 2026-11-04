@@ -217,17 +217,16 @@ $(EMCONFIG_DIR)/emconfig.json:
 # Run and emulation targets (emconfig.json is generated as needed)
 ifeq ($(Benchmark),table3)
 # Table 3: runs every benchmark on HW and on HW_EMU, then merges both reports.
+# No "all" prerequisite: table3 is a meta-target, so there is no serialize_table3 host.
 TABLE3_BENCHMARKS := bench0 bench1 bench2 bench3 bench4 bench5 gnutella tinystories lobster web legal stackoverflow
 
 run:
-	@echo "╔══════════════════════════════════════════════════════════╗"
-	@echo "║  Table 3 Report: Running all benchmarks on HW + HW_EMU   ║"
-	@echo "╚══════════════════════════════════════════════════════════╝"
+	@echo "Table 3 Report: Running all benchmarks on HW + HW_EMU"
 	@echo ""
-	@echo "━━━ Phase 1/2: Running on HW (real FPGA) ━━━"
-	@$(MAKE) run TARGET=hw BENCHMARK=all
+	@echo "Phase 1/2: Running on HW (real FPGA)"
+	@$(MAKE) run TARGET=hw Benchmark=all
 	@echo ""
-	@echo "━━━ Phase 2/2: Running on HW_EMU (RTL simulation) ━━━"
+	@echo "Phase 2/2: Running on HW_EMU (RTL simulation)"
 	@for b in $(TABLE3_BENCHMARKS); do \
 		mkdir -p reports/$$b/hw_emu; \
 		echo "======================================================"; \
@@ -244,12 +243,10 @@ run:
 		fi \
 	done
 	@echo ""
-	@echo "━━━ Generating Table 3 Report ━━━"
+	@echo "Generating Table 3 Report"
 	@python3 generate_table3.py --reports-dir reports --output reports/table3_report
 	@echo ""
-	@echo "╔══════════════════════════════════════════════════════════╗"
-	@echo "║  Table 3 complete! See reports/table3_report.txt/.csv    ║"
-	@echo "╚══════════════════════════════════════════════════════════╝"
+	@echo "Table 3 complete! See reports/table3_report.txt/.csv"
 
 else ifeq ($(Benchmark),all)
 BENCHMARKS := bench0 bench1 bench2 bench3 bench4 bench5 gnutella tinystories lobster web legal stackoverflow  
@@ -261,16 +258,6 @@ run:
 		echo "Running Benchmark: $$b on $(TARGET)"; \
 		echo "======================================================"; \
 		$(MAKE) run TARGET=$(TARGET) Benchmark=$$b > reports/$$b/$(TARGET)/make.log 2>&1; \
-		if [ "$(TARGET)" = "hw_emu" ]; then \
-			LATEST_RUN=$$(ls -td .run/*/hw_emu 2>/dev/null | head -1); \
-			if [ -n "$$LATEST_RUN" ]; then \
-				PROFILE=$$(find $$LATEST_RUN -name "profile_kernels.csv" 2>/dev/null | head -1); \
-				if [ -n "$$PROFILE" ]; then \
-					cp "$$PROFILE" reports/$$b/hw_emu/profile_kernels.csv; \
-					echo "[INFO] Copied profile_kernels.csv -> reports/$$b/hw_emu/"; \
-				fi \
-			fi \
-		fi; \
 		echo "Performance Summary for $$b ($(TARGET)):" > reports/$$b/$(TARGET)/summary.txt; \
 		grep -B 1 -A 9 "Performance Summary" reports/$$b/$(TARGET)/run.log >> reports/$$b/$(TARGET)/summary.txt || echo "Run failed or no summary" >> reports/$$b/$(TARGET)/summary.txt; \
 		cat reports/$$b/$(TARGET)/summary.txt; \
@@ -294,16 +281,6 @@ run: all emconfig
 	cp -rf $(EMCONFIG_DIR)/emconfig.json .
 	@mkdir -p reports/$(Benchmark)/$(TARGET)
 	@if [ -f "$(BUILD_DIR)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from $(BUILD_DIR)/protoxl.xclbin"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) $(BUILD_DIR)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "$(RS_XCLBIN)" ]; then 		echo "INFO: Using bitstream from $(RS_XCLBIN)"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) $(RS_XCLBIN) $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "pre-built-bitstream/$(TARGET)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from pre-built-bitstream/$(TARGET)/protoxl.xclbin"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) pre-built-bitstream/$(TARGET)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	else 		echo "WARNING: protoxl.xclbin not found in build or pre-built-bitstream/$(TARGET)."; 	fi
-	@if [ "$(TARGET)" = "hw_emu" ]; then \
-		LATEST_RUN=$$(ls -td .run/*/hw_emu 2>/dev/null | head -1); \
-		if [ -n "$$LATEST_RUN" ]; then \
-			PROFILE=$$(find $$LATEST_RUN -name "profile_kernels.csv" 2>/dev/null | head -1); \
-			if [ -n "$$PROFILE" ]; then \
-				cp "$$PROFILE" reports/$(Benchmark)/hw_emu/profile_kernels.csv; \
-				echo "[INFO] Copied profile_kernels.csv -> reports/$(Benchmark)/hw_emu/"; \
-			fi \
-		fi \
-	fi
 else
 run: all
 	$(MAKE) -C ../testbench/sw/$(Benchmark) all
