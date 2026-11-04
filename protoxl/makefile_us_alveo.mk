@@ -336,13 +336,15 @@ run:
 	@echo "━━━ Phase 1/2: Running on HW (real FPGA) ━━━"
 	@$(MAKE) run TARGET=hw BENCHMARK=all
 	@echo ""
-	@echo "━━━ Phase 2/2: Running on HW_EMU (RTL simulation) ━━━"
+	@echo "━━━ Phase 2/2: Running on HW_EMU (RTL simulation, PROFILE=1) ━━━"
+	@echo "    PROFILE=1 is forced here: without it no profile_kernels.csv is"
+	@echo "    produced and the Kernel column would be empty.
 	@for b in $(TABLE3_BENCHMARKS); do \
 		mkdir -p reports/$$b/hw_emu; \
 		echo "======================================================"; \
 		echo "Running HW_EMU Benchmark: $$b"; \
 		echo "======================================================"; \
-		$(MAKE) run TARGET=hw_emu Benchmark=$$b > reports/$$b/hw_emu/make.log 2>&1; \
+		$(MAKE) run TARGET=hw_emu Benchmark=$$b PROFILE=1 > reports/$$b/hw_emu/make.log 2>&1; \
 		LATEST_RUN=$$(find .run -maxdepth 2 -type d -name hw_emu -newer .protoxl_run_marker 2>/dev/null | head -1); \
 		if [ -n "$$LATEST_RUN" ]; then \
 			PROFILE=$$(find $$LATEST_RUN -name "profile_kernels.csv" -size +1c 2>/dev/null | head -1); \
@@ -354,10 +356,10 @@ run:
 	done
 	@echo ""
 	@echo "━━━ Generating Table 3 Report ━━━"
-	@python3 generate_table3.py --reports-dir reports --output reports/table3_report
+	@python3 -I generate_table3.py --reports-dir reports --output reports/table3/table3_report
 	@echo ""
 	@echo "╔══════════════════════════════════════════════════════════╗"
-	@echo "║  Table 3 complete! See reports/table3_report.txt/.csv    ║"
+	@echo "║  Table 3 done: reports/table3/table3_report.txt/.csv     ║"
 	@echo "╚══════════════════════════════════════════════════════════╝"
 
 else ifeq ($(Benchmark),all)

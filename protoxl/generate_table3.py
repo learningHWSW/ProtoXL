@@ -9,6 +9,7 @@ The stages are overlapped, so E2E = max(PIR population, PIR transfer, kernel).
 """
 
 import argparse
+import hashlib
 import csv
 import glob
 import os
@@ -36,6 +37,7 @@ def parse_hw_run_log(log_path: str) -> dict:
         "output_mb": None,
         "num_iter": None,
         "status": "N/A",
+        "config": None,
     }
     if not os.path.exists(log_path):
         return result
@@ -43,7 +45,12 @@ def parse_hw_run_log(log_path: str) -> dict:
     with open(log_path, "r") as f:
         content = f.read()
 
-    if "[TEST PASSED]" in content:
+    # [OUTPUT DIFFERS] is the reverse-input notice (ABL_READ_REV): records are
+    # decoded back-to-front, so the output differs by design and verification is
+    # skipped. It is NOT a failure - the timing is the valid metric.
+    if "[OUTPUT DIFFERS]" in content:
+        result["status"] = "DIFF"
+    elif "[TEST PASSED]" in content:
         result["status"] = "PASS"
     elif "[TEST FAILED]" in content:
         result["status"] = "FAIL"
@@ -86,6 +93,12 @@ def parse_hw_run_log(log_path: str) -> dict:
     if m:
         result["num_iter"] = int(m.group(1))
 
+    # The host echoes the -D flags it was COMPILED with, so this is the
+    # authoritative record of which configuration produced these numbers.
+    m = re.search(r">> Ablation config:\s*(.+)", content)
+    if m:
+        result["config"] = m.group(1).strip()
+
     return result
 
 
@@ -98,6 +111,8 @@ def parse_hw_emu_profile(reports_dir: str, bench: str) -> dict:
         "max_kernel_us": None,
         "per_pe_us": {},
         "status": "N/A",
+        "config": None,
+        "csv_md5": None,
     }
 
     # Check hw_emu run.log for status
@@ -105,7 +120,12 @@ def parse_hw_emu_profile(reports_dir: str, bench: str) -> dict:
     if os.path.exists(emu_log):
         with open(emu_log, "r") as f:
             content = f.read()
-        if "[TEST PASSED]" in content:
+        m = re.search(r">> Ablation config:\s*(.+)", content)
+        if m:
+            result["config"] = m.group(1).strip()
+        if "[OUTPUT DIFFERS]" in content:
+            result["status"] = "DIFF"
+        elif "[TEST PASSED]" in content:
             result["status"] = "PASS"
         elif "[TEST FAILED]" in content:
             result["status"] = "FAIL"
@@ -149,6 +169,14 @@ def parse_hw_emu_profile(reports_dir: str, bench: str) -> dict:
 
     if max_time > 0:
         result["max_kernel_us"] = max_time
+        # Fingerprint the csv so rows sharing one file can be detected: a failed
+        # run used to inherit another benchmark's profile, which produced
+        # fabricated per-benchmark numbers that looked entirely plausible.
+        try:
+            with open(profile_csv, "rb") as fh:
+                result["csv_md5"] = hashlib.md5(fh.read()).hexdigest()
+        except OSError:
+            pass
 
     return result
 
@@ -195,6 +223,9 @@ def generate_report(reports_dir: str, output_base: str, benchmarks: list):
             "throughput_gbps": throughput_gbps,
             "hw_status": hw_data["status"],
             "emu_status": emu_data["status"],
+            "hw_config": hw_data["config"],
+            "emu_config": emu_data["config"],
+            "csv_md5": emu_data["csv_md5"],
         })
 
     # Format helpers
@@ -227,6 +258,43 @@ def generate_report(reports_dir: str, output_base: str, benchmarks: list):
     lines.append("    EMU  :  Serialization Kernel Time (Avg) (from profile_kernels.csv RTL sim)")
     lines.append("    E2E  =  max(PIR Population, PIR Transfer, Kernel Time)  [overlapped pipeline]")
     lines.append("    Thru =  Output Size / E2E Latency")
+    lines.append("")
+
+    # Which configuration produced these numbers. Taken from the ">> Ablation
+    # config:" banner the host prints, i.e. the flags the binary was compiled
+    # with - not from a command line that could disagree with the artifact.
+    hw_cfgs = sorted({r["hw_config"] for r in rows if r["hw_config"]})
+    emu_cfgs = sorted({r["emu_config"] for r in rows if r["emu_config"]})
+    lines.append("  Configuration (from each run.log's host banner):")
+    lines.append(f"    HW   :  {hw_cfgs[0] if len(hw_cfgs) == 1 else ('(none recorded)' if not hw_cfgs else 'MIXED')}")
+    lines.append(f"    EMU  :  {emu_cfgs[0] if len(emu_cfgs) == 1 else ('(none recorded)' if not emu_cfgs else 'MIXED')}")
+
+    warns = []
+    if len(hw_cfgs) > 1:
+        warns.append("HW logs disagree on the configuration: " + " | ".join(hw_cfgs))
+    if len(emu_cfgs) > 1:
+        warns.append("EMU logs disagree on the configuration: " + " | ".join(emu_cfgs))
+    # The two columns come from separate runs, so they can be from different
+    # configurations without anything else looking wrong.
+    if len(hw_cfgs) == 1 and len(emu_cfgs) == 1 and hw_cfgs[0] != emu_cfgs[0]:
+        warns.append("HW and EMU columns are from DIFFERENT configurations - "
+                     "the Kernel column does not match the rest of the row.")
+    for r in rows:
+        if r["hw_config"] and r["emu_config"] and r["hw_config"] != r["emu_config"]:
+            warns.append(f"{r['benchmark']}: hw={r['hw_config']} vs emu={r['emu_config']}")
+    seen = {}
+    for r in rows:
+        if r["csv_md5"]:
+            seen.setdefault(r["csv_md5"], []).append(r["benchmark"])
+    for h, bs in seen.items():
+        if len(bs) > 1:
+            warns.append(f"identical profile_kernels.csv reported for {', '.join(bs)} "
+                         f"(md5 {h[:8]}) - those Kernel values cannot all be real")
+    if warns:
+        lines.append("")
+        lines.append("  !! WARNINGS")
+        for w in warns:
+            lines.append(f"     - {w}")
     lines.append("")
     lines.append(hdr)
     lines.append(units)
