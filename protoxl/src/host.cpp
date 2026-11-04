@@ -27,7 +27,7 @@
 
 // Default number of iterations (build with -DPROTOXL_NUM_ITER=N to override)
 #ifndef PROTOXL_NUM_ITER
-#define PROTOXL_NUM_ITER 2
+#define PROTOXL_NUM_ITER 4
 #endif
 const u32 NUM_ITER = PROTOXL_NUM_ITER;
 
