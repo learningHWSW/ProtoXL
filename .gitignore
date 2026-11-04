@@ -93,3 +93,27 @@ venv/
 *.swp
 *~
 .DS_Store
+
+# --- added after the ablation runs -----------------------------------------
+# Marker touched by makefile_us_alveo.mk before each run so the hw_emu profile
+# copy can tell which .run/ directory belongs to this run.
+/protoxl/.protoxl_run_marker
+# XRT trace/log files dropped into the working directory by a run
+/protoxl/opencl_trace.csv
+/protoxl/*-protoxl.link_simulate.log
+/protoxl/*-protoxl.link_xsc_report.log
+# The six real-world benchmarks GENERATE their .proto/.inc (their Makefile's
+# clean target deletes them). bench0-bench5 keep theirs in git as source, and
+# those are tracked, so they are unaffected by these rules.
+testbench/sw/gnutella/benchmark.proto
+testbench/sw/gnutella/benchmark.inc
+testbench/sw/tinystories/benchmark.proto
+testbench/sw/tinystories/benchmark.inc
+testbench/sw/lobster/benchmark.proto
+testbench/sw/lobster/benchmark.inc
+testbench/sw/web/benchmark.proto
+testbench/sw/web/benchmark.inc
+testbench/sw/legal/benchmark.proto
+testbench/sw/legal/benchmark.inc
+testbench/sw/stackoverflow/benchmark.proto
+testbench/sw/stackoverflow/benchmark.inc

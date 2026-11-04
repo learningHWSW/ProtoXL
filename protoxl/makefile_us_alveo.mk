@@ -93,6 +93,22 @@ ifeq ($(PROTOACC),1)
 HOST_DEFS += -DPROTOACC_MODE=1
 endif
 
+# NUM_ITER=<n> sets the iteration count (default 2 in host.cpp). HOST-ONLY: the
+# kernel takes the count as a runtime argument, so changing it relinks the host
+# in seconds and needs no new bitstream.
+#
+# It is measurement-neutral: the quoted kernel time is max-per-CU / num_iter,
+# and both generate_table3.py and summarize_runs.py read the count from the log.
+# NUM_ITER=1 exists because hw_emu's post-simulation profiling cannot digest the
+# waveform of the longest benchmarks - bench5 produces a 4 GB database and then
+# spins forever without writing profile_kernels.csv, with or without
+# --profile.data. Halving the simulated work halves the waveform and makes the
+# run complete.
+ifneq ($(NUM_ITER),)
+HOST_DEFS += -DPROTOXL_NUM_ITER=$(NUM_ITER)
+DESIGN_TAG := $(DESIGN_TAG).it$(NUM_ITER)
+endif
+
 # PROFILE=1 inserts XRT profiling monitors (AM/AIM/ASM) so the device reports
 # per-CU execution time and per-port AXI transfer statistics. Needed to read a
 # kernel time out of hw_emu at all, and it also measures the average AXI burst
@@ -104,9 +120,24 @@ ifeq ($(PROFILE),1)
 # and makes the emulation die silently. All 8 CUs are identical and do equal
 # work, so one AM per CU for execution time plus AXI monitors on CU 1 only is
 # sufficient and stays well inside the budget (8 + 5 = 13).
+#
+# --profile.exec gives the per-CU "Running Time", i.e. the kernel time this
+# study quotes. --profile.data adds the AXI port-transfer table AND forces a
+# full waveform capture; on the heaviest benchmarks that database reaches 4+ GB
+# and the post-simulation Tcl then spins a core indefinitely without ever
+# writing profile_kernels.csv, so the run yields no kernel time at all
+# (observed on bench5 twice, and on bench2 after the CU section was written).
+# PROFILE_DATA=0 drops it, keeping the kernel time and losing only the
+# port-transfer table - which is empty anyway unless xrt.ini enables
+# device_trace.
+PROFILE_DATA ?= 1
 VPP_LDFLAGS += --profile.exec all:all
+ifeq ($(PROFILE_DATA),1)
 VPP_LDFLAGS += --profile.data protoxl_1:all:all
 DESIGN_TAG := $(DESIGN_TAG).prof
+else
+DESIGN_TAG := $(DESIGN_TAG).profx
+endif
 endif
 
 TEMP_DIR := ./_x.$(TARGET)$(DESIGN_TAG).$(XSA)
@@ -312,9 +343,9 @@ run:
 		echo "Running HW_EMU Benchmark: $$b"; \
 		echo "======================================================"; \
 		$(MAKE) run TARGET=hw_emu Benchmark=$$b > reports/$$b/hw_emu/make.log 2>&1; \
-		LATEST_RUN=$$(ls -td .run/*/hw_emu 2>/dev/null | head -1); \
+		LATEST_RUN=$$(find .run -maxdepth 2 -type d -name hw_emu -newer .protoxl_run_marker 2>/dev/null | head -1); \
 		if [ -n "$$LATEST_RUN" ]; then \
-			PROFILE=$$(find $$LATEST_RUN -name "profile_kernels.csv" 2>/dev/null | head -1); \
+			PROFILE=$$(find $$LATEST_RUN -name "profile_kernels.csv" -size +1c 2>/dev/null | head -1); \
 			if [ -n "$$PROFILE" ]; then \
 				cp "$$PROFILE" reports/$$b/hw_emu/profile_kernels.csv; \
 				echo "[INFO] Copied profile_kernels.csv -> reports/$$b/hw_emu/"; \
@@ -335,14 +366,15 @@ BENCHMARKS := bench0 bench1 bench2 bench3 bench4 bench5 gnutella tinystories lob
 run:
 	@for b in $(BENCHMARKS); do \
 		mkdir -p reports/$$b/$(TARGET); \
+		touch .protoxl_run_marker; \
 		echo "======================================================"; \
 		echo "Running Benchmark: $$b on $(TARGET)"; \
 		echo "======================================================"; \
 		$(MAKE) run TARGET=$(TARGET) Benchmark=$$b > reports/$$b/$(TARGET)/make.log 2>&1; \
 		if [ "$(TARGET)" = "hw_emu" ]; then \
-			LATEST_RUN=$$(ls -td .run/*/hw_emu 2>/dev/null | head -1); \
+			LATEST_RUN=$$(find .run -maxdepth 2 -type d -name hw_emu -newer .protoxl_run_marker 2>/dev/null | head -1); \
 			if [ -n "$$LATEST_RUN" ]; then \
-				PROFILE=$$(find $$LATEST_RUN -name "profile_kernels.csv" 2>/dev/null | head -1); \
+				PROFILE=$$(find $$LATEST_RUN -name "profile_kernels.csv" -size +1c 2>/dev/null | head -1); \
 				if [ -n "$$PROFILE" ]; then \
 					cp "$$PROFILE" reports/$$b/hw_emu/profile_kernels.csv; \
 					echo "[INFO] Copied profile_kernels.csv -> reports/$$b/hw_emu/"; \
@@ -364,6 +396,13 @@ run:
 		fi \
 	done
 	@echo "All benchmark runs completed! Check reports/total_summary_$(TARGET).txt"
+	@# Kernel time and throughput for every benchmark in one table. On hw_emu the
+	@# kernel time is the max per-CU RTL time from profile_kernels.csv divided by
+	@# the iteration count, which is the figure to quote; the host-side timer
+	@# there measures simulation wall clock and is deliberately not used.
+	@python3 -I summarize_runs.py $(TARGET) $(BENCHMARKS) \
+		--config "$(strip PROTOACC=$(if $(PROTOACC),$(PROTOACC),0) READREV=$(if $(READREV),$(READREV),0)$(if $(filter 1,$(PROFILE)), PROFILE=1,))" \
+		--csv reports/summary_$(TARGET).csv || true
 
 else
 ifeq ($(TARGET),$(filter $(TARGET),sw_emu hw_emu))
@@ -371,11 +410,12 @@ run: all emconfig
 	$(MAKE) -C ../testbench/sw/$(Benchmark) all
 	cp -rf $(EMCONFIG_DIR)/emconfig.json .
 	@mkdir -p reports/$(Benchmark)/$(TARGET)
+	@touch .protoxl_run_marker
 	@if [ -f "$(BUILD_DIR)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from $(BUILD_DIR)/protoxl.xclbin"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) $(BUILD_DIR)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "$(RS_XCLBIN)" ]; then 		echo "INFO: Using bitstream from $(RS_XCLBIN)"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) $(RS_XCLBIN) $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "pre-built-bitstream/$(TARGET)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from pre-built-bitstream/$(TARGET)/protoxl.xclbin"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) pre-built-bitstream/$(TARGET)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	else 		echo "WARNING: protoxl.xclbin not found in build or pre-built-bitstream/$(TARGET)."; 	fi
 	@if [ "$(TARGET)" = "hw_emu" ]; then \
-		LATEST_RUN=$$(ls -td .run/*/hw_emu 2>/dev/null | head -1); \
+		LATEST_RUN=$$(find .run -maxdepth 2 -type d -name hw_emu -newer .protoxl_run_marker 2>/dev/null | head -1); \
 		if [ -n "$$LATEST_RUN" ]; then \
-			PROFILE=$$(find $$LATEST_RUN -name "profile_kernels.csv" 2>/dev/null | head -1); \
+			PROFILE=$$(find $$LATEST_RUN -name "profile_kernels.csv" -size +1c 2>/dev/null | head -1); \
 			if [ -n "$$PROFILE" ]; then \
 				cp "$$PROFILE" reports/$(Benchmark)/hw_emu/profile_kernels.csv; \
 				echo "[INFO] Copied profile_kernels.csv -> reports/$(Benchmark)/hw_emu/"; \
@@ -386,6 +426,7 @@ else
 run: all
 	$(MAKE) -C ../testbench/sw/$(Benchmark) all
 	@mkdir -p reports/$(Benchmark)/$(TARGET)
+	@touch .protoxl_run_marker
 	@if [ -f "$(BUILD_DIR)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from $(BUILD_DIR)/protoxl.xclbin"; 		$(EXECUTABLE) $(BUILD_DIR)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "$(RS_XCLBIN)" ]; then 		echo "INFO: Using bitstream from $(RS_XCLBIN)"; 		$(EXECUTABLE) $(RS_XCLBIN) $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "pre-built-bitstream/$(TARGET)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from pre-built-bitstream/$(TARGET)/protoxl.xclbin"; 		$(EXECUTABLE) pre-built-bitstream/$(TARGET)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	else 		echo "WARNING: protoxl.xclbin not found in build or pre-built-bitstream/$(TARGET)."; 	fi
 endif
 endif
