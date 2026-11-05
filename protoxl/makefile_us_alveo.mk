@@ -114,6 +114,16 @@ endif
 # kernel time out of hw_emu at all, and it also measures the average AXI burst
 # size per port. Monitors cost resources, so this is kept OUT of the bitstreams
 # used for real-hardware timing and is given its own build directory.
+# hw_emu exists in this project to obtain the RTL kernel time, and that comes
+# only from profile_kernels.csv, which only --profile.exec produces. So PROFILE
+# defaults to 1 for TARGET=hw_emu: forgetting it used to yield a completed run
+# with an empty Kernel column and no way to tell until the report was read.
+# ?= means an explicit PROFILE=0 on the command line still wins, for a run where
+# the profiling monitors themselves are not wanted.
+ifeq ($(TARGET),hw_emu)
+PROFILE ?= 1
+endif
+
 ifeq ($(PROFILE),1)
 # Monitor budget matters: --profile.data all:all:all on 8 CUs x 5 AXI ports
 # yields 32 monitors, which saturates XRT's trace infrastructure (PROFILING-03)
@@ -338,7 +348,7 @@ run:
 	@echo ""
 	@echo "━━━ Phase 2/2: Running on HW_EMU (RTL simulation, PROFILE=1) ━━━"
 	@echo "    PROFILE=1 is forced here: without it no profile_kernels.csv is"
-	@echo "    produced and the Kernel column would be empty.
+	@echo "    produced and the Kernel column would be empty."
 	@for b in $(TABLE3_BENCHMARKS); do \
 		mkdir -p reports/$$b/hw_emu; \
 		echo "======================================================"; \
