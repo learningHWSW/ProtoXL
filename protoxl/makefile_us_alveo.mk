@@ -34,49 +34,42 @@ endif
 
 include ./utils.mk
 
-# ProtoACC-like comparison build (pointer-based, non-burst PIR read and
-# wire-format write). "make ... PROTOACC=1" compiles src/protoxl.cpp with
-# PROTOACC_MODE=1 into its own temp/build/package directories, so the ProtoXL
-# and ProtoACC bitstreams can coexist and be measured back to back.
-VPP_KERNEL_DEFS :=
-DESIGN_TAG :=
-ifeq ($(PROTOACC),1)
-VPP_KERNEL_DEFS += -DPROTOACC_MODE=1
-ifeq ($(READ16B),1)
-# One transaction per 16B field record (4x byte amplification).
-VPP_KERNEL_DEFS += -DPROTOACC_READ_16B=1
-DESIGN_TAG := .protoacc
-else
-# Default: 64B non-streaming reads - same bytes fetched as ProtoXL.
-DESIGN_TAG := .protoacc64
-endif
-# BURSTWR=1 restores the baseline output path (on-chip FIFO + burst write to
-# HBM), so only the input differs from ProtoXL.
-ifeq ($(BURSTWR),1)
-VPP_KERNEL_DEFS += -DPROTOACC_BURST_WRITE=1
-DESIGN_TAG := $(DESIGN_TAG)w
-endif
-endif
-
 # ---------------------------------------------------------------------------
-# Ablation knobs (IEEE CAL ablation study).
+# Memory-interface ablation knobs (IEEE CAL ablation study).
 #
-# Orthogonal to PROTOACC=1 and to each other, and designed to be STACKED so the
-# ladder from the ProtoACC-like baseline to ProtoXL can be walked one
-# architectural difference at a time. Each configuration gets its own temp /
-# build / package directory and its own host binary, so both can be built once
-# and then measured back to back without rebuilding.
+# Each knob reverses ONE side of the dataflow, which is how ProtoACC's
+# serializer works: it produces the wire format back-to-front so a nested
+# length prefix can be emitted once the nested payload length is known. The two
+# are INDEPENDENT and may be STACKED; the ProtoACC-like baseline is both.
 #
-#   READREV=1   PIR beats fetched in descending address order (one single-beat
-#               transaction per 64B beat; staged on chip so results stay exact)
+#   READREV=1   REVERSE INPUT. The whole PIR region is consumed back-to-front
+#               (last field first). The EOS flag is located first, so the kernel
+#               must wait for the producer to publish every block: population
+#               and serialization CANNOT overlap. AXI has no descending burst,
+#               so reads become one single-beat 64B transaction per beat.
 #
-# The same -D flags go to v++ AND to g++, so the kernel and the host can never
-# disagree about which configuration is being measured.
+#   WRITEREV=1  REVERSE OUTPUT. Wire-format words are stored at descending
+#               addresses, first word produced at the top of the region. A
+#               consumer cannot start reading until serialization finishes.
+#               AXI has no descending burst, so every 16B word becomes its own
+#               single-beat store instead of a staged WRITE_BURSTLEN burst.
+#
+# Either knob makes the output DIFFER from the forward result by design, so the
+# host skips byte-exact verification and reports the difference; timing is the
+# only valid metric. With no knobs the build is plain ProtoXL: burst reads and
+# on-chip-staged burst writes, byte-exact and verified.
+#
+# Each configuration gets its own temp / build / package directory and its own
+# host binary, so several can be built once and measured back to back without
+# rebuilding. The same -D flags go to v++ AND to g++, so the kernel and the host
+# can never disagree about which configuration is being measured.
 #
 # Configurations measured for the letter:
-#   L0  make ... PROTOACC=1 READREV=1              (ProtoACC-like baseline)
+#   L0  make ... READREV=1 WRITEREV=1              (ProtoACC-like baseline)
 #   L4  make ...                                   (plain ProtoXL)
 # ---------------------------------------------------------------------------
+VPP_KERNEL_DEFS :=
+DESIGN_TAG :=
 ABL_DEFS :=
 
 ifeq ($(READREV),1)
@@ -84,14 +77,16 @@ ABL_DEFS += -DABL_READ_REV=1
 DESIGN_TAG := $(DESIGN_TAG).rrev
 endif
 
+ifeq ($(WRITEREV),1)
+ABL_DEFS += -DABL_WRITE_REV=1
+DESIGN_TAG := $(DESIGN_TAG).wrev
+endif
+
 VPP_KERNEL_DEFS += $(ABL_DEFS)
 
 # The host needs the same view of the configuration, and the banner echoes it
 # into the log.
 HOST_DEFS := $(ABL_DEFS)
-ifeq ($(PROTOACC),1)
-HOST_DEFS += -DPROTOACC_MODE=1
-endif
 
 # NUM_ITER=<n> sets the iteration count (default 2 in host.cpp). HOST-ONLY: the
 # kernel takes the count as a runtime argument, so changing it relinks the host
@@ -413,7 +408,7 @@ run:
 	@# the iteration count, which is the figure to quote; the host-side timer
 	@# there measures simulation wall clock and is deliberately not used.
 	@python3 -I summarize_runs.py $(TARGET) $(BENCHMARKS) \
-		--config "$(strip PROTOACC=$(if $(PROTOACC),$(PROTOACC),0) READREV=$(if $(READREV),$(READREV),0)$(if $(filter 1,$(PROFILE)), PROFILE=1,))" \
+		--config "$(strip READREV=$(if $(READREV),$(READREV),0) WRITEREV=$(if $(WRITEREV),$(WRITEREV),0)$(if $(filter 1,$(PROFILE)), PROFILE=1,))" \
 		--csv reports/summary_$(TARGET).csv || true
 
 else

@@ -5,114 +5,86 @@
 #include "serialize.h"
 
 // ============================================================================
-// Memory-interface mode selection
+// Memory-interface ablation knobs (ABL_*) - IEEE CAL ablation study
 //
-// PROTOACC_MODE == 0  (default: ProtoXL)
-//   The PIR is read as 512-bit beats, each carrying FIELDS_PER_BEAT = 4 16B
-//   field records, under long AXI read bursts; the wire-format output is
-//   accumulated in an on-chip buffer and drained as WRITE_BURSTLEN-beat AXI
-//   write bursts.
+// With no knobs set the kernel is ProtoXL: the PIR is read as 512-bit beats,
+// each carrying FIELDS_PER_BEAT = 4 16B field records, under long AXI read
+// bursts, and the wire-format output is accumulated in an on-chip buffer and
+// drained as WRITE_BURSTLEN-beat AXI write bursts.
 //
-// PROTOACC_MODE == 1  (ProtoACC-like baseline, for the paper comparison)
-//   Both the PIR input and the wire-format output are reached through *pointer*
-//   dereferences that each cost one independent, single-beat AXI transaction:
+// Each knob below reverses ONE side of the dataflow. That is how ProtoACC's
+// serializer works: it produces the wire format back-to-front so that a nested
+// length prefix can be emitted once the nested payload length is known. The two
+// knobs are INDEPENDENT and may be combined; the ProtoACC-like baseline is both
+// of them together.
 //
-//     read  - the field pointer is re-dereferenced for every 16B field record,
-//             so one record costs one memory request. Nothing is coalesced
-//             across records, which is how ProtoACC's serializer behaves: it
-//             walks the in-memory object graph field by field, and because the
-//             fields are scattered across the graph each one is an independent,
-//             beat-granular access rather than part of a sequential burst.
+//   ABL_READ_REV   reverse the INPUT  - consume the last field first
+//   ABL_WRITE_REV  reverse the OUTPUT - store the last word first
 //
-//     write - every 16B of wire-format output is committed by its own pointer
-//             store, i.e. one single-beat AXI write per output word, instead of
-//             being accumulated on chip and drained as a WRITE_BURSTLEN burst.
-//             This is the "store to memory" side of a ProtoACC operation.
+// AXI has no descending burst, so each knob also forces single-beat,
+// pointer-style transactions on its own side through a volatile port, with
+// max_*_burst_length pinned to the tool minimum on that port. Byte volume and
+// transaction count are unchanged from a forward single-beat path - only the
+// address order differs.
 //
-//   The pointers are declared volatile, which is what actually forbids burst
-//   inference and access merging in Vitis HLS; max_*_burst_length is
-//   additionally pinned to the tool minimum on those two ports.
+// The AXI port structure is otherwise deliberately held constant: same
+// arguments, data widths, bundles, HBM/HOST assignment and masters per CU. And
+// everything between the two memory stages (record decode, field encode,
+// length resolution, output packing) is compiled from identical source in every
+// combination, so a kernel-time difference isolates the memory-access
+// architecture and not the serialization datapath or the platform connectivity.
 //
-// The AXI port structure is deliberately left untouched: same arguments, same
-// data widths, same bundles, same HBM/HOST assignment, same number of masters
-// per CU. Everything between the two memory stages (record decode, field
-// encode, length resolution, output packing) is compiled from the identical
-// source in both modes. A kernel-time difference therefore isolates the
-// memory-access architecture - burst vs. non-burst, one request per beat vs.
-// one request per burst - and not the serialization datapath or the platform
-// connectivity.
-// ============================================================================
-#ifndef PROTOACC_MODE
-#define PROTOACC_MODE 0
-#endif
-
-// Read granularity of the ProtoACC-like variant (PROTOACC_MODE == 1):
-//   PROTOACC_READ_16B == 0 (default)  64B non-streaming reads. One single-beat
-//     AXI transaction per 512-bit beat, reused for FIELDS_PER_BEAT records
-//     exactly as the burst path does. Fetches the SAME bytes as ProtoXL, so
-//     there is no byte amplification; the only difference is that the beats are
-//     not coalesced into a streaming burst.
-//   PROTOACC_READ_16B == 1  one transaction per 16B field record, i.e. nothing
-//     shared between records. Models cache-line-granular access to a scattered
-//     object graph and therefore carries 4x byte amplification.
-#ifndef PROTOACC_READ_16B
-#define PROTOACC_READ_16B 0
-#endif
-
-// Output path of the ProtoACC-like variant (PROTOACC_MODE == 1):
-//   PROTOACC_BURST_WRITE == 0 (default)  every 16B word is its own single-beat
-//     AXI store, i.e. the "store straight to memory" ProtoACC behaviour.
-//   PROTOACC_BURST_WRITE == 1  the output port reverts to the baseline path:
-//     words are staged in the on-chip output FIFO and drained to HBM as AXI
-//     write bursts, bit-identical to ProtoXL. Combined with the non-streaming
-//     input this isolates the INPUT cost on its own.
-#ifndef PROTOACC_BURST_WRITE
-#define PROTOACC_BURST_WRITE 0
-#endif
-
-// ============================================================================
-// Ablation knobs (ABL_*) - IEEE CAL ablation study
-//
-// These are ORTHOGONAL to PROTOACC_MODE and to each other, and are meant to be
-// stacked CUMULATIVELY to walk from the ProtoACC-like baseline to ProtoXL one
-// architectural difference at a time. Everything between the two memory stages
-// (record decode, field encode, length resolution, output packing) is compiled
-// from identical source in every combination, so a kernel-time difference
-// isolates exactly the knob that was turned.
-//
-//   ABL_READ_REV   PIR beats are fetched in DESCENDING address order, which is
-//                  how ProtoACC's serializer walks its input (it produces the
-//                  wire format back-to-front so that a nested length prefix can
-//                  be emitted once the nested payload length is known). AXI has
-//                  no descending burst, so a reverse traversal is inherently one
-//                  single-beat transaction per 64B beat.
-//                  The beats of a block are staged in an on-chip block buffer
-//                  and the record decoder then consumes them in logical order,
-//                  so ONLY the memory access order changes and the functional
-//                  result stays bit-identical and verifiable. The staging cost
-//                  is identical in every ABL_READ_REV=1 build, so it cancels
-//                  between the rungs of the ladder.
+// NEITHER reverse mode preserves the output. Reversed records break the
+// start/end pairing the length resolver relies on, and reversed stores place
+// the bytes at mirrored addresses, so the serialized result DIFFERS from the
+// forward result by design. The host reports that ([OUTPUT DIFFERS]) and skips
+// byte-exact verification: these are PERFORMANCE PROBES and the timing is the
+// only valid metric.
 //
 // Configurations measured for the letter:
-//   L0  ProtoACC-like : PROTOACC=1 READREV=1                (reverse 64B reads
-//                       from host memory, 16B single-beat stores)
-//   L4  ProtoXL       : (no knobs)
+//   L0  ProtoACC-like : READREV=1 WRITEREV=1  (both sides reversed, both
+//                                              single-beat)
+//   L4  ProtoXL       : (no knobs)            (burst reads, staged burst
+//                                              writes)
 // ============================================================================
 
-// 1 = REVERSE INPUT. The PIR block is both fetched AND decoded back-to-front:
-//     beats are read at descending addresses (one single-beat 64B transaction
-//     each) and the field records inside each beat are handed to the decoder in
-//     reverse order too. Nothing is re-ordered on chip. The serialized output
-//     therefore DIFFERS from the forward result by design and is NOT verified -
-//     the host reports the difference instead. 0 = ascending, as ProtoXL does.
+// 1 = REVERSE INPUT. The whole input region is fetched AND decoded back-to-front:
+//     the EOS flag is located first (which forces a wait for full population),
+//     then blocks run from the last to block 0 and, inside each, records run
+//     1023 -> 0 at descending addresses (one single-beat 64B transaction each).
+//     The first record the decoder sees is the LAST field of the region.
+//     Because locating EOS needs every block published, serialization cannot
+//     overlap population the way the forward per-block handshake allows; that
+//     lost overlap is a structural cost of the mode, on top of the descending
+//     addresses themselves. Nothing is re-ordered on chip.
+//     0 = ascending, as ProtoXL does.
 #ifndef ABL_READ_REV
 #define ABL_READ_REV 0
 #endif
 
-// A reverse traversal cannot be a burst, so it implies non-burst, pointer-style
-// reads regardless of PROTOACC_MODE.
-#define ABL_NONBURST_READ  (PROTOACC_MODE || ABL_READ_REV)
-#define ABL_WORD_WRITE     (PROTOACC_MODE && !PROTOACC_BURST_WRITE)
+// 1 = REVERSE OUTPUT. The wire-format words of an iteration are stored at
+//     DESCENDING addresses: logical word w goes to (words_top - w), so the
+//     FIRST word produced lands at the top of the output region and the last
+//     lands at word 0. This is the store side of a ProtoACC operation: it emits
+//     the wire format back-to-front, so the length prefix of a nested message
+//     can be written after its payload length is known.
+//     AXI cannot burst downwards, so every 16B word is its own single-beat
+//     store through a volatile pointer rather than being staged on chip and
+//     drained as a WRITE_BURSTLEN burst. Byte volume and transaction count
+//     match the forward single-beat path; only the address order differs.
+//     A consumer cannot begin reading such an output until serialization has
+//     finished, because the first bytes of the message are written last - the
+//     mirror of the overlap ABL_READ_REV gives up on the input side.
+//     0 = ascending, as ProtoXL does.
+#ifndef ABL_WRITE_REV
+#define ABL_WRITE_REV 0
+#endif
+
+// A reverse traversal cannot be an AXI burst, so each side's reverse knob is
+// also that side's "single-beat, volatile pointer" switch. These two names say
+// what the PORT looks like; the ABL_*_REV names say what the ADDRESS ORDER is.
+#define ABL_NONBURST_READ  ABL_READ_REV
+#define ABL_WORD_WRITE     ABL_WRITE_REV
 
 using byte = ap_uint<8>;
 using u16 = ap_uint<16>;
@@ -240,8 +212,58 @@ void pir_reader(
     bool word_valid = false;
     u32 cached_word = 0;
 
+#if ABL_READ_REV
+    // ---- WHOLE-INPUT REVERSE: find the end before reading anything --------
+    // ProtoACC emits the wire format back-to-front, so it consumes the LAST
+    // field of the input first - and it cannot name that field until the
+    // producer has published the whole region, because the EOS flag is the only
+    // thing that says where the region ends. Waiting for it here is the point
+    // of this mode, not an accident: it removes the population/serialization
+    // overlap that the forward path gets for free from the per-block handshake.
+    // That lost overlap is a structural cost of the reverse dataflow, separate
+    // from the cost of the descending addresses themselves.
+    u32 num_blocks = 0;
+    {
+        byte scan = 0;
+        REV_EOS_SCAN:
+        while (scan != 2) {
+            ap_uint<6> lane = num_blocks & (FLAGS_PER_WORD - 1);
+            u32 word_idx = num_blocks >> 6;
+            REV_EOS_WAIT:
+            while (1) {
+                if (!word_valid || cached_word != word_idx) {
+                    flag_word = block_flags[word_base + word_idx];
+                    cached_word = word_idx;
+                    word_valid = true;
+                }
+                scan = (byte)(flag_word >> (8 * lane));
+                if (scan != 0) {
+                    break;
+                }
+                word_valid = false;   // stale zero, poll again
+            }
+            if (scan != 2) num_blocks++;   // a data block; the EOS marker is not one
+        }
+    }
+    // Blocks now run back-to-front and the records inside each block already
+    // run back-to-front, so the first record fetched is the LAST field of the
+    // region and the last one fetched is field 0 of block 0.
+    int rev_b = (int)num_blocks - 1;
+#endif
+
     while ( status != 2 ) {
 
+#if ABL_READ_REV
+        // Every flag was already observed by the EOS scan, so there is no
+        // per-block wait left to overlap with - the region is fully populated.
+        if (rev_b < 0) {
+            status = 2;             // whole region consumed -> emit EOS
+        } else {
+            b = (u32)rev_b;
+            rev_b--;
+            status = 1;
+        }
+#else
         ap_uint<6> lane = b & (FLAGS_PER_WORD - 1);
         u32 word_idx = b >> 6;
 
@@ -258,6 +280,7 @@ void pir_reader(
             }
             word_valid = false;   // stale zero, poll again
         }
+#endif
         
         if( status == 2 ) {
             FieldRec dummy_fr;
@@ -272,16 +295,12 @@ void pir_reader(
         }
         else {
 
-#if PROTOACC_MODE && !ABL_READ_REV
-        // Base pointer for this block. It is re-dereferenced once per field
-        // record below, so no two records share a memory request.
-        in_port_t* rec_ptr = field_array + iter_base + (u64)b * blk_num_beats;
-#endif
         ap_uint<512> beat = 0;
 
 #if ABL_READ_REV
         // ---- REVERSE INPUT -------------------------------------------------
-        // The block is walked back-to-front: record index runs 1023 -> 0. A new
+        // Blocks arrive here in DESCENDING order (see the EOS scan above), and
+        // each one is walked back-to-front: record index runs 1023 -> 0. A new
         // 64B beat is fetched when the index enters it from the top, at a
         // DESCENDING address, so every beat is its own single-beat AXI read
         // (AXI cannot burst downwards) at 64B granularity with no byte
@@ -306,29 +325,14 @@ void pir_reader(
         for (u32 i = 0; i < blk_num_fields; ++i) {
 #pragma HLS PIPELINE II=1
 
+            // Streaming burst read: one 512-bit beat per FIELDS_PER_BEAT
+            // records, then shifted. Ascending and non-volatile, which is what
+            // lets Vitis coalesce the beats into a read burst.
             ap_uint<128> rec_word;
-#if PROTOACC_MODE && !PROTOACC_READ_16B
-            // 64B non-streaming read: the beat is fetched once per
-            // FIELDS_PER_BEAT records and then shifted, byte-for-byte the same
-            // data movement as the burst path. volatile makes each fetch its
-            // own single-beat AXI transaction instead of one beat of a burst,
-            // so this isolates burst structure with NO byte amplification.
-            if ((i & (FIELDS_PER_BEAT - 1)) == 0)
-                beat = *(rec_ptr + (i / FIELDS_PER_BEAT));
-            else beat >>= 128;
-            rec_word = beat.range(127, 0);
-#elif PROTOACC_MODE
-            // One transaction per 16B field record: nothing is shared between
-            // records, which costs 4x the bytes (a 64B beat per 16B field).
-            beat = *(rec_ptr + (i / FIELDS_PER_BEAT));
-            ap_uint<512> rec_shifted = beat >> (128 * (i & (FIELDS_PER_BEAT - 1)));
-            rec_word = rec_shifted.range(127, 0);
-#else
             if ((i & (FIELDS_PER_BEAT - 1)) == 0)
                 beat = field_array[iter_base + (u64)b * blk_num_beats + (i / FIELDS_PER_BEAT)];
             else beat >>= 128;
             rec_word = beat.range(127, 0);
-#endif
 #endif  // ABL_READ_REV (loop header selection)
 
             byte buf16[16];
@@ -394,6 +398,8 @@ void pir_reader(
             rec_stream.write(fr1);
             len_stream_re.write(tmp_vec16);
         }
+        // Forward path advances here. Under ABL_READ_REV, b is re-driven from
+        // rev_b at the top of every iteration, so this increment is dead.
         b++;
 
         } // else 
@@ -1211,24 +1217,35 @@ void wire_format_writer(
     u32 burst_num = 0;
     u32 valid_num = 0;
 
+#if ABL_WRITE_REV
+    // Top word of this iteration's output region: 4 x 128-bit words per 512-bit
+    // beat. Logical word w is stored at (words_top - w), so the first word
+    // produced lands here and the last lands at word 0.
+    const u64 words_top = (u64)iter_beats * 4 - 1;
+#else
     (void)iter_beats;
+#endif
 
     while (loop_end == false) {
 OUTPUT_WRITE_LOOP:
         for (u32 i = 0; i < WRITE_BURSTLEN; i++) {
 #pragma HLS pipeline II = 1
             OutputData data = output_stream.read();
-#if ABL_WORD_WRITE
-            // Non-burst output: every store is its own AXI transaction through
-            // a volatile pointer, which is the "store straight to memory" side
-            // of a ProtoACC operation.
+#if ABL_WRITE_REV
+            // Reverse output: every store is its own single-beat AXI
+            // transaction through a volatile pointer, at a DESCENDING address.
+            // This is the "store straight to memory, back-to-front" side of a
+            // ProtoACC operation.
             ap_uint<128> out_word = 0;
             for (int k = 0; k < 16; k++) {
 #pragma HLS UNROLL
                 out_word.range(k*8 + 7, k*8) = data.output[k];
             }
             u64 w = (u64)burst_num * WRITE_BURSTLEN + i;   // logical word index
-            out_array[w] = out_word;
+            // Clamp so an output larger than the region cannot wrap the
+            // subtraction into a wild address; the forward path would simply
+            // run off the end here, so neither case is a valid result.
+            out_array[words_top - (w <= words_top ? w : words_top)] = out_word;
 
 #else   // baseline ProtoXL: staged on chip, drained as WRITE_BURSTLEN bursts
             out_array[burst_num*WRITE_BURSTLEN + i] = data.output;
@@ -1242,10 +1259,11 @@ OUTPUT_WRITE_LOOP:
     // Output length header, at word 0.
     {
         u32 length_val = valid_num - 1;
-#if ABL_WORD_WRITE
+#if ABL_WRITE_REV
         ap_uint<128> hdr = 0;
         hdr.range(31, 0) = length_val;
-        out_array[0] = hdr;
+        // Logical word 0 maps to the top of the region under the reverse map.
+        out_array[words_top] = hdr;
 #else
         hls::vector<byte,16> data;
 

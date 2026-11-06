@@ -26,25 +26,32 @@
 // Ablation knobs. These must match the knobs the kernel was built with; the
 // makefile passes the same -D flags to v++ and to g++ so they cannot drift.
 //
-//   ABL_READ_REV   REVERSE INPUT: the kernel both fetches and decodes the PIR
-//                  back-to-front, with no on-chip re-ordering. The serialized
-//                  output therefore DIFFERS from the forward result by design,
-//                  so the host SKIPS byte-exact verification entirely and
-//                  reports the difference instead. Timing is the valid metric.
+//   ABL_READ_REV   REVERSE INPUT: the kernel fetches and decodes the whole PIR
+//                  region back-to-front (last field first), with no on-chip
+//                  re-ordering.
+//   ABL_WRITE_REV  REVERSE OUTPUT: the kernel stores the wire-format words at
+//                  descending addresses, first word produced at the top of the
+//                  region.
+//
+// Either one makes the serialized output DIFFER from the forward result by
+// design, so the host SKIPS byte-exact verification entirely and reports the
+// difference instead. Timing is the valid metric.
 // ---------------------------------------------------------------------------
 #ifndef ABL_READ_REV
 #define ABL_READ_REV 0
 #endif
-#ifndef PROTOACC_MODE
-#define PROTOACC_MODE 0
+#ifndef ABL_WRITE_REV
+#define ABL_WRITE_REV 0
 #endif
+// Output is not comparable to the forward result if EITHER side is reversed.
+#define ABL_OUTPUT_DIFFERS (ABL_READ_REV || ABL_WRITE_REV)
 
 // Configuration
 #define ALIGNMENT 16      
 
 // Default number of iterations (build with -DPROTOXL_NUM_ITER=N to override)
 #ifndef PROTOXL_NUM_ITER
-#define PROTOXL_NUM_ITER 2
+#define PROTOXL_NUM_ITER 10
 #endif
 const u32 NUM_ITER = PROTOXL_NUM_ITER;
 
@@ -191,12 +198,13 @@ int main(int argc, char** argv) {
     // Echo the ablation configuration this binary was built for, so a log can
     // never be attributed to the wrong rung of the ladder.
     std::cout << ">> Ablation config: "
-              << "PROTOACC=" << PROTOACC_MODE
-              << " READ_REV="  << ABL_READ_REV
+              << "READREV=" << ABL_READ_REV
+              << " WRITEREV=" << ABL_WRITE_REV
               << "  (PIR source: host memory / slave bridge)"
               << std::endl;
-#if ABL_READ_REV
-    std::cout << ">> NOTE: REVERSE INPUT is enabled. Records are decoded back-to-front,\n"
+#if ABL_OUTPUT_DIFFERS
+    std::cout << ">> NOTE: a REVERSE mode is enabled (READREV reverses the input,\n"
+                 ">>       WRITEREV the output),\n"
                  ">>       so the serialized output differs from the forward result by\n"
                  ">>       design. Byte-exact verification is SKIPPED; timing is the\n"
                  ">>       valid metric.\n";
@@ -380,8 +388,8 @@ int main(int argc, char** argv) {
     try { d2h_ev_ms = get_event_duration_ms(ev_d2h); } catch (...) { d2h_ev_ms = 0.0; }
     q.finish();
         
-#if ABL_READ_REV
-    std::cout << "\n[Host] Collecting results (verification skipped: reverse input)...\n";
+#if ABL_OUTPUT_DIFFERS
+    std::cout << "\n[Host] Collecting results (verification skipped: reverse mode)...\n";
 #else
     std::cout << "\n[Host] Verifying results...\n";
 #endif
@@ -435,8 +443,8 @@ int main(int argc, char** argv) {
                 // Save output to outputs/ for inspection
                 active_workloads[record.original_idx].saver(result_slice, 0, region_size);
 
-#if ABL_READ_REV
-                // Reverse input: the output is expected to differ. Do not
+#if ABL_OUTPUT_DIFFERS
+                // Reverse mode: the output is expected to differ. Do not
                 // verify - just record how far it differs, for the notice.
                 {
                     size_t ndiff = 0;
@@ -496,6 +504,12 @@ int main(int argc, char** argv) {
         std::cout << std::left << std::setw(30) << "Total Output Size" << ": " << std::fixed << std::setprecision(4) << total_output_mb << " MB\n";
         std::cout << std::left << std::setw(30) << "PIR Population Time (Avg)" << ": " << avg_fill_ms << " ms\n";
         std::cout << std::left << std::setw(30) << "PIR Transfer Time (Avg)" << ": " << avg_krnl_ms << " ms\n";
+        // End-to-end wall time for one iteration of the overlapped pipeline
+        // (population, transfer and serialization run concurrently), and the
+        // serialized-output throughput derived from it. Both were already
+        // computed but never printed; the ablation bar chart needs them.
+        std::cout << std::left << std::setw(30) << "E2E Time (Avg)" << ": " << avg_e2e_ms << " ms\n";
+        std::cout << std::left << std::setw(30) << "E2E Throughput" << ": " << throughput_gbps << " GB/s\n";
 
         // --- PIR read accounting ---------------------------------------------
         // The PIR lives in host memory (HOST[0]) and is pulled across PCIe by
@@ -527,11 +541,11 @@ int main(int argc, char** argv) {
         if (!pe_ctx[p].records.empty()) has_records = true;
     }
 
-#if ABL_READ_REV
+#if ABL_OUTPUT_DIFFERS
     if (!has_records) {
         std::cerr << "\n[TEST FAILED] (No records! Did you skip populate_pir?)\n";
     } else {
-        std::cout << "\n[OUTPUT DIFFERS] reverse input: " << rev_differ_regions
+        std::cout << "\n[OUTPUT DIFFERS] reverse mode: " << rev_differ_regions
                   << " of " << rev_total_regions << " regions differ from the forward"
                   << " result (" << rev_differ_bytes << " of " << rev_total_bytes
                   << " bytes).\n"
