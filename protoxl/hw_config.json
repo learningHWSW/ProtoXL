@@ -1,6 +1,6 @@
 {
     "num_pes": 8,
-    "num_iter": 1,
+    "num_iter": 20,
     "alignment": 16,
     "max_pir_size_mb": 64,
     "dma_alignment": 4096,

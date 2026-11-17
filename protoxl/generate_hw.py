@@ -99,11 +99,27 @@ const int BLOCK_SIZE = 1 << BLK_SIZE_LOG;
 const int FLAG_OFFSET = BLOCK_SIZE - 16;
 const int MAX_SUBBUF_SIZE = BLOCK_SIZE;
 
+// PIR input path: 512-bit beats from host memory, 4 fields per beat
+const int BEATS_PER_BLK = BLOCK_SIZE / 64;           // {block_size // 64}
+const int FIELDS_PER_BEAT = 4;
+const int FIELDS_PER_BLK = BLOCK_SIZE / 16;          // {block_size // 16}
+const int FLAGS_PER_WORD = 64;                       // byte flags per 512-bit read
+const int PIR_BEAT_DEPTH = 512;                      // 32 KB of prefetch, any block size
+const int PIR_CTRL_DEPTH = PIR_BEAT_DEPTH / BEATS_PER_BLK + 8;
+
 const int SUBLEN = {params["sublen"]};
 using sublen_type = ap_uint<SUBLEN>;
 
 const int MAX_STACK_DEPTH = {params["max_stack_depth"]};
 const int LEN_STREAM_COUNT = {len_stream_count};
+
+// Header bits 27..30: levels to pop after this slot. 0 = an END slot follows.
+const int CLOSE_LEVELS_SHIFT = 27;
+const int CLOSE_LEVELS_BITS  = 4;
+const int MAX_CLOSE_LEVELS   = (1 << CLOSE_LEVELS_BITS) - 1;   // 15, field capacity
+// Fold cap: the stack never holds more than this.
+const int CLOSE_LEVELS_LIMIT = MAX_STACK_DEPTH - 1;            // 14
+const unsigned int CLOSE_LEVELS_MASK = ((1u << CLOSE_LEVELS_BITS) - 1u) << CLOSE_LEVELS_SHIFT;
 
 // Stream depths
 const int REC_STREAM_DEPTH = {params["rec_stream_depth"]};
@@ -159,8 +175,11 @@ def generate_host_cpp(params):
 // Configuration
 #define ALIGNMENT {params["alignment"]}      
 
-// Default number of iterations
-const u32 NUM_ITER = {params["num_iter"]}; 
+// Default number of iterations (build with -DPROTOXL_NUM_ITER=N to override)
+#ifndef PROTOXL_NUM_ITER
+#define PROTOXL_NUM_ITER {params["num_iter"]}
+#endif
+const u32 NUM_ITER = PROTOXL_NUM_ITER;
 
 // DMA alignment and buffer sizes
 const size_t DMA_ALIGNMENT = {params["dma_alignment"]};
@@ -401,14 +420,18 @@ int main(int argc, char** argv) {{
         krnls[p].setArg(5, (u32)BLK_SIZE_LOG);
         krnls[p].setArg(6, FLAG_BUF_PER_ITER);
         krnls[p].setArg(7, NUM_ITER);
+        krnls[p].setArg(8, (u32)(PIR_SIZE_PER_ITER / 64)); // 512-bit beats per iteration
     }}
 
-    std::vector<cl::Memory> initial_objs;
+    // Zero the output buffers on the device so verification cannot pass on a previous run's output.
+    std::vector<cl::Memory> out_init_objs, ext_init_objs;
     for(int p = 0; p < NUM_PES; p++) {{
-        initial_objs.push_back(cl_out_bufs[p]);
-        initial_objs.push_back(cl_ext_bufs[p]);
+        std::memset(pe_ctx[p].out_ptr, 0, PIR_SIZE_PER_ITER*NUM_ITER);
+        out_init_objs.push_back(cl_out_bufs[p]);
+        ext_init_objs.push_back(cl_ext_bufs[p]);
     }}
-    q.enqueueMigrateMemObjects(initial_objs, CL_MIGRATE_MEM_OBJECT_CONTENT_UNDEFINED);
+    q.enqueueMigrateMemObjects(out_init_objs, 0);
+    q.enqueueMigrateMemObjects(ext_init_objs, CL_MIGRATE_MEM_OBJECT_CONTENT_UNDEFINED);
     q.finish();
 
     // 3. Execution
@@ -434,32 +457,84 @@ int main(int argc, char** argv) {{
     auto t_hdr_end = std::chrono::high_resolution_clock::now();
     total_hdr_ms += std::chrono::duration<double, std::milli>(t_hdr_end - t_hdr_start).count();
 
-    std::cout << "[Host] Running Overlapped Mode...\\n";
+    // Default is launch-first: the kernels poll the block flags while the host fills each
+    // iteration's payload, so population and transfer overlap block by block.
+    // Emulation does not pass host writes made after launch to the kernel, so there the
+    // payload is filled before launch. PROTOXL_PREFILL=1 forces the same order on hardware.
+    const char* emu_mode_env = std::getenv("XCL_EMULATION_MODE");
+    const char* prefill_env = std::getenv("PROTOXL_PREFILL");
+    const bool prefill = (emu_mode_env != nullptr && std::strlen(emu_mode_env) > 0) ||
+                         (prefill_env != nullptr && std::strcmp(prefill_env, "1") == 0);
 
-    // real verification
-    // for(int p = 0; p < NUM_PES; p++) {{
-    //     q.enqueueTask(krnls[p], nullptr, &ev_krnls[p]);
-    // }}
+    std::cout << "[Host] Running " << (prefill ? "Prefill" : "Overlapped") << " Mode...\\n";
 
-    for (u32 iter = 0; iter < NUM_ITER; iter++) {{
-         total_fill_ms += populate_pir_overlapped(pe_ctx, active_workloads, iter, PIR_PASS_DATA);
+    if (prefill) {{
+        for (u32 iter = 0; iter < NUM_ITER; iter++) {{
+             total_fill_ms += populate_pir_overlapped(pe_ctx, active_workloads, iter, PIR_PASS_DATA);
+        }}
     }}
+
+    // Kernel-call overhead study (PROTOXL_LAUNCH, prefill only):
+    //   single         : 1 launch x NUM_ITER iterations (default)
+    //   per_iter       : NUM_ITER launches x 1 iteration, waiting after each launch
+    //   per_iter_async : NUM_ITER launches x 1 iteration, enqueued back to back
+    // A 1-iteration launch processes the iteration-0 region; every region holds the same PIR.
+    const char* launch_env = std::getenv("PROTOXL_LAUNCH");
+    const std::string launch_mode = launch_env ? launch_env : "single";
+    const bool per_iter = (launch_mode == "per_iter" || launch_mode == "per_iter_async");
+    if (launch_mode != "single" && !per_iter) {{
+        std::cerr << "Unknown PROTOXL_LAUNCH=" << launch_mode << "\\n";
+        return EXIT_FAILURE;
+    }}
+    if (per_iter && !prefill) {{
+        std::cerr << "PROTOXL_LAUNCH=" << launch_mode << " needs PROTOXL_PREFILL=1\\n";
+        return EXIT_FAILURE;
+    }}
+    const u32 num_launches = per_iter ? NUM_ITER : 1;
+    if (per_iter) {{
+        for(int p = 0; p < NUM_PES; p++) krnls[p].setArg(7, (u32)1);
+    }}
+    std::vector<std::vector<cl::Event>> ev_launch(num_launches, std::vector<cl::Event>(NUM_PES));
 
     std::chrono::high_resolution_clock::time_point t_start = std::chrono::high_resolution_clock::now();
 
-    for(int p = 0; p < NUM_PES; p++) {{
-        q.enqueueTask(krnls[p], nullptr, &ev_krnls[p]);
+    for (u32 l = 0; l < num_launches; l++) {{
+        for(int p = 0; p < NUM_PES; p++) {{
+            q.enqueueTask(krnls[p], nullptr, &ev_launch[l][p]);
+        }}
+        q.flush();
+        if (launch_mode == "per_iter") q.finish();
     }}
 
-    q.finish(); 
+    if (!prefill) {{
+        for (u32 iter = 0; iter < NUM_ITER; iter++) {{
+             total_fill_ms += populate_pir_overlapped(pe_ctx, active_workloads, iter, PIR_PASS_DATA);
+        }}
+    }}
 
-   
+    q.finish();
+
     std::chrono::high_resolution_clock::time_point t_end = std::chrono::high_resolution_clock::now();
     total_e2e_ms = std::chrono::duration<double, std::milli>(t_end - t_start).count();
 
-    for(int p = 0; p < NUM_PES; p++) {{
-        double d = get_event_duration_ms(ev_krnls[p]);
-        if (d > total_krnl_ms) total_krnl_ms = d;
+    // total_krnl_ms: sum over launches of the slowest PE's device time.
+    // dev_span_ms: first device start to last device end over all launches.
+    double dev_span_ms = 0.0;
+    {{
+        cl_ulong first_start = ~(cl_ulong)0, last_end = 0;
+        for (u32 l = 0; l < num_launches; l++) {{
+            double launch_max = 0.0;
+            for(int p = 0; p < NUM_PES; p++) {{
+                cl_ulong s, e;
+                ev_launch[l][p].getProfilingInfo(CL_PROFILING_COMMAND_START, &s);
+                ev_launch[l][p].getProfilingInfo(CL_PROFILING_COMMAND_END, &e);
+                first_start = std::min(first_start, s);
+                last_end = std::max(last_end, e);
+                launch_max = std::max(launch_max, (double)(e - s) * 1e-6);
+            }}
+            total_krnl_ms += launch_max;
+        }}
+        dev_span_ms = (double)(last_end - first_start) * 1e-6;
     }}
 
     // 4. Verification & Reporting
@@ -560,6 +635,11 @@ int main(int argc, char** argv) {{
         std::cout << std::left << std::setw(30) << "Total Output Size" << ": " << std::fixed << std::setprecision(4) << total_output_mb << " MB\\n";
         std::cout << std::left << std::setw(30) << "PIR Population Time (Avg)" << ": " << avg_fill_ms << " ms\\n";
         std::cout << std::left << std::setw(30) << "PIR Transfer Time (Avg)" << ": " << avg_krnl_ms << " ms\\n";
+        std::cout << std::left << std::setw(30) << "End-to-End Time (Avg)" << ": " << avg_e2e_ms << " ms\\n";
+        std::cout << std::left << std::setw(30) << "Launch Mode" << ": " << launch_mode << " (" << num_launches << " launch(es))\\n";
+        std::cout << std::left << std::setw(30) << "Device Busy Time (Total)" << ": " << total_krnl_ms << " ms\\n";
+        std::cout << std::left << std::setw(30) << "Device Span Time (Total)" << ": " << dev_span_ms << " ms\\n";
+        std::cout << std::left << std::setw(30) << "Host Wall Time (Total)" << ": " << total_e2e_ms << " ms\\n";
     }}
     std::cout << "======================================================\\n";
 
@@ -661,6 +741,12 @@ ifdef BENCHMARK
 Benchmark = $(BENCHMARK)
 endif
 Benchmark ?= bench0
+
+# Emulation runs print the Performance Summary only when PROTOXL_FORCE_PERF=1,
+# because host.cpp suppresses it under XCL_EMULATION_MODE. generate_table3.py
+# reads the kernel time out of that summary, so emulation runs set it by
+# default. EMU_PERF=0 restores the quiet behaviour.
+EMU_PERF ?= 1
 
 VPP_PFLAGS := 
 
@@ -778,35 +864,36 @@ $(EMCONFIG_DIR)/emconfig.json:
 # Run and emulation targets (emconfig.json is generated as needed)
 ifeq ($(Benchmark),table3)
 # Table 3: runs every benchmark on HW and on HW_EMU, then merges both reports.
+# No "all" prerequisite: table3 is a meta-target, so there is no serialize_table3 host.
 TABLE3_BENCHMARKS := bench0 bench1 bench2 bench3 bench4 bench5 gnutella tinystories lobster web legal stackoverflow
 
-run: all
-\\t@echo "Table 3 Report: Running all benchmarks on HW + HW_EMU"
-\\t@echo ""
-\\t@echo "Phase 1/2: Running on HW (real FPGA)"
-\\t@$(MAKE) run TARGET=hw BENCHMARK=all
-\\t@echo ""
-\\t@echo "Phase 2/2: Running on HW_EMU (RTL simulation)"
-\\t@for b in $(TABLE3_BENCHMARKS); do \\\\
-\\t\\tmkdir -p reports/$$b/hw_emu; \\\\
-\\t\\techo "======================================================"; \\\\
-\\t\\techo "Running HW_EMU Benchmark: $$b"; \\\\
-\\t\\techo "======================================================"; \\\\
-\\t\\t$(MAKE) run TARGET=hw_emu Benchmark=$$b > reports/$$b/hw_emu/make.log 2>&1; \\\\
-\\t\\tLATEST_RUN=$$(ls -td .run/*/hw_emu 2>/dev/null | head -1); \\\\
-\\t\\tif [ -n "$$LATEST_RUN" ]; then \\\\
-\\t\\t\\tPROFILE=$$(find $$LATEST_RUN -name "profile_kernels.csv" 2>/dev/null | head -1); \\\\
-\\t\\t\\tif [ -n "$$PROFILE" ]; then \\\\
-\\t\\t\\t\\tcp "$$PROFILE" reports/$$b/hw_emu/profile_kernels.csv; \\\\
-\\t\\t\\t\\techo "[INFO] Copied profile_kernels.csv -> reports/$$b/hw_emu/"; \\\\
-\\t\\t\\tfi \\\\
-\\t\\tfi \\\\
-\\tdone
-\\t@echo ""
-\\t@echo "Generating Table 3 Report"
-\\t@python3 generate_table3.py --reports-dir reports --output reports/table3_report
-\\t@echo ""
-\\t@echo "Table 3 complete! See reports/table3_report.txt/.csv"
+run:
+\t@echo "Table 3 Report: Running all benchmarks on HW + HW_EMU"
+\t@echo ""
+\t@echo "Phase 1/2: Running on HW (real FPGA)"
+\t@$(MAKE) run TARGET=hw Benchmark=all
+\t@echo ""
+\t@echo "Phase 2/2: Running on HW_EMU (RTL simulation)"
+\t@for b in $(TABLE3_BENCHMARKS); do \\
+\t\tmkdir -p reports/$$b/hw_emu; \\
+\t\techo "======================================================"; \\
+\t\techo "Running HW_EMU Benchmark: $$b"; \\
+\t\techo "======================================================"; \\
+\t\t$(MAKE) run TARGET=hw_emu Benchmark=$$b > reports/$$b/hw_emu/make.log 2>&1; \\
+\t\tLATEST_RUN=$$(ls -td .run/*/hw_emu 2>/dev/null | head -1); \\
+\t\tif [ -n "$$LATEST_RUN" ]; then \\
+\t\t\tPROFILE=$$(find $$LATEST_RUN -name "profile_kernels.csv" 2>/dev/null | head -1); \\
+\t\t\tif [ -n "$$PROFILE" ]; then \\
+\t\t\t\tcp "$$PROFILE" reports/$$b/hw_emu/profile_kernels.csv; \\
+\t\t\t\techo "[INFO] Copied profile_kernels.csv -> reports/$$b/hw_emu/"; \\
+\t\t\tfi \\
+\t\tfi \\
+\tdone
+\t@echo ""
+\t@echo "Generating Table 3 Report"
+\t@python3 generate_table3.py --reports-dir reports --output reports/table3/table3_report
+\t@echo ""
+\t@echo "Table 3 complete! See reports/table3_report.txt/.csv"
 
 else ifeq ($(Benchmark),all)
 BENCHMARKS := bench0 bench1 bench2 bench3 bench4 bench5 gnutella tinystories lobster web legal stackoverflow  
@@ -842,13 +929,13 @@ run: all emconfig
 	@mkdir -p reports/$(Benchmark)/$(TARGET)
 	@if [ -f "$(BUILD_DIR)/protoxl.xclbin" ]; then \
 		echo "INFO: Using bitstream from $(BUILD_DIR)/protoxl.xclbin"; \
-		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) $(BUILD_DIR)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; \
+		XCL_EMULATION_MODE=$(TARGET) PROTOXL_FORCE_PERF=$(EMU_PERF) $(EXECUTABLE) $(BUILD_DIR)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; \
 	elif [ -f "$(RS_XCLBIN)" ]; then \
 		echo "INFO: Using bitstream from $(RS_XCLBIN)"; \
-		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) $(RS_XCLBIN) $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; \
+		XCL_EMULATION_MODE=$(TARGET) PROTOXL_FORCE_PERF=$(EMU_PERF) $(EXECUTABLE) $(RS_XCLBIN) $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; \
 	elif [ -f "pre-built-bitstream/$(TARGET)/protoxl.xclbin" ]; then \
 		echo "INFO: Using bitstream from pre-built-bitstream/$(TARGET)/protoxl.xclbin"; \
-		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) pre-built-bitstream/$(TARGET)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; \
+		XCL_EMULATION_MODE=$(TARGET) PROTOXL_FORCE_PERF=$(EMU_PERF) $(EXECUTABLE) pre-built-bitstream/$(TARGET)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; \
 	else \
 		echo "WARNING: protoxl.xclbin not found in build or pre-built-bitstream/$(TARGET)."; \
 	fi
@@ -870,6 +957,15 @@ run: all
 	fi
 endif
 endif
+
+# Merge whatever per-benchmark results are already on disk into the Table 3
+# report. Each benchmark is read independently from its own hw and hw_emu
+# subdirectory under reports/,
+# so re-running one benchmark on one target and then "make report" updates that
+# row and leaves every other row as it was.
+.PHONY: report
+report:
+\t@python3 generate_table3.py --reports-dir reports --output reports/table3/table3_report
 
 .PHONY: test
 test: $(EXECUTABLE)
@@ -1070,6 +1166,10 @@ def validate_params(params):
 
     if params["write_burstlen"] < 1:
         errors.append(f"WRITE_BURSTLEN must be >= 1.")
+
+    if params["write_burstlen"] % 4 != 0:
+        errors.append(f"WRITE_BURSTLEN={params['write_burstlen']} must be a multiple of 4 "
+                      f"for the 64 B (512-bit) output port.")
 
     if params["max_pir_size_mb"] < 1:
         errors.append(f"MAX_PIR_SIZE_MB must be >= 1.")
