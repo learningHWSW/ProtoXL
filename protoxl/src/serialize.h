@@ -18,7 +18,7 @@ const int LEFBL = 9;
 const int LEFBN = 10;
 
 // Block size and sync flag offset
-const int BLK_SIZE_LOG = 14;
+const int BLK_SIZE_LOG = 15;
 const int BLOCK_SIZE = 1 << BLK_SIZE_LOG;
 const int FLAG_OFFSET = BLOCK_SIZE - 16;
 // Internal field FIFO depth, in records. Defaults to BLOCK_SIZE as before; override with
