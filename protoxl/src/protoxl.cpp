@@ -45,18 +45,121 @@ struct CompactMergedData {
     u32 len;                 
     ap_uint<5> key_val_len;   
     ap_uint<160> key_val_buf; 
-    hls::vector<byte,16> chunk;
+    ap_uint<128> chunk;       // the record's own 16 B slot payload
+    ap_uint<1> is_bulk;       // string payload record: its bytes travel in the bulk stream
     ap_uint<1> is_eos;
 };
 
-struct CompactMergedDataExt {
-    ap_uint<1> is_valid;
-    CompactMergedData data;
+// 16 B payload travelling beside a FieldRec. is_bulk marks a string payload
+// record, whose bytes travel separately as BulkData so the stages that only
+// pass them through do not carry a 512-bit bus.
+struct Chunk {
+    ap_uint<128> data;
+    bool is_bulk;
 };
 
-struct OutputData {
+// String payload that needs no decoding: up to four 16 B slots (one PIR beat).
+struct BulkData {
+    ap_uint<512> data;
+    ap_uint<3> nslots;
+};
+
+// kinds: 2 bits per slot (0 = plain, 1 = string header, 2 = packed header).
+// cnts: 32 bits per slot, the payload slots that header is followed by.
+// Both are pre-decoded in pir_loader so pir_parser's state loop only muxes them.
+struct PirBeat {
+    ap_uint<512> data;
+    ap_uint<8> kinds;
+    ap_uint<128> cnts;
+    ap_uint<4> cnt_gt4;       // per slot: that count is > 4
+    bool eos;
+};
+
+// Bytes handed from pack_select to output_packer: `n` new bytes that start at
+// byte offset `r` (0..15) within the current output block.
+struct PackIn {
+    ap_uint<512> nb;
+    ap_uint<7> n;
+    ap_uint<4> r;
+    bool eos;
+};
+
+// One spill-FIFO word as written to HBM.
+struct ExtWord {
+    ap_uint<1> is_valid;
+    ap_uint<512> word;
+};
+
+// 0 to 4 complete 16 B output blocks.
+struct OutSeg {
+    ap_uint<512> data;
+    ap_uint<3> nblk;
     bool is_end;
-    hls::vector<byte,16> output;
+};
+
+// A record is stored in the spill FIFOs as one 512-bit word plus a 4-bit tag
+// that travels in type_stream: bit 0 = stored externally, bit 1 = bulk,
+// bits 3:2 = nslots - 1. A bulk word is 64 B of payload; any other word is the
+// record metadata followed by its 16 B chunk.
+static ap_uint<512> pack_cm(const CompactMergedData &d, ap_uint<512> bulk_word) {
+#pragma HLS INLINE
+    ap_uint<512> w = 0;
+    if (d.is_bulk == 1) {
+        w = bulk_word;
+    } else {
+        w.range(0, 0)     = d.present;
+        w.range(3, 1)     = d.ftype;
+        w.range(4, 4)     = d.is_start;
+        w.range(5, 5)     = d.is_end;
+        w.range(6, 6)     = d.is_len_delim;
+        w.range(38, 7)    = d.len;
+        w.range(43, 39)   = d.key_val_len;
+        w.range(203, 44)  = d.key_val_buf;
+        w.range(331, 204) = d.chunk;
+        w.range(332, 332) = d.is_eos;
+    }
+    return w;
+}
+
+static ap_uint<4> make_tag(ap_uint<1> is_ext, const CompactMergedData &d, ap_uint<3> bulk_nslots) {
+#pragma HLS INLINE
+    ap_uint<4> tag = 0;
+    tag.range(0, 0) = is_ext;
+    tag.range(1, 1) = d.is_bulk;
+    tag.range(3, 2) = (d.is_bulk == 1) ? (ap_uint<2>)(bulk_nslots - 1) : ap_uint<2>(0);
+    return tag;
+}
+
+static CompactMergedData unpack_cm(ap_uint<512> w, ap_uint<4> tag) {
+#pragma HLS INLINE
+    CompactMergedData d;
+    d.is_bulk = tag.range(1, 1);
+    if (d.is_bulk == 1) {
+        d.present = 0; d.ftype = 0; d.is_start = 0; d.is_end = 0; d.is_len_delim = 0;
+        d.len = 0; d.key_val_len = 0; d.key_val_buf = 0; d.is_eos = 0;
+        d.chunk = 0;
+    } else {
+        d.present      = w.range(0, 0);
+        d.ftype        = w.range(3, 1);
+        d.is_start     = w.range(4, 4);
+        d.is_end       = w.range(5, 5);
+        d.is_len_delim = w.range(6, 6);
+        d.len          = w.range(38, 7);
+        d.key_val_len  = w.range(43, 39);
+        d.key_val_buf  = w.range(203, 44);
+        d.chunk        = w.range(331, 204);
+        d.is_eos       = w.range(332, 332);
+    }
+    return d;
+}
+
+// One 64 B beat of the wire-format output, as written to gmem_out.
+const int BEATS_PER_BURST   = WRITE_BURSTLEN / 4;
+const int BEAT_BUFFER_SIZE  = WRITE_BUFFER_SIZE / 4;
+
+struct BeatData {
+    ap_uint<512> data;
+    bool last;
 };
 
 // Helper Functions
@@ -77,29 +180,23 @@ static ap_uint<5> get_varint_len(u64 val) {
     return 10;
 }
 
-// Stage 1: Read Block
-void pir_reader(
+// Stage 1a: Load Block. Polls the block flags and bursts 512-bit PIR beats into
+// a stream; the read is unconditional so the AXI burst is inferable.
+void pir_loader(
     const ap_uint<512>* field_array,
-    volatile ap_uint<512>* block_flags,  
-    hls::stream<FieldRec> &rec_stream,
-    hls::stream<hls::vector<byte,16>> &len_stream_re,
+    volatile ap_uint<512>* block_flags,
+    hls::stream<PirBeat> &beat_stream,
     u32 blk_logsize,
     u32 flag_offset,
-	u32 iter,
+    u32 iter,
     u32 iter_beats
 ) {
-    hls::vector<byte,16> tmp_vec16;
-    u32 count = 0;
-    ap_uint<2> state = 0;
-    ap_uint<CLOSE_LEVELS_BITS> pending_close = 0;
-    FieldRec fr1;
-
     u32 blk_num_fields_log = blk_logsize - 4;
-    u32 blk_num_fields = 1 << blk_num_fields_log; 
+    u32 blk_num_fields = 1 << blk_num_fields_log;
     u32 blk_num_beats = blk_num_fields / FIELDS_PER_BEAT;
     u64 iter_base = (u64)iter_beats * iter;    // this iteration's input region
 
-    u32 b = 0; 
+    u32 b = 0;
     byte status = 0;
     u32 word_base = (flag_offset * iter) >> 6;  // flag_offset is a multiple of 64
 
@@ -128,105 +225,226 @@ void pir_reader(
             }
             word_valid = false;   // stale zero, poll again
         }
-        
-        if( status == 2 ) {
-            FieldRec dummy_fr;
-            dummy_fr.present = 0;
-            dummy_fr.close_levels = 0;
-            dummy_fr.is_eos = true; 
-            hls::vector<byte,16> dummy_vec;
-            for(int k=0; k<16; k++) dummy_vec[k] = 0;
 
-            rec_stream.write(dummy_fr);
-            len_stream_re.write(dummy_vec);
+        if( status == 2 ) {
+            PirBeat pb;
+            pb.data = 0;
+            pb.kinds = 0;
+            pb.cnts = 0;
+            pb.cnt_gt4 = 0;
+            pb.eos = true;
+            beat_stream.write(pb);
         }
         else {
-
-        ap_uint<512> beat = 0;
-
-        READ_LOOP:
-        for (u32 i = 0; i < blk_num_fields; ++i) {
+            READ_LOOP:
+            for (u32 bi = 0; bi < blk_num_beats; ++bi) {
 #pragma HLS PIPELINE II=1
-
-            if ((i & (FIELDS_PER_BEAT - 1)) == 0)
-                beat = field_array[iter_base + (u64)b * blk_num_beats + (i / FIELDS_PER_BEAT)];
-            else beat >>= 128;
-
-            byte buf16[16];
-#pragma HLS ARRAY_PARTITION variable=buf16 complete
-
-            for (int j = 0; j < 16; j++) {
+                PirBeat pb;
+                pb.data = field_array[iter_base + (u64)b * blk_num_beats + bi];
+                pb.eos = false;
+                for (int l = 0; l < FIELDS_PER_BEAT; l++) {
 #pragma HLS UNROLL
-                buf16[j] = beat.range(8 * j + 7, 8 * j);
-            }
+                    ap_uint<128> slot = pb.data.range(128 * l + 127, 128 * l);
+                    u32 header = slot.range(31, 0);
+                    u32 len    = slot.range(63, 32);
+                    u32 d0     = slot.range(95, 64);
+                    u32 d1     = slot.range(127, 96);
+                    bool present   = header & 0x01;
+                    ap_uint<3> ftype = (header >> 1) & 0x07;
+                    bool is_start  = (header >> 24) & 0x01;
+                    bool is_end    = (header >> 25) & 0x01;
+                    bool is_packed = (header >> 26) & 0x01;
+                    if (present && !is_start && !is_end &&
+                        (ftype == 0 || ftype == 1 || ftype == 5) && d0 == 0 && d1 == 0) present = false;
 
-            u32 header = (u32)buf16[0] | ((u32)buf16[1] << 8) | ((u32)buf16[2] << 16) | ((u32)buf16[3] << 24);
-
-            fr1.present     = (byte)(header & 0x01);
-            fr1.ftype       = (byte)((header >> 1) & 0x07);
-            fr1.varint_type = (byte)((header >> 4) & 0x0F);
-            fr1.field_num   = (u16)((header >> 8) & 0xFFFF);
-            fr1.is_start    = (bool)((header >> 24) & 0x01);
-            fr1.is_end      = (bool)((header >> 25) & 0x01);
-            fr1.is_packed   = (bool)((header >> 26) & 0x01);	
-            fr1.close_levels = (ap_uint<CLOSE_LEVELS_BITS>)((header >> CLOSE_LEVELS_SHIFT) & MAX_CLOSE_LEVELS);
-            fr1.is_eos      = false;
-
-            fr1.len = ((u32)buf16[4]) | ((u32)buf16[5] << 8) | ((u32)buf16[6] << 16) | ((u32)buf16[7] << 24);
-            fr1.d0 = ((u32)buf16[8])  | ((u32)buf16[9] << 8)  | ((u32)buf16[10] << 16) | ((u32)buf16[11] << 24);
-            fr1.d1 = ((u32)buf16[12]) | ((u32)buf16[13] << 8) | ((u32)buf16[14] << 16) | ((u32)buf16[15] << 24);
-            
-            if (fr1.present == 1 && fr1.is_start == false && fr1.is_end == false) {
-                if ((fr1.ftype == 0 || fr1.ftype == 1 || fr1.ftype == 5) && fr1.d0 == 0 && fr1.d1 == 0) {
-                    fr1.present = 0;
+                    ap_uint<2> kind = 0;
+                    u32 cnt = 0;
+                    if (present && ftype == 2 && len > 0)      { kind = 1; cnt = (len + 15) >> 4; }
+                    else if (present && is_packed && len > 0)  { kind = 2; cnt = (len + 1) >> 1; }
+                    pb.kinds.range(2 * l + 1, 2 * l) = kind;
+                    pb.cnts.range(32 * l + 31, 32 * l) = cnt;
+                    pb.cnt_gt4[l] = (cnt > 4);
                 }
+                beat_stream.write(pb);
             }
-
-            switch (state) {
-                case 0: { 
-                    for (int k = 0; k < 16; k++) {
-#pragma HLS UNROLL
-                        tmp_vec16[k] = 0;
-                    }
-                    if (fr1.present == 0) state = 0;
-                    else if (fr1.ftype == 2 && fr1.len > 0) { state = 1; count = (fr1.len + 15) >> 4; } 
-                    else if (fr1.is_packed && fr1.len > 0) { state = 1; count = (fr1.len + 1) >> 1; } 
-                    else state = 0; 
-                    // a close on a len-delimited field fires after its payload run
-                    if (state == 1) { pending_close = fr1.close_levels; fr1.close_levels = 0; }
-                    break;
-                }
-                case 1: { 
-                    fr1.present = 0; fr1.ftype = 0; fr1.is_start = false; fr1.is_end = false;
-                    fr1.is_packed = false; fr1.field_num = 0; fr1.len = 0; 
-                    fr1.close_levels = 0;
-                    for (int k = 0; k < 16; k++) {
-#pragma HLS UNROLL
-                        tmp_vec16[k] = buf16[k];
-                    }
-                    count--;
-                    if (count == 0) { state = 0; fr1.close_levels = pending_close; pending_close = 0; }
-                    else state = 1;
-                    break;
-                }
-                case 2: break; 
-            }
-
-            rec_stream.write(fr1);
-            len_stream_re.write(tmp_vec16);
+            b++;
         }
-        b++;
-
-        } // else 
     }
 }
 
-// Remove END PIR 
+// Stage 1b: Parse Block. Headers, scalars and packed payload leave one 16 B slot
+// per cycle. String payload needs no decoding, so it leaves as a bulk record of
+// every remaining slot of the run that is in the current beat (up to 64 B).
+void pir_parser(
+    hls::stream<PirBeat> &beat_stream,
+    hls::stream<FieldRec> &rec_stream,
+    hls::stream<Chunk> &len_stream_re,
+    hls::stream<BulkData> &bulk_stream
+) {
+    u32 count = 0;
+    ap_uint<2> state = 0;          // 0: header/scalar, 1: string payload, 2: packed payload
+    ap_uint<CLOSE_LEVELS_BITS> pending_close = 0;
+    ap_uint<512> beat = 0;
+    ap_uint<8> kinds = 0;
+    ap_uint<128> cnts = 0;
+    ap_uint<4> cnt_gt4 = 0;
+    bool count_gt4 = false;        // count > 4, kept beside count so the loop never compares all 32 bits
+    ap_uint<3> pos = 0;            // next slot of `beat`, always < 4 at the top of the loop
+
+    // The next beat is fetched at the end of the iteration that drains the
+    // current one, so the fetch is not in front of the slot logic.
+    PirBeat first = beat_stream.read();
+    bool eos = first.eos;
+    beat = first.data;
+    kinds = first.kinds;
+    cnts = first.cnts;
+    cnt_gt4 = first.cnt_gt4;
+
+    PARSE_LOOP:
+    while (!eos) {
+#pragma HLS PIPELINE II=1
+
+        ap_uint<512> sh;
+        ap_uint<2> kind;
+        u32 new_count;
+        bool new_gt4;
+        switch (pos) {
+            case 0:  sh = beat;        kind = kinds.range(1, 0); new_count = cnts.range(31, 0);   new_gt4 = cnt_gt4[0]; break;
+            case 1:  sh = beat >> 128; kind = kinds.range(3, 2); new_count = cnts.range(63, 32);  new_gt4 = cnt_gt4[1]; break;
+            case 2:  sh = beat >> 256; kind = kinds.range(5, 4); new_count = cnts.range(95, 64);  new_gt4 = cnt_gt4[2]; break;
+            default: sh = beat >> 384; kind = kinds.range(7, 6); new_count = cnts.range(127, 96); new_gt4 = cnt_gt4[3]; break;
+        }
+
+        // count > 4 after taking 1..4 slots, straight from the count register
+        bool gt5 = (count > 5), gt6 = (count > 6), gt7 = (count > 7), gt8 = (count > 8);
+        u32 count_m1 = count - 1, count_m2 = count - 2, count_m3 = count - 3, count_m4 = count - 4;
+        ap_uint<3> count_low = count.range(2, 0);   // exact while !count_gt4
+        bool beat_done;
+
+        byte buf16[16];
+#pragma HLS ARRAY_PARTITION variable=buf16 complete
+        for (int j = 0; j < 16; j++) {
+#pragma HLS UNROLL
+            buf16[j] = sh.range(8 * j + 7, 8 * j);
+        }
+
+        u32 header = (u32)buf16[0] | ((u32)buf16[1] << 8) | ((u32)buf16[2] << 16) | ((u32)buf16[3] << 24);
+
+        FieldRec fr1;
+        fr1.present     = (byte)(header & 0x01);
+        fr1.ftype       = (byte)((header >> 1) & 0x07);
+        fr1.varint_type = (byte)((header >> 4) & 0x0F);
+        fr1.field_num   = (u16)((header >> 8) & 0xFFFF);
+        fr1.is_start    = (bool)((header >> 24) & 0x01);
+        fr1.is_end      = (bool)((header >> 25) & 0x01);
+        fr1.is_packed   = (bool)((header >> 26) & 0x01);
+        fr1.close_levels = (ap_uint<CLOSE_LEVELS_BITS>)((header >> CLOSE_LEVELS_SHIFT) & MAX_CLOSE_LEVELS);
+        fr1.is_eos      = false;
+
+        fr1.len = ((u32)buf16[4]) | ((u32)buf16[5] << 8) | ((u32)buf16[6] << 16) | ((u32)buf16[7] << 24);
+        fr1.d0 = ((u32)buf16[8])  | ((u32)buf16[9] << 8)  | ((u32)buf16[10] << 16) | ((u32)buf16[11] << 24);
+        fr1.d1 = ((u32)buf16[12]) | ((u32)buf16[13] << 8) | ((u32)buf16[14] << 16) | ((u32)buf16[15] << 24);
+
+        if (fr1.present == 1 && fr1.is_start == false && fr1.is_end == false) {
+            if ((fr1.ftype == 0 || fr1.ftype == 1 || fr1.ftype == 5) && fr1.d0 == 0 && fr1.d1 == 0) {
+                fr1.present = 0;
+            }
+        }
+
+        Chunk ck;
+        ck.data = 0;
+        ck.is_bulk = false;
+        BulkData bulk;
+        bulk.data = 0;
+        bulk.nslots = 1;
+        ap_uint<3> consumed = 1;
+
+        if (state == 0) {
+            // a close on a len-delimited field fires after its payload run
+            if (kind != 0) {
+                state = kind;
+                count = new_count;
+                count_gt4 = new_gt4;
+                pending_close = fr1.close_levels;
+                fr1.close_levels = 0;
+            }
+            beat_done = (pos == 3);
+        }
+        else {
+            fr1.present = 0; fr1.ftype = 0; fr1.is_start = false; fr1.is_end = false;
+            fr1.is_packed = false; fr1.field_num = 0; fr1.len = 0;
+            fr1.close_levels = 0;
+
+            bool run_done;
+            if (state == 1) {
+                // string payload: take every slot of the run left in this beat
+                ap_uint<3> in_beat = 4 - pos;
+                run_done = !count_gt4 && (count_low <= in_beat);
+                ap_uint<3> k = run_done ? count_low : in_beat;
+                beat_done = !run_done || (count_low == in_beat);
+                switch (in_beat) {
+                    case 1:  count_gt4 = gt5; count = count_m1; break;
+                    case 2:  count_gt4 = gt6; count = count_m2; break;
+                    case 3:  count_gt4 = gt7; count = count_m3; break;
+                    default: count_gt4 = gt8; count = count_m4; break;
+                }
+                if (run_done) count = 0;
+                switch (k) {
+                    case 1:  bulk.data = sh.range(127, 0); break;
+                    case 2:  bulk.data = sh.range(255, 0); break;
+                    case 3:  bulk.data = sh.range(383, 0); break;
+                    default: bulk.data = sh; break;
+                }
+                bulk.nslots = k;
+                ck.is_bulk = true;
+                consumed = k;
+            }
+            else {
+                // packed payload: one slot per cycle, encoded downstream
+                ck.data = sh.range(127, 0);
+                run_done = !count_gt4 && (count_low == 1);
+                count_gt4 = gt5;
+                count = count_m1;
+                beat_done = (pos == 3);
+            }
+
+            if (run_done) { state = 0; fr1.close_levels = pending_close; pending_close = 0; }
+        }
+
+        rec_stream.write(fr1);
+        len_stream_re.write(ck);
+        if (ck.is_bulk) bulk_stream.write(bulk);
+
+        if (beat_done) {
+            PirBeat pb = beat_stream.read();
+            eos = pb.eos;
+            beat = pb.data;
+            kinds = pb.kinds;
+            cnts = pb.cnts;
+            cnt_gt4 = pb.cnt_gt4;
+            pos = 0;
+        }
+        else {
+            pos += consumed;
+        }
+    }
+
+    FieldRec dummy_fr;
+    dummy_fr.present = 0;
+    dummy_fr.close_levels = 0;
+    dummy_fr.is_eos = true;
+    Chunk dummy_ck;
+    dummy_ck.data = 0;
+    dummy_ck.is_bulk = false;
+    rec_stream.write(dummy_fr);
+    len_stream_re.write(dummy_ck);
+}
+
 void close_expander(
     hls::stream<FieldRec> &in_rec,
-    hls::stream<hls::vector<byte,16>> &in_len,
+    hls::stream<Chunk> &in_len,
     hls::stream<FieldRec> &out_rec,
-    hls::stream<hls::vector<byte,16>> &out_len
+    hls::stream<Chunk> &out_len
 ) {
     ap_uint<CLOSE_LEVELS_BITS> pending = 0;
 
@@ -248,19 +466,17 @@ EXPAND_LOOP:
             fe.is_eos      = false;
             fe.close_levels = 0;
 
-            hls::vector<byte,16> zero_vec;
-            for (int k = 0; k < 16; k++) {
-#pragma HLS UNROLL
-                zero_vec[k] = 0;
-            }
+            Chunk zero_ck;
+            zero_ck.data = 0;
+            zero_ck.is_bulk = false;
 
             out_rec.write(fe);
-            out_len.write(zero_vec);
+            out_len.write(zero_ck);
             pending--;
         }
         else {
             FieldRec fr = in_rec.read();
-            hls::vector<byte,16> chunk = in_len.read();
+            Chunk chunk = in_len.read();
 
             pending = fr.close_levels;
             fr.close_levels = 0;
@@ -400,8 +616,8 @@ void encode_block_wrapper(
     hls::stream<FieldRec> &rec_stream,
     hls::stream<EncodedField> &encoded_stream,
     hls::stream<FieldRec> &pass_stream,
-    hls::stream<hls::vector<byte,16>> &len_stream_in,  
-    hls::stream<hls::vector<byte,16>> &len_stream_out
+    hls::stream<Chunk> &len_stream_in,  
+    hls::stream<Chunk> &len_stream_out
 ) {
     u32 packed_elements_left = 0;
     byte packed_varint_type = 0;
@@ -410,7 +626,12 @@ void encode_block_wrapper(
     while (true) {
     #pragma HLS PIPELINE II=1 style=stp
         FieldRec fr = rec_stream.read();
-        hls::vector<byte,16> payload = len_stream_in.read();
+        Chunk payload_ck = len_stream_in.read();
+        hls::vector<byte,16> payload;
+        for (int k = 0; k < 16; k++) {
+#pragma HLS UNROLL
+            payload[k] = payload_ck.data.range(8 * k + 7, 8 * k);
+        }
         
         if (fr.is_eos) {
             EncodedField ef_dummy; 
@@ -418,7 +639,7 @@ void encode_block_wrapper(
             for(int i=0; i<20; i++) ef_dummy.key_val_buf[i] = 0;
             encoded_stream.write(ef_dummy);
             pass_stream.write(fr);
-            len_stream_out.write(payload);
+            len_stream_out.write(payload_ck);
             break; 
         }
 
@@ -482,7 +703,7 @@ void encode_block_wrapper(
        
         encoded_stream.write(ef);
         pass_stream.write(fr);
-        len_stream_out.write(payload);
+        len_stream_out.write(payload_ck);
     }
 }
 
@@ -490,7 +711,7 @@ void encode_block_wrapper(
 void length_resolver(
     hls::stream<FieldRec> &pass_stream,
     hls::stream<EncodedField> &encoded_stream,
-    hls::stream<hls::vector<byte,16>> &len_stream, 
+    hls::stream<Chunk> &len_stream, 
     hls::stream<CompactMergedData> &merged_stream,
     hls::stream<sublen_type> len_streams[LEN_STREAM_COUNT]
 ) {
@@ -510,7 +731,7 @@ PROCESS_LOOP:
 
         FieldRec in_fr = pass_stream.read();
         EncodedField in_ef = encoded_stream.read();
-        hls::vector<byte,16> in_chunk = len_stream.read();
+        Chunk in_chunk = len_stream.read();
 
         CompactMergedData cm_data;
         cm_data.present      = (ap_uint<1>)in_fr.present;
@@ -520,7 +741,8 @@ PROCESS_LOOP:
         cm_data.is_len_delim = (ap_uint<1>)in_ef.is_len_delim;
         cm_data.len          = in_fr.len;
         cm_data.key_val_len  = in_ef.key_val_len;
-        cm_data.chunk        = in_chunk;
+        cm_data.chunk        = in_chunk.data;
+        cm_data.is_bulk      = (ap_uint<1>)in_chunk.is_bulk;
         cm_data.is_eos       = (ap_uint<1>)in_fr.is_eos;
 
         ap_uint<160> buf_flat = 0;
@@ -572,15 +794,18 @@ PROCESS_LOOP:
 
 void int_wfifo(
 	hls::stream<CompactMergedData> & int_wstream,
-	hls::stream<CompactMergedData> & int_stream,
-	hls::stream<ap_uint<1>> & type_stream,
-	hls::stream<CompactMergedDataExt> & ext_wstream,
+	hls::stream<BulkData> & bulk_stream,
+	hls::stream<ap_uint<512>> & int_stream,
+	hls::stream<ap_uint<4>> & type_stream,
+	hls::stream<ExtWord> & ext_wstream,
 	hls::stream<ap_uint<1>> & ext_wfifo_done
 ){
 	ap_uint<2> state = 0;
 	//0: int_fifo, 1: ext_fifo, 2: ext_fifo_zero_padding
 	bool stream_data_valid = false;
 	CompactMergedData stream_data;
+	ap_uint<512> bulk_word = 0;    // payload of the buffered record when it is bulk
+	ap_uint<3> bulk_nslots = 1;
 	bool int_stream_full = false;
 	ap_uint<LEFBL> ext_num = 0;
 
@@ -596,11 +821,11 @@ INT_WFIFO_LOOP:
 				eos_seen = true;
 			}
 
-			CompactMergedDataExt stream_data_ext;
-			stream_data_ext.data = stream_data;
+			ExtWord stream_data_ext;
+			stream_data_ext.word = pack_cm(stream_data, bulk_word);
 			if( state == 1 && stream_data_valid == true ){
 				stream_data_ext.is_valid = 1;
-				type_stream.write(1);
+				type_stream.write(make_tag(1, stream_data, bulk_nslots));
 				stream_data_valid = false;
 			}
 			else{ // state == 2, or state == 1 without valid data
@@ -622,8 +847,8 @@ INT_WFIFO_LOOP:
 			if( eos_seen == true || ( stream_data_valid == true && stream_data.is_eos == true ) ){
 				if( stream_data_valid == true ){
 					// forwarding end-of-stream record if not already done so
-					int_stream.write(stream_data); 
-					type_stream.write(0);
+					int_stream.write(pack_cm(stream_data, bulk_word)); 
+					type_stream.write(make_tag(0, stream_data, bulk_nslots));
 				}
 				loop_done = true;
 			}
@@ -632,8 +857,8 @@ INT_WFIFO_LOOP:
 				state = 1;
 			}
 			else if( stream_data_valid == true ){
-				int_stream.write(stream_data);
-				type_stream.write(0);
+				int_stream.write(pack_cm(stream_data, bulk_word));
+				type_stream.write(make_tag(0, stream_data, bulk_nslots));
 				stream_data_valid = false;
 			}
 		}
@@ -642,6 +867,13 @@ INT_WFIFO_LOOP:
 			bool read_success = int_wstream.read_nb(stream_data);
 			if( read_success == true ){
 				stream_data_valid = true;
+				// the parser wrote this record's payload before the record
+				// itself left it, so the payload is already waiting
+				if( stream_data.is_bulk == 1 ){
+					BulkData bd = bulk_stream.read();
+					bulk_word = bd.data;
+					bulk_nslots = bd.nslots;
+				}
 			}
 		}
 
@@ -659,9 +891,10 @@ INT_WFIFO_LOOP:
 
 void int_rfifo(
 	hls::stream<CompactMergedData> & int_rstream,
-	hls::stream<CompactMergedData> & int_stream,
-	hls::stream<ap_uint<1>> & type_stream,
-	hls::stream<CompactMergedData> & ext_rstream
+	hls::stream<BulkData> & bulk_out_stream,
+	hls::stream<ap_uint<512>> & int_stream,
+	hls::stream<ap_uint<4>> & type_stream,
+	hls::stream<ap_uint<512>> & ext_rstream
 ){
 	bool loop_done = false;
 
@@ -669,14 +902,21 @@ INT_RFIFO_LOOP:
 	while(loop_done == false){
 #pragma HLS pipeline II=1
 		if( !type_stream.empty() ){
-			ap_uint<1> type = type_stream.read();
-			CompactMergedData stream_data;
+			ap_uint<4> tag = type_stream.read();
+			ap_uint<512> word;
 
-			if( type == 0 ){
-				stream_data = int_stream.read();
+			if( tag[0] == 0 ){
+				word = int_stream.read();
 			}
 			else{
-				stream_data = ext_rstream.read();
+				word = ext_rstream.read();
+			}
+			CompactMergedData stream_data = unpack_cm(word, tag);
+			if( stream_data.is_bulk == 1 ){
+				BulkData bd;
+				bd.data = word;
+				bd.nslots = (ap_uint<3>)tag.range(3, 2) + 1;
+				bulk_out_stream.write(bd);
 			}
 			int_rstream.write(stream_data);
 			// EOS is forwarded downstream too
@@ -692,7 +932,7 @@ INT_RFIFO_LOOP:
 
 void ext_wfifo(
 	ap_uint<512>* ext_write,
-	hls::stream<CompactMergedDataExt> & ext_wstream,
+	hls::stream<ExtWord> & ext_wstream,
 	hls::stream<ap_uint<LEFBL>> & ext_len,
 	hls::stream<ap_uint<1>> & ext_wfifo_done
 ){
@@ -711,26 +951,8 @@ void ext_wfifo(
 EXT_WFIFO_LOOP:
 				for( int i = 0; i < EXT_FIFO_BURSTLEN; i++ ){
 #pragma HLS pipeline II=1
-					CompactMergedDataExt stream_data = ext_wstream.read();
-
-					ap_uint<512> ext_data = (
-						ap_uint<180>(0),       // Zero-padding
-						stream_data.data.is_eos,        // 1 bit
-						// 16*8 = 128 bits
-						stream_data.data.chunk[15], stream_data.data.chunk[14], stream_data.data.chunk[13], stream_data.data.chunk[12],
-						stream_data.data.chunk[11], stream_data.data.chunk[10], stream_data.data.chunk[9],  stream_data.data.chunk[8],
-						stream_data.data.chunk[7],  stream_data.data.chunk[6],  stream_data.data.chunk[5],  stream_data.data.chunk[4],
-						stream_data.data.chunk[3],  stream_data.data.chunk[2],  stream_data.data.chunk[1],  stream_data.data.chunk[0],
-						stream_data.data.key_val_buf,   // 160 bits
-						stream_data.data.key_val_len,   // 4 bits
-						stream_data.data.len,           // 32 bits
-						stream_data.data.is_len_delim,  // 1 bit
-						stream_data.data.is_end,        // 1 bit
-						stream_data.data.is_start,      // 1 bit
-						stream_data.data.ftype,         // 3 bits
-						stream_data.data.present        // 1 bit
-					);
-					ext_write[EXT_FIFO_BURSTLEN*wptr+i] = ext_data;
+					ExtWord stream_data = ext_wstream.read();
+					ext_write[EXT_FIFO_BURSTLEN*wptr+i] = stream_data.word;
 
 					if( stream_data.is_valid == 1 ){
 						valid_num++;
@@ -748,7 +970,7 @@ EXT_WFIFO_LOOP:
 
 void ext_rfifo(
 	ap_uint<512>* ext_read,
-	hls::stream<CompactMergedData> & ext_rstream,
+	hls::stream<ap_uint<512>> & ext_rstream,
 	hls::stream<ap_uint<LEFBL>> & ext_len
 ){
 	ap_uint<LEFBN> rptr = 0;
@@ -767,35 +989,8 @@ EXT_RFIFO_LOOP:
 #pragma HLS pipeline II=1
 					ap_uint<512> ext_data = ext_read[EXT_FIFO_BURSTLEN*rptr+i];
 
-					CompactMergedData stream_data;
-					stream_data.present      = ext_data(0, 0);
-					stream_data.ftype        = ext_data(3, 1);
-					stream_data.is_start     = ext_data(4, 4);
-					stream_data.is_end       = ext_data(5, 5);
-					stream_data.is_len_delim = ext_data(6, 6);
-					stream_data.len          = ext_data(38, 7);
-					stream_data.key_val_len  = ext_data(43, 39);
-					stream_data.key_val_buf  = ext_data(203, 44);
-					stream_data.chunk[0]     = ext_data(211, 204);
-					stream_data.chunk[1]     = ext_data(219, 212);
-					stream_data.chunk[2]     = ext_data(227, 220);
-					stream_data.chunk[3]     = ext_data(235, 228);
-					stream_data.chunk[4]     = ext_data(243, 236);
-					stream_data.chunk[5]     = ext_data(251, 244);
-					stream_data.chunk[6]     = ext_data(259, 252);
-					stream_data.chunk[7]     = ext_data(267, 260);
-					stream_data.chunk[8]     = ext_data(275, 268);
-					stream_data.chunk[9]     = ext_data(283, 276);
-					stream_data.chunk[10]    = ext_data(291, 284);
-					stream_data.chunk[11]    = ext_data(299, 292);
-					stream_data.chunk[12]    = ext_data(307, 300);
-					stream_data.chunk[13]    = ext_data(315, 308);
-					stream_data.chunk[14]    = ext_data(323, 316);
-					stream_data.chunk[15]    = ext_data(331, 324);
-					stream_data.is_eos       = ext_data(332, 332);
-
 					if( i < valid_num ){
-						ext_rstream.write(stream_data);
+						ext_rstream.write(ext_data);
 					}
 				}
 				rptr++;
@@ -810,7 +1005,7 @@ void length_injector(
     hls::stream<sublen_type> len_streams[LEN_STREAM_COUNT],
     hls::stream<FieldRec> &out_fr_stream,
     hls::stream<EncodedField> &out_ef_stream,
-    hls::stream<hls::vector<byte,16>> &out_len_stream
+    hls::stream<Chunk> &out_len_stream
 ) {
 #pragma HLS INLINE off 
 
@@ -824,7 +1019,9 @@ FLUSH_LOOP:
         
         FieldRec fr;
         EncodedField ef;
-        hls::vector<byte,16> chunk = cm_data.chunk;
+        Chunk chunk;
+        chunk.data = cm_data.chunk;
+        chunk.is_bulk = (bool)cm_data.is_bulk;
 
         fr.is_eos = cm_data.is_eos;
         if (fr.is_eos) {
@@ -899,153 +1096,258 @@ FLUSH_LOOP:
     }
 }
 
-// Stage 4: Merge Block
-void output_packer(
+// Stage 4a: Select. Decides which bytes each record contributes (its key/value,
+// or string payload) and at which byte offset of the output block they start.
+void pack_select(
     hls::stream<FieldRec> &fr_stream,
     hls::stream<EncodedField> &ef_stream,
-    hls::stream<hls::vector<byte,16>> &len_stream, 
-    hls::stream<OutputData> & output_stream
+    hls::stream<Chunk> &len_stream,
+    hls::stream<BulkData> &bulk_out_stream,
+    hls::stream<PackIn> &pack_stream
 ) {
-    ap_uint<320> shift_buffer = 0; 
-    u32 byte_count = 0;
-    hls::vector<byte,16> out_vec_local;
+    ap_uint<4> r = 0;           // bytes already in the current output block
     ap_uint<1> state = 0;
-    u32 remaining_len = 0; 
+    u32 remaining_len = 0;
 
-    // Placeholder
-    {
-        OutputData data;
-        data.is_end = false;
-        for (int k = 0; k < 16; k++) data.output[k] = 0;
-        output_stream.write(data);
-    }
-    u32 blk_count_total = 1;
-
-MERGE_LOOP:
+SELECT_LOOP:
     while (true) {
 #pragma HLS PIPELINE II=1 style=stp
 
         FieldRec fr = fr_stream.read();
         EncodedField ef = ef_stream.read();
-        hls::vector<byte,16> chunk = len_stream.read();
-        
-        if (fr.is_eos) {
-            if (byte_count > 0) {
-                 ap_uint<128> out_bits = shift_buffer.range(127, 0);
-                 for (int k = 0; k < 16; k++) out_vec_local[k] = out_bits.range(k*8+7, k*8);
-                 OutputData data; data.is_end = false; data.output = out_vec_local;
-                 output_stream.write(data);
-                 blk_count_total++;
-            }
+        Chunk ck = len_stream.read();
+        BulkData bd;
+        bd.data = 0;
+        bd.nslots = 1;
+        if (ck.is_bulk) bd = bulk_out_stream.read();
 
-            
-            u32 pad_blocks = WRITE_BURSTLEN - (blk_count_total % WRITE_BURSTLEN);
-            for (u32 i = 0; i < pad_blocks; i++) {
-                OutputData pad;
-                pad.is_end = true; 
-                for(int k = 0; k < 16; k++) pad.output[k] = 0;
-                output_stream.write(pad);
-            }
+        PackIn pi;
+        pi.nb = 0;
+        pi.n = 0;
+        pi.r = r;
+        pi.eos = fr.is_eos;
+
+        if (fr.is_eos) {
+            pack_stream.write(pi);
             break;
         }
 
-        ap_uint<320> shift_buffer_temp = shift_buffer;
-
-        if (state != 0 || !fr.is_end) {                
-            switch(state) {
-                case 0: { 
-                    for (int j = 0; j < 40; j++) {
-                        if (byte_count <= j && j < byte_count + 20) {
-                            shift_buffer_temp.range(j*8 + 7, j*8) = ef.key_val_buf[j - byte_count];
-                        }
-                        else {
-                            shift_buffer_temp.range(j*8 + 7, j*8) = shift_buffer.range(j*8 + 7, j*8);
-                        }
-                    }
-
-                    byte_count += ef.key_val_len;
-            
-                    if (fr.is_start || fr.present == 0 || fr.ftype == 0) state = 0; 
-                    else if (fr.ftype == 2 && fr.len > 0) { state = 1; remaining_len = fr.len; } 
-                    else state = 0;
-                    break;
+        if (state != 0 || !fr.is_end) {
+            if (state == 0) {
+                for (int j = 0; j < 20; j++) {
+#pragma HLS UNROLL
+                    pi.nb.range(j*8 + 7, j*8) = ef.key_val_buf[j];
                 }
-                default: { 
-                    for (int j = 0; j < 40; j++) {
-                        if (byte_count <= j && j < byte_count + 16) {
-                            shift_buffer_temp.range(j*8 + 7, j*8) = chunk[j - byte_count];
-                        }
-                        else {
-                            shift_buffer_temp.range(j*8 + 7, j*8) = shift_buffer.range(j*8 + 7, j*8);
-                        }
-                    }
-                   
-                    if (remaining_len > 16) { byte_count += 16; remaining_len -= 16; state = 1; }
-                    else { byte_count += remaining_len; remaining_len = 0; state = 0; }
-                    break;
-                }
+                pi.n = ef.key_val_len;
+
+                if (fr.is_start || fr.present == 0 || fr.ftype == 0) state = 0;
+                else if (fr.ftype == 2 && fr.len > 0) { state = 1; remaining_len = fr.len; }
+                else state = 0;
+            }
+            else {
+                pi.nb = bd.data;
+                ap_uint<7> avail = (ap_uint<7>)bd.nslots << 4;
+                if (remaining_len > (u32)avail) { pi.n = avail; remaining_len -= avail; state = 1; }
+                else { pi.n = (ap_uint<7>)remaining_len; remaining_len = 0; state = 0; }
             }
         }
 
-        if (byte_count >= 16) {
-            shift_buffer.range(319, 192) = 0;                           
-            shift_buffer.range(191, 0) = shift_buffer_temp.range(319, 128);
-        }
-        else shift_buffer = shift_buffer_temp;
-        
-        if (byte_count >= 16) {
-            ap_uint<128> out_bits = shift_buffer_temp.range(127, 0); 
-            for (int k = 0; k < 16; k++) out_vec_local[k] = out_bits.range(k*8+7, k*8);
-        
-            OutputData data;
-            data.is_end = false;
-            data.output = out_vec_local;
-            output_stream.write(data);
-            blk_count_total++;
-            byte_count -= 16;
-        } 
+        r = r + (ap_uint<4>)pi.n.range(3, 0);
+
+        if (pi.n != 0) pack_stream.write(pi);
     }
 }
 
-// Stage 5: Output Memory Write
-void wire_format_writer(
-    hls::stream<OutputData> & output_stream,
-    hls::vector<byte,16>* out_array
+// Stage 4b: Align. Appends the new bytes to a residue of < 16 bytes and emits
+// every complete 16 B block that forms: up to 2 for a key/value, up to 4 for a
+// bulk string record. Only the residue is carried between cycles.
+void output_packer(
+    hls::stream<PackIn> &pack_stream,
+    hls::stream<OutSeg> & output_stream
+) {
+    ap_uint<128> residue = 0;   // low `r` bytes are valid
+    ap_uint<4> r_final = 0;
+
+    // Placeholder: reserve a full 64 B beat (4 blocks) so the final length
+    // stamp at out_array[0] cannot clobber payload.
+    {
+        OutSeg seg;
+        seg.data = 0;
+        seg.nblk = 4;
+        seg.is_end = false;
+        output_stream.write(seg);
+    }
+    u32 blk_count_total = 4;
+
+MERGE_LOOP:
+    while (true) {
+#pragma HLS PIPELINE II=1 style=stp
+
+        PackIn pi = pack_stream.read();
+
+        if (pi.eos) {
+            r_final = pi.r;
+            break;
+        }
+
+        // 80 bytes: the new bytes placed at byte offset r
+        ap_uint<640> shifted = ((ap_uint<640>)pi.nb) << ((ap_uint<7>)pi.r << 3);
+
+        // first block: residue below offset r, new bytes above it
+        ap_uint<128> low;
+        for (int j = 0; j < 16; j++) {
+#pragma HLS UNROLL
+            low.range(j*8 + 7, j*8) = (j < pi.r) ? residue.range(j*8 + 7, j*8) : shifted.range(j*8 + 7, j*8);
+        }
+
+        ap_uint<7> total = (ap_uint<7>)pi.r + pi.n;   // <= 15 + 64
+        ap_uint<3> nblk = total >> 4;
+
+        switch (nblk) {
+            case 0:  residue = low;                     break;
+            case 1:  residue = shifted.range(255, 128); break;
+            case 2:  residue = shifted.range(383, 256); break;
+            case 3:  residue = shifted.range(511, 384); break;
+            default: residue = shifted.range(639, 512); break;
+        }
+
+        if (nblk != 0) {
+            OutSeg seg;
+            seg.data.range(127, 0)   = low;
+            seg.data.range(511, 128) = shifted.range(511, 128);
+            seg.nblk = nblk;
+            seg.is_end = false;
+            output_stream.write(seg);
+            blk_count_total += nblk;
+        }
+    }
+
+    // End of stream: flush the partial block, then pad to a whole write burst.
+    if (r_final > 0) {
+        OutSeg seg;
+        seg.data = 0;
+        for (int j = 0; j < 16; j++) {
+#pragma HLS UNROLL
+            seg.data.range(j*8 + 7, j*8) = (j < r_final) ? residue.range(j*8 + 7, j*8) : ap_uint<8>(0);
+        }
+        seg.nblk = 1;
+        seg.is_end = false;
+        output_stream.write(seg);
+        blk_count_total++;
+    }
+
+    u32 pad_blocks = WRITE_BURSTLEN - (blk_count_total % WRITE_BURSTLEN);
+PAD_LOOP:
+    while (pad_blocks > 0) {
+#pragma HLS PIPELINE II=1
+        ap_uint<3> k = (pad_blocks >= 4) ? (ap_uint<3>)4 : (ap_uint<3>)pad_blocks;
+        OutSeg seg;
+        seg.data = 0;
+        seg.nblk = k;
+        seg.is_end = true;
+        output_stream.write(seg);
+        pad_blocks -= k;
+    }
+}
+
+// Stage 5a: gather 16 B blocks (0 to 4 per segment) into 64 B beats
+void beat_gather(
+    hls::stream<OutSeg> & output_stream,
+    hls::stream<BeatData> & beat_stream,
+    hls::stream<u32> & valid_blocks
+) {
+    ap_uint<384> pend = 0;      // low `p` blocks are valid
+    ap_uint<2> p = 0;
+    u32 valid_num = 0;
+    bool seen_end = false;
+    u32 beat_idx = 0;           // beat position within the current write burst
+
+    // output_packer pads to a whole multiple of WRITE_BURSTLEN blocks, so the
+    // stream ends exactly on a burst boundary; the beat that closes that burst
+    // carries `last`.
+GATHER_LOOP:
+    while (true) {
+#pragma HLS PIPELINE II=1
+        OutSeg seg = output_stream.read();
+
+        if (seg.is_end == false) valid_num += seg.nblk;
+        else seen_end = true;
+
+        ap_uint<512> masked = 0;
+        switch (seg.nblk) {
+            case 0:  masked = 0; break;
+            case 1:  masked.range(127, 0) = seg.data.range(127, 0); break;
+            case 2:  masked.range(255, 0) = seg.data.range(255, 0); break;
+            case 3:  masked.range(383, 0) = seg.data.range(383, 0); break;
+            default: masked = seg.data; break;
+        }
+
+        ap_uint<896> comb = 0;
+        switch (p) {
+            case 0:  comb.range(511, 0)   = masked; break;
+            case 1:  comb.range(127, 0)   = pend.range(127, 0); comb.range(639, 128) = masked; break;
+            case 2:  comb.range(255, 0)   = pend.range(255, 0); comb.range(767, 256) = masked; break;
+            default: comb.range(383, 0)   = pend.range(383, 0); comb.range(895, 384) = masked; break;
+        }
+
+        ap_uint<4> total = (ap_uint<4>)p + seg.nblk;   // <= 3 + 4
+
+        if (total >= 4) {
+            BeatData bd;
+            bd.data = comb.range(511, 0);
+            bd.last = (seen_end && beat_idx == BEATS_PER_BURST - 1);
+            beat_stream.write(bd);
+
+            pend = comb.range(895, 512);
+            p = total - 4;
+            if (beat_idx == BEATS_PER_BURST - 1) beat_idx = 0;
+            else beat_idx++;
+
+            if (bd.last) break;
+        }
+        else {
+            pend = comb.range(383, 0);
+            p = total;
+        }
+    }
+
+    valid_blocks.write(valid_num);
+}
+
+// Stage 5b: one 64 B beat per cycle; the write is unconditional so the
+// WRITE_BURSTLEN/4-beat burst is inferable.
+void beat_writer(
+    hls::stream<BeatData> & beat_stream,
+    hls::stream<u32> & valid_blocks,
+    ap_uint<512>* out_array
 ) {
     bool loop_end = false;
-    int burst_num = 0;
-    int valid_num = 0;
+    u32 burst_num = 0;
 
     while (loop_end == false) {
-OUTPUT_WRITE_LOOP:
-        for (u32 i = 0; i < WRITE_BURSTLEN; i++) {
-#pragma HLS pipeline II = 1
-            OutputData data = output_stream.read();
-            out_array[burst_num*WRITE_BURSTLEN + i] = data.output;
-            if (data.is_end == false) valid_num++;
-            else loop_end = true; 
+WRITE_LOOP:
+        for (u32 j = 0; j < BEATS_PER_BURST; j++) {
+#pragma HLS PIPELINE II=1
+            BeatData bd = beat_stream.read();
+            out_array[burst_num*BEATS_PER_BURST + j] = bd.data;
+            if (bd.last) loop_end = true;
         }
         burst_num++;
     }
 
     {
-        hls::vector<byte,16> data;
-        u32 length_val = valid_num - 1;
-        
-        data[0] = length_val.range(7, 0);
-        data[1] = length_val.range(15, 8);
-        data[2] = length_val.range(23, 16);
-        data[3] = length_val.range(31, 24);
-
-        for (int k = 4; k < 16; k++) data[k] = 0;
-        out_array[0] = data;
+        u32 valid_num = valid_blocks.read();
+        u32 length_val = valid_num - 4;   // 4 reserved header blocks
+        ap_uint<512> hdr = 0;
+        hdr.range(31, 0) = length_val;
+        out_array[0] = hdr;
     }
 }
 
 // Single PE dataflow pipeline
 void serialize_single_iter(
     const ap_uint<512>* in_array,  
-    hls::vector<byte,16>* out_array, 
+    ap_uint<512>* out_array, 
     ap_uint<512>* ext_read,
     ap_uint<512>* ext_write,
     volatile ap_uint<512>* block_flags,  
@@ -1059,28 +1361,47 @@ void serialize_single_iter(
 
       hls::stream<FieldRec> rec_stream("rec_stream");
 #pragma HLS STREAM variable=rec_stream depth=REC_STREAM_DEPTH
-    hls::stream<hls::vector<byte,16>> len_stream_read("len_stream_read");
+    hls::stream<Chunk> len_stream_read("len_stream_read");
 #pragma HLS STREAM variable=len_stream_read depth=REC_STREAM_DEPTH
 
     hls::stream<FieldRec> rec_stream_x("rec_stream_x");
 #pragma HLS STREAM variable=rec_stream_x depth=REC_STREAM_DEPTH
-    hls::stream<hls::vector<byte,16>> len_stream_x("len_stream_x");
+    hls::stream<Chunk> len_stream_x("len_stream_x");
 #pragma HLS STREAM variable=len_stream_x depth=REC_STREAM_DEPTH
 
     hls::stream<FieldRec> pass_stream("pass_stream");
 #pragma HLS STREAM variable=pass_stream depth=PASS_STREAM_DEPTH
     hls::stream<EncodedField> enc_stream("enc_stream");
 #pragma HLS STREAM variable=enc_stream depth=ENC_STREAM_DEPTH
-    hls::stream<hls::vector<byte,16>> len_stream_enc("len_stream_enc"); 
+    hls::stream<Chunk> len_stream_enc("len_stream_enc"); 
 #pragma HLS STREAM variable=len_stream_enc depth=ENC_STREAM_DEPTH
 
     hls::stream<sublen_type> len_streams[LEN_STREAM_COUNT];
 #pragma HLS STREAM variable=len_streams depth=LEN_STREAMS_DEPTH
 
-    hls::stream<CompactMergedData> int_stream;
+    hls::stream<PirBeat> pir_beat_stream("pir_beat_stream");
+#pragma HLS STREAM variable=pir_beat_stream depth=4
+    // String payload bypasses the stages that only pass it through. A writer
+    // puts a record and its payload out in the same cycle, so a reader holding
+    // a bulk record always finds its payload waiting.
+    //
+    // Depth matters for liveness, not just throughput. The stages in between
+    // are stalling pipelines: they hold their last few records until more
+    // input arrives. If a bypass FIFO could fill while every record it belongs
+    // to is still held upstream of the reader, the writer would block and
+    // nothing would ever push those records out. Each depth must therefore
+    // exceed the records the bypassed stages (and the reader) can hold back:
+    // under 10 on either side, so 32 leaves a wide margin. (A depth of 4 on
+    // bulk_out_stream deadlocked in hw_emu.)
+    hls::stream<BulkData> bulk_stream("bulk_stream");
+#pragma HLS STREAM variable=bulk_stream depth=32
+    hls::stream<BulkData> bulk_out_stream("bulk_out_stream");
+#pragma HLS STREAM variable=bulk_out_stream depth=32
+
+    hls::stream<ap_uint<512>> int_stream;
 #pragma HLS STREAM variable=int_stream depth=MAX_SUBBUF_SIZE
 #pragma HLS bind_storage variable=int_stream type=fifo impl=uram
-    hls::stream<ap_uint<1>> type_stream;
+    hls::stream<ap_uint<4>> type_stream;
 #pragma HLS STREAM variable=type_stream depth=EXT_FIFO_SIZE
     hls::stream<ap_uint<1>> ext_wfifo_done;
 #pragma HLS STREAM variable=ext_wfifo_done depth=2
@@ -1088,10 +1409,10 @@ void serialize_single_iter(
 #pragma HLS STREAM variable=int_wstream depth=8
     hls::stream<CompactMergedData> int_rstream;
 #pragma HLS STREAM variable=int_rstream depth=8
-    hls::stream<CompactMergedDataExt> ext_wstream;
-#pragma HLS STREAM variable=ext_wstream depth=8
-    hls::stream<CompactMergedData> ext_rstream;
-#pragma HLS STREAM variable=ext_rstream depth=8
+    hls::stream<ExtWord> ext_wstream;
+#pragma HLS STREAM variable=ext_wstream depth=2
+    hls::stream<ap_uint<512>> ext_rstream;
+#pragma HLS STREAM variable=ext_rstream depth=2
     hls::stream<ap_uint<LEFBL>> ext_len;
 #pragma HLS STREAM variable=ext_len depth=EXT_FIFO_LEN_DEPTH
 
@@ -1099,33 +1420,43 @@ void serialize_single_iter(
 #pragma HLS STREAM variable=fr_final depth=2
     hls::stream<EncodedField> ef_final("ef_final");
 #pragma HLS STREAM variable=ef_final depth=2
-    hls::stream<hls::vector<byte,16>> len_final("len_final"); 
+    hls::stream<Chunk> len_final("len_final"); 
 #pragma HLS STREAM variable=len_final depth=2
 
-    hls::stream<OutputData> output_stream;
-#pragma HLS STREAM variable=output_stream depth=WRITE_BUFFER_SIZE
+    hls::stream<PackIn> pack_stream("pack_stream");
+#pragma HLS STREAM variable=pack_stream depth=2
+    hls::stream<OutSeg> output_stream;
+#pragma HLS STREAM variable=output_stream depth=2
 
-    pir_reader(in_array, block_flags, rec_stream, len_stream_read, blk_logsize, flag_offset, iter, iter_beats);
+    hls::stream<BeatData> beat_stream("beat_stream");
+#pragma HLS STREAM variable=beat_stream depth=BEAT_BUFFER_SIZE
+    hls::stream<u32> valid_blocks("valid_blocks");
+#pragma HLS STREAM variable=valid_blocks depth=2
+
+    pir_loader(in_array, block_flags, pir_beat_stream, blk_logsize, flag_offset, iter, iter_beats);
+    pir_parser(pir_beat_stream, rec_stream, len_stream_read, bulk_stream);
     close_expander(rec_stream, len_stream_read, rec_stream_x, len_stream_x);
     encode_block_wrapper(rec_stream_x, enc_stream, pass_stream, len_stream_x, len_stream_enc);
     length_resolver(pass_stream, enc_stream, len_stream_enc, int_wstream, len_streams);
 
-    int_wfifo(int_wstream, int_stream, type_stream, ext_wstream, ext_wfifo_done);
-    int_rfifo(int_rstream, int_stream, type_stream, ext_rstream);
+    int_wfifo(int_wstream, bulk_stream, int_stream, type_stream, ext_wstream, ext_wfifo_done);
+    int_rfifo(int_rstream, bulk_out_stream, int_stream, type_stream, ext_rstream);
     ext_wfifo(ext_write, ext_wstream, ext_len, ext_wfifo_done);
     ext_rfifo(ext_read, ext_rstream, ext_len);
 
     length_injector(int_rstream, len_streams, fr_final, ef_final, len_final);
-    output_packer(fr_final, ef_final, len_final, output_stream);
+    pack_select(fr_final, ef_final, len_final, bulk_out_stream, pack_stream);
+    output_packer(pack_stream, output_stream);
       
-    wire_format_writer(output_stream, out_array);
+    beat_gather(output_stream, beat_stream, valid_blocks);
+    beat_writer(beat_stream, valid_blocks, out_array);
 }
 
 // Kernel iteration loop
 
 void serialize(
     const ap_uint<512>* in_array,  
-    hls::vector<byte,16>* out_array, 
+    ap_uint<512>* out_array, 
     ap_uint<512>* ext_read,
     ap_uint<512>* ext_write,
     volatile ap_uint<512>* block_flags,
@@ -1141,7 +1472,7 @@ void serialize(
 
 // Kernel entry point
 extern "C" void protoxl(
-    const ap_uint<512>* in,  hls::vector<byte,16>* out,  ap_uint<512>* ext_read,  ap_uint<512>* ext_write, volatile ap_uint<512>* block_flags,
+    const ap_uint<512>* in,  ap_uint<512>* out,  ap_uint<512>* ext_read,  ap_uint<512>* ext_write, volatile ap_uint<512>* block_flags,
     u32 blk_logsize,
     u32 flag_offset,
     u32 num_iterations,

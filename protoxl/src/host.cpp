@@ -11,7 +11,7 @@
 #include <sys/types.h>
 #include <numeric>
 #include <omp.h> 
-#include <cstdlib> 
+#include <cstdlib>
 #include <thread>
 #include <atomic>
 #include <mutex>
@@ -27,7 +27,7 @@
 
 // Default number of iterations (build with -DPROTOXL_NUM_ITER=N to override)
 #ifndef PROTOXL_NUM_ITER
-#define PROTOXL_NUM_ITER 4
+#define PROTOXL_NUM_ITER 10
 #endif
 const u32 NUM_ITER = PROTOXL_NUM_ITER;
 
@@ -82,6 +82,7 @@ size_t get_file_size(const std::string& filename) {
     std::ifstream file(filename, std::ios::binary | std::ios::ate);
     return file ? (size_t)file.tellg() : 0;
 }
+
 
 // Fills the PIR buffer for one iteration.
 // PIR_PASS_HEADER: header lanes and padding only, no sync flags.
@@ -352,7 +353,7 @@ int main(int argc, char** argv) {
             u32 fpga_out_blocks = *((u32*)pe_ctx[p].out_ptr);
             size_t fpga_out_bytes = fpga_out_blocks * 16;
             
-            size_t current_out_offset = 16; // Skip the 16-byte header
+            size_t current_out_offset = 64; // Skip the 64-byte header beat
             
             for(const auto& record : pe_ctx[p].records) {
                 std::string name = active_workloads[record.original_idx].name;
