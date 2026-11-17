@@ -46,6 +46,12 @@ Benchmark = $(BENCHMARK)
 endif
 Benchmark ?= bench0
 
+# Emulation runs print the Performance Summary only when PROTOXL_FORCE_PERF=1,
+# because host.cpp suppresses it under XCL_EMULATION_MODE. generate_table3.py
+# reads the kernel time out of that summary, so emulation runs set it by
+# default. EMU_PERF=0 restores the quiet behaviour.
+EMU_PERF ?= 1
+
 VPP_PFLAGS := 
 
 RS_XCLBIN := rapidstream/protoxl_xilinx_u55c_gen3x16_xdma_3_202210_1.xclbin
@@ -84,7 +90,7 @@ LDFLAGS += -lrt -lstdc++
 
 ifeq ($(TARGET), hw)
 ifndef RS_FLOW
-VPP_LDFLAGS += --kernel_frequency 300
+VPP_LDFLAGS += --kernel_frequency 250
 #VPP_LDFLAGS += --vivado.prop run.impl_1.strategy=Performance_Explore
 VPP_LDFLAGS += --vivado.prop run.impl_1.strategy=Congestion_SpreadLogic_high
 endif
@@ -233,20 +239,13 @@ run:
 		echo "Running HW_EMU Benchmark: $$b"; \
 		echo "======================================================"; \
 		$(MAKE) run TARGET=hw_emu Benchmark=$$b > reports/$$b/hw_emu/make.log 2>&1; \
-		LATEST_RUN=$$(ls -td .run/*/hw_emu 2>/dev/null | head -1); \
-		if [ -n "$$LATEST_RUN" ]; then \
-			PROFILE=$$(find $$LATEST_RUN -name "profile_kernels.csv" 2>/dev/null | head -1); \
-			if [ -n "$$PROFILE" ]; then \
-				cp "$$PROFILE" reports/$$b/hw_emu/profile_kernels.csv; \
-				echo "[INFO] Copied profile_kernels.csv -> reports/$$b/hw_emu/"; \
-			fi \
-		fi \
+		grep -E "^\[(INFO|WARN)\] (Collected|No XRT)" reports/$$b/hw_emu/make.log || true; \
 	done
 	@echo ""
 	@echo "Generating Table 3 Report"
-	@python3 generate_table3.py --reports-dir reports --output reports/table3_report
+	@python3 generate_table3.py --reports-dir reports --output reports/table3/table3_report
 	@echo ""
-	@echo "Table 3 complete! See reports/table3_report.txt/.csv"
+	@echo "Table 3 complete! See reports/table3/table3_report.txt/.csv"
 
 else ifeq ($(Benchmark),all)
 BENCHMARKS := bench0 bench1 bench2 bench3 bench4 bench5 gnutella tinystories lobster web legal stackoverflow  
@@ -280,7 +279,8 @@ run: all emconfig
 	$(MAKE) -C ../testbench/sw/$(Benchmark) all
 	cp -rf $(EMCONFIG_DIR)/emconfig.json .
 	@mkdir -p reports/$(Benchmark)/$(TARGET)
-	@if [ -f "$(BUILD_DIR)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from $(BUILD_DIR)/protoxl.xclbin"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) $(BUILD_DIR)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "$(RS_XCLBIN)" ]; then 		echo "INFO: Using bitstream from $(RS_XCLBIN)"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) $(RS_XCLBIN) $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "pre-built-bitstream/$(TARGET)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from pre-built-bitstream/$(TARGET)/protoxl.xclbin"; 		XCL_EMULATION_MODE=$(TARGET) $(EXECUTABLE) pre-built-bitstream/$(TARGET)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	else 		echo "WARNING: protoxl.xclbin not found in build or pre-built-bitstream/$(TARGET)."; 	fi
+	@if [ -f "$(BUILD_DIR)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from $(BUILD_DIR)/protoxl.xclbin"; 		XCL_EMULATION_MODE=$(TARGET) PROTOXL_FORCE_PERF=$(EMU_PERF) $(EXECUTABLE) $(BUILD_DIR)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "$(RS_XCLBIN)" ]; then 		echo "INFO: Using bitstream from $(RS_XCLBIN)"; 		XCL_EMULATION_MODE=$(TARGET) PROTOXL_FORCE_PERF=$(EMU_PERF) $(EXECUTABLE) $(RS_XCLBIN) $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "pre-built-bitstream/$(TARGET)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from pre-built-bitstream/$(TARGET)/protoxl.xclbin"; 		XCL_EMULATION_MODE=$(TARGET) PROTOXL_FORCE_PERF=$(EMU_PERF) $(EXECUTABLE) pre-built-bitstream/$(TARGET)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	else 		echo "WARNING: protoxl.xclbin not found in build or pre-built-bitstream/$(TARGET)."; 	fi
+	@$(MAKE) --no-print-directory collect-profile Benchmark=$(Benchmark) TARGET=$(TARGET)
 else
 run: all
 	$(MAKE) -C ../testbench/sw/$(Benchmark) all
@@ -288,6 +288,46 @@ run: all
 	@if [ -f "$(BUILD_DIR)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from $(BUILD_DIR)/protoxl.xclbin"; 		$(EXECUTABLE) $(BUILD_DIR)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "$(RS_XCLBIN)" ]; then 		echo "INFO: Using bitstream from $(RS_XCLBIN)"; 		$(EXECUTABLE) $(RS_XCLBIN) $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	elif [ -f "pre-built-bitstream/$(TARGET)/protoxl.xclbin" ]; then 		echo "INFO: Using bitstream from pre-built-bitstream/$(TARGET)/protoxl.xclbin"; 		$(EXECUTABLE) pre-built-bitstream/$(TARGET)/protoxl.xclbin $(Benchmark) | tee reports/$(Benchmark)/$(TARGET)/run.log; 	else 		echo "WARNING: protoxl.xclbin not found in build or pre-built-bitstream/$(TARGET)."; 	fi
 endif
 endif
+
+# Copy the XRT profile of the emulation run that just finished next to its
+# run.log, so that reports/<bench>/hw_emu/ is self-contained and
+# generate_table3.py can read the CU running time no matter how the run was
+# started. The simulation directory is taken from the run.log itself -- the
+# "[HW-EMU 05] Path of the simulation directory" line -- rather than from the
+# newest .run/*/hw_emu by mtime, which picks the wrong run as soon as two runs
+# overlap or a later run touches the tree.
+.PHONY: collect-profile
+collect-profile:
+	@RUN_LOG=reports/$(Benchmark)/$(TARGET)/run.log; \
+	if [ ! -f "$$RUN_LOG" ]; then \
+		echo "[WARN] $$RUN_LOG not found; nothing to collect."; \
+		exit 0; \
+	fi; \
+	SIM_DIR=$$(sed -n 's/.*Path of the simulation directory : *//p' "$$RUN_LOG" | tail -1); \
+	FOUND=0; \
+	if [ -n "$$SIM_DIR" ] && [ -d "$$SIM_DIR" ]; then \
+		for f in profile_kernels.csv profile_summary.csv timeline_kernels.csv; do \
+			if [ -f "$$SIM_DIR/$$f" ]; then \
+				cp -f "$$SIM_DIR/$$f" reports/$(Benchmark)/$(TARGET)/$$f; \
+				echo "[INFO] Collected $$f -> reports/$(Benchmark)/$(TARGET)/"; \
+				FOUND=1; \
+			fi; \
+		done; \
+	fi; \
+	if [ $$FOUND -eq 0 ]; then \
+		echo "[WARN] No XRT profile found for $(Benchmark) ($(TARGET)); the Kernel"; \
+		echo "       column will fall back to the run.log. Check that xrt.ini has"; \
+		echo "       [Debug] device_counter=true before the run."; \
+	fi
+
+# Merge whatever per-benchmark results are already on disk into the Table 3
+# report. Each benchmark is read independently from its own hw and hw_emu
+# subdirectory under reports/,
+# so re-running one benchmark on one target and then "make report" updates that
+# row and leaves every other row as it was.
+.PHONY: report
+report:
+	@python3 generate_table3.py --reports-dir reports --output reports/table3/table3_report
 
 .PHONY: test
 test: $(EXECUTABLE)
