@@ -50,9 +50,7 @@ struct CompactMergedData {
     ap_uint<1> is_eos;
 };
 
-// 16 B payload travelling beside a FieldRec. is_bulk marks a string payload
-// record, whose bytes travel separately as BulkData so the stages that only
-// pass them through do not carry a 512-bit bus.
+// 16 B payload beside a FieldRec; is_bulk records send their string bytes separately as BulkData.
 struct Chunk {
     ap_uint<128> data;
     bool is_bulk;
@@ -64,9 +62,7 @@ struct BulkData {
     ap_uint<3> nslots;
 };
 
-// kinds: 2 bits per slot (0 = plain, 1 = string header, 2 = packed header).
-// cnts: 32 bits per slot, the payload slots that header is followed by.
-// Both are pre-decoded in pir_loader so pir_parser's state loop only muxes them.
+// Per-slot kinds (plain/string/packed header) and payload counts, pre-decoded in pir_loader so pir_parser only muxes.
 struct PirBeat {
     ap_uint<512> data;
     ap_uint<8> kinds;
@@ -75,8 +71,7 @@ struct PirBeat {
     bool eos;
 };
 
-// Bytes handed from pack_select to output_packer: `n` new bytes that start at
-// byte offset `r` (0..15) within the current output block.
+// Bytes from pack_select to output_packer: n new bytes starting at offset r (0..15) of the output block.
 struct PackIn {
     ap_uint<512> nb;
     ap_uint<7> n;
@@ -97,10 +92,7 @@ struct OutSeg {
     bool is_end;
 };
 
-// A record is stored in the spill FIFOs as one 512-bit word plus a 4-bit tag
-// that travels in type_stream: bit 0 = stored externally, bit 1 = bulk,
-// bits 3:2 = nslots - 1. A bulk word is 64 B of payload; any other word is the
-// record metadata followed by its 16 B chunk.
+// Spill FIFO record: one 512-bit word plus a 4-bit tag (bit0 external, bit1 bulk, bits3:2 nslots-1).
 static ap_uint<512> pack_cm(const CompactMergedData &d, ap_uint<512> bulk_word) {
 #pragma HLS INLINE
     ap_uint<512> w = 0;
@@ -180,8 +172,7 @@ static ap_uint<5> get_varint_len(u64 val) {
     return 10;
 }
 
-// Stage 1a: Load Block. Polls the block flags and bursts 512-bit PIR beats into
-// a stream; the read is unconditional so the AXI burst is inferable.
+// Stage 1a, Load Block: polls block flags and bursts 512-bit PIR beats (unconditional read keeps the burst inferable).
 void pir_loader(
     const ap_uint<512>* field_array,
     volatile ap_uint<512>* block_flags,
@@ -200,9 +191,7 @@ void pir_loader(
     byte status = 0;
     u32 word_base = (flag_offset * iter) >> 6;  // flag_offset is a multiple of 64
 
-    // One 512-bit access carries 64 block flags. A cached word is reused while its lanes
-    // read ready: flags only ever go 0 -> 1/2 within an iteration, so a non-zero lane is
-    // always trustworthy. A zero lane may be stale, so that forces a re-read.
+    // One 512-bit read caches 64 block flags; non-zero lanes are trusted, a zero lane forces a re-read.
     ap_uint<512> flag_word = 0;
     bool word_valid = false;
     u32 cached_word = 0;
@@ -272,9 +261,7 @@ void pir_loader(
     }
 }
 
-// Stage 1b: Parse Block. Headers, scalars and packed payload leave one 16 B slot
-// per cycle. String payload needs no decoding, so it leaves as a bulk record of
-// every remaining slot of the run that is in the current beat (up to 64 B).
+// Stage 1b, Parse Block: one 16 B slot per cycle; string payload leaves as a bulk record of up to 64 B.
 void pir_parser(
     hls::stream<PirBeat> &beat_stream,
     hls::stream<FieldRec> &rec_stream,
@@ -291,8 +278,7 @@ void pir_parser(
     bool count_gt4 = false;        // count > 4, kept beside count so the loop never compares all 32 bits
     ap_uint<3> pos = 0;            // next slot of `beat`, always < 4 at the top of the loop
 
-    // The next beat is fetched at the end of the iteration that drains the
-    // current one, so the fetch is not in front of the slot logic.
+    // Fetch the next beat at the end of the draining iteration, off the slot logic's path.
     PirBeat first = beat_stream.read();
     bool eos = first.eos;
     beat = first.data;
@@ -867,8 +853,7 @@ INT_WFIFO_LOOP:
 			bool read_success = int_wstream.read_nb(stream_data);
 			if( read_success == true ){
 				stream_data_valid = true;
-				// the parser wrote this record's payload before the record
-				// itself left it, so the payload is already waiting
+				// The parser wrote this record's payload before the record, so it is already waiting.
 				if( stream_data.is_bulk == 1 ){
 					BulkData bd = bulk_stream.read();
 					bulk_word = bd.data;
@@ -1096,8 +1081,7 @@ FLUSH_LOOP:
     }
 }
 
-// Stage 4a: Select. Decides which bytes each record contributes (its key/value,
-// or string payload) and at which byte offset of the output block they start.
+// Stage 4a, Select: decides each record's bytes and their start offset in the output block.
 void pack_select(
     hls::stream<FieldRec> &fr_stream,
     hls::stream<EncodedField> &ef_stream,
@@ -1158,9 +1142,7 @@ SELECT_LOOP:
     }
 }
 
-// Stage 4b: Align. Appends the new bytes to a residue of < 16 bytes and emits
-// every complete 16 B block that forms: up to 2 for a key/value, up to 4 for a
-// bulk string record. Only the residue is carried between cycles.
+// Stage 4b, Align: appends bytes to a <16 B residue and emits every complete 16 B block.
 void output_packer(
     hls::stream<PackIn> &pack_stream,
     hls::stream<OutSeg> & output_stream
@@ -1168,8 +1150,7 @@ void output_packer(
     ap_uint<128> residue = 0;   // low `r` bytes are valid
     ap_uint<4> r_final = 0;
 
-    // Placeholder: reserve a full 64 B beat (4 blocks) so the final length
-    // stamp at out_array[0] cannot clobber payload.
+    // Reserve a full 64 B beat so the final length stamp at out_array[0] cannot clobber payload.
     {
         OutSeg seg;
         seg.data = 0;
@@ -1262,9 +1243,7 @@ void beat_gather(
     bool seen_end = false;
     u32 beat_idx = 0;           // beat position within the current write burst
 
-    // output_packer pads to a whole multiple of WRITE_BURSTLEN blocks, so the
-    // stream ends exactly on a burst boundary; the beat that closes that burst
-    // carries `last`.
+    // Output ends exactly on a WRITE_BURSTLEN boundary; the beat closing that burst carries `last`.
 GATHER_LOOP:
     while (true) {
 #pragma HLS PIPELINE II=1
@@ -1314,8 +1293,7 @@ GATHER_LOOP:
     valid_blocks.write(valid_num);
 }
 
-// Stage 5b: one 64 B beat per cycle; the write is unconditional so the
-// WRITE_BURSTLEN/4-beat burst is inferable.
+// Stage 5b: one 64 B beat per cycle (unconditional write keeps the burst inferable).
 void beat_writer(
     hls::stream<BeatData> & beat_stream,
     hls::stream<u32> & valid_blocks,
@@ -1381,18 +1359,7 @@ void serialize_single_iter(
 
     hls::stream<PirBeat> pir_beat_stream("pir_beat_stream");
 #pragma HLS STREAM variable=pir_beat_stream depth=4
-    // String payload bypasses the stages that only pass it through. A writer
-    // puts a record and its payload out in the same cycle, so a reader holding
-    // a bulk record always finds its payload waiting.
-    //
-    // Depth matters for liveness, not just throughput. The stages in between
-    // are stalling pipelines: they hold their last few records until more
-    // input arrives. If a bypass FIFO could fill while every record it belongs
-    // to is still held upstream of the reader, the writer would block and
-    // nothing would ever push those records out. Each depth must therefore
-    // exceed the records the bypassed stages (and the reader) can hold back:
-    // under 10 on either side, so 32 leaves a wide margin. (A depth of 4 on
-    // bulk_out_stream deadlocked in hw_emu.)
+    // String payload bypasses pass-through stages; depth 32 must exceed the records those stalling stages hold back (<10), or it deadlocks (depth 4 hung in hw_emu).
     hls::stream<BulkData> bulk_stream("bulk_stream");
 #pragma HLS STREAM variable=bulk_stream depth=32
     hls::stream<BulkData> bulk_out_stream("bulk_out_stream");

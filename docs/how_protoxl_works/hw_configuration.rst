@@ -74,7 +74,7 @@ Build & Device Parameters
 Configuration Engine
 --------------------
 
-At the repository level, ``protoxl/generate_hw.py`` acts as the top-level configuration engine.
+At the repository level, ``protoxl/utils/generate_hw.py`` acts as the top-level configuration engine.
 
 Usage
 ~~~~~
@@ -83,15 +83,14 @@ To apply parameters and regenerate source and configuration files, run the scrip
 
 .. code-block:: bash
 
-   python3 generate_hw.py --config hw_config.json
+   python3 utils/generate_hw.py --config hw_config.json
 
 Details
 ~~~~~~~
 
-* **Role**: Reads configuration parameters (from a JSON file or command-line arguments), validates architectural constraints, and dynamically rewrites the HLS headers, host application configuration, Vitis linker settings, and physical optimization scripts.
+* **Role**: Reads configuration parameters (from a JSON file or command-line arguments), validates architectural constraints, and dynamically rewrites the HLS headers, host application configuration, and Vitis linker settings.
 * **Outputs**:
-  * ``src/serialize.h``: Defines parameters and constants for the FPGA HLS kernel.
+  * ``include/serialize.h``: Defines parameters and constants for the FPGA HLS kernel.
   * ``src/host.cpp``: Updates buffer sizes and thread mapping configuration for the host.
   * ``makefile_us_alveo.mk``: Updates platform settings and build options.
   * ``link_config.ini``: Configures physical AXI ports mapping to HBM channels.
-  * ``rs_u55c.py``: Generates the physical layout placement and routing script for RapidStream.

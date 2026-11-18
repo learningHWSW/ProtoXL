@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""
+Compiles benchmark.proto into the schema ROM the deserialize kernel needs.
+
+The wire format cannot say whether a LEN field is a submessage, a string, or a
+packed array; only the schema can. Serialization never needed this, because the
+host walked its own field table to build PIR.
+
+Two things about the output are deliberate:
+
+  * dst_offset is emitted as an OFFSET_OF() expression against the real
+    RawData_* structs, so the *compiler* computes it -- the same offsetof
+    build_table_generic() uses. A Python reimplementation of C++ struct layout
+    would be a second source of truth, and the failure mode of drift here is
+    silent memory corruption on the host, not a build error.
+
+  * The ROM is built by the host and uploaded at init rather than baked into the
+    bitstream. ProtoXL's serialize kernel is schema-agnostic because PIR is
+    self-describing; compiling the schema into the decode bitstream would give
+    that up and make every schema change a multi-hour rebuild.
+
+    python3 gen_schema_rom.py -i benchmark.proto > schema_rom.h
+"""
+import argparse
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from google.protobuf import descriptor_pb2
+
+T = descriptor_pb2.FieldDescriptorProto
+
+# (header ftype, varint_type). Must match TYPE_MAP + header_ftype in
+# gen_wrapper.py, or the ROM describes fields differently than they were encoded.
+TYPE_INFO = {
+    T.TYPE_INT32:    (0, 2), T.TYPE_INT64:  (0, 3),
+    T.TYPE_UINT32:   (0, 0), T.TYPE_UINT64: (0, 1),
+    T.TYPE_SINT32:   (0, 4), T.TYPE_SINT64: (0, 5),
+    T.TYPE_BOOL:     (0, 6), T.TYPE_ENUM:   (0, 0),
+    T.TYPE_FIXED64:  (1, 0), T.TYPE_SFIXED64: (1, 0), T.TYPE_DOUBLE: (1, 0),
+    T.TYPE_FIXED32:  (5, 0), T.TYPE_SFIXED32: (5, 0), T.TYPE_FLOAT:  (5, 0),
+    T.TYPE_STRING:   (2, 0), T.TYPE_BYTES:  (2, 0),
+    T.TYPE_MESSAGE:  (2, 0), T.TYPE_GROUP:  (2, 0),
+}
+
+PACKABLE = {
+    T.TYPE_INT32, T.TYPE_INT64, T.TYPE_UINT32, T.TYPE_UINT64,
+    T.TYPE_SINT32, T.TYPE_SINT64, T.TYPE_BOOL, T.TYPE_ENUM,
+    T.TYPE_FIXED64, T.TYPE_SFIXED64, T.TYPE_DOUBLE,
+    T.TYPE_FIXED32, T.TYPE_SFIXED32, T.TYPE_FLOAT,
+}
+
+K_SCALAR, K_STRING, K_SUBMSG, K_PACKED, K_REP_STRING, K_REP_SUBMSG = range(6)
+KIND_NAME = ["DE_KIND_SCALAR", "DE_KIND_STRING", "DE_KIND_SUBMSG",
+             "DE_KIND_PACKED", "DE_KIND_REP_STRING", "DE_KIND_REP_SUBMSG"]
+
+ROM_FIELDS = 64          # must match DE_ROM_FIELDS in deserialize.h
+
+
+def descriptor_set(proto_path):
+    proto_path = Path(proto_path).resolve()
+    with tempfile.NamedTemporaryFile(suffix=".desc", delete=False) as tmp:
+        out = tmp.name
+    r = subprocess.run(
+        ["protoc", f"-I{proto_path.parent}", f"--descriptor_set_out={out}",
+         "--include_imports", str(proto_path)],
+        capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.stderr.write(r.stderr)
+        sys.exit(f"protoc failed for {proto_path}")
+    fds = descriptor_pb2.FileDescriptorSet()
+    fds.ParseFromString(Path(out).read_bytes())
+    Path(out).unlink()
+    return fds
+
+
+def collect(fds):
+    order, seen_leaf = [], {}
+
+    def walk(prefix, desc):
+        fqn = f"{prefix}.{desc.name}" if prefix else desc.name
+        order.append((fqn, desc))
+        # gen_prepare_data.py names structs by leaf message name, so two nested
+        # messages sharing a leaf name would collide in RawData_*. Detect it
+        # rather than emit a header that silently points at the wrong struct.
+        if desc.name in seen_leaf and seen_leaf[desc.name] != fqn:
+            sys.stderr.write(
+                f"[gen_schema_rom] ERROR: leaf name '{desc.name}' used by both "
+                f"'{seen_leaf[desc.name]}' and '{fqn}'; RawData_{desc.name} is ambiguous\n")
+            sys.exit(1)
+        seen_leaf[desc.name] = fqn
+        for n in desc.nested_type:
+            walk(fqn, n)
+
+    for f in fds.file:
+        for m in f.message_type:
+            walk(f.package, m)
+    return order
+
+
+def classify(fd):
+    ftype, vtype = TYPE_INFO[fd.type]
+    is_msg = fd.type in (T.TYPE_MESSAGE, T.TYPE_GROUP)
+    is_str = fd.type in (T.TYPE_STRING, T.TYPE_BYTES)
+    repeated = fd.label == T.LABEL_REPEATED
+
+    if repeated:
+        if is_msg:
+            kind = K_REP_SUBMSG
+        elif is_str:
+            kind = K_REP_STRING
+        elif fd.type in PACKABLE:
+            packed = fd.options.packed if fd.options.HasField("packed") else True
+            kind = K_PACKED if packed else K_SCALAR
+        else:
+            kind = K_SCALAR
+    else:
+        kind = K_SUBMSG if is_msg else (K_STRING if is_str else K_SCALAR)
+    return ftype, vtype, kind
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("-i", "--input", required=True)
+    args = ap.parse_args()
+
+    fds = descriptor_set(args.input)
+    order = collect(fds)
+    ids = {fqn: i for i, (fqn, _) in enumerate(order)}
+
+    out = []
+    w = out.append
+    w("#pragma once")
+    w("// Generated by gen_schema_rom.py -- do not edit.")
+    w("//")
+    w("// dst_offset is an OFFSET_OF() expression so the compiler computes it from")
+    w("// the same RawData_* structs build_table_generic() uses. Do not replace")
+    w("// these with literals: drift here corrupts host memory silently.")
+    w("")
+    w('#include <cstdint>')
+    w('#include <cstddef>')
+    w('#include <vector>')
+    w('#include <string>')
+    w('#include "benchmark_data.h"')
+    w('#include "deserialize.h"')
+    w("")
+    w("#ifndef OFFSET_OF")
+    w("#define OFFSET_OF(type, field) ((size_t)(&((type*)0)->field))")
+    w("#endif")
+    w("")
+    w("namespace protoxl_schema {")
+    w("")
+    w("struct RomField {")
+    w("    uint16_t msg_id;")
+    w("    uint16_t field_num;")
+    w("    uint8_t  ftype;")
+    w("    uint8_t  vtype;")
+    w("    uint8_t  kind;")
+    w("    int16_t  child;      // -1 when not a submessage")
+    w("    uint32_t dst_offset; // bytes into this message's own RawData struct")
+    w("    const char* name;")
+    w("};")
+    w("")
+
+    rows, over_range, rep_submsg = [], [], []
+    for fqn, desc in order:
+        mid = ids[fqn]
+        leaf = fqn.split(".")[-1]
+        for fd in desc.field:
+            ftype, vtype, kind = classify(fd)
+            child = -1
+            if fd.type in (T.TYPE_MESSAGE, T.TYPE_GROUP):
+                child = ids[fd.type_name.lstrip(".")]
+            if fd.number >= ROM_FIELDS:
+                over_range.append(f"{fqn}.{fd.name}={fd.number}")
+            if kind == K_REP_SUBMSG:
+                rep_submsg.append(f"{fqn}.{fd.name}")
+            # Field names are lowercased in RawData_*, as gen_wrapper.py does.
+            off = f"OFFSET_OF(RawData_{leaf}, {fd.name.lower()})"
+            rows.append((mid, fd.number, ftype, vtype, kind, child, off,
+                         f"{fqn}.{fd.name}"))
+
+    w(f"const int ROM_MSG_COUNT   = {len(order)};")
+    w(f"const int ROM_FIELD_COUNT = {len(rows)};")
+    w("")
+    w("static const RomField ROM_FIELDS_TABLE[] = {")
+    for mid, num, ftype, vtype, kind, child, off, name in rows:
+        w(f"    {{ {mid}, {num}, {ftype}, {vtype}, (uint8_t){KIND_NAME[kind]}, "
+          f"{child}, (uint32_t){off}, \"{name}\" }},")
+    w("};")
+    w("")
+    w("// Message names, for diagnostics.")
+    w("static const char* const ROM_MSG_NAMES[] = {")
+    for fqn, _ in order:
+        w(f'    "{fqn}",')
+    w("};")
+    w("")
+
+    if rep_submsg:
+        w("// Repeated submessage fields. dst_offset points at the vector member;")
+        w("// the host still needs the element-pointer path to place each element.")
+        for n in rep_submsg:
+            w(f"//   {n}")
+        w("")
+
+    w('''// Packs the two-level ROM the kernel reads. Returns false and fills `err`
+// rather than producing a ROM that would make the kernel treat a known field as
+// unknown, which loses data silently.
+inline bool build_schema_rom(uint16_t* index, uint64_t* entries,
+                             int& entry_count, std::string& err) {
+    for (int i = 0; i < DE_ROM_INDEX_SIZE; ++i) index[i] = (uint16_t)DE_ROM_ABSENT;
+
+    if (ROM_MSG_COUNT > DE_MAX_MSG_TYPES) {
+        err = "schema has more message types than DE_MAX_MSG_TYPES";
+        return false;
+    }
+    if (ROM_FIELD_COUNT > DE_MAX_ROM_ENTRIES) {
+        err = "schema has more fields than DE_MAX_ROM_ENTRIES";
+        return false;
+    }
+
+    entry_count = 0;
+    for (int i = 0; i < ROM_FIELD_COUNT; ++i) {
+        const RomField& f = ROM_FIELDS_TABLE[i];
+        if (f.field_num >= DE_ROM_FIELDS) {
+            err = std::string("field number ") + std::to_string(f.field_num) +
+                  " on " + f.name + " exceeds DE_ROM_FIELDS; the ROM cannot index it";
+            return false;
+        }
+        if (f.dst_offset >= (1u << DE_ROM_BITS_DSTOFF)) {
+            err = std::string("dst_offset for ") + f.name + " does not fit in " +
+                  std::to_string(DE_ROM_BITS_DSTOFF) + " bits";
+            return false;
+        }
+
+        uint64_t e = 0;
+        e |= (uint64_t)(f.ftype & 0x7u)                << DE_ROM_SHIFT_FTYPE;
+        e |= (uint64_t)(f.vtype & 0xFu)                << DE_ROM_SHIFT_VTYPE;
+        e |= (uint64_t)(f.kind  & 0x7u)                << DE_ROM_SHIFT_KIND;
+        e |= (uint64_t)((f.child < 0 ? 0 : f.child) & 0x1FFu) << DE_ROM_SHIFT_CHILD;
+        e |= (uint64_t)(f.dst_offset & 0xFFFFu)        << DE_ROM_SHIFT_DSTOFF;
+
+        int idx = entry_count++;
+        entries[idx] = e;
+        index[f.msg_id * DE_ROM_FIELDS + f.field_num] = (uint16_t)idx;
+    }
+    return true;
+}
+
+// Root message id by name, for selecting what a PE decodes.
+inline int schema_root_id(const char* want) {
+    for (int i = 0; i < ROM_MSG_COUNT; ++i) {
+        const char* n = ROM_MSG_NAMES[i];
+        if (std::string(n) == want) return i;
+        const char* dot = nullptr;
+        for (const char* p = n; *p; ++p) if (*p == '.') dot = p;
+        if (dot && std::string(dot + 1) == want) return i;
+    }
+    return -1;
+}
+
+}  // namespace protoxl_schema''')
+
+    sys.stdout.write("\n".join(out) + "\n")
+
+    sys.stderr.write(f"[gen_schema_rom] {len(order)} messages, {len(rows)} fields\n")
+    if over_range:
+        sys.stderr.write(f"[gen_schema_rom] WARNING: {len(over_range)} field number(s) "
+                         f">= {ROM_FIELDS}; build_schema_rom() will reject this schema: "
+                         f"{', '.join(over_range[:5])}\n")
+    if rep_submsg:
+        sys.stderr.write(f"[gen_schema_rom] note: {len(rep_submsg)} repeated submessage "
+                         f"field(s) need the host element-pointer path\n")
+
+
+if __name__ == "__main__":
+    main()

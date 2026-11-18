@@ -3,10 +3,10 @@
 Open a routed .dcp in Vivado batch mode, report utilization, export to .xlsx.
 
 Usage:
-    python3 export_utilization.py
-    python3 export_utilization.py --dcp /path/to/routed.dcp --output out.xlsx
-    python3 export_utilization.py --from-text reports/utilization_report.txt
-    python3 export_utilization.py --dry-run
+    python3 utils/export_utilization.py
+    python3 utils/export_utilization.py --dcp /path/to/routed.dcp --output out.xlsx
+    python3 utils/export_utilization.py --from-text reports/utilization_report.txt
+    python3 utils/export_utilization.py --dry-run
 
 Requires Vivado on PATH (source settings64.sh) and openpyxl.
 """
@@ -32,7 +32,7 @@ except ImportError:
 
 
 # --- Defaults ---
-SCRIPT_DIR = Path(__file__).resolve().parent
+SCRIPT_DIR = Path(__file__).resolve().parent.parent  # protoxl/
 DEFAULT_DCP = (
     SCRIPT_DIR
     / "_x.hw.xilinx_u55c_gen3x16_xdma_3_202210_1"
@@ -41,8 +41,7 @@ DEFAULT_DCP = (
 )
 DEFAULT_OUTPUT_DIR = SCRIPT_DIR / "reports"
 
-# Compute-unit cells to sum for the kernel-only report. Vitis names each CU
-# level0_i/ulp/<kernel>_<n> (netlist ulp_<kernel>_<n>_0).
+# Compute-unit cells summed for the kernel-only report (Vitis names CUs level0_i/ulp/<kernel>_<n>).
 DEFAULT_CU_PATTERN = "level0_i/ulp/protoxl_*"
 
 
@@ -339,8 +338,7 @@ def extract_metrics(txt_path: Path) -> dict:
     dsps_used, dsps_pct = _extract_row_value(content, "DSPs")
     urams_used, urams_pct = _extract_row_value(content, "URAM")
 
-    # "Block RAM Tile" used count can be fractional (e.g. 378.5) because a
-    # RAMB18 occupies half a tile -- keep it as a float, do not truncate.
+    # Block RAM tile counts can be fractional (a RAMB18 is half a tile), so keep them as floats.
     bram_pat = re.compile(
         r'\|\s*Block RAM Tile\s+\|\s*([\d.]+)\s*\|.*?\|\s*([\d.]+)\s*\|\s*$',
         re.MULTILINE,

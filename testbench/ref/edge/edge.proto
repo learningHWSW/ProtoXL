@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package protoxl_edge;
+
+// Edge-case schema covering what the benchmarks miss: sint64, repeated submessages and unknown fields.
+
+message Inner {
+  int64  a = 1;
+  string b = 2;
+}
+
+message Edge {
+  // Signed varints: zigzag sint* and sign-extended negative int32.
+  int32  i32 = 1;
+  int64  i64 = 2;
+  sint32 s32 = 3;
+  sint64 s64 = 4;
+  uint32 u32 = 5;
+  uint64 u64 = 6;
+  bool   b   = 7;
+
+  // Fixed width.
+  fixed32  f32 = 8;
+  fixed64  f64 = 9;
+  sfixed32 sf32 = 10;
+  sfixed64 sf64 = 11;
+  float    fl = 12;
+  double   db = 13;
+
+  // Length-delimited payloads around the 16-byte slot boundary.
+  string str = 14;
+  bytes  byt = 15;
+  repeated string rstr = 16;
+
+  // Packed arrays, including the odd-length tail that leaves a half-empty slot.
+  repeated int32   pi32 = 17;
+  repeated sint64  ps64 = 18;
+  repeated fixed64 pf64 = 19;
+  repeated float   pfl  = 20;
+  repeated bool    pb   = 21;
+
+  // Nesting, singular and repeated.
+  Inner one = 22;
+  repeated Inner many = 23;
+}

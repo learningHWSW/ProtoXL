@@ -31,7 +31,7 @@ This compiles both the host C++ code (incorporating the generated headers from L
 
    The ProtoXL runtime discovers benchmarks through a registry system. Before ``make run`` will recognize your ``[custom_benchmark]``, you must add its registration entry in two files:
 
-   **1. Declare the registration function in** ``protoxl/src/benchmark_registry.h``:
+   **1. Declare the registration function in** ``protoxl/include/benchmark_registry.h``:
 
    .. code-block:: cpp
 

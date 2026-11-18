@@ -21,8 +21,7 @@ const int LEFBN = 10;
 const int BLK_SIZE_LOG = 15;
 const int BLOCK_SIZE = 1 << BLK_SIZE_LOG;
 const int FLAG_OFFSET = BLOCK_SIZE - 16;
-// Internal field FIFO depth, in records. Defaults to BLOCK_SIZE as before; override with
-// -DPROTOXL_INT_DEPTH=<entries> to study how much of the PIR spills to HBM.
+// Internal FIFO depth in records (default BLOCK_SIZE); override with -DPROTOXL_INT_DEPTH to study HBM spill.
 #ifndef PROTOXL_INT_DEPTH
 #define PROTOXL_INT_DEPTH BLOCK_SIZE
 #endif
@@ -30,8 +29,7 @@ const int MAX_SUBBUF_SIZE = PROTOXL_INT_DEPTH;
 
 // PIR input path: the host buffer is read as 512-bit beats, 4 x 16B fields per beat.
 const int FIELDS_PER_BEAT = 4;
-// Sync flags are byte-per-block, read 64 at a time in one 512-bit access so a ready run
-// costs one PCIe round trip instead of one per block.
+// Byte-per-block sync flags, read 64 per 512-bit access so a ready run costs one PCIe round trip.
 const int FLAGS_PER_WORD = 64;
 
 const int SUBLEN = 32;
@@ -48,8 +46,7 @@ const int MAX_CLOSE_LEVELS   = (1 << CLOSE_LEVELS_BITS) - 1;   // 15, field capa
 const int CLOSE_LEVELS_LIMIT = MAX_STACK_DEPTH - 1;            // 14
 const unsigned int CLOSE_LEVELS_MASK = ((1u << CLOSE_LEVELS_BITS) - 1u) << CLOSE_LEVELS_SHIFT;
 
-// Stream depths
-// 16 entries so close_expander's injected END records do not backpressure pir_reader
+// Stream depths; 16 entries so close_expander's END records do not backpressure pir_reader.
 const int REC_STREAM_DEPTH = 16;
 const int PASS_STREAM_DEPTH = 8;
 const int ENC_STREAM_DEPTH = 8;

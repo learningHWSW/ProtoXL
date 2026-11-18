@@ -5,8 +5,7 @@
 #include <cstring>
 #include <string>
 
-// Lane-aware PIR emission: every helper advances the cursor the same way on
-// each pass; only the stores are gated. See PirPass in workload.h.
+// Lane-aware PIR emission: helpers always advance the cursor the same way and only gate the stores by PirPass.
 
 // 16-byte slot, header lane only.
 inline void write_hdr_slot(Cursor& c, uint32_t header_id) {
@@ -83,8 +82,7 @@ inline void write_str_to_pir(Cursor& c, uint32_t header_id, const char* data, si
     }
 }
 
-// Packed array, any element width. Under COUNTED_DEPTH the trailing end slot
-// is folded into the start slot as close level 1.
+// Packed array of any width; under COUNTED_DEPTH the end slot folds into the start slot as close level 1.
 template <typename VecT>
 inline void write_packed_to_pir(Cursor& c, uint32_t header_id, const VecT& arr) {
 #if COUNTED_DEPTH

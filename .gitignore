@@ -1,0 +1,49 @@
+# ---- Vitis / v++ build outputs (per target / flavour) ----
+protoxl/_x.*/
+protoxl/build_dir.*/
+protoxl/package.*/
+protoxl/.ipcache/
+protoxl/.Xil/
+protoxl/.run/
+protoxl/emconfig.json
+protoxl/*.xclbin
+protoxl/*.xo
+
+# Pre-built bitstreams are tracked (via LFS)
+!protoxl/pre-built-bitstream/**/*.xclbin
+
+# ---- Host executables ----
+protoxl/serialize_*
+protoxl/deserialize_*
+protoxl/*_api_example
+
+# ---- Run outputs and logs ----
+protoxl/reports/
+protoxl/outputs/
+*.log
+*.jou
+*.wdb
+*.wcfg
+xrt.run_summary
+*.run_summary
+profile_*.csv
+timeline_*.csv
+
+# ---- Vitis HLS projects ----
+**/*.prj/
+**/vitis_hls.log
+
+# ---- Testbench generated data ----
+testbench/sw/*/results/
+testbench/sw/*/bazel-*
+testbench/hw/*/schema_rom.h
+testbench/ref/deserialize_ref
+testbench/ref/*.o
+
+# ---- Python / editor / OS ----
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+*.swp
+.DS_Store

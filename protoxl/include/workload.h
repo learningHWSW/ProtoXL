@@ -55,8 +55,7 @@ struct FieldEntry {
 
 #define OFFSET_OF(type, field) ((size_t)(&((type*)0)->field))
 
-// Folds runs of FT_SUBMSG_END into close_levels on the preceding entry.
-// -DCOUNTED_DEPTH=0 emits the original PIR.
+// Folds runs of FT_SUBMSG_END into the preceding entry's close_levels; -DCOUNTED_DEPTH=0 keeps the original PIR.
 #ifndef COUNTED_DEPTH
 #define COUNTED_DEPTH 1
 #endif
@@ -68,9 +67,7 @@ inline bool fe_is_packed(FieldType t) {
     return (t >= FT_INT32_PACKED && t <= FT_ENUM_PACKED);
 }
 
-// Only entries that emit exactly one header slot may carry a close. A packed
-// start qualifies: the reader defers its close past the payload run, landing it
-// where the end slot used to sit.
+// Only entries emitting exactly one header slot may carry a close (a packed start's close lands after its payload).
 inline bool fe_can_carry_close(FieldType t) {
     switch (t) {
         case FT_SUBMSG_END:
@@ -121,9 +118,7 @@ inline size_t fold_close_levels(std::vector<FieldEntry>& table) {
     return folded;
 }
 
-// A 16-byte PIR slot has a header lane (bytes 0..7) and a payload lane
-// (bytes 8..15). The header lane is the same every iteration, so it is filled
-// once (PIR_PASS_HEADER) and only the payload is refilled (PIR_PASS_DATA).
+// PIR slots have a header lane (bytes 0-7, filled once by PIR_PASS_HEADER) and a payload lane (bytes 8-15, refilled by PIR_PASS_DATA).
 enum PirPass : uint8_t {
     PIR_PASS_ALL    = 0,
     PIR_PASS_HEADER = 1,
@@ -146,8 +141,7 @@ struct Cursor {
 inline bool pir_write_header(const Cursor& c) { return c.pass != PIR_PASS_DATA; }
 inline bool pir_write_data(const Cursor& c)   { return c.pass != PIR_PASS_HEADER; }
 
-// Advances the cursor and publishes a sync flag when a block boundary is
-// crossed. The header pass skips the flag: the payload is not written yet.
+// Advances the cursor and publishes a block's sync flag when crossing a boundary (not on the header pass).
 inline void pir_advance(Cursor& c, size_t bytes) {
     c.ptr += bytes;
     size_t new_blk = (c.ptr - c.base_ptr) >> BLK_SIZE_LOG;
@@ -193,12 +187,26 @@ struct Workload {
     std::function<void(void* wrapper)> delete_wrapper;
     std::function<bool(const std::vector<u8, aligned_allocator<u8>>&, size_t, size_t)> verifier;
     std::function<void(const std::vector<u8, aligned_allocator<u8>>&, size_t, size_t)> saver;
+
+    // Deserialize hooks for host_de.cpp: raw_data is ground truth, so a scattered copy must match it field for field.
+
+    // Sizes the ScatterTable and allocates the destination. Call once.
+    std::function<void()> scatter_init;
+    // Pre-scatter sizes the destination graph from a representative PDIR so scatter allocates nothing; timed apart as one-time setup.
+    std::function<bool(const u8* pdir, size_t n_slots, std::string& err)> scatter_preshape;
+    // Scatters n_slots of PDIR into the destination object.
+    std::function<bool(const u8* pdir, size_t n_slots, const u8* wire, size_t wire_len,
+                       std::string& err)> scatter_exec;
+    // Compares the scattered object against raw_data. Returns mismatch count.
+    std::function<int(std::string& first_bad)> scatter_verify;
+    std::function<void()> scatter_free;
 };
 
 #include "runtime_populate.h"
 #include <memory>
 
 #include "runtime_inc_parser.h"
+#include "runtime_scatter.h"
 
 template <typename RawT, typename WrapT>
 Workload create_workload(
@@ -231,8 +239,7 @@ Workload create_workload(
     }
 
     RawT* r = new RawT();
-    // With a field table, RawT is filled from the .inc file; otherwise fill_func
-    // populates it directly.
+    // With a field table RawT is filled from the .inc file; otherwise fill_func populates it.
     if (build_table_func) {
         std::string inc_path = "../testbench/hw/" + suite_name + "/benchmark.inc";
         // _Set_F1 -> _Reserve_F1
@@ -257,8 +264,7 @@ Workload create_workload(
                 runtime_populate_pir(c, *table_ptr, r);
             }
         } else {
-            // Hand-written fill: not lane-aware, so it writes the whole slot on
-            // whichever pass runs. Idempotent, so only the split is lost.
+            // Hand-written fill is not lane-aware: it writes whole slots on either pass (idempotent).
             for(u32 i = 0; i < msg_count; i++) {
                 fill_func(c, *w, *r);
             }
@@ -329,6 +335,49 @@ Workload create_workload(
 
         return is_pass;
     };
+
+    // --- deserialize path ---
+    {
+        auto tbl = std::make_shared<std::vector<FieldEntry>>();
+        if (build_table_func) build_table_func(*tbl);   // unfolded: offsets, not close levels
+        auto kinds = std::make_shared<protoxl::ScatterTable>();
+        auto dst = std::make_shared<RawT*>(nullptr);
+
+        wd.scatter_init = [=]() {
+            kinds->build(*tbl, sizeof(RawT));
+            if (!*dst) *dst = new RawT();
+        };
+        auto plan = std::make_shared<protoxl::ShapePlan>();
+        wd.scatter_preshape = [=](const u8* pdir, size_t n_slots, std::string& err) -> bool {
+            if (!*dst) { err = "scatter_init not called"; return false; }
+            plan->observe(pdir, n_slots, *kinds);
+            plan->apply(*dst, *kinds);
+            return true;
+        };
+        wd.scatter_exec = [=](const u8* pdir, size_t n_slots, const u8* wire,
+                              size_t wire_len, std::string& err) -> bool {
+            if (!*dst) { err = "scatter_init not called"; return false; }
+            protoxl::ScatterStats st;
+            return protoxl::runtime_scatter_pdir(pdir, n_slots, wire, wire_len,
+                                                 *dst, *kinds, st, err);
+        };
+        wd.scatter_verify = [=](std::string& first_bad) -> int {
+            if (!*dst) { first_bad = "no destination"; return 1; }
+            const u8* a = reinterpret_cast<const u8*>(wd.raw_data);
+            const u8* b = reinterpret_cast<const u8*>(*dst);
+            int bad = 0;
+            for (const auto& e : *tbl) {
+                if (e.type == FT_SUBMSG_START || e.type == FT_SUBMSG_END ||
+                    e.type == FT_REPEATED_SUBMSG) continue;
+                if (!protoxl::field_equal(e, a, b)) {
+                    if (!bad) first_bad = e.name;
+                    ++bad;
+                }
+            }
+            return bad;
+        };
+        wd.scatter_free = [=]() { if (*dst) { delete *dst; *dst = nullptr; } };
+    }
 
     wd.saver = [=](const std::vector<u8, aligned_allocator<u8>>& global_buf, size_t region_offset, size_t region_size) {
         std::string out_path = "outputs/" + suite_name + "/output_" + name + ".bin";

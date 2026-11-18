@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package protoxl_edge;
+
+// edge.proto plus one unknown field of each wire type, to exercise the unknown-field skip path.
+
+message Inner {
+  int64  a = 1;
+  string b = 2;
+}
+
+message Edge {
+  int32  i32 = 1;
+  int64  i64 = 2;
+  sint32 s32 = 3;
+  sint64 s64 = 4;
+  uint32 u32 = 5;
+  uint64 u64 = 6;
+  bool   b   = 7;
+  fixed32  f32 = 8;
+  fixed64  f64 = 9;
+  sfixed32 sf32 = 10;
+  sfixed64 sf64 = 11;
+  float    fl = 12;
+  double   db = 13;
+  string str = 14;
+  bytes  byt = 15;
+  repeated string rstr = 16;
+  repeated int32   pi32 = 17;
+  repeated sint64  ps64 = 18;
+  repeated fixed64 pf64 = 19;
+  repeated float   pfl  = 20;
+  repeated bool    pb   = 21;
+  Inner one = 22;
+  repeated Inner many = 23;
+
+  // Unknown to edge.proto: one per wire type.
+  int64   x_varint = 40;   // wire 0
+  fixed64 x_i64    = 41;   // wire 1
+  string  x_len    = 42;   // wire 2
+  fixed32 x_i32    = 43;   // wire 5
+}

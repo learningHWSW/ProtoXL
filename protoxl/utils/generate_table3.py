@@ -8,7 +8,7 @@ gets its sizes, iteration count and PIR population time, read out of the
 hw_emu run.log instead -- those are target-independent or host-side numbers.
 PIR transfer is the only column that needs a real HW run.
 
-    python3 generate_table3.py [--reports-dir reports] [--output reports/table3/table3_report]
+    python3 utils/generate_table3.py [--reports-dir reports] [--output reports/table3/table3_report]
 
 The stages are overlapped, so E2E = max(PIR population, PIR transfer, kernel).
 """
@@ -172,8 +172,7 @@ def parse_hw_emu_profile(reports_dir: str, bench: str) -> dict:
             result["source"] = "run.log:Emulation time"
         return result
 
-    # Parse: first section "Compute Units: Running Time and Stalls"
-    # Format: protoxl_N,<Running Time (us)>,<stall%>,<ext_mem%>,<ext_stream%>
+    # Parse the "Compute Units: Running Time and Stalls" section: protoxl_N,<running us>,<stall%>,<ext_mem%>,<ext_stream%>.
     with open(profile_csv, "r") as f:
         lines = f.readlines()
 
@@ -224,9 +223,7 @@ def generate_report(reports_dir: str, output_base: str, benchmarks: list):
         hw_log = os.path.join(reports_dir, bench, "hw", "run.log")
         emu_log = os.path.join(reports_dir, bench, "hw_emu", "run.log")
         hw_data = parse_hw_run_log(hw_log)
-        # The hw_emu run.log holds the same Performance Summary block, so it can
-        # stand in for the host-side numbers when hw has not been run yet, e.g.
-        # after "make run TARGET=hw_emu" on its own followed by "make report".
+        # The hw_emu run.log's Performance Summary can stand in for host-side numbers before any hw run.
         emu_log_data = parse_hw_run_log(emu_log)
 
         def pick(key, hw=hw_data, emu=emu_log_data):
@@ -238,11 +235,7 @@ def generate_report(reports_dir: str, output_base: str, benchmarks: list):
         input_mb = pick("input_mb")
         output_mb = pick("output_mb")
 
-        # PIR population is pure host work (filling the pointer table), so an
-        # emulation run measures it just as well as hardware. PIR transfer is
-        # the OpenCL kernel-event duration, which under emulation tracks the
-        # simulator's wall clock and is off by orders of magnitude, so it is
-        # only ever taken from a real HW run.
+        # PIR population is host work, valid from emulation; PIR transfer is the kernel event time, taken only from real HW.
         pir_pop_ms = pick("pir_pop_ms")
         pir_transfer_ms = hw_data["pir_transfer_ms"]
         host_src = "hw" if hw_data["pir_pop_ms"] is not None else (
@@ -255,9 +248,7 @@ def generate_report(reports_dir: str, output_base: str, benchmarks: list):
         throughput_gbps = None
 
         if emu_data["max_kernel_us"] is not None:
-            # The csv holds the total over every iteration of the emulation run,
-            # so scale by that run's iteration count -- not the HW run's, which
-            # may differ or be absent entirely.
+            # The csv totals every emulation iteration, so scale by that run's iteration count.
             num_iter = emu_log_data["num_iter"] or hw_data["num_iter"] or 1
             kernel_ms = (emu_data["max_kernel_us"] / num_iter) / 1000.0  # us -> ms
         elif emu_data["emu_total_ms"] is not None:

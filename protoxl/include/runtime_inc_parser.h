@@ -242,9 +242,7 @@ public:
                 continue;
             }
 
-            // Static array declaration
-            // Detects: "static const TYPE arr[] = {" (scalar or struct)
-            // Must be handled before brace_depth update.
+            // Static array declaration ("static const TYPE arr[] = {"), handled before the brace_depth update.
             if (line.find("static const ") != std::string::npos &&
                 line.find("[] =") != std::string::npos)
             {
@@ -313,8 +311,7 @@ public:
             brace_depth += count_unquoted_char(line, '{') - count_unquoted_char(line, '}');
             if (brace_depth <= 0) break;  // end of function
 
-            // Pattern 1: mutable_ navigation
-            // e.g.  M10::M13* v6 = message->mutable_f3();
+            // Pattern 1: mutable_ navigation, e.g. M10::M13* v6 = message->mutable_f3();
             size_t mut_pos = line.find("->mutable_");
             if (mut_pos != std::string::npos && line.find("->Add") == std::string::npos) {
                 size_t eq_pos = line.find("=");
@@ -339,9 +336,7 @@ public:
                 continue;
             }
 
-            // Pattern 2: set_
-            // e.g.  message->set_f1(0xd3fU);
-            //       s->set_sequence_id(32);
+            // Pattern 2: set_, e.g. message->set_f1(0xd3fU);
             size_t set_pos = line.find("->set_");
             if (set_pos != std::string::npos) {
                 size_t pp = line.find("(", set_pos);
@@ -368,9 +363,7 @@ public:
                 continue;
             }
 
-            // Pattern 3a: add_all_ (scalar or struct array)
-            // e.g.  message->add_all_fromnodeid(arr, count);    [gnutella]
-            //       message->add_all_rows(row_data, N);          [lobster]
+            // Pattern 3a: add_all_ from a scalar or struct array, e.g. message->add_all_rows(row_data, N);
             size_t add_all_pos = line.find("->add_all_");
             if (add_all_pos != std::string::npos) {
                 size_t fs  = add_all_pos + 10;
@@ -420,8 +413,7 @@ public:
                 continue;
             }
 
-            // Pattern 3b: mutable_<field>()->Add(arr, arr+N)
-            // tinystories: s->mutable_token_ids()->Add(tokens, tokens + 1024);
+            // Pattern 3b: mutable_<field>()->Add(arr, arr+N), e.g. tinystories token_ids.
             if (line.find("->Add(") != std::string::npos &&
                 line.find("mutable_") != std::string::npos)
             {
@@ -475,8 +467,7 @@ public:
                 }
                 continue;
             }
-            // Pattern 3c: range-based for loop for array push
-            // e.g. for(const char* val : ip_data_0) message->add_ip(val);
+            // Pattern 3c: range-for push, e.g. for (const char* val : ip_data_0) message->add_ip(val);
             size_t for_pos = line.find("for(");
             if (for_pos == std::string::npos) for_pos = line.find("for (");
             if (for_pos != std::string::npos && line.find(":") != std::string::npos) {
@@ -509,8 +500,7 @@ public:
                 }
             }
 
-            // Pattern 3d: add_ with lhs assignment (submessage factory)
-            // e.g.  auto* s = message->add_sequences();
+            // Pattern 3d: add_ returning a submessage, e.g. auto* s = message->add_sequences();
             size_t add_pos = line.find("->add_");
             if (add_pos != std::string::npos) {
                 size_t eq_pos = line.find("=");
@@ -555,8 +545,7 @@ public:
                 continue;
             }
 
-            // Pattern 4: Reserve() - ignore
-            // e.g.  s->mutable_token_ids()->Reserve(1024);
+            // Pattern 4: Reserve() calls are ignored.
             if (line.find("->Reserve(") != std::string::npos) continue;
         }
     }

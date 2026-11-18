@@ -1,7 +1,4 @@
-#+-------------------------------------------------------------------------------
-# The following parameters are assigned with default values. These parameters can
-# be overridden through the make command line
-#+-------------------------------------------------------------------------------
+# Default parameters, overridable on the make command line.
 
 DEBUG := no
 
@@ -14,8 +11,7 @@ ifneq ($(TARGET), hw)
 VPP_FLAGS += -g
 endif
 
-############################## Setting up Project Variables ##############################
-# Points to top directory of Git repository
+# Project variables; XF_PROJ_ROOT points to the top of the git repository.
 MK_PATH := $(abspath $(lastword $(MAKEFILE_LIST)))
 COMMON_REPO ?= $(shell bash -c 'export MK_PATH=$(MK_PATH); echo $${MK_PATH%protoxl/*}')
 PWD = $(shell readlink -f .)
@@ -83,8 +79,7 @@ ifndef PLATFORM
 	$(error PLATFORM not set. Please set the PLATFORM properly and rerun. Run "make help" for more details.)
 endif
 
-#   device2xsa - create a filesystem friendly name from device name
-#   $(1) - full name of device
+# device2xsa: filesystem-friendly name from the full device name $(1).
 device2xsa = $(strip $(patsubst %.xpfm, % , $(shell basename $(PLATFORM))))
 
 XSA := 

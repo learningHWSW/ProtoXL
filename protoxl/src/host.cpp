@@ -84,9 +84,7 @@ size_t get_file_size(const std::string& filename) {
 }
 
 
-// Fills the PIR buffer for one iteration.
-// PIR_PASS_HEADER: header lanes and padding only, no sync flags.
-// PIR_PASS_DATA: payload lanes and sync flags (this is the measured pass).
+// Fills one iteration's PIR: PIR_PASS_HEADER writes header lanes and padding, PIR_PASS_DATA payload and sync flags (the measured pass).
 double populate_pir_overlapped(std::vector<PEContext>& pe_ctx, const std::vector<Workload>& active_workloads,
                                u32 iter, PirPass pass = PIR_PASS_ALL) {
     const bool do_header = (pass != PIR_PASS_DATA);   // padding: constant zeros
@@ -425,8 +423,7 @@ int main(int argc, char** argv) {
 
     std::cout << "\n======================================================\n";
     std::cout << "                 Performance Summary                      \n";
-    // Emulation timings are approximate, so the summary is normally hw-only.
-    // PROTOXL_FORCE_PERF=1 prints it anyway, for comparing configs under hw_emu.
+    // Emulation timings are approximate, so the summary prints on hw only unless PROTOXL_FORCE_PERF=1.
     const char* force_perf_env = std::getenv("PROTOXL_FORCE_PERF");
     const bool force_perf = (force_perf_env != nullptr && std::strcmp(force_perf_env, "1") == 0);
     if (!is_emulation || force_perf) {
