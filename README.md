@@ -1,6 +1,6 @@
-# ProtoXL: A CXL-Based FPGA Framework for Protobuf Serialization
+# ProtoXL: A PCIe-Based FPGA Framework for Protobuf Serialization
 
-ProtoXL is a general-purpose FPGA framework for Protobuf serialization in a CXL Type-2 environment. It introduces a host-constructed Pre-serialization Intermediate Representation (PIR) that linearizes pointer-rich Protobuf objects into a contiguous hardware-friendly stream, allowing the FPGA to avoid fine-grained coherent pointer chasing across the host-device boundary.
+ProtoXL is a general-purpose FPGA framework for Protobuf serialization in a PCIe environment. It introduces a host-constructed Pre-serialization Intermediate Representation (PIR) that linearizes pointer-rich Protobuf objects into a contiguous hardware-friendly stream, allowing the FPGA to avoid fine-grained coherent pointer chasing across the host-device boundary.
 
 For detailed instructions, see the [User Guide](https://protoxl.readthedocs.io/en/latest/index.html).
 
@@ -8,7 +8,7 @@ For detailed instructions, see the [User Guide](https://protoxl.readthedocs.io/e
 
 ## Key Features
 
-* **General-Purpose CXL FPGA Acceleration**: ProtoXL is proposed as the first general-purpose Protobuf serialization accelerator for commodity CXL Type-2 FPGA platforms.
+* **General-Purpose FPGA Acceleration**: ProtoXL is proposed as the first general-purpose Protobuf serialization accelerator for commodity CXL Type-2 FPGA platforms.
 * **End-to-End Latency Reduction**: End-to-end latency is reduced by combining ahead-of-time preparation with lightweight runtime field value population and block-level host-FPGA overlap.
 * **High-Throughput Streaming Serializer**: A high-throughput streaming FPGA serializer is developed to resolve the forward length dependencies of embedded messages and pack variable-width output while sustaining pipelined execution.
 * **Pre-serialization Intermediate Representation (PIR)**: PIR is designed as a cross-device intermediate representation that regularizes pointer-rich and hierarchically nested Protobuf objects into a contiguous hardware-friendly stream.
