@@ -8,7 +8,7 @@ For detailed instructions, see the [User Guide](https://protoxl.readthedocs.io/e
 
 ## Key Features
 
-* **General-Purpose FPGA Acceleration**: ProtoXL is proposed as the first general-purpose Protobuf serialization accelerator for commodity CXL Type-2 FPGA platforms.
+* **General-Purpose FPGA Acceleration**: ProtoXL is proposed as the first general-purpose Protobuf serialization accelerator for commodity PCIe FPGA platforms.
 * **End-to-End Latency Reduction**: End-to-end latency is reduced by combining ahead-of-time preparation with lightweight runtime field value population and block-level host-FPGA overlap.
 * **High-Throughput Streaming Serializer**: A high-throughput streaming FPGA serializer is developed to resolve the forward length dependencies of embedded messages and pack variable-width output while sustaining pipelined execution.
 * **Pre-serialization Intermediate Representation (PIR)**: PIR is designed as a cross-device intermediate representation that regularizes pointer-rich and hierarchically nested Protobuf objects into a contiguous hardware-friendly stream.
